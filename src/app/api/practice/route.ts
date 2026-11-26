@@ -5,6 +5,7 @@ import { complete } from "@/lib/llm/client";
 import { practicePrompt } from "@/lib/agents/prompts";
 import { requestsFinishedWork, socraticReply } from "@/lib/verifier/deterministic";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { computeNextMastery, practiceModeToSkill } from "@/lib/progress/mastery";
 
 const base = z.object({
   group_id: z.string().uuid(), topic: z.string().trim().min(1).max(600), input_summary: z.string().trim().min(1).max(6000),
@@ -70,6 +71,32 @@ export function POST(req: Request) {
       if (winner) return winner;
     }
     checkDb(result.error);
+    const skill = practiceModeToSkill(input.mode);
+    const masteryResult = await admin
+      .from("skill_mastery")
+      .select("mastery_prob")
+      .eq("group_id", input.group_id)
+      .eq("student_id", ctx.user.id)
+      .eq("skill", skill)
+      .maybeSingle();
+    checkDb(masteryResult.error);
+    const nextProb = computeNextMastery(
+      masteryResult.data ? Number(masteryResult.data.mastery_prob) : undefined,
+      { completed: true, durationSeconds: input.duration_seconds },
+    );
+    const masteryUpsert = await admin
+      .from("skill_mastery")
+      .upsert(
+        {
+          group_id: input.group_id,
+          student_id: ctx.user.id,
+          skill,
+          mastery_prob: nextProb,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "group_id,student_id,skill" },
+      );
+    checkDb(masteryUpsert.error);
     return { id: result.data?.id, feedback, recorded: true };
   });
 }

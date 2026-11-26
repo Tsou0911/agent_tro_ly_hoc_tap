@@ -4,6 +4,7 @@ import { classContext, mondayInVietnam } from "@/lib/learning-data"
 import { GroupTabs, PageIntro, dateLabel } from "@/components/learning/common"
 import { JoinClass } from "@/components/learning/groups"
 import { Progress } from "@/components/learning/progress"
+import { SkillMastery } from "@/components/learning/mastery"
 import { ReflectionForm } from "@/components/learning/reflection"
 import { vi } from "@/lib/i18n/vi"
 
@@ -11,18 +12,20 @@ export default async function StudentPage({searchParams}:{searchParams:Promise<{
   const {db,groups,group}=await classContext((await searchParams).group)
   const {data:{user}}=await db.auth.getUser()
   const week=mondayInVietnam()
-  const [aims,reflection,history]=group&&user?await Promise.all([
+  const [aims,reflection,history,mastery]=group&&user?await Promise.all([
     db.from("aims").select("*").eq("group_id",group.id).order("end_date",{ascending:false}),
     db.from("weekly_reflections").select("*").eq("group_id",group.id).eq("student_id",user.id).eq("week_start",week).maybeSingle(),
-    db.from("weekly_reflections").select("week_start,strengths,weaknesses,next_week_action,plan_goals").eq("group_id",group.id).eq("student_id",user.id).lt("week_start",week).order("week_start",{ascending:false}).limit(8)
-  ]):[null,null,null]
-  if (aims?.error||reflection?.error||history?.error) throw new Error(vi.studentHome.loadFailed)
+    db.from("weekly_reflections").select("week_start,strengths,weaknesses,next_week_action,plan_goals").eq("group_id",group.id).eq("student_id",user.id).lt("week_start",week).order("week_start",{ascending:false}).limit(8),
+    db.from("skill_mastery").select("skill,mastery_prob,updated_at").eq("group_id",group.id).eq("student_id",user.id)
+  ]):[null,null,null,null]
+  if (aims?.error||reflection?.error||history?.error||mastery?.error) throw new Error(vi.studentHome.loadFailed)
   return <main className="learn-page"><PageIntro title={vi.studentHome.title}>{vi.studentHome.intro}</PageIntro>
     <section className="learn-box" aria-label={vi.studentHome.joinNewClass}><JoinClass/></section>
     <GroupTabs groups={groups} active={group?.id} href="/student"/>
     {group&&user&&<>
       <div className="learn-two"><section className="learn-box"><h2>{vi.studentHome.aims}</h2><Progress aims={aims?.data??[]} students={[{id:user.id,name:vi.studentHome.progress}]}/></section>
         <ReflectionForm key={group.id+week} groupId={group.id} row={reflection?.data??null} week={week}/></div>
+      <SkillMastery rows={mastery?.data??[]}/>
       <section className="learn-box"><h2>{vi.studentHome.doHeading}</h2><div className="learn-grid">{[
         {url:"tutor",icon:MessagesSquare,title:vi.studentHome.askMaterials,desc:vi.studentHome.askMaterialsDescription},
         {url:"practice",icon:AudioLines,title:vi.studentHome.skills,desc:vi.studentHome.skillsDescription},
