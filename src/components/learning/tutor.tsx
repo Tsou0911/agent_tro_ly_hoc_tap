@@ -19,7 +19,46 @@ async function readImage(file:File) {
   } finally {bitmap.close()}
 }
 
-interface Exchange {question:string;answer:string;imageName?:string}
+type TurnType = "answer" | "escalated" | "refused" | "offtopic"
+interface CitationChip { title: string; chunkIndex: number }
+interface ChatApiResult {
+  type?: TurnType
+  answer: string
+  citations?: CitationChip[]
+  escalation_id?: string
+}
+interface Exchange {
+  question: string
+  type: TurnType
+  answer: string
+  citations: CitationChip[]
+  escalationId?: string
+  imageName?: string
+}
+
+const TURN_STYLE: Record<TurnType, { label: string; badgeClass: string; boxClass: string }> = {
+  answer: {
+    label: "Từ tài liệu lớp",
+    badgeClass: "learn-badge border-emerald-300 bg-emerald-50 text-emerald-900",
+    boxClass: "learn-feedback border border-emerald-200 bg-emerald-50/70 text-emerald-950",
+  },
+  escalated: {
+    label: "Đã tự động chuyển giáo viên",
+    badgeClass: "learn-badge border-amber-300 bg-amber-50 text-amber-900",
+    boxClass: "learn-feedback border border-amber-200 bg-amber-50/80 text-amber-950",
+  },
+  refused: {
+    label: "Gợi ý tự làm bài",
+    badgeClass: "learn-badge border-orange-300 bg-orange-50 text-orange-900",
+    boxClass: "learn-feedback border border-orange-200 bg-orange-50/70 text-orange-950",
+  },
+  offtopic: {
+    label: "Ngoài phạm vi tài liệu",
+    badgeClass: "learn-badge border-stone-300 bg-stone-100 text-stone-700",
+    boxClass: "learn-feedback border border-stone-200 bg-stone-50 text-stone-800",
+  },
+}
+
 export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   const chat=useAction()
   const escalation=useAction()
@@ -27,12 +66,25 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   const [escalated,setEscalated]=useState<number[]>([])
   const [phase,setPhase]=useState("")
   return <section className="learn-box"><h2>Hỏi trợ giảng</h2>
-    {messages.map((turn,i)=><article key={i} className="learn-item"><div><span className="learn-badge">Bạn</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">Ảnh: {turn.imageName}</p>}</div>
-      <p className="learn-feedback">{turn.answer}</p>
-      <div><Button variant="outline" type="button" disabled={escalation.pending||escalated.includes(i)} onClick={()=>void escalation.run(async()=>{
-        await request("escalations",{group_id:groupId,question:turn.question,ai_context:turn.answer.slice(0,4000)})
-        setEscalated(v=>[...v,i])
-      },"Đã chuyển câu hỏi tới giáo viên.")}>{escalated.includes(i)?"Đã gửi giáo viên":"Hỏi thêm giáo viên"}</Button></div></article>)}
+    {messages.map((turn,i)=>{
+      const meta=TURN_STYLE[turn.type]
+      const autoEscalated=turn.type==="escalated"||Boolean(turn.escalationId)
+      const manuallyEscalated=escalated.includes(i)
+      return <article key={i} className="learn-item">
+        <div><span className="learn-badge">Bạn</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">Ảnh: {turn.imageName}</p>}</div>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className={meta.badgeClass}>{meta.label}</span>
+          {turn.type==="answer"&&turn.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
+            [{c.title} · Đoạn {c.chunkIndex}]
+          </span>)}
+        </div>
+        <p className={meta.boxClass}>{turn.answer}</p>
+        <div><Button variant="outline" type="button" disabled={escalation.pending||autoEscalated||manuallyEscalated} onClick={()=>void escalation.run(async()=>{
+          await request("escalations",{group_id:groupId,question:turn.question,ai_context:turn.answer.slice(0,4000)})
+          setEscalated(v=>[...v,i])
+        },"Đã chuyển câu hỏi tới giáo viên.")}>{autoEscalated?"Đã tự động chuyển giáo viên":manuallyEscalated?"Đã gửi giáo viên":"Hỏi thêm giáo viên"}</Button></div>
+      </article>
+    })}
     <Notice notice={escalation.notice}/>
     <form className="learn-form" onSubmit={e=>{
       e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const question=val(data,"question");const file=data.get("image")
@@ -41,8 +93,8 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
           setPhase("Đang tra cứu tài liệu lớp…")
           const upload=file instanceof File&&file.size?file:undefined
           const image=upload?await readImage(upload):undefined
-          let answer:string
-          try {({answer}=await request<{answer:string}>("chat",{group_id:groupId,question,image}))}
+          let res:ChatApiResult
+          try {res=await request<ChatApiResult>("chat",{group_id:groupId,question,image})}
           catch (err) {
             if (!(err instanceof RequestError)||err.code!=="OCR_REQUIRED"||!image) throw err
             setPhase("Đang đọc chữ trong ảnh trên thiết bị…")
@@ -53,9 +105,17 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
             try {extracted=(await worker.recognize(image)).data.text.trim().slice(0,3500)} finally {await worker.terminate()}
             if (!extracted) throw new Error("Chưa nhận được chữ trong ảnh. Hãy nhập đoạn chữ hoặc chọn ảnh rõ hơn.")
             setPhase("Đang đối chiếu phần chữ với tài liệu…")
-            ;({answer}=await request<{answer:string}>("chat",{group_id:groupId,question,ocr_text:extracted}))
+            res=await request<ChatApiResult>("chat",{group_id:groupId,question,ocr_text:extracted})
           }
-          setMessages(prev=>[...prev,{question,answer,imageName:upload?.name}]);form.reset()
+          setMessages(prev=>[...prev,{
+            question,
+            type:res.type??"answer",
+            answer:res.answer,
+            citations:res.citations??[],
+            escalationId:res.escalation_id,
+            imageName:upload?.name,
+          }])
+          form.reset()
         } finally {setPhase("")}
       },"",false)
     }}>

@@ -1,10 +1,30 @@
 import { z } from "zod";
 
-/** Tutor answer: every part must cite 1-5 retrieved chunk ids. */
+/** Tutor answer: every part must cite 1-5 retrieved chunk ids; empty parts signals insufficient source. */
 export const sourceAnswer = z.object({
-  parts: z.array(z.object({ text: z.string().trim().min(1).max(1400), source_ids: z.array(z.string().uuid()).min(1).max(5) })).min(1).max(4),
+  parts: z
+    .array(
+      z.object({
+        text: z.string().trim().min(1).max(1400),
+        source_ids: z.array(z.string().uuid()).min(1).max(5),
+      }),
+    )
+    .max(4),
 });
 export type SourceAnswer = z.infer<typeof sourceAnswer>;
+
+/** Intent classification for student questions in the AI tutor pipeline. */
+export const intentSchema = z.object({
+  intent: z.enum([
+    "in_materials",
+    "in_scope_no_source",
+    "out_of_scope",
+    "do_my_work",
+    "practice_request",
+  ]),
+  reason: z.string().max(500),
+});
+export type TutorIntent = z.infer<typeof intentSchema>;
 
 /** Minimal shape of an OpenAI-compatible /chat/completions response. */
 export const chatCompletionResponse = z.object({

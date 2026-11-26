@@ -1,32 +1,115 @@
-import { HttpError, type Session } from "@/lib/api";
-import { complete } from "@/lib/llm/client";
-import { retrieve } from "@/lib/rag/retriever";
-import { requestsFinishedWork, socraticReply, verifyAnswer } from "@/lib/verifier/deterministic";
-import { transcriptionPrompt, tutorPrompt } from "./prompts";
+import { checkDb, type Session } from "../api";
+import { answerFromMaterials } from "../agent/answer";
+import { classifyQuestion } from "../agent/classify";
+import { escalateToTeacher } from "../agent/escalate";
+import {
+  guidePracticeRequest,
+  refuseDoMyWork,
+  refuseOutOfScope,
+  requestsFinishedWork,
+} from "../agent/guardrails";
+import { complete } from "../llm/client";
+import { retrieve } from "../rag/retriever";
+import type { Citation } from "../verifier/deterministic";
+import { transcriptionPrompt } from "./prompts";
 
-type Question = { group_id: string; question: string; image?: string; ocr_text?: string };
+export type Question = {
+  group_id: string;
+  question: string;
+  image?: string;
+  ocr_text?: string;
+};
 
-export async function tutor(ctx: Session, input: Question) {
-  if (requestsFinishedWork(input.question)) return socraticReply;
-  let imageText = input.ocr_text ?? "";
-  if (input.image) imageText = await complete("VISION", [
-    { role: "system", content: transcriptionPrompt },
-    { role: "user", content: [{ type: "image_url", image_url: { url: input.image } }] },
-  ]);
-  const question = [input.question, imageText.slice(0, 5000)].filter(Boolean).join("\n");
-  if (requestsFinishedWork(question)) return socraticReply;
-  const chunks = await retrieve(ctx, input.group_id, question);
-  const insufficient = "Mình chưa tìm thấy đoạn tài liệu đủ phù hợp. Bạn có thể thêm từ khóa trong bài hoặc chuyển câu hỏi cho giáo viên.";
-  if (!chunks.length) return insufficient;
-  const draft = await complete("SMART", [
-    { role: "system", content: tutorPrompt },
-    { role: "user", content: JSON.stringify({ question, sources: chunks.map(({ id, content }) => ({ id, content })) }) },
-  ], true);
-  try {
-    const parsed = JSON.parse(draft) as { parts?: unknown };
-    if (Array.isArray(parsed?.parts) && parsed.parts.length === 0) return insufficient;
-  } catch {
-    throw new HttpError(502, "Không đọc được phản hồi của gia sư.");
+export type TutorResponseType = "answer" | "escalated" | "refused" | "offtopic";
+
+export type TutorResponse = {
+  type: TutorResponseType;
+  answer: string;
+  citations: Citation[];
+  escalation_id?: string;
+};
+
+export async function tutor(ctx: Session, input: Question): Promise<TutorResponse> {
+  if (requestsFinishedWork(input.question)) {
+    return { type: "refused", answer: refuseDoMyWork(input.question), citations: [] };
   }
-  return verifyAnswer(ctx, input.group_id, draft, chunks);
+
+  let imageText = input.ocr_text ?? "";
+  if (input.image) {
+    const transcribed = await complete("VISION", [
+      { role: "system", content: transcriptionPrompt },
+      { role: "user", content: [{ type: "image_url", image_url: { url: input.image } }] },
+    ]);
+    imageText = [imageText, transcribed].filter(Boolean).join("\n");
+  }
+
+  const combinedQuestion = [input.question, imageText.slice(0, 5000)].filter(Boolean).join("\n");
+  if (requestsFinishedWork(combinedQuestion)) {
+    return { type: "refused", answer: refuseDoMyWork(combinedQuestion), citations: [] };
+  }
+
+  const materialsCheck = await ctx.db
+    .from("materials")
+    .select("id")
+    .eq("group_id", input.group_id)
+    .limit(1);
+  checkDb(materialsCheck.error);
+  const hasMaterials = (materialsCheck.data?.length ?? 0) > 0;
+
+  const classification = await classifyQuestion(combinedQuestion, hasMaterials);
+
+  if (classification.intent === "do_my_work") {
+    return { type: "refused", answer: refuseDoMyWork(combinedQuestion), citations: [] };
+  }
+
+  if (classification.intent === "out_of_scope") {
+    return { type: "offtopic", answer: refuseOutOfScope(), citations: [] };
+  }
+
+  if (classification.intent === "practice_request") {
+    const chunks = await retrieve(ctx, input.group_id, combinedQuestion);
+    if (chunks.length > 0) {
+      const grounded = await answerFromMaterials(ctx, input.group_id, combinedQuestion, chunks);
+      if (grounded) {
+        return { type: "answer", answer: grounded.answer, citations: grounded.citations };
+      }
+    }
+    return { type: "offtopic", answer: guidePracticeRequest(), citations: [] };
+  }
+
+  const chunks = await retrieve(ctx, input.group_id, combinedQuestion);
+  if (chunks.length === 0) {
+    const esc = await escalateToTeacher(ctx, {
+      group_id: input.group_id,
+      question: combinedQuestion,
+      ai_context: `Tự động chuyển tiếp (${classification.intent}): Không tìm thấy đoạn tài liệu khớp từ khóa. Lý do: ${classification.reason}`,
+    });
+    return {
+      type: "escalated",
+      answer: esc.message,
+      escalation_id: esc.escalationId,
+      citations: [],
+    };
+  }
+
+  const grounded = await answerFromMaterials(ctx, input.group_id, combinedQuestion, chunks);
+  if (!grounded) {
+    const esc = await escalateToTeacher(ctx, {
+      group_id: input.group_id,
+      question: combinedQuestion,
+      ai_context: `Tự động chuyển tiếp (${classification.intent}): Đã tra cứu ${chunks.length} đoạn tài liệu nhưng nội dung chưa đủ để trả lời. Lý do: ${classification.reason}`,
+    });
+    return {
+      type: "escalated",
+      answer: esc.message,
+      escalation_id: esc.escalationId,
+      citations: [],
+    };
+  }
+
+  return {
+    type: "answer",
+    answer: grounded.answer,
+    citations: grounded.citations,
+  };
 }
