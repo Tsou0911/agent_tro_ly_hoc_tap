@@ -1,40 +1,209 @@
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { AimForm, Invite, MaterialUpload } from "@/components/learning/groups"
-import { Empty, PageIntro, dateLabel } from "@/components/learning/common"
-import { Progress } from "@/components/learning/progress"
-import { vi } from "@/lib/i18n/vi"
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { PageIntro } from "@/components/learning/common";
+import { GROUP_TAB_KEYS, GroupTabs, type GroupTabKey } from "@/components/learning/group-tabs";
+import { Progress } from "@/components/learning/progress";
+import { vi } from "@/lib/i18n/vi";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function GroupPage({params}:{params:Promise<{id:string}>}) {
-  const {id}=await params
-  const db=await createClient()
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
-  const {data:group,error}=await db.from("groups").select("id,name,language,join_code,created_at,teacher_id").eq("id",id).maybeSingle()
-  if (error) throw new Error(vi.groups.errors.groupUnavailable)
-  if (!group) notFound()
-  const [aims,files,members]=await Promise.all([
-    db.from("aims").select("*").eq("group_id",id).order("end_date",{ascending:false}),
-    db.from("materials").select("id,title,file_url,created_at").eq("group_id",id).order("created_at",{ascending:false}),
-    db.from("memberships").select("student_id").eq("group_id",id)
-  ])
-  if ([aims,files,members].some(q=>q.error)) throw new Error(vi.groups.errors.groupDataUnavailable)
-  const {data:students,error:profileError}=await db.from("profiles").select("id,full_name").in("id",members.data?.map(m=>m.student_id)??[])
-  if (profileError) throw new Error(vi.groups.errors.studentsUnavailable)
-  const paths=(files.data??[]).map(m=>m.file_url)
-  const links=paths.length?(await db.storage.from("materials").createSignedUrls(paths,300)).data:undefined
-  return <main className="learn-page"><Link className="learn-link" href="/teacher">{vi.teacherGroups.classesLink}</Link><PageIntro title={group.name}>{group.language}</PageIntro>
-    <div className="learn-two"><section className="learn-box"><h2>{vi.teacherGroups.goals}</h2>
-      <Progress aims={aims.data??[]} students={(students??[]).map(s=>({id:s.id,name:s.full_name||vi.teacherGroups.unnamedStudent}))}/>
-      <details className="learn-details"><summary>{vi.teacherGroups.addGoal}</summary><AimForm groupId={id}/></details></section>
-      <Invite code={group.join_code}/></div>
-    <div className="learn-two"><section className="learn-box"><h2>{vi.teacherGroups.materials}</h2>
-      {(files.data??[]).length?files.data?.map((f,i)=><article key={f.id} className="learn-item">
-        {links?.[i]?.signedUrl?<a className="learn-link" href={links[i].signedUrl} target="_blank" rel="noreferrer">{f.title}</a>:<strong>{f.title}</strong>}
-        <span className="learn-subtle">{dateLabel(f.created_at)}</span></article>):<Empty title={vi.teacherGroups.noMaterials}/>}
-      <MaterialUpload groupId={id}/></section>
-      <section className="learn-box"><h2>{vi.teacherGroups.studentsHeading} ({students?.length??0})</h2>
-        {students?.length?students.map(s=><div className="learn-item" key={s.id}><strong>{s.full_name||vi.teacherGroups.unnamedStudent}</strong></div>):<Empty title={vi.teacherGroups.noStudents}/>}
-        <Link className="learn-link" href={"/teacher/tests?group="+id}>{vi.teacherGroups.tests}</Link></section>
-    </div></main>
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveTab(raw?: string): GroupTabKey {
+  const normalized = raw?.trim().toLowerCase();
+  if (!normalized) return "members";
+  if (normalized === "escalations") return "questions";
+  return GROUP_TAB_KEYS.includes(normalized as GroupTabKey)
+    ? (normalized as GroupTabKey)
+    : "members";
+}
+
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { id } = await params;
+  const { tab } = await searchParams;
+  if (!UUID_RE.test(id)) notFound();
+
+  const db = await createClient();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: group, error } = await db
+    .from("groups")
+    .select("id,name,language,join_code,created_at,teacher_id")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(vi.groups.errors.groupUnavailable);
+  if (!group || group.teacher_id !== user.id) notFound();
+
+  const [aimsRes, filesRes, membersRes, testsRes, escalationsRes] = await Promise.all([
+    db.from("aims").select("*").eq("group_id", id).order("end_date", { ascending: false }),
+    db
+      .from("materials")
+      .select("id,title,file_url,file_type,created_at")
+      .eq("group_id", id)
+      .order("created_at", { ascending: false }),
+    db
+      .from("memberships")
+      .select("student_id,joined_at")
+      .eq("group_id", id)
+      .order("joined_at", { ascending: false }),
+    db
+      .from("tests")
+      .select("id,title,description,due_date,time_limit_mins,is_published,created_at")
+      .eq("group_id", id)
+      .order("created_at", { ascending: false }),
+    db
+      .from("escalations")
+      .select("id,student_id,question,ai_context,teacher_reply,status,answered_at,created_at")
+      .eq("group_id", id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if ([aimsRes, filesRes, membersRes, testsRes, escalationsRes].some((q) => q.error)) {
+    throw new Error(vi.groups.errors.groupDataUnavailable);
+  }
+
+  const aims = aimsRes.data ?? [];
+  const files = filesRes.data ?? [];
+  const memberships = membersRes.data ?? [];
+  const tests = testsRes.data ?? [];
+  const escalations = escalationsRes.data ?? [];
+
+  const profileIds = Array.from(
+    new Set([
+      ...memberships.map((m) => m.student_id),
+      ...escalations.map((e) => e.student_id),
+    ]),
+  );
+
+  const testIds = tests.map((t) => t.id);
+  const paths = files.map((f) => f.file_url);
+
+  const [profilesRes, chunkCounts, signedUrlsRes, questionsRes, attemptsRes] = await Promise.all([
+    profileIds.length
+      ? db.from("profiles").select("id,full_name").in("id", profileIds)
+      : Promise.resolve({ data: [], error: null }),
+    Promise.all(
+      files.map((f) =>
+        db
+          .from("material_chunks")
+          .select("id", { count: "exact", head: true })
+          .eq("material_id", f.id),
+      ),
+    ),
+    paths.length
+      ? db.storage.from("materials").createSignedUrls(paths, 300)
+      : Promise.resolve({ data: null, error: null }),
+    testIds.length
+      ? db.from("test_questions").select("test_id").in("test_id", testIds)
+      : Promise.resolve({ data: [], error: null }),
+    testIds.length
+      ? db.from("test_attempts").select("test_id").in("test_id", testIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (profilesRes.error) {
+    throw new Error(vi.groups.errors.studentsUnavailable);
+  }
+  if (chunkCounts.some((c) => c.error) || questionsRes.error || attemptsRes.error) {
+    throw new Error(vi.groups.errors.groupDataUnavailable);
+  }
+
+  const profileNames = new Map(
+    (profilesRes.data ?? []).map((p) => [p.id, p.full_name || vi.teacherGroups.unnamedStudent]),
+  );
+
+  const memberItems = memberships.map((m) => ({
+    id: m.student_id,
+    name: profileNames.get(m.student_id) || vi.teacherGroups.unnamedStudent,
+    joined_at: m.joined_at,
+  }));
+
+  const signedByPath = new Map(
+    (signedUrlsRes.data ?? [])
+      .filter((item): item is typeof item & { path: string } => Boolean(item.path))
+      .map((item) => [item.path, item.signedUrl]),
+  );
+
+  const materialItems = files.map((f, index) => ({
+    id: f.id,
+    title: f.title,
+    file_type: f.file_type,
+    created_at: f.created_at,
+    signedUrl: signedByPath.get(f.file_url) ?? signedUrlsRes.data?.[index]?.signedUrl ?? null,
+    chunkCount: chunkCounts[index]?.count ?? 0,
+  }));
+
+  const questionCounts = new Map<string, number>();
+  for (const row of questionsRes.data ?? []) {
+    questionCounts.set(row.test_id, (questionCounts.get(row.test_id) ?? 0) + 1);
+  }
+
+  const submissionCounts = new Map<string, number>();
+  for (const row of attemptsRes.data ?? []) {
+    submissionCounts.set(row.test_id, (submissionCounts.get(row.test_id) ?? 0) + 1);
+  }
+
+  const testItems = tests.map((t) => ({
+    id: t.id,
+    title: t.title,
+    description: t.description,
+    due_date: t.due_date,
+    time_limit_mins: t.time_limit_mins,
+    is_published: t.is_published,
+    questionCount: questionCounts.get(t.id) ?? 0,
+    submissionCount: submissionCounts.get(t.id) ?? 0,
+  }));
+
+  const sortedEscalations = [...escalations]
+    .sort((a, b) => {
+      if (a.status !== b.status) return a.status === "open" ? -1 : 1;
+      return Date.parse(b.created_at) - Date.parse(a.created_at);
+    })
+    .map((e) => ({
+      id: e.id,
+      studentName: profileNames.get(e.student_id) || vi.teacherGroups.unnamedStudent,
+      question: e.question,
+      ai_context: e.ai_context,
+      teacher_reply: e.teacher_reply,
+      status: e.status,
+      created_at: e.created_at,
+      answered_at: e.answered_at,
+    }));
+
+  const openEscalationCount = sortedEscalations.filter((e) => e.status === "open").length;
+  const studentList = memberItems.map((m) => ({ id: m.id, name: m.name }));
+
+  return (
+    <main className="learn-page">
+      <Link className="learn-link" href="/teacher">
+        {vi.teacherGroups.classesLink}
+      </Link>
+      <PageIntro title={group.name}>
+        {group.language} · {vi.groups.classCode} {group.join_code} · {memberItems.length} sinh viên
+      </PageIntro>
+
+      <GroupTabs
+        groupId={id}
+        joinCode={group.join_code}
+        initialTab={resolveTab(tab)}
+        nowIso={new Date().toISOString()}
+        members={memberItems}
+        aims={aims}
+        materials={materialItems}
+        tests={testItems}
+        escalations={sortedEscalations}
+        openEscalationCount={openEscalationCount}
+        progressPanel={<Progress aims={aims} students={studentList} />}
+      />
+    </main>
+  );
 }
