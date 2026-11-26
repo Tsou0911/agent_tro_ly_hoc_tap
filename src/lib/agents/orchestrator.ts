@@ -1,5 +1,5 @@
 import { HttpError, type Session } from "@/lib/api";
-import { complete } from "@/lib/llm/router-client";
+import { complete } from "@/lib/llm/client";
 import { retrieve } from "@/lib/rag/retriever";
 import { requestsFinishedWork, socraticReply, verifyAnswer } from "@/lib/verifier/deterministic";
 import { transcriptionPrompt, tutorPrompt } from "./prompts";

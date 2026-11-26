@@ -225,6 +225,7 @@ export const vi = {
     connectionFailed: "Không thể kết nối tới model đã cấu hình trên 9Router.",
     visionUnavailable: "Model ảnh đang hết lượt. Hãy dùng OCR.",
     modelsBusy: "Các model đang bận hoặc đã hết lượt. Vui lòng thử lại sau.",
+    invalidResponse: "Không đọc được phản hồi của model. Vui lòng thử lại.",
   },
   api: {
     forbidden: "Bạn không có quyền thực hiện thao tác này.",
