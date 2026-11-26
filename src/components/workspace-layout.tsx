@@ -14,5 +14,14 @@ export async function WorkspaceLayout({role,children}:{role:Role;children:React.
   const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
   if (error || !profile) throw new Error(vi.workspace.profileUnavailable);
   if (profile.role!==role) redirect("/"+profile.role);
-  return <div className="workspace-shell"><aside className="workspace-sidebar"><Brand/><WorkspaceNav role={role} name={profile.full_name || vi.workspace.account}/></aside><div className="workspace-main">{children}</div></div>;
+  let openEscalations: number | undefined;
+  if (role==="teacher") {
+    try {
+      const {count,error:escError}=await db.from("escalations").select("id",{count:"exact",head:true}).eq("status","open");
+      openEscalations=!escError && typeof count==="number" ? count : 0;
+    } catch {
+      openEscalations=0;
+    }
+  }
+  return <div className="workspace-shell"><aside className="workspace-sidebar"><Brand/><WorkspaceNav role={role} name={profile.full_name || vi.workspace.account} openEscalations={openEscalations}/></aside><div className="workspace-main">{children}</div></div>;
 }
