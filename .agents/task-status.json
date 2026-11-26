@@ -1,18 +1,18 @@
 {
   "tasks": {
     "C-01": { "status": "passed", "passed_at": "2026-11-26T14:43:05+07:00", "commit": "4068a98", "owner": "AI Engineer (Opus)" },
-    "C-02": { "status": "passed", "passed_at": "2026-11-26T14:43:30+07:00", "commit": "pending", "owner": "Backend (Flash)" },
+    "C-02": { "status": "passed", "passed_at": "2026-11-26T14:46:28+07:00", "commit": "36a4358", "owner": "Backend (Flash)" },
     "C-03": { "status": "passed", "passed_at": "2026-11-26T14:35:15+07:00", "commit": "3249849", "owner": "Backend (Flash)" },
     "C-04": { "status": "passed", "passed_at": "2026-11-26T14:35:15+07:00", "commit": "036d09d", "owner": "Frontend (Flash)" },
-    "C-05": { "status": "in_progress", "passed_at": null, "commit": null, "depends": ["C-01", "C-02"], "owner": "Fullstack (Gemini Pro)" },
-    "C-06": { "status": "in_progress", "passed_at": null, "commit": null, "depends": ["C-01"], "owner": "AI Engineer (Opus)" },
-    "C-07": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-06"] },
-    "C-08": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
+    "C-05": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "9337071", "depends": ["C-01", "C-02"], "owner": "Fullstack (Gemini Pro)" },
+    "C-06": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "4848fe2", "depends": ["C-01"], "owner": "AI Engineer (Carbon)" },
+    "C-07": { "status": "passed", "passed_at": "2026-11-26T20:36:31+07:00", "commit": "5cf3e90", "depends": ["C-06"], "owner": "AI/RAG Engineer (Carbon)" },
+    "C-08": { "status": "passed", "passed_at": "2026-11-26T20:37:00+07:00", "commit": "head", "depends": ["C-05"], "owner": "Security Auditor (Carbon)" },
     "C-09": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-06", "C-07"] },
     "C-10": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-01","C-02","C-03","C-04","C-05","C-06","C-07","C-08","C-09","CP-01","CP-02","CP-03","CP-04"] },
-    "CP-01": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
-    "CP-02": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
-    "CP-03": { "status": "in_progress", "passed_at": null, "commit": null, "depends": [], "owner": "Fullstack/UX (Gemini Pro)" },
+    "CP-01": { "status": "passed", "passed_at": "2026-11-26T15:27:09+07:00", "commit": "d52d7fe", "depends": ["C-05"], "owner": "Fullstack (Flash)" },
+    "CP-02": { "status": "passed", "passed_at": "2026-11-26T15:27:09+07:00", "commit": "e816332", "depends": ["C-05"], "owner": "Fullstack (Gemini Pro)" },
+    "CP-03": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "60444ba", "depends": [], "owner": "Fullstack/UX (Gemini Pro)" },
     "CP-04": { "status": "pending", "passed_at": null, "commit": null, "depends": ["CP-01","CP-02","CP-03"] }
   }
 }

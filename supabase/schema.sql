@@ -732,6 +732,8 @@ grant insert (group_id, student_id, week_start, plan_goals, strengths, weaknesse
 on public.weekly_reflections to authenticated;
 grant insert on public.practice_sessions, public.activity_events to service_role;
 grant select (id) on public.practice_sessions to service_role;
+grant select, insert, update on public.skill_mastery to service_role;
+grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
