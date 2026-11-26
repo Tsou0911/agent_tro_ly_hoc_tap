@@ -20,21 +20,21 @@ Mỗi task phải pass **tất cả** 5 gate sau (theo thứ tự). Nếu bất 
 
 ### Gate 1 — TypeScript compiles
 ```
-pnpm typecheck
+npm run typecheck
 ```
 - Exit code phải = 0.
 - Nếu fail: đọc lỗi, sửa chính xác file bị lỗi, chạy lại. KHÔNG được skip.
 
 ### Gate 2 — Lint passes
 ```
-pnpm lint
+npm run lint
 ```
 - Exit code phải = 0.
 - Nếu fail: sửa lint errors (không dùng eslint-disable trừ khi thực sự cần thiết và comment lý do).
 
 ### Gate 3 — Tests pass
 ```
-pnpm test
+npm test
 ```
 - Exit code phải = 0.
 - Nếu task yêu cầu viết test → phải có test mới.
@@ -50,7 +50,7 @@ pnpm test
 
 ### Lệnh tổng hợp chạy 1 lần
 ```bash
-pnpm typecheck && pnpm lint && pnpm test && git diff --name-only
+npm run typecheck && npm run lint && npm test && git diff --name-only
 ```
 
 ---

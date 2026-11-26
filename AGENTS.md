@@ -15,7 +15,8 @@ Next.js App Router + TypeScript (strict) + Tailwind + shadcn/ui, Supabase (Auth,
 
 ## Commands
 
-`pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+Package manager: **npm** (`package-lock.json`). On Windows PowerShell use `npm.cmd`.
+`npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 Run typecheck + lint + test before finishing any task.
 
 ## Structure
@@ -27,9 +28,13 @@ src/app/student/**          student pages
 src/app/join/[code]         join-by-link/QR
 src/app/api/**              route handlers
 src/lib/supabase/{client,server,admin}.ts
+src/lib/api.ts              session() → zod → requireGroup() → respond() helpers
 src/lib/llm/{client,schemas}.ts
+src/lib/rate-limit.ts
 src/lib/agent/{classify,answer,guardrails,escalate}.ts
-src/lib/rag/{extract,chunk,search}.ts
+src/lib/agents/{orchestrator,prompts}.ts   tutor pipeline entry (calls lib/agent/*)
+src/lib/verifier/deterministic.ts          citation verification + "do my work" regex
+src/lib/rag/{parser,retriever}.ts          extract+chunk / search
 src/lib/progress/aims.ts
 src/lib/speech/{recognize,speak}.ts
 src/lib/i18n/vi.ts

@@ -1,0 +1,18 @@
+{
+  "tasks": {
+    "C-01": { "status": "in_progress", "passed_at": null, "commit": null, "owner": "AI Engineer (Opus)" },
+    "C-02": { "status": "in_progress", "passed_at": null, "commit": null, "owner": "Backend (Flash)" },
+    "C-03": { "status": "in_progress", "passed_at": null, "commit": null, "owner": "Backend (Flash)" },
+    "C-04": { "status": "in_progress", "passed_at": null, "commit": null, "owner": "Frontend (Flash)" },
+    "C-05": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-01", "C-02"] },
+    "C-06": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-01"] },
+    "C-07": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-06"] },
+    "C-08": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
+    "C-09": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-06", "C-07"] },
+    "C-10": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-01","C-02","C-03","C-04","C-05","C-06","C-07","C-08","C-09","CP-01","CP-02","CP-03","CP-04"] },
+    "CP-01": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
+    "CP-02": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-05"] },
+    "CP-03": { "status": "pending", "passed_at": null, "commit": null, "depends": [] },
+    "CP-04": { "status": "pending", "passed_at": null, "commit": null, "depends": ["CP-01","CP-02","CP-03"] }
+  }
+}
