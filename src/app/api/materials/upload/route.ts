@@ -1,10 +1,17 @@
 import { z } from "zod";
 import { checkDb, HttpError, requireGroup, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
-import { parseDocument, MAX_DOCUMENT_BYTES } from "@/lib/rag/parser";
+import { parseDocument, MAX_DOCUMENT_BYTES, type SupportedMaterialExt } from "@/lib/rag/parser";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
+
+const MATERIAL_CONTENT_TYPES: Record<SupportedMaterialExt, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain; charset=utf-8",
+  md: "text/markdown; charset=utf-8",
+};
 
 const removeMaterial = z.object({
   group_id: z.string().uuid(),
@@ -47,7 +54,7 @@ export function POST(req: Request) {
     const { chunks, ext } = await parseDocument(file);
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
     const bucket = ctx.db.storage.from("materials");
-    const upload = await bucket.upload(key, file, { contentType: ext === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", upsert: false });
+    const upload = await bucket.upload(key, file, { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });
     if (upload.error) throw new HttpError(502, "Không thể lưu tệp vào kho tài liệu của lớp.");
     const result = await ctx.db.rpc("save_material", { p_group_id: groupId, p_title: title, p_file_url: key, p_file_type: ext, p_chunks: chunks });
     if (result.error) {

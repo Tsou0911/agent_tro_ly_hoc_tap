@@ -255,7 +255,7 @@ export function MaterialUpload({groupId}:{groupId:string}) {
   return <form className="learn-form" onSubmit={e=>{
     e.preventDefault();const form=e.currentTarget;const data=new FormData(form);data.set("group_id",groupId)
     void op.run(async()=>{await request("materials/upload",data);form.reset()}, "Đã lưu tài liệu và lập chỉ mục.")
-  }}><label>{vi.groups.uploadMaterials}<input name="file" type="file" required accept=".pdf,.docx"/></label>
+  }}><label>{vi.groups.uploadMaterials} (.txt, .md)<input name="file" type="file" required accept=".pdf,.docx,.txt,.md"/></label>
     <Submit pending={op.pending}>{vi.groups.upload}</Submit><Notice notice={op.notice}/>
   </form>
 }
