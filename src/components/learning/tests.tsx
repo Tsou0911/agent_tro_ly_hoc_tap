@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
@@ -7,6 +8,17 @@ import { Notice, Submit, request, useAction, val } from "./client"
 type Kind="mcq"|"short_answer"|"essay"
 interface Draft {id:number;kind:Kind}
 interface Question {id:string;order_index:number;question_type:Kind;prompt:string;options:unknown;points:number}
+
+const QUESTION_TYPE_LABELS: Record<Kind, string> = {
+  mcq: "Trắc nghiệm",
+  short_answer: "Trả lời ngắn",
+  essay: "Tự luận",
+}
+
+function isQuestionAnswered(value: string | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0
+}
+
 export function TestBuilder({groupId}:{groupId:string}) {
   const op=useAction()
   const [drafts,setDrafts]=useState<Draft[]>([{id:0,kind:"mcq"}])
@@ -55,41 +67,77 @@ export function Grade({id,score}:{id:string;score:number|null}) {
     <Submit pending={op.pending}>Lưu điểm</Submit><Notice notice={op.notice}/></form>
 }
 export function TestAttempt({id,userId,due}:{id:string;userId:string;due:string|null}) {
+  const router=useRouter()
   const op=useAction()
   const [questions,setQuestions]=useState<Question[]|null>(null)
   const [deadline,setDeadline]=useState<string|null>(due)
   const [now,setNow]=useState(0)
   const [answers,setAnswers]=useState<Record<string,string>>({})
+  const [confirmBlankSubmit,setConfirmBlankSubmit]=useState(false)
   const [submitted,setSubmitted]=useState(false)
   const draftKey="lingua:exam:"+userId+":"+id
   useEffect(()=>{setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer)},[])
-  const remaining=deadline?Math.max(0,Math.ceil((Date.parse(deadline)-now)/1000)):null
+  const deadlineMs=deadline?Date.parse(deadline):Number.NaN
+  const remaining=Number.isFinite(deadlineMs)?Math.max(0,Math.ceil((deadlineMs-now)/1000)):null
   const expired=remaining===0
   function change(qid:string,value:string) {
     const next={...answers,[qid]:value};setAnswers(next)
+    setConfirmBlankSubmit(false)
     try {sessionStorage.setItem(draftKey,JSON.stringify(next))}catch{/* Browser storage is optional. */}
   }
-  if (submitted) return <p role="status" className="learn-feedback">Đã nộp bài.</p>
+  if (submitted) return <p role="status" className="learn-feedback">Đã nộp bài. Đang cập nhật kết quả…</p>
   if (!questions) return <div className="learn-list"><div><Button type="button" disabled={op.pending||expired} onClick={()=>void op.run(async()=>{
     const result=await request<{questions:Question[];deadline:string|null}>("tests",{action:"begin",test_id:id})
     setDeadline(result.deadline??due)
     let draft:Record<string,string>={}
     try {const raw=JSON.parse(sessionStorage.getItem(draftKey)??"{}");draft=Object.fromEntries(result.questions.filter(q=>typeof raw?.[q.id]==="string").map(q=>[q.id,raw[q.id]]))}catch{/* Start with an empty answer sheet. */}
-    setAnswers(draft);setQuestions(result.questions)
+    setAnswers(draft);setConfirmBlankSubmit(false);setQuestions(result.questions)
   },"",false)}>{expired?"Đã hết hạn nộp":op.pending?"Đang mở đề…":"Bắt đầu / tiếp tục"}</Button></div><Notice notice={op.notice}/></div>
+
+  const totalCount=questions.length
+  const answeredCount=questions.filter(q=>isQuestionAnswered(answers[q.id])).length
+  const blankCount=totalCount-answeredCount
+
   return <form className="learn-form" onSubmit={e=>{
     e.preventDefault()
+    if(blankCount>0&&!confirmBlankSubmit) {
+      setConfirmBlankSubmit(true)
+      return
+    }
     void op.run(async()=>{
       await request("tests",{test_id:id,answers},"PUT")
       setSubmitted(true)
+      setConfirmBlankSubmit(false)
       try{sessionStorage.removeItem(draftKey)}catch{/* Draft has no effect after submission. */}
-    },"Đã nộp bài.")
+      router.refresh()
+    },"Đã nộp bài.",false)
   }}>
-    {remaining!==null&&<p className="learn-msg">{expired?"Thời gian làm bài đã kết thúc.":"Thời gian còn lại: "+Math.floor(remaining/60)+" phút "+remaining%60+" giây"}</p>}
-    {questions.map((q,i)=><fieldset disabled={op.pending||expired} className="learn-question" key={q.id}><legend className="font-semibold px-1">Câu {i+1} · {q.points} điểm</legend><p>{q.prompt}</p>
+    <div className="learn-row">
+      <span className="learn-badge" role="status">Đã trả lời {answeredCount} / {totalCount} câu</span>
+      {remaining!==null&&!expired&&<span className="learn-subtle">Thời gian còn lại: {Math.floor(remaining/60)} phút {remaining%60} giây</span>}
+    </div>
+    {expired&&<p className="learn-msg" data-error="true" role="alert">Thời gian làm bài đã kết thúc.</p>}
+    {questions.map((q,i)=><fieldset disabled={op.pending||expired} className="learn-question" key={q.id}>
+      <legend className="font-semibold px-1">Câu {i+1} · {q.points} điểm</legend>
+      <div className="learn-row">
+        <span className="learn-badge">{QUESTION_TYPE_LABELS[q.question_type]}</span>
+        <span className="learn-subtle">{isQuestionAnswered(answers[q.id])?"Đã trả lời":"Chưa trả lời"}</span>
+      </div>
+      <p className="learn-wrap">{q.prompt}</p>
       {q.question_type==="mcq"&&Array.isArray(q.options)?q.options.filter((v):v is string=>typeof v==="string").map(opt=><label className="learn-choice" key={opt}><input type="radio" name={q.id} value={opt} checked={answers[q.id]===opt} onChange={()=>change(q.id,opt)}/> {opt}</label>):
         <label>Trả lời<textarea value={answers[q.id]??""} onChange={e=>change(q.id,e.target.value)} maxLength={5000} rows={q.question_type==="essay"?5:2}/></label>}
     </fieldset>)}
-    <div><Button type="submit" disabled={op.pending||expired}>{op.pending?"Đang nộp…":"Nộp bài"}</Button></div><Notice notice={op.notice}/>
+    {confirmBlankSubmit&&blankCount>0?(
+      <div className="learn-msg" data-error="true" role="alert">
+        <p>Bạn còn {blankCount} câu bỏ trống. Nhấn xác nhận nộp bài nếu vẫn muốn nộp.</p>
+        <div className="learn-actions mt-2">
+          <Button type="submit" disabled={op.pending||expired}>{op.pending?"Đang nộp…":"Xác nhận nộp bài"}</Button>
+          <Button type="button" variant="outline" disabled={op.pending} onClick={()=>setConfirmBlankSubmit(false)}>Tiếp tục làm bài</Button>
+        </div>
+      </div>
+    ):(
+      <div><Button type="submit" disabled={op.pending||expired}>{op.pending?"Đang nộp…":"Nộp bài"}</Button></div>
+    )}
+    <Notice notice={op.notice}/>
   </form>
 }
