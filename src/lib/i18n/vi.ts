@@ -240,6 +240,7 @@ export const vi = {
     invalidJson: "Yêu cầu cần chứa JSON hợp lệ.",
     invalidField: "Vui lòng kiểm tra trường {field}.",
     serviceUnavailable: "Dịch vụ chưa sẵn sàng. Hãy kiểm tra cấu hình và thử lại.",
+    rateLimited: "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.",
   },
   common: {
     processing: "Đang xử lý…",

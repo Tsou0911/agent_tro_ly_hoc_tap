@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { complete } from "@/lib/llm/client";
 import { practicePrompt } from "@/lib/agents/prompts";
 import { requestsFinishedWork, socraticReply } from "@/lib/verifier/deterministic";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const base = z.object({
   group_id: z.string().uuid(), topic: z.string().trim().min(1).max(600), input_summary: z.string().trim().min(1).max(6000),
@@ -34,6 +35,7 @@ async function previousResult(ctx: Session, input: z.infer<typeof practice>) {
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    enforceRateLimit(`practice:${ctx.user.id}`);
     const input = z.union([begin, turn, practice]).parse(await jsonBody(req));
     const group = await requireGroup(ctx, input.group_id);
     if (input.action === "begin") {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tutor } from "@/lib/agents/orchestrator";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const input = z.object({
   group_id: z.string().uuid(), question: z.string().trim().min(1).max(3000),
@@ -12,6 +13,7 @@ const input = z.object({
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    enforceRateLimit(`chat:${ctx.user.id}`);
     const data = input.parse(await jsonBody(req));
     await requireGroup(ctx, data.group_id);
     const answer = await tutor(ctx, data);
