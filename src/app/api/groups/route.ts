@@ -9,7 +9,7 @@ const create = z.object({
   language: z.string().trim().min(1).max(80),
 }).strict();
 const join = z.object({
-  join_code: z.string().transform(normalizeJoinCode).pipe(z.string().length(6)),
+  join_code: z.string().transform(normalizeJoinCode).pipe(z.string().regex(/^(?:[A-Z0-9]{6}|[a-z0-9]{8})$/)),
 }).strict();
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 

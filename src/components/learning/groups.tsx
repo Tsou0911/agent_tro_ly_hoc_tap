@@ -196,7 +196,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
           }, vi.groups.joined, false)
         }}>
           <label>{vi.groups.classCode}<input value={code} onChange={e => setCode(e.target.value.toUpperCase())}
-            required maxLength={6} pattern="[A-Za-z0-9]{6}" autoCapitalize="characters" autoComplete="off" placeholder={vi.groups.codePlaceholder}/></label>
+            required maxLength={8} pattern="(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{8})" autoCapitalize="characters" autoComplete="off" placeholder={vi.groups.codePlaceholder}/></label>
           <Submit pending={op.pending || camera === "starting"}>{vi.groups.join}</Submit>
         </form>
         <div id={id}/>

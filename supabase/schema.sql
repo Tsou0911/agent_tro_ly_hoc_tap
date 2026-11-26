@@ -1,323 +1,868 @@
--- lang-companion: Supabase schema (run once in Supabase SQL Editor)
--- Writes to attempts/answers/activity_events/practice_sessions are done server-side with the service role.
+-- Run once in the SQL Editor of a fresh Supabase project.
+begin;
 
-create extension if not exists pgcrypto;
+create schema learning_private;
+revoke all on schema learning_private from public, anon, authenticated;
 
--- ───────── Enums ─────────
-create type user_role as enum ('teacher', 'student');
-create type aim_metric as enum ('practice_sessions', 'test_score', 'speaking_minutes', 'writing_submissions');
-create type question_kind as enum ('mcq', 'short', 'essay');
-create type practice_kind as enum ('listening', 'writing', 'speaking');
-create type activity_type as enum ('chat_question', 'test_submitted', 'listening_done', 'writing_submitted', 'speaking_minutes');
-create type escalation_status as enum ('open', 'answered');
-
--- ───────── Tables ─────────
-create table profiles (
+create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  role user_role not null default 'student',
   full_name text,
+  role text not null check (role in ('teacher', 'student')),
   created_at timestamptz not null default now()
 );
 
-create table groups (
+create table public.groups (
   id uuid primary key default gen_random_uuid(),
-  teacher_id uuid not null references profiles(id) on delete cascade,
-  name text not null,
-  language text not null default 'en',
-  join_code text not null unique default substr(replace(gen_random_uuid()::text, '-', ''), 1, 8),
+  teacher_id uuid not null references public.profiles(id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 1 and 120),
+  language text not null default 'English' check (char_length(btrim(language)) between 1 and 80),
+  join_code text collate "C" not null unique default left(gen_random_uuid()::text, 8)
+    check (join_code ~ '^([A-Z0-9]{6}|[a-z0-9]{8})$'),
   created_at timestamptz not null default now()
 );
 
-create table memberships (
-  group_id uuid not null references groups(id) on delete cascade,
-  student_id uuid not null references profiles(id) on delete cascade,
+create table public.memberships (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
   joined_at timestamptz not null default now(),
   primary key (group_id, student_id)
 );
 
-create table aims (
+create table public.aims (
   id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references groups(id) on delete cascade,
-  title text not null,
-  description text,
-  metric aim_metric not null,
-  target numeric not null check (target > 0),
-  starts_at timestamptz not null,
-  ends_at timestamptz not null check (ends_at > starts_at),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 1 and 200),
+  description text not null default '' check (char_length(description) <= 2000),
+  start_date date not null,
+  end_date date not null check (end_date >= start_date),
+  target_tests integer not null default 0 check (target_tests between 0 and 100000),
+  target_min_score numeric not null default 0 check (target_min_score between 0 and 100),
+  target_listening integer not null default 0 check (target_listening between 0 and 100000),
+  target_writing integer not null default 0 check (target_writing between 0 and 100000),
+  target_speaking_mins integer not null default 0 check (target_speaking_mins between 0 and 100000),
+  created_at timestamptz not null default now(),
+  check (target_tests + target_listening + target_writing + target_speaking_mins > 0)
+);
+
+create table public.materials (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  uploader_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 1 and 255),
+  file_url text not null unique,
+  file_type text not null check (btrim(file_type) <> ''),
+  created_at timestamptz not null default now(),
+  unique (id, group_id),
+  check (split_part(file_url, '/', 1) = group_id::text and split_part(file_url, '/', 2) <> '')
+);
+
+create table public.material_chunks (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  material_id uuid not null,
+  chunk_index integer not null check (chunk_index > 0),
+  content text not null check (btrim(content) <> ''),
+  fts tsvector generated always as (to_tsvector('pg_catalog.simple'::regconfig, content)) stored,
+  foreign key (material_id, group_id) references public.materials(id, group_id) on delete cascade,
+  unique (material_id, chunk_index)
+);
+
+create table public.tests (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  creator_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 1 and 200),
+  description text not null default '' check (char_length(description) <= 2000),
+  due_date timestamptz,
+  time_limit_mins integer check (time_limit_mins between 1 and 1440),
+  is_published boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-create table materials (
+create table public.test_questions (
   id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references groups(id) on delete cascade,
-  file_name text not null,
-  storage_path text not null,
-  created_at timestamptz not null default now()
+  test_id uuid not null references public.tests(id) on delete cascade,
+  order_index integer not null check (order_index > 0),
+  question_type text not null check (question_type in ('mcq', 'short_answer', 'essay')),
+  prompt text not null check (char_length(btrim(prompt)) between 1 and 4000),
+  options jsonb not null default '[]' check (jsonb_typeof(options) = 'array'),
+  correct_answer text check (char_length(correct_answer) <= 2000),
+  rubric text check (char_length(rubric) <= 4000),
+  points numeric not null default 1 check (points > 0 and points <= 1000),
+  unique (test_id, order_index),
+  check (
+    (question_type = 'essay' and correct_answer is null)
+    or (question_type <> 'essay' and correct_answer is not null and btrim(correct_answer) <> '')
+  )
 );
 
-create table chunks (
+create table public.test_attempts (
   id uuid primary key default gen_random_uuid(),
-  material_id uuid not null references materials(id) on delete cascade,
-  group_id uuid not null references groups(id) on delete cascade,
-  idx int not null,
-  content text not null,
-  fts tsvector generated always as (to_tsvector('simple', content)) stored
-);
-create index chunks_fts_idx on chunks using gin (fts);
-create index chunks_group_idx on chunks (group_id);
-
-create table tests (
-  id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references groups(id) on delete cascade,
-  title text not null,
-  due_at timestamptz,
-  published boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-create table questions (
-  id uuid primary key default gen_random_uuid(),
-  test_id uuid not null references tests(id) on delete cascade,
-  position int not null default 0,
-  kind question_kind not null,
-  prompt text not null,
-  options jsonb,                       -- mcq: ["A","B","C","D"]
-  points numeric not null default 1
-);
-
--- teacher-only: correct answers and rubrics (never readable by students)
-create table question_keys (
-  question_id uuid primary key references questions(id) on delete cascade,
-  answer jsonb,                        -- mcq: index; short: ["accepted","answers"]
-  rubric text                          -- essay
-);
-
-create table attempts (
-  id uuid primary key default gen_random_uuid(),
-  test_id uuid not null references tests(id) on delete cascade,
-  student_id uuid not null references profiles(id) on delete cascade,
-  started_at timestamptz not null default now(),
-  submitted_at timestamptz,
-  score numeric,
+  test_id uuid not null references public.tests(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  answers jsonb not null check (jsonb_typeof(answers) = 'object'),
+  auto_score numeric not null check (auto_score between 0 and 100),
+  ai_feedback jsonb not null default '{}',
+  teacher_score numeric check (teacher_score between 0 and 100),
+  status text not null check (status in ('submitted', 'graded')),
+  submitted_at timestamptz not null default now(),
   unique (test_id, student_id)
 );
 
-create table answers (
+create table public.escalations (
   id uuid primary key default gen_random_uuid(),
-  attempt_id uuid not null references attempts(id) on delete cascade,
-  question_id uuid not null references questions(id) on delete cascade,
-  response text,
-  auto_score numeric,
-  final_score numeric,
-  needs_review boolean not null default false,
-  feedback text,
-  unique (attempt_id, question_id)
-);
-
-create table escalations (
-  id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references groups(id) on delete cascade,
-  student_id uuid not null references profiles(id) on delete cascade,
-  question text not null,
-  ai_context text,
-  status escalation_status not null default 'open',
-  answer text,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  question text not null check (char_length(btrim(question)) between 1 and 4000),
+  ai_context text not null default '' check (char_length(ai_context) <= 8000),
+  teacher_reply text check (char_length(btrim(teacher_reply)) between 1 and 5000),
+  status text not null default 'open' check (status in ('open', 'answered')),
   answered_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (
+    (status = 'open' and teacher_reply is null and answered_at is null)
+    or (status = 'answered' and teacher_reply is not null and answered_at is not null)
+  )
+);
+
+create table public.practice_sessions (
+  id uuid primary key,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  mode text not null check (mode in ('listening', 'speaking', 'writing', 'image')),
+  topic text not null check (char_length(btrim(topic)) between 1 and 600),
+  input_summary text not null check (char_length(btrim(input_summary)) between 1 and 6000),
+  ai_feedback jsonb not null default '{}',
+  score numeric check (score between 0 and 100),
+  duration_seconds integer not null default 0 check (duration_seconds between 0 and 14400),
   created_at timestamptz not null default now()
 );
 
-create table activity_events (
-  id bigserial primary key,
-  group_id uuid not null references groups(id) on delete cascade,
-  student_id uuid not null references profiles(id) on delete cascade,
-  type activity_type not null,
-  value numeric not null default 1,
-  meta jsonb,
-  created_at timestamptz not null default now()
-);
-create index activity_group_student_idx on activity_events (group_id, student_id, created_at);
-
-create table practice_sessions (
+create table public.activity_events (
   id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references groups(id) on delete cascade,
-  student_id uuid not null references profiles(id) on delete cascade,
-  kind practice_kind not null,
-  topic text,
-  transcript jsonb,
-  feedback jsonb,
-  score numeric,
-  duration_sec int,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  event_type text not null check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question')),
+  numeric_value numeric not null default 1,
+  metadata jsonb not null default '{}',
   created_at timestamptz not null default now()
 );
 
--- ───────── Helper functions (security definer avoids RLS recursion) ─────────
-create or replace function is_teacher_of(gid uuid) returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from groups where id = gid and teacher_id = auth.uid());
-$$;
+create table public.skill_mastery (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  skill text not null check (skill in ('listening', 'speaking', 'reading', 'writing', 'grammar_vocab')),
+  mastery_prob numeric not null default 0 check (mastery_prob between 0 and 1),
+  updated_at timestamptz not null default now(),
+  unique (group_id, student_id, skill)
+);
 
-create or replace function is_member_of(gid uuid) returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from memberships where group_id = gid and student_id = auth.uid());
-$$;
+create table public.weekly_reflections (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  week_start date not null check (extract(isodow from week_start) = 1),
+  plan_goals jsonb not null default '[]' check (jsonb_typeof(plan_goals) = 'array'),
+  reflection_chat jsonb not null default '[]',
+  strengths text not null default '' check (char_length(strengths) <= 3000),
+  weaknesses text not null default '' check (char_length(weaknesses) <= 3000),
+  next_week_action text not null default '' check (char_length(next_week_action) <= 3000),
+  created_at timestamptz not null default now(),
+  unique (group_id, student_id, week_start)
+);
 
-create or replace function shares_group_with(uid uuid) returns boolean
-language sql security definer set search_path = public stable as $$
+-- Starts are kept separate from results. A start must never appear as a completion.
+create table learning_private.test_starts (
+  test_id uuid not null references public.tests(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  started_at timestamptz not null,
+  deadline timestamptz,
+  primary key (test_id, student_id)
+);
+
+create table learning_private.practice_starts (
+  id uuid primary key,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  started_at timestamptz not null default clock_timestamp()
+);
+
+create index groups_teacher_id_idx on public.groups (teacher_id);
+create index memberships_student_id_idx on public.memberships (student_id, group_id);
+create index aims_group_id_idx on public.aims (group_id, end_date);
+create index materials_group_id_idx on public.materials (group_id, created_at);
+create index material_chunks_group_id_idx on public.material_chunks (group_id, chunk_index);
+create index material_chunks_fts_idx on public.material_chunks using gin (fts);
+create index tests_group_id_idx on public.tests (group_id, created_at);
+create index test_attempts_student_idx on public.test_attempts (student_id, submitted_at);
+create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
+create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
+create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
+
+alter table public.profiles enable row level security;
+alter table public.groups enable row level security;
+alter table public.memberships enable row level security;
+alter table public.aims enable row level security;
+alter table public.materials enable row level security;
+alter table public.material_chunks enable row level security;
+alter table public.tests enable row level security;
+alter table public.test_questions enable row level security;
+alter table public.test_attempts enable row level security;
+alter table public.escalations enable row level security;
+alter table public.practice_sessions enable row level security;
+alter table public.activity_events enable row level security;
+alter table public.skill_mastery enable row level security;
+alter table public.weekly_reflections enable row level security;
+alter table learning_private.test_starts enable row level security;
+alter table learning_private.practice_starts enable row level security;
+
+create function learning_private.is_group_teacher(p_group_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
   select exists (
-    select 1 from memberships m join groups g on g.id = m.group_id
-    where (g.teacher_id = auth.uid() and m.student_id = uid)
-       or (m.student_id = auth.uid() and g.teacher_id = uid)
+    select 1 from public.groups g join public.profiles p on p.id = g.teacher_id
+    where g.id = p_group_id and p.id = (select auth.uid()) and p.role = 'teacher'
   );
 $$;
 
-create or replace function is_teacher() returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = 'teacher');
+create function learning_private.is_group_student(p_group_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.memberships m join public.profiles p on p.id = m.student_id
+    where m.group_id = p_group_id and p.id = (select auth.uid()) and p.role = 'student'
+  );
 $$;
 
-create or replace function my_role() returns user_role
-language sql security definer set search_path = public stable as $$
-  select role from profiles where id = auth.uid();
+create function learning_private.is_teacher_of_student(p_student_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.memberships m
+    join public.groups g on g.id = m.group_id
+    join public.profiles t on t.id = g.teacher_id
+    join public.profiles s on s.id = m.student_id
+    where s.id = p_student_id and s.role = 'student'
+      and t.id = (select auth.uid()) and t.role = 'teacher'
+  );
 $$;
 
--- profile row auto-created on signup (role from signup metadata; defaults to student)
-create or replace function handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
+create function learning_private.create_profile() returns trigger
+language plpgsql set search_path = '' as $$
 begin
-  insert into profiles (id, role, full_name)
+  insert into public.profiles (id, full_name, role)
   values (
     new.id,
-    (case when new.raw_user_meta_data->>'role' = 'teacher' then 'teacher' else 'student' end)::user_role,
-    coalesce(nullif(new.raw_user_meta_data->>'full_name', ''), split_part(new.email, '@', 1))
+    nullif(btrim(new.raw_user_meta_data ->> 'full_name'), ''),
+    case when new.raw_user_meta_data ->> 'role' = 'teacher' then 'teacher' else 'student' end
   );
   return new;
-end $$;
-
-create trigger on_auth_user_created
-  after insert on auth.users for each row execute function handle_new_user();
-
--- students join a group by code (they cannot read groups they are not in)
-create or replace function join_group(p_code text) returns uuid
-language plpgsql security definer set search_path = public as $$
-declare gid uuid;
-begin
-  if not exists (select 1 from profiles where id = auth.uid() and role = 'student') then
-    raise exception 'only students can join groups';
-  end if;
-  select id into gid from groups where join_code = p_code;
-  if gid is null then raise exception 'invalid join code'; end if;
-  insert into memberships (group_id, student_id) values (gid, auth.uid()) on conflict do nothing;
-  return gid;
-end $$;
-
--- full-text retrieval; p_query must be an OR tsquery built by the app, e.g. 'word1 | word2'
--- runs as invoker, so RLS applies
-create or replace function search_chunks(p_group uuid, p_query text, p_limit int default 6)
-returns table (id uuid, material_id uuid, idx int, content text, rank real)
-language sql stable as $$
-  select c.id, c.material_id, c.idx, c.content,
-         ts_rank(c.fts, to_tsquery('simple', p_query)) as rank
-  from chunks c
-  where c.group_id = p_group and c.fts @@ to_tsquery('simple', p_query)
-  order by rank desc
-  limit p_limit;
+end;
 $$;
 
--- ───────── Row Level Security ─────────
-alter table profiles          enable row level security;
-alter table groups            enable row level security;
-alter table memberships       enable row level security;
-alter table aims              enable row level security;
-alter table materials         enable row level security;
-alter table chunks            enable row level security;
-alter table tests             enable row level security;
-alter table questions         enable row level security;
-alter table question_keys     enable row level security;
-alter table attempts          enable row level security;
-alter table answers           enable row level security;
-alter table escalations       enable row level security;
-alter table activity_events   enable row level security;
-alter table practice_sessions enable row level security;
+create policy profiles_from_auth on public.profiles for insert to supabase_auth_admin with check (true);
+grant insert (id, full_name, role) on public.profiles to supabase_auth_admin;
 
--- profiles
-create policy profiles_select on profiles for select
-  using (id = auth.uid() or shares_group_with(id));
-create policy profiles_update on profiles for update
-  using (id = auth.uid()) with check (id = auth.uid() and role = my_role());
+create trigger on_auth_user_created
+after insert on auth.users for each row execute function learning_private.create_profile();
 
--- groups
-create policy groups_select on groups for select
-  using (teacher_id = auth.uid() or is_member_of(id));
-create policy groups_insert on groups for insert
-  with check (teacher_id = auth.uid() and is_teacher());
-create policy groups_update on groups for update using (teacher_id = auth.uid());
-create policy groups_delete on groups for delete using (teacher_id = auth.uid());
+create function learning_private.trim_outer(p_value text) returns text
+language sql immutable strict set search_path = '' as $$
+  -- Whitespace recognized by JavaScript String.trim().
+  select btrim(p_value, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF');
+$$;
 
--- memberships (insert only through join_group RPC)
-create policy memberships_select on memberships for select
-  using (student_id = auth.uid() or is_teacher_of(group_id));
-create policy memberships_delete on memberships for delete
-  using (student_id = auth.uid() or is_teacher_of(group_id));
+create function learning_private.normalize_join_code(p_code text) returns text
+language sql immutable strict set search_path = '' as $$
+  select case
+    when code collate "C" ~ '^[A-Za-z0-9]{6}$' then upper(code collate "C")
+    when code collate "C" ~ '^[A-Za-z0-9]{8}$' then lower(code collate "C")
+  end
+  from (select learning_private.trim_outer(p_code) as code) trimmed;
+$$;
 
--- aims
-create policy aims_select on aims for select using (is_teacher_of(group_id) or is_member_of(group_id));
-create policy aims_write  on aims for all using (is_teacher_of(group_id)) with check (is_teacher_of(group_id));
+create function public.join_group(p_code text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  group_id_found uuid;
+begin
+  if not exists (select 1 from public.profiles p where p.id = caller_id and p.role = 'student') then
+    raise insufficient_privilege;
+  end if;
 
--- materials + chunks
-create policy materials_select on materials for select using (is_teacher_of(group_id) or is_member_of(group_id));
-create policy materials_write  on materials for all using (is_teacher_of(group_id)) with check (is_teacher_of(group_id));
-create policy chunks_select on chunks for select using (is_teacher_of(group_id) or is_member_of(group_id));
-create policy chunks_write  on chunks for all using (is_teacher_of(group_id)) with check (is_teacher_of(group_id));
+  select g.id into group_id_found
+  from public.groups g where g.join_code = learning_private.normalize_join_code(p_code);
+  if not found then
+    raise exception 'invalid join code';
+  end if;
 
--- tests
-create policy tests_select on tests for select
-  using (is_teacher_of(group_id) or (published and is_member_of(group_id)));
-create policy tests_write on tests for all using (is_teacher_of(group_id)) with check (is_teacher_of(group_id));
+  insert into public.memberships (group_id, student_id) values (group_id_found, caller_id)
+  on conflict (group_id, student_id) do nothing;
+  return group_id_found;
+end;
+$$;
 
--- questions (students see them only when the test is published)
-create policy questions_select on questions for select using (
-  exists (select 1 from tests t where t.id = questions.test_id
-          and (is_teacher_of(t.group_id) or (t.published and is_member_of(t.group_id)))));
-create policy questions_write on questions for all
-  using (exists (select 1 from tests t where t.id = questions.test_id and is_teacher_of(t.group_id)))
-  with check (exists (select 1 from tests t where t.id = questions.test_id and is_teacher_of(t.group_id)));
+create function public.preview_group_invite(p_code text)
+returns table (name text, language text)
+language sql stable security definer set search_path = '' as $$
+  select g.name, g.language
+  from public.groups g
+  where g.join_code = learning_private.normalize_join_code(p_code)
+    and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student');
+$$;
 
--- question_keys: teacher only
-create policy question_keys_all on question_keys for all
-  using (exists (select 1 from questions q join tests t on t.id = q.test_id
-                 where q.id = question_keys.question_id and is_teacher_of(t.group_id)))
-  with check (exists (select 1 from questions q join tests t on t.id = q.test_id
-                 where q.id = question_keys.question_id and is_teacher_of(t.group_id)));
+create function public.save_material(
+  p_group_id uuid, p_title text, p_file_url text, p_file_type text, p_chunks text[]
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  material_id_saved uuid;
+begin
+  if not learning_private.is_group_teacher(p_group_id) then
+    raise insufficient_privilege;
+  end if;
 
--- attempts / answers: read-only for clients, writes via server
-create policy attempts_select on attempts for select using (
-  student_id = auth.uid()
-  or exists (select 1 from tests t where t.id = attempts.test_id and is_teacher_of(t.group_id)));
-create policy answers_select on answers for select using (
-  exists (select 1 from attempts a join tests t on t.id = a.test_id
-          where a.id = answers.attempt_id and (a.student_id = auth.uid() or is_teacher_of(t.group_id))));
+  if p_file_url is null or split_part(p_file_url, '/', 1) <> p_group_id::text
+    or split_part(p_file_url, '/', 2) = '' then
+    raise exception 'Đường dẫn tài liệu không hợp lệ.';
+  end if;
+  if coalesce(cardinality(p_chunks), 0) = 0 or array_ndims(p_chunks) <> 1
+    or exists (select 1 from unnest(p_chunks) as chunk(content) where nullif(btrim(chunk.content), '') is null) then
+    raise exception 'Tài liệu cần có nội dung.';
+  end if;
 
--- escalations
-create policy escalations_select on escalations for select
-  using (student_id = auth.uid() or is_teacher_of(group_id));
-create policy escalations_insert on escalations for insert
-  with check (student_id = auth.uid() and is_member_of(group_id));
-create policy escalations_update on escalations for update using (is_teacher_of(group_id));
+  insert into public.materials (group_id, uploader_id, title, file_url, file_type)
+  values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type)
+  returning id into material_id_saved;
 
--- activity + practice: read-only for clients, writes via server
-create policy activity_select on activity_events for select
-  using (student_id = auth.uid() or is_teacher_of(group_id));
-create policy practice_select on practice_sessions for select
-  using (student_id = auth.uid() or is_teacher_of(group_id));
+  insert into public.material_chunks (material_id, group_id, chunk_index, content)
+  select material_id_saved, p_group_id, chunk.position::integer, chunk.content
+  from unnest(p_chunks) with ordinality as chunk(content, position);
 
--- ───────── Storage: private bucket, path = {group_id}/{file} ─────────
-insert into storage.buckets (id, name, public) values ('materials', 'materials', false)
-on conflict (id) do nothing;
+  return material_id_saved;
+end;
+$$;
 
-create policy materials_obj_select on storage.objects for select using (
-  bucket_id = 'materials'
-  and (is_teacher_of((storage.foldername(name))[1]::uuid) or is_member_of((storage.foldername(name))[1]::uuid)));
-create policy materials_obj_insert on storage.objects for insert with check (
-  bucket_id = 'materials' and is_teacher_of((storage.foldername(name))[1]::uuid));
-create policy materials_obj_delete on storage.objects for delete using (
-  bucket_id = 'materials' and is_teacher_of((storage.foldername(name))[1]::uuid));
+create function public.create_test_with_questions(
+  p_group_id uuid, p_title text, p_description text, p_due_date timestamptz,
+  p_time_limit_mins integer, p_is_published boolean, p_questions jsonb
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  test_id_created uuid;
+  item record;
+  kind text;
+  choices jsonb;
+  answer_key text;
+begin
+  if not learning_private.is_group_teacher(p_group_id) then
+    raise insufficient_privilege;
+  end if;
+  if jsonb_typeof(p_questions) is distinct from 'array' then
+    raise exception 'Đề kiểm tra cần danh sách câu hỏi.';
+  end if;
+  if jsonb_array_length(p_questions) not between 1 and 80 then
+    raise exception 'Đề kiểm tra cần từ 1 đến 80 câu hỏi.';
+  end if;
+
+  insert into public.tests (group_id, creator_id, title, description, due_date, time_limit_mins, is_published)
+  values (p_group_id, auth.uid(), btrim(p_title), p_description, p_due_date, p_time_limit_mins, p_is_published)
+  returning id into test_id_created;
+
+  for item in select * from jsonb_array_elements(p_questions) with ordinality as q(value, position)
+  loop
+    kind := item.value ->> 'question_type';
+    choices := coalesce(item.value -> 'options', '[]'::jsonb);
+    answer_key := case when kind <> 'essay' then learning_private.trim_outer(item.value ->> 'correct_answer') end;
+    if jsonb_typeof(item.value -> 'prompt') is distinct from 'string'
+      or jsonb_typeof(item.value -> 'points') is distinct from 'number'
+      or jsonb_typeof(choices) <> 'array'
+      or (kind in ('mcq', 'short_answer') and jsonb_typeof(item.value -> 'correct_answer') is distinct from 'string')
+      or (item.value ? 'rubric' and jsonb_typeof(item.value -> 'rubric') is distinct from 'string') then
+      raise exception 'Thông tin câu hỏi không hợp lệ.';
+    end if;
+    if jsonb_array_length(choices) > 12 or exists (
+      select 1 from jsonb_array_elements(choices) c(value)
+      where jsonb_typeof(c.value) <> 'string'
+        or char_length(learning_private.trim_outer(c.value #>> '{}')) not between 1 and 1000
+    ) then
+      raise exception 'Lựa chọn trắc nghiệm không hợp lệ.';
+    end if;
+    if kind = 'mcq' and (
+      jsonb_array_length(choices) < 2 or not (choices ? answer_key)
+      or jsonb_array_length(choices) <> (select count(distinct c.value) from jsonb_array_elements(choices) c(value))
+    ) then
+      raise exception 'Câu trắc nghiệm cần các lựa chọn khác nhau và đáp án khớp một lựa chọn.';
+    end if;
+
+    insert into public.test_questions (test_id, order_index, question_type, prompt, options, correct_answer, rubric, points)
+    values (
+      test_id_created, item.position::integer, kind, learning_private.trim_outer(item.value ->> 'prompt'),
+      choices, answer_key, nullif(learning_private.trim_outer(item.value ->> 'rubric'), ''), (item.value ->> 'points')::numeric
+    );
+  end loop;
+  return test_id_created;
+end;
+$$;
+
+create function public.begin_test(p_test_id uuid) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  exam public.tests%rowtype;
+  started timestamptz;
+  deadline_at timestamptz;
+begin
+  select * into exam from public.tests t where t.id = p_test_id;
+  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+    raise insufficient_privilege;
+  end if;
+  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
+    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+  end if;
+
+  select s.deadline into deadline_at from learning_private.test_starts s
+  where s.test_id = p_test_id and s.student_id = caller_id;
+  if found then
+    return deadline_at;
+  end if;
+
+  started := clock_timestamp();
+  if started >= exam.due_date then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  deadline_at := least(exam.due_date, started + make_interval(mins => exam.time_limit_mins));
+
+  insert into learning_private.test_starts (test_id, student_id, started_at, deadline)
+  values (p_test_id, caller_id, started, deadline_at)
+  on conflict (test_id, student_id) do nothing;
+
+  select s.deadline into deadline_at from learning_private.test_starts s
+  where s.test_id = p_test_id and s.student_id = caller_id;
+  return deadline_at;
+end;
+$$;
+
+create function public.list_test_questions(p_test_id uuid)
+returns table (id uuid, test_id uuid, order_index integer, question_type text, prompt text, options jsonb, points numeric)
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  exam public.tests%rowtype;
+  deadline_at timestamptz;
+begin
+  select * into exam from public.tests t where t.id = p_test_id;
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  if not learning_private.is_group_teacher(exam.group_id) then
+    if not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+      raise insufficient_privilege;
+    end if;
+    select s.deadline into deadline_at from learning_private.test_starts s
+    where s.test_id = p_test_id and s.student_id = caller_id;
+    if not found then
+      raise exception 'Hãy bắt đầu bài kiểm tra trước khi mở đề.';
+    end if;
+    if clock_timestamp() >= least(deadline_at, exam.due_date) then
+      raise exception 'Bài kiểm tra đã hết hạn.';
+    end if;
+  end if;
+
+  return query
+  select q.id, q.test_id, q.order_index, q.question_type, q.prompt, q.options, q.points
+  from public.test_questions q where q.test_id = p_test_id order by q.order_index;
+end;
+$$;
+
+create function public.submit_test(p_test_id uuid, p_answers jsonb) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  exam public.tests%rowtype;
+  deadline_at timestamptz;
+  submitted timestamptz;
+  answers_by_id jsonb;
+  earned_points numeric;
+  total_points numeric;
+  final_auto_score numeric;
+  has_essay boolean;
+  attempt_id_created uuid;
+begin
+  select * into exam from public.tests t where t.id = p_test_id;
+  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+    raise insufficient_privilege;
+  end if;
+
+  -- Serialize attempts for this student/test pair before checking submission and time.
+  select s.deadline into deadline_at from learning_private.test_starts s
+  where s.test_id = p_test_id and s.student_id = caller_id for update;
+  if not found then
+    raise exception 'Hãy bắt đầu bài kiểm tra trước khi nộp.';
+  end if;
+  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
+    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+  end if;
+  submitted := clock_timestamp();
+  if submitted >= least(deadline_at, exam.due_date) then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+
+  if jsonb_typeof(p_answers) is distinct from 'object' then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  if (select count(*) from jsonb_each(p_answers)) > 80 or exists (
+    select 1 from jsonb_each(p_answers) a(question_id, answer)
+    where jsonb_typeof(a.answer) <> 'string' or char_length(a.answer #>> '{}') > 10000
+      or not exists (
+        select 1 from public.test_questions q where q.test_id = p_test_id and q.id::text = lower(a.question_id collate "C")
+      )
+  ) then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  if exists (
+    select 1 from jsonb_object_keys(p_answers) as k(question_id)
+    group by lower(k.question_id collate "C") having count(*) > 1
+  ) then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  select coalesce(jsonb_object_agg(lower(a.question_id collate "C"), a.answer), '{}'::jsonb)
+  into answers_by_id from jsonb_each(p_answers) a(question_id, answer);
+
+  select sum(q.points), bool_or(q.question_type = 'essay'),
+    coalesce(sum(q.points) filter (where
+      (q.question_type = 'mcq' and q.correct_answer = answers_by_id ->> q.id::text)
+      or (q.question_type = 'short_answer' and
+        lower(q.correct_answer) = lower(learning_private.trim_outer(answers_by_id ->> q.id::text)))
+    ), 0)
+  into total_points, has_essay, earned_points
+  from public.test_questions q where q.test_id = p_test_id;
+  if total_points is null then
+    raise exception 'Bài kiểm tra chưa có câu hỏi.';
+  end if;
+  final_auto_score := round(100 * earned_points / total_points, 2);
+
+  insert into public.test_attempts (test_id, student_id, answers, auto_score, status, submitted_at)
+  values (p_test_id, caller_id, answers_by_id, final_auto_score, case when has_essay then 'submitted' else 'graded' end, submitted)
+  returning id into attempt_id_created;
+
+  insert into public.activity_events (group_id, student_id, event_type, metadata, created_at)
+  values (
+    exam.group_id, caller_id, 'test_completed',
+    jsonb_build_object('test_id', p_test_id, 'attempt_id', attempt_id_created), submitted
+  );
+  return attempt_id_created;
+end;
+$$;
+
+create function public.grade_attempt(p_attempt_id uuid, p_score numeric) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  group_id_found uuid;
+begin
+  select t.group_id into group_id_found
+  from public.test_attempts a join public.tests t on t.id = a.test_id where a.id = p_attempt_id;
+  if not found or not learning_private.is_group_teacher(group_id_found) then
+    raise insufficient_privilege;
+  end if;
+  if p_score is null or not (p_score between 0 and 100) then
+    raise exception 'Điểm toàn bài phải từ 0 đến 100.';
+  end if;
+  update public.test_attempts a set teacher_score = p_score, status = 'graded' where a.id = p_attempt_id;
+end;
+$$;
+
+create function public.begin_practice(p_id uuid, p_group_id uuid) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  started timestamptz;
+begin
+  if not learning_private.is_group_student(p_group_id) then
+    raise insufficient_privilege;
+  end if;
+  if p_id is null then
+    raise exception 'Mã buổi luyện không hợp lệ.';
+  end if;
+  if exists (
+    select 1 from public.practice_sessions p
+    where p.id = p_id and (p.student_id <> caller_id or p.group_id <> p_group_id)
+  ) then
+    raise unique_violation using message = 'Mã buổi luyện đã được sử dụng.';
+  end if;
+
+  insert into learning_private.practice_starts (id, group_id, student_id)
+  values (p_id, p_group_id, caller_id) on conflict (id) do nothing;
+
+  select s.started_at into started from learning_private.practice_starts s
+  where s.id = p_id and s.group_id = p_group_id and s.student_id = caller_id;
+  if not found then
+    raise unique_violation using message = 'Mã buổi luyện đã được sử dụng.';
+  end if;
+  return started;
+end;
+$$;
+
+create function learning_private.log_practice_completion() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.mode in ('listening', 'speaking', 'writing') then
+    insert into public.activity_events (group_id, student_id, event_type, numeric_value, metadata, created_at)
+    values (
+      new.group_id, new.student_id,
+      case new.mode when 'listening' then 'listening_done' when 'speaking' then 'speaking_done' else 'writing_done' end,
+      case when new.mode = 'speaking' then new.duration_seconds::numeric / 60 else 1 end,
+      jsonb_build_object('practice_session_id', new.id), new.created_at
+    );
+  end if;
+  return new;
+end;
+$$;
+
+create trigger log_practice_completion
+after insert on public.practice_sessions for each row execute function learning_private.log_practice_completion();
+
+-- The public progress RPCs authorize the pair before using this shared calculation.
+create function learning_private.calculate_aim_progress(p_aim_id uuid, p_student_id uuid)
+returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
+language sql stable set search_path = '' as $$
+  with target as (
+    select a.*,
+      a.start_date::timestamp at time zone 'Asia/Ho_Chi_Minh' as starts_at,
+      (a.end_date + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh' as ends_before
+    from public.aims a where a.id = p_aim_id
+  ),
+  totals as (
+    select a.*,
+      (select count(*)::integer
+       from public.test_attempts ta join public.tests t on t.id = ta.test_id
+       where t.group_id = a.group_id and ta.student_id = p_student_id and ta.status = 'graded'
+         and coalesce(ta.teacher_score, ta.auto_score) >= a.target_min_score
+         and ta.submitted_at >= a.starts_at and ta.submitted_at < a.ends_before) as tests_done,
+      practice.listening_done, practice.writing_done, practice.minutes_spoken
+    from target a
+    cross join lateral (
+      select count(*) filter (where p.mode = 'listening')::integer as listening_done,
+        count(*) filter (where p.mode = 'writing')::integer as writing_done,
+        coalesce(sum(p.duration_seconds) filter (where p.mode = 'speaking'), 0)::numeric / 60 as minutes_spoken
+      from public.practice_sessions p
+      where p.group_id = a.group_id and p.student_id = p_student_id
+        and p.created_at >= a.starts_at and p.created_at < a.ends_before
+    ) practice
+  )
+  select t.tests_done, t.listening_done, t.writing_done, t.minutes_spoken,
+    (select coalesce(100 * avg(least(1, metric.done / metric.goal)), 0)
+     from (values
+       (t.tests_done::numeric, t.target_tests),
+       (t.listening_done::numeric, t.target_listening),
+       (t.writing_done::numeric, t.target_writing),
+       (t.minutes_spoken, t.target_speaking_mins)
+     ) metric(done, goal)
+     where metric.goal > 0)
+  from totals t;
+$$;
+
+create function public.aim_progress(p_aim_id uuid, p_student_id uuid)
+returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  group_id_found uuid;
+begin
+  select a.group_id into group_id_found from public.aims a where a.id = p_aim_id;
+  if not found or not exists (
+    select 1 from public.memberships m join public.profiles p on p.id = m.student_id
+    where m.group_id = group_id_found and p.id = p_student_id and p.role = 'student'
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if not learning_private.is_group_teacher(group_id_found)
+    and not (p_student_id = auth.uid() and learning_private.is_group_student(group_id_found)) then
+    raise insufficient_privilege;
+  end if;
+
+  return query select * from learning_private.calculate_aim_progress(p_aim_id, p_student_id);
+end;
+$$;
+
+create function public.group_aim_progress(p_group_id uuid)
+returns table (
+  aim_id uuid, student_id uuid, tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric
+)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  is_teacher boolean := learning_private.is_group_teacher(p_group_id);
+begin
+  if not is_teacher and not learning_private.is_group_student(p_group_id) then
+    raise insufficient_privilege;
+  end if;
+
+  return query
+  select a.id, m.student_id, progress.*
+  from public.aims a
+  join public.memberships m on m.group_id = a.group_id
+  join public.profiles p on p.id = m.student_id and p.role = 'student'
+  cross join lateral learning_private.calculate_aim_progress(a.id, m.student_id) progress
+  where a.group_id = p_group_id and (is_teacher or m.student_id = caller_id)
+  order by a.end_date desc, a.id, m.student_id;
+end;
+$$;
+
+-- Explicit grants keep protected writes behind their authorized RPCs or server client.
+revoke all on table
+  public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
+  public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
+  public.activity_events, public.skill_mastery, public.weekly_reflections,
+  learning_private.test_starts, learning_private.practice_starts
+from public, anon, authenticated, service_role;
+
+grant select on table
+  public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
+  public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
+  public.activity_events, public.skill_mastery, public.weekly_reflections
+to authenticated;
+grant insert (id, teacher_id, name, language, join_code) on public.groups to authenticated;
+grant insert (id, group_id, title, description, start_date, end_date,
+  target_tests, target_min_score, target_listening, target_writing, target_speaking_mins) on public.aims to authenticated;
+grant update (is_published) on public.tests to authenticated;
+grant insert (group_id, student_id, question, ai_context) on public.escalations to authenticated;
+grant update (teacher_reply, status, answered_at) on public.escalations to authenticated;
+grant insert (group_id, student_id, week_start, plan_goals, strengths, weaknesses, next_week_action),
+  update (group_id, student_id, week_start, plan_goals, strengths, weaknesses, next_week_action)
+on public.weekly_reflections to authenticated;
+grant insert on public.practice_sessions, public.activity_events to service_role;
+grant select (id) on public.practice_sessions to service_role;
+
+revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
+grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
+grant execute on function learning_private.is_group_teacher(uuid), learning_private.is_group_student(uuid),
+  learning_private.is_teacher_of_student(uuid) to authenticated;
+grant execute on function learning_private.create_profile() to supabase_auth_admin;
+grant execute on function learning_private.log_practice_completion() to service_role;
+
+revoke all on function
+  public.join_group(text), public.preview_group_invite(text),
+  public.save_material(uuid, text, text, text, text[]),
+  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+from public, anon, authenticated, service_role;
+grant execute on function
+  public.join_group(text), public.preview_group_invite(text),
+  public.save_material(uuid, text, text, text, text[]),
+  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+to authenticated;
+
+create policy profiles_read on public.profiles for select to authenticated
+using (id = (select auth.uid()) or learning_private.is_teacher_of_student(id));
+
+create policy groups_read on public.groups for select to authenticated
+using (
+  (teacher_id = (select auth.uid())
+    and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher'))
+  or learning_private.is_group_student(id)
+);
+create policy groups_create on public.groups for insert to authenticated
+with check (
+  teacher_id = (select auth.uid())
+  and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher')
+);
+
+create policy memberships_read on public.memberships for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
+
+create policy aims_read on public.aims for select to authenticated
+using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+create policy aims_create on public.aims for insert to authenticated
+with check (learning_private.is_group_teacher(group_id));
+
+create policy materials_read on public.materials for select to authenticated
+using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+create policy material_chunks_read on public.material_chunks for select to authenticated
+using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+
+create policy tests_read on public.tests for select to authenticated
+using (learning_private.is_group_teacher(group_id) or (is_published and learning_private.is_group_student(group_id)));
+create policy tests_publish on public.tests for update to authenticated
+using (learning_private.is_group_teacher(group_id))
+with check (is_published and learning_private.is_group_teacher(group_id));
+
+create policy test_questions_read on public.test_questions for select to authenticated
+using (exists (
+  select 1 from public.tests t where t.id = test_id and learning_private.is_group_teacher(t.group_id)
+));
+create policy test_attempts_read on public.test_attempts for select to authenticated
+using (exists (
+  select 1 from public.tests t where t.id = test_id and (
+    learning_private.is_group_teacher(t.group_id)
+    or (student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id))
+  )
+));
+
+create policy escalations_read on public.escalations for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
+create policy escalations_create on public.escalations for insert to authenticated
+with check (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy escalations_answer on public.escalations for update to authenticated
+using (learning_private.is_group_teacher(group_id))
+with check (status = 'answered' and learning_private.is_group_teacher(group_id));
+
+create policy practice_sessions_read on public.practice_sessions for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
+create policy activity_events_read on public.activity_events for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
+create policy skill_mastery_read on public.skill_mastery for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
+
+create policy weekly_reflections_read on public.weekly_reflections for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy weekly_reflections_create on public.weekly_reflections for insert to authenticated
+with check (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy weekly_reflections_update on public.weekly_reflections for update to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+with check (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+
+create function learning_private.material_path_group(p_name text) returns uuid
+language sql immutable strict set search_path = '' as $$
+  select case
+    when prefix collate "C" ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+      and split_part(p_name, '/', 2) <> '' then prefix::uuid
+  end
+  from (select split_part(p_name, '/', 1) as prefix) parts;
+$$;
+revoke all on function learning_private.material_path_group(text) from public, anon, authenticated, service_role;
+grant execute on function learning_private.material_path_group(text) to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('materials', 'materials', false, 4 * 1024 * 1024);
+
+create policy learning_materials_read on storage.objects for select to authenticated
+using (bucket_id = 'materials' and (
+  learning_private.is_group_teacher(learning_private.material_path_group(name))
+  or learning_private.is_group_student(learning_private.material_path_group(name))
+));
+create policy learning_materials_upload on storage.objects for insert to authenticated
+with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+create policy learning_materials_remove on storage.objects for delete to authenticated
+using (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+
+commit;
