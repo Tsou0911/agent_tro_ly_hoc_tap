@@ -61,6 +61,8 @@ npm install -g 9router
 
 ## 5. Đưa ứng dụng lên Vercel và nối tới máy cá nhân
 
+Trước khi mở lớp thật, xem [kiến trúc và kế hoạch triển khai](docs/DEPLOYMENT.md) để chuẩn bị môi trường, kiểm thử phân quyền và khôi phục khi có lỗi. Phương án nối máy cá nhân dưới đây chỉ dùng cho buổi thử.
+
 1. Import repository vào Vercel, chọn preset **Next.js** và một phiên bản Node.js từ 22 trở lên. Thêm các biến Supabase và model trong **Settings → Environment Variables**. Chọn Hobby nếu dự án thuộc phạm vi sử dụng của gói.
 2. Trên máy cá nhân, đặt mật khẩu quản trị riêng cho dashboard 9Router và bật yêu cầu API key (`REQUIRE_API_KEY=true`). Kiểm tra rằng truy cập `/v1/models` thiếu khóa bị từ chối trước khi mở tunnel. Cài `cloudflared` rồi chạy lệnh sau trong một terminal riêng.
 
