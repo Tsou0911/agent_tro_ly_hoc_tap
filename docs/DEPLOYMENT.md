@@ -2,6 +2,38 @@
 
 **Đánh giá ngày 12/12/2026 — có thể chuẩn bị Preview, chưa đủ bằng chứng để mở lớp thật.** Mục tiêu đề xuất là thử với một giáo viên và 3–5 học viên, trong phạm vi cá nhân phi thương mại phù hợp với [điều khoản Vercel Hobby](https://vercel.com/legal/terms). Nếu mục đích sử dụng khác, xác minh điều kiện gói miễn phí trước khi chọn nơi chạy.
 
+## Kết quả ngày 1 trên máy ngày 12/12/2026
+
+Nhánh `release/day-1` từ `c7b884b` đã qua các kiểm tra local. Mục 1 bên dưới ghi nhận hiện trạng trước khi thực hiện. CP-04, C-10 và dịch vụ triển khai thật vẫn chưa nghiệm thu.
+
+- Bản sao sạch với Node 22.24.0 và npm ci đã qua typecheck, lint, 110 test và production build. Bài đánh giá trực tuyến chạy riêng.
+- Đã thử schema và cả hai migration trên Supabase Docker mới. Migration xem trước dùng cùng hàm chuẩn hóa mã như join_group. Xác minh hàm này tồn tại trước khi nâng cấp DB cũ.
+- Mailpit nhận thư cho giáo viên và học viên. Hai liên kết xác nhận đều qua callback, về trang giáo viên hoặc đúng lời mời. Học viên xem trước lớp bằng mã viết hoa có khoảng trắng rồi tham gia thành công.
+- Seed hai lần giữ nguyên một lớp English Café, một Aim, một tài liệu và hai đoạn. Hai tài khoản đã xác nhận và dữ liệu vẫn còn sau khi khởi động lại.
+- Định tuyến đạt 10/10 câu trong bài, 10/10 ngoài môn và 10/10 yêu cầu làm hộ. Bộ lọc cục bộ xử lý trước, model phân loại phần còn lại. Qua API chat đã kiểm tra trả lời có trích dẫn đúng tệp và chỉ số đoạn, chuyển giáo viên khi thiếu nguồn, từ chối ngoài môn và từ chối làm hộ.
+
+### Chạy lại trên máy đã thiết lập
+
+Mở Docker Desktop và 9Router ở 127.0.0.1 cổng 20128. Chạy từ thư mục gốc bằng PowerShell. [Cấu hình local](../local/supabase/config.jsonc) tách khỏi thư mục migration để không chạy bản nâng cấp trước schema. Các lệnh này dùng lại volume trên máy.
+
+```powershell
+npm.cmd exec --yes --package=supabase@3.6.0 -- supabase start --workdir local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npm.cmd run dev -- -H 127.0.0.1
+```
+
+Mở [ứng dụng](http://127.0.0.1:3000/login) và [hộp thư thử](http://127.0.0.1:54324). Xem SEED_TEACHER_EMAIL, SEED_TEACHER_PASSWORD, SEED_STUDENT_EMAIL và SEED_STUDENT_PASSWORD trong `.env.local`. Bản trước thay đổi nằm ở `.env.day1-backup`. Không đưa các tệp này vào Git.
+
+Chỉ dùng dữ liệu giả. 9Router chạy trên máy nhưng model có thể nhận nội dung qua Internet. Mailpit giữ thư thử. Docker Desktop đã công bố cổng 54321, 54322 và 54324 trên mọi giao diện mạng. Dùng mạng tin cậy và dừng cụm khi xong.
+
+Trong cửa sổ PowerShell khác, chỉ chạy seed khi URL Supabase là `http://127.0.0.1:54321`. Lệnh đánh giá gọi model thật và dùng hạn mức miễn phí.
+
+```powershell
+npm.cmd run seed
+$env:RUN_LLM_TESTS = "1"
+try { npm.cmd run eval:guardrails } finally { Remove-Item Env:RUN_LLM_TESTS }
+npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
+```
+
 ## 1. Hiện trạng đã kiểm tra
 
 | Phạm vi | Kết quả trên máy tại HEAD `3a9e746` |

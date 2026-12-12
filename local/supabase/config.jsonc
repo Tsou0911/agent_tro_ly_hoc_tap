@@ -1,0 +1,14 @@
+{
+  "project_id": "lingua-day1-c7b884b",
+  "api": { "port": 54321 },
+  "db": { "port": 54322, "major_version": 17 },
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "auth": {
+    "site_url": "http://127.0.0.1:3000",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:3000/auth/callback**",
+      "http://localhost:3000/auth/callback**"
+    ],
+    "email": { "enable_confirmations": true }
+  }
+}
