@@ -2,6 +2,8 @@
 
 LinguaCompanion là ứng dụng học ngoại ngữ theo chu trình **Plan → Do → Reflect**. Giáo viên lập lớp, giao mục tiêu và tài liệu. Sinh viên tham gia qua mã hoặc QR, lập kế hoạch tuần, luyện kỹ năng, hỏi gia sư theo tài liệu và xem tiến độ tính từ hoạt động thực tế.
 
+**Tài liệu:** [Hướng dẫn sử dụng](docs/USER_GUIDE.md) cho giáo viên và sinh viên · [Quy trình và luồng hoạt động](docs/WORKFLOW.md) · [Triển khai](docs/DEPLOYMENT.md) · [Schema và ca kiểm thử RPC](docs/SCHEMA_V2_NOTES.md)
+
 ## 1. Mở ứng dụng trên máy
 
 Cài Node.js 22 trở lên cùng npm. Từ thư mục chứa `package.json`, chạy các lệnh PowerShell sau. Trên macOS/Linux, dùng `cp .env.example .env.local` cho bước sao chép.

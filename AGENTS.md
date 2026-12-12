@@ -55,6 +55,20 @@ scripts/seed.ts
 9. Speech uses the browser Web Speech API. Feature-detect and always provide a typed fallback.
 10. Log learning actions to `activity_events` (type + value).
 
+## Team (three AI agents share this repo)
+
+Identify which tool you are and act only in that role. Roles, file ownership and handoff: `docs/AI_TEAM.md`. Tasks, milestones and checkpoints: `docs/ROADMAP.md`.
+
+| You are | Role | Your skills / agents |
+|---|---|---|
+| Claude (Claude Code) | Tech lead: task specs, LLM/AI pipeline, key vault, SQL/RLS, reviews Codex + Antigravity, milestone checkpoints | `.claude/skills/lc-*`, `.claude/agents/lc-*` |
+| Codex | Backend routes, pure logic, tests, CI, deploy config; reviews Claude | `.agents/skills/codex-*`, `.codex/agents/*` |
+| Antigravity | Frontend UI + browser QA | `.agents/rules/antigravity-role.md`, `.agents/skills/ag-*` |
+
+- Before any task read `.agents/skills/task-gate/SKILL.md` and the spec `.agents/tasks/<ID>.md`; change only files in its Scope. Never use another role's skills.
+- Handoff happens only through the spec file and your task's entry in `.agents/task-status.json`.
+- No agent merges to `main`, creates tags, edits `.env*`, or runs SQL against a remote Supabase project; the human does.
+
 ## Working style
 
 - One feature per task. Small diffs. Do not touch unrelated files. No new dependency unless necessary.

@@ -1,4 +1,12 @@
 {
+  "statuses": ["pending", "spec_ready", "in_progress", "review", "qa", "ready_to_merge", "passed", "blocked", "failed"],
+  "milestones": {
+    "M0": { "name": "Baseline", "tasks": ["OPS-01", "C-11"], "status": "pending", "tag": null },
+    "M1": { "name": "Lõi key giáo viên", "tasks": ["C-12", "C-13", "C-14"], "status": "pending", "tag": null },
+    "M2": { "name": "Giáo viên tự kết nối AI", "tasks": ["C-15", "C-16", "C-17"], "status": "pending", "tag": null },
+    "M3": { "name": "Bản phát hành thử", "tasks": ["CP-04", "C-18", "C-10"], "status": "pending", "tag": null },
+    "M4": { "name": "Công khai", "tasks": ["REL-01"], "status": "pending", "tag": null }
+  },
   "tasks": {
     "C-01": { "status": "passed", "passed_at": "2026-11-26T14:43:05+07:00", "commit": "4068a98", "owner": "AI Engineer (Opus)" },
     "C-02": { "status": "passed", "passed_at": "2026-11-26T14:46:28+07:00", "commit": "36a4358", "owner": "Backend (Flash)" },
@@ -7,12 +15,23 @@
     "C-05": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "9337071", "depends": ["C-01", "C-02"], "owner": "Fullstack (Gemini Pro)" },
     "C-06": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "4848fe2", "depends": ["C-01"], "owner": "AI Engineer (Carbon)" },
     "C-07": { "status": "passed", "passed_at": "2026-11-26T20:36:31+07:00", "commit": "5cf3e90", "depends": ["C-06"], "owner": "AI/RAG Engineer (Carbon)" },
-    "C-08": { "status": "passed", "passed_at": "2026-11-26T20:37:00+07:00", "commit": "head", "depends": ["C-05"], "owner": "Security Auditor (Carbon)" },
-    "C-09": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-06", "C-07"] },
-    "C-10": { "status": "pending", "passed_at": null, "commit": null, "depends": ["C-01","C-02","C-03","C-04","C-05","C-06","C-07","C-08","C-09","CP-01","CP-02","CP-03","CP-04"] },
+    "C-08": { "status": "passed", "passed_at": "2026-11-26T20:37:00+07:00", "commit": "3a9e746", "depends": ["C-05"], "owner": "Security Auditor (Carbon)" },
+    "C-09": { "status": "passed", "passed_at": "2026-12-12T17:22:17+07:00", "commit": "54dfee4", "depends": ["C-06", "C-07"], "owner": "Codex" },
     "CP-01": { "status": "passed", "passed_at": "2026-11-26T15:27:09+07:00", "commit": "d52d7fe", "depends": ["C-05"], "owner": "Fullstack (Flash)" },
     "CP-02": { "status": "passed", "passed_at": "2026-11-26T15:27:09+07:00", "commit": "e816332", "depends": ["C-05"], "owner": "Fullstack (Gemini Pro)" },
     "CP-03": { "status": "passed", "passed_at": "2026-11-26T15:09:05+07:00", "commit": "60444ba", "depends": [], "owner": "Fullstack/UX (Gemini Pro)" },
-    "CP-04": { "status": "pending", "passed_at": null, "commit": null, "depends": ["CP-01","CP-02","CP-03"] }
+
+    "OPS-01": { "status": "pending", "milestone": "M0", "owner": "human", "reviewer": "Claude", "qa": "none", "depends": [], "passed_at": null, "commit": null },
+    "C-11": { "status": "pending", "milestone": "M0", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["OPS-01"], "passed_at": null, "commit": null },
+    "C-12": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-11"], "passed_at": null, "commit": null },
+    "C-13": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-11"], "passed_at": null, "commit": null },
+    "C-14": { "status": "pending", "milestone": "M1", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-12", "C-13"], "passed_at": null, "commit": null },
+    "C-15": { "status": "pending", "milestone": "M2", "owner": "Codex", "reviewer": "Claude", "qa": "none", "audit": true, "depends": ["C-14"], "passed_at": null, "commit": null },
+    "C-16": { "status": "pending", "milestone": "M2", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-15"], "passed_at": null, "commit": null },
+    "C-17": { "status": "pending", "milestone": "M2", "owner": "Claude", "reviewer": "Codex", "qa": "Antigravity", "depends": ["C-14"], "passed_at": null, "commit": null },
+    "CP-04": { "status": "pending", "milestone": "M3", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["CP-01", "CP-02", "CP-03"], "passed_at": null, "commit": null },
+    "C-18": { "status": "pending", "milestone": "M3", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-11"], "passed_at": null, "commit": null },
+    "C-10": { "status": "pending", "milestone": "M3", "owner": "Codex", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-11", "C-12", "C-13", "C-14", "C-15", "C-16", "C-17", "C-18", "CP-04"], "passed_at": null, "commit": null },
+    "REL-01": { "status": "pending", "milestone": "M4", "owner": "human", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-10"], "passed_at": null, "commit": null }
   }
 }
