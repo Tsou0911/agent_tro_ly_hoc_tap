@@ -15,7 +15,8 @@ Next.js App Router + TypeScript (strict) + Tailwind + shadcn/ui, Supabase (Auth,
 
 ## Commands
 
-`pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+Package manager: **npm** (`package-lock.json`). On Windows PowerShell use `npm.cmd`.
+`npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 Run typecheck + lint + test before finishing any task.
 
 ## Structure
@@ -27,9 +28,13 @@ src/app/student/**          student pages
 src/app/join/[code]         join-by-link/QR
 src/app/api/**              route handlers
 src/lib/supabase/{client,server,admin}.ts
+src/lib/api.ts              session() → zod → requireGroup() → respond() helpers
 src/lib/llm/{client,schemas}.ts
+src/lib/rate-limit.ts
 src/lib/agent/{classify,answer,guardrails,escalate}.ts
-src/lib/rag/{extract,chunk,search}.ts
+src/lib/agents/{orchestrator,prompts}.ts   tutor pipeline entry (calls lib/agent/*)
+src/lib/verifier/deterministic.ts          citation verification + "do my work" regex
+src/lib/rag/{parser,retriever}.ts          extract+chunk / search
 src/lib/progress/aims.ts
 src/lib/speech/{recognize,speak}.ts
 src/lib/i18n/vi.ts
@@ -49,6 +54,20 @@ scripts/seed.ts
 8. Every API route: auth check → zod-validate input → logic → typed JSON response. Rate-limit LLM routes.
 9. Speech uses the browser Web Speech API. Feature-detect and always provide a typed fallback.
 10. Log learning actions to `activity_events` (type + value).
+
+## Team (three AI agents share this repo)
+
+Identify which tool you are and act only in that role. Roles, file ownership and handoff: `docs/AI_TEAM.md`. Tasks, milestones and checkpoints: `docs/ROADMAP.md`.
+
+| You are | Role | Your skills / agents |
+|---|---|---|
+| Claude (Claude Code) | Tech lead: task specs, LLM/AI pipeline, key vault, SQL/RLS, reviews Codex + Antigravity, milestone checkpoints | `.claude/skills/lc-*`, `.claude/agents/lc-*` |
+| Codex | Backend routes, pure logic, tests, CI, deploy config; reviews Claude | `.agents/skills/codex-*`, `.codex/agents/*` |
+| Antigravity | Frontend UI + browser QA | `.agents/rules/antigravity-role.md`, `.agents/skills/ag-*` |
+
+- Before any task read `.agents/skills/task-gate/SKILL.md` and the spec `.agents/tasks/<ID>.md`; change only files in its Scope. Never use another role's skills.
+- Handoff happens only through the spec file and your task's entry in `.agents/task-status.json`.
+- No agent merges to `main`, creates tags, edits `.env*`, or runs SQL against a remote Supabase project; the human does.
 
 ## Working style
 

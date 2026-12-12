@@ -8,8 +8,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/lib/auth-path.test.ts",
-    "seed": "tsx --env-file=.env.local scripts/seed.ts"
+    "test": "vitest run",
+    "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "eval:guardrails": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/guardrails.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.0",
@@ -21,7 +22,6 @@
     "lucide-react": "^0.468.0",
     "mammoth": "^1.10.0",
     "next": "^15.5.12",
-    "openai": "^6.9.0",
     "pdf-parse": "1.1.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
@@ -42,6 +42,7 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.19.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.4"
   }
 }

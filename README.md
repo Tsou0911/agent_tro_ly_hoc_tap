@@ -2,6 +2,8 @@
 
 LinguaCompanion là ứng dụng học ngoại ngữ theo chu trình **Plan → Do → Reflect**. Giáo viên lập lớp, giao mục tiêu và tài liệu. Sinh viên tham gia qua mã hoặc QR, lập kế hoạch tuần, luyện kỹ năng, hỏi gia sư theo tài liệu và xem tiến độ tính từ hoạt động thực tế.
 
+**Tài liệu:** [Hướng dẫn sử dụng](docs/USER_GUIDE.md) cho giáo viên và sinh viên · [Quy trình và luồng hoạt động](docs/WORKFLOW.md) · [Triển khai](docs/DEPLOYMENT.md) · [Schema và ca kiểm thử RPC](docs/SCHEMA_V2_NOTES.md)
+
 ## 1. Mở ứng dụng trên máy
 
 Cài Node.js 22 trở lên cùng npm. Từ thư mục chứa `package.json`, chạy các lệnh PowerShell sau. Trên macOS/Linux, dùng `cp .env.example .env.local` cho bước sao chép.
@@ -28,9 +30,8 @@ Mở [trang chủ](http://localhost:3000). Bạn có thể lật thẻ hội tho
 | `SUPABASE_SERVICE_ROLE_KEY` | Secret key hoặc legacy service_role, chỉ đặt trên máy chủ |
 | `LLM_BASE_URL` | Endpoint OpenAI-compatible của 9Router, gồm đuôi `/v1` |
 | `LLM_API_KEY` | API key ứng dụng được cấp tại 9Router |
-| `MODEL_FAST` | Danh sách model/combo cho luyện tập và hội thoại |
-| `MODEL_SMART` | Danh sách cho hỏi đáp theo tài liệu, hỗ trợ trả JSON |
-| `MODEL_VISION` | Danh sách model/combo nhận ảnh, để trống để dùng OCR |
+| `LLM_MODEL` | Model/combo chính cho hỏi đáp theo tài liệu và xử lý ảnh |
+| `LLM_MODEL_FAST` | Model/combo nhanh cho luyện tập; dự phòng cho `LLM_MODEL` |
 
 Các client trình duyệt và máy chủ dùng cookie qua `@supabase/ssr`. RLS và policy của Storage kiểm soát dữ liệu theo lớp. [Tài liệu Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
 
@@ -44,9 +45,9 @@ npm install -g 9router
 ```
 
 1. Mở [dashboard 9Router](http://localhost:20128). Trong **Providers**, kết nối nhà cung cấp có hạn mức miễn phí của bạn và thử model trong dashboard.
-2. Trong **Combos**, tạo `lingua-fast` cho phản hồi nhanh, `lingua-smart` cho câu trả lời JSON và `lingua-vision` nếu bạn có model nhận ảnh. Chỉ đưa model thuộc gói miễn phí vào danh sách. Có thể điền trực tiếp ID mà dashboard hiển thị thay cho tên combo.
+2. Trong **Combos**, tạo `lingua-fast` cho phản hồi nhanh và `lingua-smart` cho câu trả lời chất lượng cao/JSON. Để xử lý ảnh trực tiếp, chọn model nhận ảnh cho `LLM_MODEL`; nếu không, ứng dụng dùng OCR. Chỉ đưa model thuộc gói miễn phí vào danh sách. Có thể điền trực tiếp ID mà dashboard hiển thị thay cho tên combo.
 3. Tạo API key cho ứng dụng tại 9Router. Điền key vào `LLM_API_KEY`. Giữ `LLM_BASE_URL=http://localhost:20128/v1` khi chạy Next.js và 9Router trên cùng máy.
-4. Phân cách các combo bằng dấu phẩy, ví dụ `MODEL_SMART=lingua-smart,lingua-fast`. Khi gặp HTTP 429 hoặc 503, ứng dụng thử mục tiếp theo. Nếu toàn bộ model vision hết lượt, trình duyệt dùng Tesseract để đọc chữ trong ảnh rồi gửi phần chữ cho gia sư.
+4. Khi gặp HTTP 429 hoặc 503, ứng dụng thử model dự phòng `LLM_MODEL_FAST`. Nếu model ảnh không được cấu hình hoặc hết lượt, trình duyệt dùng Tesseract để đọc chữ trong ảnh rồi gửi phần chữ cho gia sư.
 
 9Router dùng thông tin kết nối do bạn cấu hình. Hạn mức và model miễn phí thay đổi theo nhà cung cấp. [Hướng dẫn 9Router](https://github.com/decolua/9router)
 
@@ -61,6 +62,8 @@ npm install -g 9router
 **Dữ liệu mẫu.** Điền `SEED_TEACHER_EMAIL` và `SEED_TEACHER_PASSWORD` của một tài khoản giáo viên đã xác nhận trong `.env.local`, rồi chạy `npm run seed`. Script tạo lớp **English Café**, một Aim và một tài liệu hội thoại, sau đó in mã tham gia. Chạy lại với cùng tài khoản sẽ dùng lại bộ dữ liệu đó.
 
 ## 5. Đưa ứng dụng lên Vercel và nối tới máy cá nhân
+
+Trước khi mở lớp thật, xem [kiến trúc và kế hoạch triển khai](docs/DEPLOYMENT.md) để chuẩn bị môi trường, kiểm thử phân quyền và khôi phục khi có lỗi. Phương án nối máy cá nhân dưới đây chỉ dùng cho buổi thử.
 
 1. Import repository vào Vercel, chọn preset **Next.js** và một phiên bản Node.js từ 22 trở lên. Thêm các biến Supabase và model trong **Settings → Environment Variables**. Chọn Hobby nếu dự án thuộc phạm vi sử dụng của gói.
 2. Trên máy cá nhân, đặt mật khẩu quản trị riêng cho dashboard 9Router và bật yêu cầu API key (`REQUIRE_API_KEY=true`). Kiểm tra rằng truy cập `/v1/models` thiếu khóa bị từ chối trước khi mở tunnel. Cài `cloudflared` rồi chạy lệnh sau trong một terminal riêng.

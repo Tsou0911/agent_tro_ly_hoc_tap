@@ -3,17 +3,11 @@ import { useEffect, useRef, useState } from "react"
 import { AudioLines, Headphones, Mic, PencilLine, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
+import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from "@/lib/speech/recognize"
+import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 
 type Mode="listening"|"speaking"|"writing"
 type Turn={role:"user"|"assistant";content:string}
-interface SpeechResultEvent {results:ArrayLike<ArrayLike<{transcript:string}>>}
-interface Recognition {
-  lang:string; interimResults:boolean; continuous:boolean
-  onresult:((event:SpeechResultEvent)=>void)|null
-  onend:(()=>void)|null;onerror:((e:{error:string})=>void)|null
-  start:()=>void;stop:()=>void;abort:()=>void
-}
-type VoiceWindow=Window & {SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition}
 
 const choices=[
   {id:"listening" as const,label:"Nghe",icon:Headphones},
@@ -56,20 +50,22 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
   const [voiceError,setVoiceError]=useState("")
   const [feedback,setFeedback]=useState("")
   const [started,setStarted]=useState(false)
-  const capture=useRef<Recognition|null>(null)
+  const capture=useRef<RecognizerHandle|null>(null)
   const segment=useRef<number|null>(null)
   const seconds=useRef(0)
   const since=useRef(0)
   const session=useRef("")
   const speakingNow=useRef(false)
+  const playToken=useRef(0)
+  const mounted=useRef(true)
   const excerpt=excerpts.find(e=>e.id===source)
   const passage=excerpt?.content??custom
   function sessionId(){if(!session.current)session.current=crypto.randomUUID();return session.current}
   useEffect(()=>{
-    const browser=window as VoiceWindow
-    setSupported({speaker:"speechSynthesis" in window,mic:!!(browser.SpeechRecognition||browser.webkitSpeechRecognition)})
+    mounted.current=true
+    setSupported({speaker:isSynthesisSupported(),mic:isRecognitionSupported()})
     since.current=Date.now()
-    return ()=>{if(capture.current){capture.current.onend=null;capture.current.onresult=null;capture.current.onerror=null;capture.current.abort()}if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+    return ()=>{mounted.current=false;capture.current?.stop();capture.current=null;cancelSpeech()}
   },[])
   async function begin() {
     if(started)return
@@ -78,31 +74,56 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
   }
   function play(text:string) {
     if(!supported.speaker||!text)return
-    window.speechSynthesis.cancel()
+    const token=++playToken.current
     setVoiceError("")
-    const utterance=new SpeechSynthesisUtterance(text)
-    utterance.lang=lang;utterance.rate=.92
-    utterance.onstart=()=>{speakingNow.current=true;setSpeaking(true)}
-    utterance.onend=()=>{speakingNow.current=false;setSpeaking(false);if(mode==="listening")setHeard(true)}
-    utterance.onerror=e=>{speakingNow.current=false;setSpeaking(false);if(e.error!=="interrupted"&&e.error!=="canceled")setVoiceError("Không phát được âm thanh. Kiểm tra giọng đọc đã cài trên thiết bị.")}
-    window.speechSynthesis.speak(utterance)
+    speakingNow.current=true
+    setSpeaking(true)
+    void speak(text,{lang,rate:0.92}).then(
+      completed=>{
+        if(!mounted.current||playToken.current!==token)return
+        speakingNow.current=false
+        setSpeaking(false)
+        if(completed&&mode==="listening")setHeard(true)
+      },
+      ()=>{
+        if(!mounted.current||playToken.current!==token)return
+        speakingNow.current=false
+        setSpeaking(false)
+        setVoiceError("Không phát được âm thanh. Kiểm tra giọng đọc đã cài trên thiết bị.")
+      },
+    )
   }
-  function stopSound(){window.speechSynthesis.cancel();speakingNow.current=false;setSpeaking(false)}
+  function stopSound(){playToken.current+=1;cancelSpeech();speakingNow.current=false;setSpeaking(false)}
   function mic(){
     if(recognizing){capture.current?.stop();return}
-    const browser=window as VoiceWindow
-    const Constructor=browser.SpeechRecognition||browser.webkitSpeechRecognition
-    if(!Constructor)return
+    if(!isRecognitionSupported())return
     if(speakingNow.current)stopSound()
-    const rec=new Constructor();capture.current=rec;rec.lang=lang;rec.interimResults=false;rec.continuous=false
     let recognized=false
-    rec.onresult=event=>{
-      const transcript=Array.from(event.results).map(r=>r[0]?.transcript??"").join(" ").trim()
-      if(transcript){recognized=true;setInput(prev=>(prev+" "+transcript).trim().slice(0,3500))}
-    }
-    rec.onend=()=>{if(segment.current!==null&&recognized)seconds.current+=(Date.now()-segment.current)/1000;segment.current=null;setRecognizing(false)}
-    rec.onerror=e=>setVoiceError(e.error==="not-allowed"?"Quyền dùng micro đã bị từ chối. Bạn có thể nhập lời thoại.":"Chưa nhận được giọng nói. Hãy thử lại hoặc nhập lời thoại.")
-    setVoiceError("");rec.start();segment.current=Date.now();setRecognizing(true)
+    const rec=createRecognizer({
+      lang,
+      onResult:transcript=>{
+        if(!mounted.current)return
+        recognized=true
+        setInput(prev=>(prev+" "+transcript).trim().slice(0,3500))
+      },
+      onEnd:()=>{
+        capture.current=null
+        if(!mounted.current)return
+        if(segment.current!==null&&recognized)seconds.current+=(Date.now()-segment.current)/1000
+        segment.current=null
+        setRecognizing(false)
+      },
+      onError:error=>{
+        if(!mounted.current)return
+        setVoiceError(error==="not-allowed"?"Quyền dùng micro đã bị từ chối. Bạn có thể nhập lời thoại.":"Chưa nhận được giọng nói. Hãy thử lại hoặc nhập lời thoại.")
+      },
+    })
+    if(!rec)return
+    capture.current=rec
+    setVoiceError("")
+    rec.start()
+    segment.current=Date.now()
+    setRecognizing(true)
   }
   function reset() {
     setFeedback("");setInput("");setTurns([]);setHeard(false);setStarted(false);setVoiceError("")

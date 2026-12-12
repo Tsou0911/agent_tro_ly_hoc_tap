@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { BookOpen, Layers3 } from "lucide-react"
 import type { ReactNode } from "react"
+import { vi } from "@/lib/i18n/vi"
 import "./learning.css"
 
 export interface GroupOption { id: string; name: string; language: string }
@@ -10,8 +11,8 @@ export function PageIntro({ title, children }: { title: string; children?: React
 }
 
 export function GroupTabs({ groups, active, href }: { groups: GroupOption[]; active?: string; href: string }) {
-  if (!groups.length) return <Empty title="Chưa có lớp học">Lớp đã tạo hoặc đã tham gia sẽ xuất hiện ở đây.</Empty>
-  return <nav aria-label="Chọn lớp học" className="class-tabs">{groups.map(g =>
+  if (!groups.length) return <Empty title={vi.commonUi.emptyGroups}>{vi.commonUi.emptyGroupsDescription}</Empty>
+  return <nav aria-label={vi.commonUi.selectClass} className="class-tabs">{groups.map(g =>
     <Link key={g.id} aria-current={g.id === active ? "page" : undefined} href={href + "?group=" + g.id}><BookOpen size={16}/>{g.name}</Link>)}</nav>
 }
 

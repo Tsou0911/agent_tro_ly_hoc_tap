@@ -38,10 +38,24 @@ export async function requireGroup(ctx: Session, id: string) {
   const result = await ctx.db.from("groups").select("id,teacher_id,language").eq("id", id).maybeSingle();
   checkDb(result.error);
   if (!result.data) throw new HttpError(404, vi.api.groupNotFound);
-  if (ctx.role === "teacher" && result.data.teacher_id !== ctx.user.id) {
-    throw new HttpError(403, vi.api.otherTeacherGroup);
+  if (ctx.role === "teacher") {
+    if (result.data.teacher_id !== ctx.user.id) {
+      throw new HttpError(403, vi.api.otherTeacherGroup);
+    }
+    return result.data;
   }
-  return result.data;
+  if (ctx.role === "student") {
+    const membership = await ctx.db
+      .from("memberships")
+      .select("group_id")
+      .eq("group_id", id)
+      .eq("student_id", ctx.user.id)
+      .maybeSingle();
+    checkDb(membership.error);
+    if (!membership.data) throw new HttpError(403, vi.api.forbidden);
+    return result.data;
+  }
+  throw new HttpError(403, vi.api.roleForbidden);
 }
 
 export async function jsonBody(req: Request) {

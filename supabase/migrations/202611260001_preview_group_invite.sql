@@ -7,7 +7,7 @@ returns table(name text, language text)
 language sql stable security definer set search_path = '' as $$
   select g.name, g.language
   from public.groups g
-  where lower(trim(g.join_code)) = lower(trim(p_code))
+  where g.join_code = learning_private.normalize_join_code(p_code)
     and exists (
       select 1 from public.profiles p
       where p.id = (select auth.uid()) and p.role = 'student'

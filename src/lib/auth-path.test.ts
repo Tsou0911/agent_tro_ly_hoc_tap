@@ -1,21 +1,25 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { describe, expect, it } from "vitest";
 import { joinDestination, normalizeJoinCode, roleDestination } from "./auth-path";
 
-test("normalizes valid invitation codes and rejects malformed codes", () => {
-  assert.equal(normalizeJoinCode(" ab12cd "), "AB12CD");
-  assert.equal(normalizeJoinCode("abc1234"), null);
-});
+describe("invitation and role destinations", () => {
+  it("normalizes valid invitation codes and rejects malformed codes", () => {
+    expect(normalizeJoinCode(" ab12cd ")).toBe("AB12CD");
+    expect(normalizeJoinCode("A1B2C3D4")).toBe("a1b2c3d4");
+    expect(normalizeJoinCode("abc1234")).toBeNull();
+  });
 
-test("accepts only local invitation paths", () => {
-  assert.equal(joinDestination("/join/ab12cd"), "/join/AB12CD");
-  assert.equal(joinDestination("//example.com/join/ab12cd"), null);
-  assert.equal(joinDestination("/join/invalid"), null);
-});
+  it("accepts only local invitation paths", () => {
+    expect(joinDestination("/join/ab12cd")).toBe("/join/AB12CD");
+    expect(joinDestination("/join/a1b2c3d4")).toBe("/join/a1b2c3d4");
+    expect(joinDestination("/join/A1B2C3D4")).toBe("/join/a1b2c3d4");
+    expect(joinDestination("//example.com/join/ab12cd")).toBeNull();
+    expect(joinDestination("/join/invalid")).toBeNull();
+  });
 
-test("returns only same-role internal destinations after authentication", () => {
-  assert.equal(roleDestination("teacher", "/teacher/groups/123?tab=materials"), "/teacher/groups/123?tab=materials");
-  assert.equal(roleDestination("student", "/teacher/groups/123"), "/student");
-  assert.equal(roleDestination("teacher", "https://example.com/teacher"), "/teacher");
-  assert.equal(roleDestination("student", "/join/ab12cd"), "/join/AB12CD");
+  it("returns only same-role internal destinations after authentication", () => {
+    expect(roleDestination("teacher", "/teacher/groups/123?tab=materials")).toBe("/teacher/groups/123?tab=materials");
+    expect(roleDestination("student", "/teacher/groups/123")).toBe("/student");
+    expect(roleDestination("teacher", "https://example.com/teacher")).toBe("/teacher");
+    expect(roleDestination("student", "/join/ab12cd")).toBe("/join/AB12CD");
+  });
 });

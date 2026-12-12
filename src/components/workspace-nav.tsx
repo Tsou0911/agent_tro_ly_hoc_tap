@@ -4,24 +4,26 @@ import { usePathname, useRouter } from "next/navigation";
 import { ClipboardList, LayoutDashboard, LogOut, MessagesSquare, Mic, BookOpenText } from "lucide-react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { vi } from "@/lib/i18n/vi";
 import type { Role } from "@/types/database";
 
-export function WorkspaceNav({role,name}:{role:Role;name:string}) {
+export function WorkspaceNav({role,name,openEscalations}:{role:Role;name:string;openEscalations?:number}) {
   const pathname=usePathname();
   const router=useRouter();
   const [error,setError]=useState("");
   const items=role==="teacher" ? [
-    {href:"/teacher",label:"Lớp học",Icon:LayoutDashboard},{href:"/teacher/tests",label:"Bài kiểm tra",Icon:ClipboardList},{href:"/teacher/escalations",label:"Hộp thư",Icon:MessagesSquare}
+    {href:"/teacher",label:vi.workspace.classes,Icon:LayoutDashboard},{href:"/teacher/tests",label:vi.workspace.tests,Icon:ClipboardList},{href:"/teacher/escalations",label:vi.workspace.inbox,Icon:MessagesSquare}
   ] : [
-    {href:"/student",label:"Tuần học",Icon:LayoutDashboard},{href:"/student/tutor",label:"Gia sư AI",Icon:BookOpenText},{href:"/student/practice",label:"Luyện tập",Icon:Mic},{href:"/student/tests",label:"Bài kiểm tra",Icon:ClipboardList}
+    {href:"/student",label:vi.workspace.week,Icon:LayoutDashboard},{href:"/student/tutor",label:vi.workspace.tutor,Icon:BookOpenText},{href:"/student/practice",label:vi.workspace.practice,Icon:Mic},{href:"/student/tests",label:vi.workspace.tests,Icon:ClipboardList}
   ];
   async function signOut() {
     const {error}=await createClient().auth.signOut({scope:"local"});
-    if (error) {setError("Chưa thể đăng xuất. Hãy thử lại.");return;}
+    if (error) {setError(vi.workspace.signOutFailed);return;}
     router.replace("/login");router.refresh();
   }
-  return <><div className="workspace-role">{role==="teacher"?"Giáo viên":"Sinh viên"}</div><nav aria-label="Không gian học tập">{items.map(({href,label,Icon})=>{
+  return <><div className="workspace-role">{role==="teacher"?vi.workspace.teacher:vi.workspace.student}</div><nav aria-label={vi.workspace.navigationLabel}>{items.map(({href,label,Icon})=>{
     const active=pathname===href || (href==="/teacher" && pathname.startsWith("/teacher/groups/"));
-    return <Link href={href} key={href} aria-current={active?"page":undefined}><Icon size={18}/>{label}</Link>;
-  })}</nav><div className="workspace-account"><span>{name}</span><button title="Đăng xuất" aria-label="Đăng xuất" onClick={signOut}><LogOut size={18}/></button>{error && <small role="status">{error}</small>}</div></>;
+    const showBadge=href==="/teacher/escalations" && typeof openEscalations==="number" && openEscalations>0;
+    return <Link href={href} key={href} aria-current={active?"page":undefined}><Icon size={18}/><span>{label}</span>{showBadge && <span className="learn-badge ml-auto shrink-0" aria-label={`${openEscalations} câu hỏi chờ trả lời`}>{openEscalations}</span>}</Link>;
+  })}</nav><div className="workspace-account"><span>{name}</span><button title={vi.workspace.signOut} aria-label={vi.workspace.signOut} onClick={signOut}><LogOut size={18}/></button>{error && <small role="status">{error}</small>}</div></>;
 }

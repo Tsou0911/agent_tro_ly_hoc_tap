@@ -2,12 +2,14 @@ import type { Role } from "@/types/database";
 
 export function normalizeJoinCode(value: string) {
   const code = value.trim();
-  return /^[a-z0-9]{6}$/i.test(code) ? code.toUpperCase() : null;
+  if (!/^(?:[a-z0-9]{6}|[a-z0-9]{8})$/i.test(code)) return null;
+  return code.length === 8 ? code.toLowerCase() : code.toUpperCase();
 }
 
 export function joinDestination(next: unknown): string | null {
-  const code = typeof next === "string" ? /^\/join\/([a-z0-9]{6})$/i.exec(next)?.[1] : undefined;
-  return code ? "/join/" + code.toUpperCase() : null;
+  const code = typeof next === "string" ? /^\/join\/((?:[a-z0-9]{6}|[a-z0-9]{8}))$/i.exec(next)?.[1] : undefined;
+  const normalized = code ? normalizeJoinCode(code) : null;
+  return normalized ? "/join/" + normalized : null;
 }
 
 export function roleDestination(role: Role, next?: unknown) {

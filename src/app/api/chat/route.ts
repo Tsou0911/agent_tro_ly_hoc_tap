@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tutor } from "@/lib/agents/orchestrator";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const input = z.object({
   group_id: z.string().uuid(), question: z.string().trim().min(1).max(3000),
@@ -12,14 +13,28 @@ const input = z.object({
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    enforceRateLimit(`chat:${ctx.user.id}`);
     const data = input.parse(await jsonBody(req));
     await requireGroup(ctx, data.group_id);
-    const answer = await tutor(ctx, data);
+    const result = await tutor(ctx, data);
     const admin = createAdminClient();
     const log = await admin.from("activity_events").insert({
-      group_id: data.group_id, student_id: ctx.user.id, event_type: "doc_question", numeric_value: 1, metadata: {},
+      group_id: data.group_id,
+      student_id: ctx.user.id,
+      event_type: "doc_question",
+      numeric_value: 1,
+      metadata: {
+        response_type: result.type,
+        citation_count: result.citations.length,
+        ...(result.escalation_id ? { escalation_id: result.escalation_id } : {}),
+      },
     });
     checkDb(log.error);
-    return { answer };
+    return {
+      type: result.type,
+      answer: result.answer,
+      citations: result.citations,
+      escalation_id: result.escalation_id,
+    };
   });
 }

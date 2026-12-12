@@ -1,0 +1,252 @@
+import type { QuestionType } from '@/types/database'
+
+export type TimeInput = Date | string | number
+
+export type StudentTestStatus = 'graded' | 'submitted' | 'overdue' | 'open'
+
+export interface GradableQuestion {
+  id: string
+  question_type: QuestionType
+  correct_answer?: string | null
+  points: number
+}
+
+export interface QuestionGradeResult {
+  questionId: string
+  questionType: QuestionType
+  submittedAnswer: string
+  isCorrect: boolean | null
+  earnedPoints: number
+  maxPoints: number
+}
+
+export interface AttemptGradeResult {
+  earnedPoints: number
+  totalPoints: number
+  autoScore: number
+  hasEssay: boolean
+  status: 'graded' | 'submitted'
+  perQuestion: QuestionGradeResult[]
+}
+
+export interface StudentTestSummaryInput {
+  id: string
+  due_date: string | null
+}
+
+export interface StudentAttemptSummaryInput {
+  test_id: string
+  status: 'submitted' | 'graded'
+  auto_score: number
+  teacher_score: number | null
+}
+
+export interface StudentTestsSummary {
+  total: number
+  completed: number
+  pending: number
+  overdue: number
+  averageGradedScore: number | null
+}
+
+function toEpochMs(value: TimeInput): number {
+  if (value instanceof Date) return value.getTime()
+  if (typeof value === 'number') return value
+  return Date.parse(value)
+}
+
+function roundPoints(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000
+}
+
+function roundScore(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+/**
+ * Normalizes a short-answer string to match `lower(learning_private.trim_outer(...))`
+ * in `supabase/schema.sql`.
+ */
+export function normalizeShortAnswer(text: string): string {
+  if (typeof text !== 'string') return ''
+  return text.trim().toLowerCase()
+}
+
+/**
+ * Checks whether a submitted short answer matches the expected key, supporting
+ * `|` or newline-separated accepted variants as well as exact trimmed
+ * case-insensitive comparison.
+ */
+export function matchesShortAnswer(submitted: string, expected: string): boolean {
+  const normalizedSubmitted = normalizeShortAnswer(submitted)
+  if (!normalizedSubmitted || typeof expected !== 'string') return false
+
+  if (normalizeShortAnswer(expected) === normalizedSubmitted) return true
+
+  const accepted = expected
+    .split(/[|\r\n]+/)
+    .map(normalizeShortAnswer)
+    .filter(Boolean)
+
+  return accepted.includes(normalizedSubmitted)
+}
+
+function resolveAnswer(
+  questionId: string,
+  answers: Readonly<Record<string, string | null | undefined>>,
+  lowerAnswers: ReadonlyMap<string, string>,
+): string {
+  const exact = answers[questionId]
+  if (typeof exact === 'string') return exact
+  return lowerAnswers.get(questionId.toLowerCase()) ?? ''
+}
+
+/**
+ * Mirrors `public.submit_test` deterministic grading:
+ * - MCQ compares the exact option string
+ * - Short answer uses trimmed case-insensitive matching
+ * - Essay earns 0 auto points and leaves status as `'submitted'`
+ * - Auto score is `(earnedPoints / totalPoints) * 100` rounded to 2 decimals
+ */
+export function gradeObjectiveAttempt(
+  questions: readonly GradableQuestion[],
+  answers: Readonly<Record<string, string | null | undefined>>,
+): AttemptGradeResult {
+  const lowerAnswers = new Map<string, string>()
+  for (const [key, value] of Object.entries(answers ?? {})) {
+    if (typeof value === 'string') {
+      lowerAnswers.set(key.toLowerCase(), value)
+    }
+  }
+
+  let rawEarned = 0
+  let rawTotal = 0
+  let hasEssay = false
+
+  const perQuestion: QuestionGradeResult[] = questions.map((question) => {
+    const maxPoints =
+      Number.isFinite(question.points) && question.points > 0 ? question.points : 0
+    rawTotal += maxPoints
+
+    const submittedAnswer = resolveAnswer(question.id, answers ?? {}, lowerAnswers)
+    const expected = typeof question.correct_answer === 'string' ? question.correct_answer : ''
+
+    if (question.question_type === 'essay') {
+      hasEssay = true
+      return {
+        questionId: question.id,
+        questionType: question.question_type,
+        submittedAnswer,
+        isCorrect: null,
+        earnedPoints: 0,
+        maxPoints,
+      }
+    }
+
+    const isCorrect =
+      question.question_type === 'mcq'
+        ? expected.length > 0 && submittedAnswer === expected
+        : expected.length > 0 && matchesShortAnswer(submittedAnswer, expected)
+
+    const earnedPoints = isCorrect ? maxPoints : 0
+    rawEarned += earnedPoints
+
+    return {
+      questionId: question.id,
+      questionType: question.question_type,
+      submittedAnswer,
+      isCorrect,
+      earnedPoints,
+      maxPoints,
+    }
+  })
+
+  const earnedPoints = roundPoints(rawEarned)
+  const totalPoints = roundPoints(rawTotal)
+  const autoScore =
+    totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 10000) / 100 : 0
+
+  return {
+    earnedPoints,
+    totalPoints,
+    autoScore,
+    hasEssay,
+    status: hasEssay ? 'submitted' : 'graded',
+    perQuestion,
+  }
+}
+
+/**
+ * Classifies a student's status for a single test at `now`.
+ * A submitted test is never considered overdue.
+ */
+export function getStudentTestStatus(
+  test: StudentTestSummaryInput,
+  attempt: Pick<StudentAttemptSummaryInput, 'status'> | null | undefined,
+  now: TimeInput = new Date(),
+): StudentTestStatus {
+  if (attempt) {
+    return attempt.status
+  }
+  if (test.due_date) {
+    const dueMs = Date.parse(test.due_date)
+    const nowMs = toEpochMs(now)
+    if (Number.isFinite(dueMs) && Number.isFinite(nowMs) && dueMs <= nowMs) {
+      return 'overdue'
+    }
+  }
+  return 'open'
+}
+
+/**
+ * Computes deterministic KPI summary counts and average graded score
+ * for a student's published tests in a class.
+ */
+export function summarizeStudentTests(
+  tests: readonly StudentTestSummaryInput[],
+  attempts: readonly StudentAttemptSummaryInput[],
+  now: TimeInput = new Date(),
+): StudentTestsSummary {
+  const attemptByTestId = new Map<string, StudentAttemptSummaryInput>()
+  for (const attempt of attempts) {
+    const existing = attemptByTestId.get(attempt.test_id)
+    if (!existing || (existing.status !== 'graded' && attempt.status === 'graded')) {
+      attemptByTestId.set(attempt.test_id, attempt)
+    }
+  }
+
+  const nowMs = toEpochMs(now)
+  let completed = 0
+  let pending = 0
+  let overdue = 0
+  let gradedSum = 0
+  let gradedCount = 0
+
+  for (const test of tests) {
+    const attempt = attemptByTestId.get(test.id)
+    const status = getStudentTestStatus(test, attempt, nowMs)
+
+    if (status === 'graded' || status === 'submitted') {
+      completed += 1
+      if (status === 'graded' && attempt) {
+        const finalScore = attempt.teacher_score ?? attempt.auto_score
+        if (Number.isFinite(finalScore)) {
+          gradedSum += finalScore
+          gradedCount += 1
+        }
+      }
+    } else if (status === 'overdue') {
+      overdue += 1
+    } else {
+      pending += 1
+    }
+  }
+
+  return {
+    total: tests.length,
+    completed,
+    pending,
+    overdue,
+    averageGradedScore: gradedCount > 0 ? roundScore(gradedSum / gradedCount) : null,
+  }
+}
