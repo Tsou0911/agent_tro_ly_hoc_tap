@@ -4,8 +4,9 @@
     "M0": { "name": "Baseline", "tasks": ["OPS-01", "C-11"], "status": "pending", "tag": null },
     "M1": { "name": "Lõi key giáo viên", "tasks": ["C-12", "C-13", "C-14"], "status": "pending", "tag": null },
     "M2": { "name": "Giáo viên tự kết nối AI", "tasks": ["C-15", "C-16", "C-17"], "status": "pending", "tag": null },
-    "M3": { "name": "Bản phát hành thử", "tasks": ["CP-04", "C-18", "C-10"], "status": "pending", "tag": null },
-    "M4": { "name": "Công khai", "tasks": ["REL-01"], "status": "pending", "tag": null }
+    "M3": { "name": "Bản phát hành thử", "tasks": ["CP-04", "C-18", "C-19", "C-20", "C-21", "C-10"], "status": "pending", "tag": null },
+    "M4": { "name": "Công khai", "tasks": ["REL-01"], "status": "pending", "tag": null },
+    "M5": { "name": "AI agent", "tasks": ["C-22", "C-23", "C-24", "C-25", "C-26", "C-27", "C-28", "C-29", "C-30", "C-31", "C-32", "C-33", "C-34", "C-35", "C-36"], "status": "pending", "tag": null }
   },
   "tasks": {
     "C-01": { "status": "passed", "passed_at": "2026-11-26T14:43:05+07:00", "commit": "4068a98", "owner": "AI Engineer (Opus)" },
@@ -31,7 +32,25 @@
     "C-17": { "status": "pending", "milestone": "M2", "owner": "Claude", "reviewer": "Codex", "qa": "Antigravity", "depends": ["C-14"], "passed_at": null, "commit": null },
     "CP-04": { "status": "pending", "milestone": "M3", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["CP-01", "CP-02", "CP-03"], "passed_at": null, "commit": null },
     "C-18": { "status": "pending", "milestone": "M3", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-11"], "passed_at": null, "commit": null },
+    "C-19": { "status": "spec_ready", "milestone": "M3", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["OPS-01"], "spec": ".agents/tasks/C-19.md", "passed_at": null, "commit": null },
+    "C-20": { "status": "spec_ready", "milestone": "M3", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-19"], "spec": ".agents/tasks/C-20.md", "passed_at": null, "commit": null },
+    "C-21": { "status": "spec_ready", "milestone": "M3", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-20"], "spec": ".agents/tasks/C-21.md", "passed_at": null, "commit": null },
     "C-10": { "status": "pending", "milestone": "M3", "owner": "Codex", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-11", "C-12", "C-13", "C-14", "C-15", "C-16", "C-17", "C-18", "CP-04"], "passed_at": null, "commit": null },
-    "REL-01": { "status": "pending", "milestone": "M4", "owner": "human", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-10"], "passed_at": null, "commit": null }
+    "REL-01": { "status": "pending", "milestone": "M4", "owner": "human", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-10"], "passed_at": null, "commit": null },
+    "C-22": { "status": "spec_ready", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-17"], "spec": ".agents/tasks/C-22.md", "passed_at": null, "commit": null },
+    "C-23": { "status": "spec_ready", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-22"], "spec": ".agents/tasks/C-23.md", "passed_at": null, "commit": null },
+    "C-24": { "status": "spec_ready", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-23"], "spec": ".agents/tasks/C-24.md", "passed_at": null, "commit": null },
+    "C-25": { "status": "spec_ready", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-23", "C-20"], "spec": ".agents/tasks/C-25.md", "passed_at": null, "commit": null },
+    "C-26": { "status": "spec_ready", "milestone": "M5", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-24", "C-25"], "spec": ".agents/tasks/C-26.md", "passed_at": null, "commit": null },
+    "C-27": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-23"], "passed_at": null, "commit": null },
+    "C-28": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-14"], "passed_at": null, "commit": null },
+    "C-29": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-14"], "passed_at": null, "commit": null },
+    "C-30": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-20", "C-14"], "passed_at": null, "commit": null },
+    "C-31": { "status": "pending", "milestone": "M5", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-27", "C-30"], "passed_at": null, "commit": null },
+    "C-32": { "status": "pending", "milestone": "M5", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-28", "C-29"], "passed_at": null, "commit": null },
+    "C-33": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-20", "C-25"], "passed_at": null, "commit": null },
+    "C-34": { "status": "pending", "milestone": "M5", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-33", "C-10"], "passed_at": null, "commit": null },
+    "C-35": { "status": "pending", "milestone": "M5", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-14", "C-18"], "passed_at": null, "commit": null },
+    "C-36": { "status": "pending", "milestone": "M5", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-34", "C-35"], "passed_at": null, "commit": null }
   }
 }
