@@ -24,8 +24,8 @@
 
     "OPS-01": { "status": "passed", "milestone": "M0", "owner": "human", "reviewer": "Claude", "qa": "none", "depends": [], "passed_at": "2026-12-13T00:00:00+07:00", "commit": "8cd5646" },
     "C-11": { "status": "ready_to_merge", "milestone": "M0", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["OPS-01"], "passed_at": null, "commit": null },
-    "C-12": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-11"], "passed_at": null, "commit": null },
-    "C-13": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-11"], "passed_at": null, "commit": null },
+    "C-12": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "depends": ["C-11"], "spec": ".agents/tasks/C-12.md", "passed_at": null, "commit": null },
+    "C-13": { "status": "pending", "milestone": "M1", "owner": "Claude", "reviewer": "Codex", "qa": "none", "audit": true, "depends": ["C-11"], "spec": ".agents/tasks/C-13.md", "passed_at": null, "commit": null },
     "C-14": { "status": "pending", "milestone": "M1", "owner": "Codex", "reviewer": "Claude", "qa": "none", "depends": ["C-12", "C-13"], "passed_at": null, "commit": null },
     "C-15": { "status": "pending", "milestone": "M2", "owner": "Codex", "reviewer": "Claude", "qa": "none", "audit": true, "depends": ["C-14"], "passed_at": null, "commit": null },
     "C-16": { "status": "pending", "milestone": "M2", "owner": "Antigravity", "reviewer": "Claude", "qa": "Antigravity", "depends": ["C-15"], "passed_at": null, "commit": null },
