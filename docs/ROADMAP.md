@@ -88,8 +88,26 @@ Owner là người làm. Reviewer phải khác owner. QA = Antigravity kiểm tr
 | C-17 | M2 | Chế độ không AI: tutor trả đoạn tài liệu + trích dẫn + chuyển giáo viên (`type: "no_ai"`), luyện tập phản hồi theo checklist cố định, có nhãn trên giao diện | Claude | Codex | Antigravity | C-14 |
 | CP-04 | M3 | Giao diện điện thoại 360/390px cho mọi trang | Antigravity | Claude | Antigravity | — (**bắt đầu được ngay**) |
 | C-18 | M3 | Sửa lỗi còn tồn: `api/tests` theo rule 2, `skill_mastery` ở `api/practice` khớp schema, `maxDuration` cho route LLM | Codex | Claude | — | C-11 |
+| C-19 | M3 | Aim lặp lại theo ngày/tuần (phần SQL): `aims.cadence`, tiến độ theo kỳ hiện tại, `group_aim_progress` trả thêm số kỳ đạt và chuỗi, migration + types | Claude | Codex | — | OPS-01 (không song song C-13) |
+| C-20 | M3 | Aim lặp lại (phần logic): `aimPeriods`, `currentAimPeriod`, `isValidAimSpan`, `computeAimProgress` theo kỳ (khớp SQL) + `cadence` trong `POST /api/aims` | Codex | Claude | — | C-19 |
+| C-21 | M3 | Aim lặp lại (phần giao diện): chọn Một lần/Mỗi ngày/Mỗi tuần trong form, hiện "Hôm nay/Tuần này", Đạt x/y, chuỗi | Antigravity | Claude | Antigravity | C-20 (không song song CP-04) |
 | C-10 | M3 | Deploy: `vercel.json` (cron keep-alive gọi `/api/health?deep=1` có `CRON_SECRET`), health kiểm tra DB, `.env.example` có biến mới, cập nhật README/DEPLOYMENT. Bạn tạo Vercel, 2 project Supabase, SMTP | Codex + Bạn | Claude | Antigravity (Preview) | tất cả task trên |
 | REL-01 | M4 | Chạy thử thật rồi mở đăng ký | Bạn | Claude (theo dõi) | Antigravity | C-10 |
+| C-22 | M5 | Bộ eval tutor 40 case + script chạy trên Supabase local + baseline pipeline. Thiết kế M5: [AGENT_DESIGN.md](AGENT_DESIGN.md) | Claude | Codex | — | C-17 |
+| C-23 | M5 | Vòng lặp tutor agent (`search`/`answer`/`escalate`, ngân sách ≤4 lần gọi LLM, trích dẫn sai → chuyển GV), cờ `TUTOR_MODE` | Claude | Codex + audit | — | C-22 |
+| C-24 | M5 | Bộ nhớ hội thoại: bảng `tutor_messages` (chỉ HV đọc), `GET /api/chat`, lịch sử vào planner | Claude | Codex + audit | — | C-23 |
+| C-25 | M5 | Công cụ dữ liệu HV: `get_my_progress`, `get_test_review` (RPC `my_test_review`, không lộ đáp án), `suggest_practice` + sửa luật 7 | Claude | Codex + audit | — | C-23, C-20 |
+| C-26 | M5 | UI tutor: lịch sử, "Đã tra cứu…", card tiến độ/luyện tập, trang luyện tập nhận mode/topic | Antigravity | Claude | Antigravity | C-24, C-25 (không song song CP-04) |
+| C-27 | M5 | Trợ lý câu hỏi được chuyển: soạn nháp trả lời có trích dẫn, gom nhóm câu hỏi, lưu Q&A thành tài liệu "Hỏi đáp lớp" (spec viết sau) | Claude | Codex | — | C-23 |
+| C-28 | M5 | Soạn nháp đề kiểm tra từ tài liệu (MCQ/short, có `source_ids`, không ghi DB) (spec viết sau) | Claude | Codex | — | C-14 |
+| C-29 | M5 | Gợi ý chấm tự luận theo rubric (không ghi DB, GV vẫn chấm qua `grade_attempt`) (spec viết sau) | Claude | Codex + audit | — | C-14 |
+| C-30 | M5 | Báo cáo tuần của lớp: số liệu do code tính + nhận xét LLM, kiểm tra mọi con số (spec viết sau) | Claude | Codex | — | C-20, C-14 |
+| C-31 | M5 | UI GV: nút soạn nháp và gom nhóm ở trang câu hỏi, trang báo cáo tuần (spec viết sau) | Antigravity | Claude | Antigravity | C-27, C-30 |
+| C-32 | M5 | UI GV: "Tạo nháp đề bằng AI" đổ vào form tạo đề, panel gợi ý chấm (spec viết sau) | Antigravity | Claude | Antigravity | C-28, C-29 |
+| C-33 | M5 | Coach: bảng `notifications`, `groups.coach_enabled`, phát hiện HV có nguy cơ trễ aim (code) + lời nhắc (LLM) (spec viết sau) | Claude | Codex + audit | — | C-20, C-25 |
+| C-34 | M5 | Cron `/api/cron/coach` (`CRON_SECRET`, 1 lần/ngày) + xóa `tutor_messages` > 30 ngày (spec viết sau) | Codex | Claude | — | C-33, C-10 |
+| C-35 | M5 | Luyện tập thích ứng: gợi ý bài theo kỹ năng yếu + tài liệu lớp, nhận xét dạng JSON theo rubric (không điểm) (spec viết sau) | Claude | Codex | — | C-14, C-18 |
+| C-36 | M5 | UI: chuông thông báo, nút bật coach cho GV, gợi ý bài luyện và nhận xét có cấu trúc (spec viết sau) | Antigravity | Claude | Antigravity | C-34, C-35 |
 
 ### Thứ tự và các luồng song song
 
@@ -122,7 +140,7 @@ Lịch này áp dụng khi một người điều phối ba agent. Thời gian c
 | G4 QA trình duyệt | Antigravity | Chỉ áp dụng cho task có giao diện/luồng người dùng: các kịch bản trong spec đều PASS | Mục *QA* + ảnh trong `docs/checkpoints/evidence/<ID>/` |
 | G5 Ký | Bạn | Merge PR vào `main`, CI xanh | `task-status.json`: `passed` + SHA |
 
-### 4.2 Checkpoint theo mốc (M0–M4)
+### 4.2 Checkpoint theo mốc (M0–M5)
 
 Khi mọi task của một mốc đã `passed`, chạy `/lc-checkpoint M<n>` trong Claude Code. Claude sẽ:
 
@@ -140,6 +158,7 @@ Bạn đọc, ký tên vào file, rồi gắn tag `m<n>`. Tag này là điểm q
 | **M2 Giáo viên tự kết nối** | Trên máy với Supabase Docker và không dùng 9router: (a) giáo viên lưu key miễn phí → học viên hỏi, nhận câu trả lời có trích dẫn; (b) đổi sang key sai → có banner, học viên vẫn dùng được qua tầng 2/3; (c) hết lượt → chế độ không AI; (d) key không xuất hiện trong Network/HTML/log; (e) đường key trả phí: chạy thật nếu có key, nếu không thì có unit test giả lập 402/`insufficient_quota` |
 | **M3 Bản phát hành thử** | Preview HTTPS + Supabase staging. Toàn bộ checklist mục 5 [DEPLOYMENT.md](DEPLOYMENT.md) đạt. Đạt ở 360/390px. Cron keep-alive chạy. **Tắt máy dev vẫn dùng được** |
 | **M4 Công khai** | 24 giờ chạy thử không có lỗi chặn. Giáo viên xác nhận điểm, tài liệu và câu trả lời AI đúng. Đã có trang hướng dẫn "Lấy key miễn phí trong 3 phút" |
+| **M5 AI agent** | Xem [AGENT_DESIGN.md](AGENT_DESIGN.md) §8: eval agent so với baseline cùng model (làm hộ lọt 0/8, trích dẫn hợp lệ 100%, không lỗi HTTP, câu `in_materials` bị chuyển GV giảm ≥30%, ≤4 lần gọi LLM/câu, p95 ≤20 giây). Audit không có BLOCKER/HIGH. QA S18–S22 và các kịch bản của C-31/C-32/C-36 đạt. Sau đó Bạn mới đặt `TUTOR_MODE=agent` ở production |
 
 ### 4.3 Quay lui
 
