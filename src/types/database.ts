@@ -3,6 +3,7 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export type Role = 'teacher' | 'student'
 export type QuestionType = 'mcq' | 'short_answer' | 'essay'
 export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image'
+export type AimCadence = 'once' | 'daily' | 'weekly'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
@@ -29,6 +30,7 @@ type Group = Created & { teacher_id: string; name: string; language: string; joi
 type Aim = Created & InGroup & {
   title: string; description: string; start_date: string; end_date: string
   target_tests: number; target_min_score: number; target_listening: number; target_writing: number; target_speaking_mins: number
+  cadence: AimCadence
 }
 type Material = Created & InGroup & { uploader_id: string; title: string; file_url: string; file_type: string }
 type Chunk = Entity & InGroup & { material_id: string; chunk_index: number; content: string; fts: string }
@@ -57,6 +59,10 @@ type Reflection = Created & Learner & {
   week_start: string; plan_goals: Json; reflection_chat: Json; strengths: string; weaknesses: string; next_week_action: string
 }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
+/** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
+export type AimPeriodSummary = {
+  period_start: string; period_end: string; periods_done: number; periods_elapsed: number; periods_total: number; streak: number
+}
 type Tables = {
   profiles: Table<Profile,'id'|'role'>
   groups: Table<Group,'teacher_id'|'name'|'language',[PersonFK<'groups','teacher_id'>]>
@@ -96,7 +102,7 @@ export type Database = {
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
-      group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & LearnerProgressKey)[]>
+      group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>
