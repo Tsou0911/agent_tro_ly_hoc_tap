@@ -1,6 +1,6 @@
 # LinguaCompanion — Roadmap v1: AI bằng key của giáo viên → deploy
 
-Cập nhật 12/12/2026. Vai trò từng AI agent và cách phối hợp xem ở [AI_TEAM.md](AI_TEAM.md). Trạng thái task nằm trong [task-status.json](../.agents/task-status.json). Mục tiêu từng mảng và pain point thị trường: [areas/README.md](areas/README.md).
+Cập nhật 12/12/2026. Vai trò (Backend, Frontend, AI, Data, DevOps…) và cách phối hợp xem ở [TEAM.md](TEAM.md). Trạng thái task nằm trong [task-status.json](../.agents/task-status.json). Mục tiêu từng mảng và pain point thị trường: [areas/README.md](areas/README.md).
 
 ## 1. Mục tiêu
 

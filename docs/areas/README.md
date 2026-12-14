@@ -1,5 +1,7 @@
 # LinguaCompanion — Thị trường và các mảng
 
+Ai làm vai trò nào: [TEAM.md](../TEAM.md).
+
 Nền tảng cho **giáo viên ngoại ngữ dạy lớp nhỏ**: gom lớp, tài liệu, bài kiểm tra và mục tiêu tự học vào một chỗ, kèm **gia sư AI chỉ trả lời theo tài liệu của giáo viên, có trích dẫn, không làm bài hộ**.
 
 ## Pain point (giả thuyết, kiểm chứng ở REL-01)

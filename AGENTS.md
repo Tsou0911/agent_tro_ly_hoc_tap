@@ -57,7 +57,7 @@ scripts/seed.ts
 
 ## Team (three AI agents share this repo)
 
-Identify which tool you are and act only in that role. Roles, file ownership and handoff: `docs/AI_TEAM.md`. Tasks, milestones and checkpoints: `docs/ROADMAP.md`.
+Identify which tool you are and act only in that role. Roles (Backend, Frontend, AI, Data, DevOps, Security, QA), file ownership and handoff: `docs/TEAM.md`. Aims and plan per area: `docs/areas/`. Tasks, milestones and checkpoints: `docs/ROADMAP.md`.
 
 | You are | Role | Your skills / agents |
 |---|---|---|
