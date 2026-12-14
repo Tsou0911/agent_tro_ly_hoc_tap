@@ -79,3 +79,4 @@ Hai task cùng sửa một file thì không chạy song song; Tech lead ghi đi�
 - Cùng một lỗi sửa hai lần vẫn hỏng: dừng lại, ghi `blocked` cùng lỗi chính xác vào spec, chuyển cho Tech lead (nếu Tech lead là owner thì chuyển cho Bạn).
 - Không dùng dữ liệu học viên thật hay key thật trong test, ảnh chụp, log.
 - Mỗi task một commit `<ID>: <mô tả>`. Tóm tắt cuối task tối đa 10 dòng.
+- Chỉ push nhánh khi feature/task đã xong (qua đủ cổng, đã ghi Handoff). Trong lúc làm chỉ commit ở máy, không push từng bước nhỏ.
