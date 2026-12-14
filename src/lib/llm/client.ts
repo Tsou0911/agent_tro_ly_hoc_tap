@@ -2,7 +2,7 @@ import "server-only";
 import type { ZodType } from "zod";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
-import { chatCompletionResponse } from "./schemas";
+import { chatCompletionResponse, providerErrorBody } from "./schemas";
 
 export type Tier = "FAST" | "SMART" | "VISION";
 export type ContentPart =
@@ -10,56 +10,140 @@ export type ContentPart =
   | { type: "image_url"; image_url: { url: string; detail?: "auto" | "low" | "high" } };
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string | ContentPart[] };
 
-const TIMEOUT_MS = 30_000;
+/** trial = the platform key from env LLM_*; teacher = a teacher's own key (C-13/C-14). */
+export type LlmSource = "teacher" | "trial";
+export type LlmUsage = { source: LlmSource; model: string; promptTokens: number; completionTokens: number };
+export type LlmConfig = {
+  source: LlmSource;
+  baseUrl: string;
+  apiKey: string;
+  models: { smart: string[]; fast: string[]; vision: string[] };
+  /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
+  onUsage?: (usage: LlmUsage) => void | Promise<void>;
+};
+export type LlmFailure = "invalid_key" | "quota_exhausted";
 
-function modelChain(tier: Tier) {
-  const primary = tier === "FAST" ? process.env.LLM_MODEL_FAST ?? "" : process.env.LLM_MODEL ?? "";
-  const secondary = tier === "SMART" ? process.env.LLM_MODEL_FAST ?? "" : "";
-  return [...new Set([primary, secondary].flatMap(value => value.split(",")).map(value => value.trim()).filter(Boolean))];
+/** The provider rejected the key (401/403) or its quota is gone (402, 429 insufficient_quota). */
+export class LlmProviderError extends HttpError {
+  constructor(readonly failure: LlmFailure, readonly source: LlmSource) {
+    super(
+      503,
+      failure === "invalid_key" ? vi.llm.keyInvalid : vi.llm.quotaExhausted,
+      failure === "invalid_key" ? "LLM_KEY_INVALID" : "LLM_QUOTA_EXHAUSTED",
+    );
+  }
+}
+
+const TIMEOUT_MS = 30_000;
+const MAX_ERROR_BODY = 16 * 1024;
+
+const splitModels = (value: string | undefined) =>
+  (value ?? "").split(",").map(model => model.trim()).filter(Boolean);
+
+/** Platform (trial) config from env, read at call time. */
+export function envLlmConfig(): LlmConfig {
+  const smart = splitModels(process.env.LLM_MODEL);
+  return {
+    source: "trial",
+    baseUrl: process.env.LLM_BASE_URL || "http://localhost:20128/v1",
+    apiKey: process.env.LLM_API_KEY || "local",
+    models: { smart, fast: splitModels(process.env.LLM_MODEL_FAST), vision: [...smart] },
+  };
+}
+
+function modelChain(config: LlmConfig, tier: Tier) {
+  const { smart, fast, vision } = config.models;
+  const chain = tier === "FAST" ? fast : tier === "VISION" ? vision : [...smart, ...fast];
+  return [...new Set(chain.map(model => model.trim()).filter(Boolean))];
 }
 
 type Attempt = { kind: "ok"; content: string } | { kind: "busy" } | { kind: "retryable" } | { kind: "fatal" };
 
-async function callModel(model: string, messages: ChatMessage[], json: boolean): Promise<Attempt> {
-  const baseUrl = (process.env.LLM_BASE_URL || "http://localhost:20128/v1").replace(/\/+$/, "");
+async function readErrorBody(res: Response): Promise<string> {
+  const text = await res.text().catch(() => "");
+  return text.slice(0, MAX_ERROR_BODY);
+}
+
+function isInsufficientQuota(body: string): boolean {
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return false;
+  }
+  const parsed = providerErrorBody.safeParse(json);
+  if (!parsed.success) return false;
+  const error = parsed.data.error;
+  return error?.code === "insufficient_quota" || error?.type === "insufficient_quota";
+}
+
+type RawUsage = { prompt_tokens?: number; completion_tokens?: number } | null | undefined;
+
+async function reportUsage(config: LlmConfig, model: string, usage: RawUsage) {
+  if (!config.onUsage) return;
+  try {
+    await config.onUsage({
+      source: config.source,
+      model,
+      promptTokens: usage?.prompt_tokens ?? 0,
+      completionTokens: usage?.completion_tokens ?? 0,
+    });
+  } catch {
+    console.warn("llm usage hook failed");
+  }
+}
+
+async function callModel(config: LlmConfig, model: string, messages: ChatMessage[], json: boolean): Promise<Attempt> {
+  const baseUrl = config.baseUrl.replace(/\/+$/, "");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LLM_API_KEY || "local"}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
         model, messages, temperature: 0.25, max_tokens: 1100,
         ...(json && { response_format: { type: "json_object" } }),
       }),
+      redirect: "error",
       signal: controller.signal,
     });
-    if (res.status === 429 || res.status === 503) return { kind: "busy" };
+    if (res.status === 401 || res.status === 403) throw new LlmProviderError("invalid_key", config.source);
+    if (res.status === 402) throw new LlmProviderError("quota_exhausted", config.source);
+    if (res.status === 429) {
+      if (isInsufficientQuota(await readErrorBody(res))) throw new LlmProviderError("quota_exhausted", config.source);
+      return { kind: "busy" };
+    }
+    if (res.status === 503) return { kind: "busy" };
     if (res.status >= 500) return { kind: "retryable" };
     if (!res.ok) return { kind: "fatal" };
     const parsed = chatCompletionResponse.safeParse(await res.json().catch(() => null));
     if (!parsed.success) return { kind: "fatal" };
+    await reportUsage(config, model, parsed.data.usage);
     const content = parsed.data.choices[0]?.message.content?.trim();
     if (!content) throw new HttpError(502, vi.llm.emptyResponse);
     return { kind: "ok", content };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    return { kind: "retryable" }; // network error or timeout
+    return { kind: "retryable" }; // network error, timeout or refused redirect
   } finally {
     clearTimeout(timer);
   }
 }
 
-/** Chat completion over the model chain. 429/503 → next model; network/5xx → retry once on same model. */
-export async function complete(tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
-  const models = modelChain(tier);
+/**
+ * Chat completion over the config's model chain.
+ * 401/403/402/insufficient_quota → LlmProviderError at once; 429/503 → next model; network/5xx → retry once on same model.
+ */
+export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
+  const models = modelChain(config, tier);
   if (!models.length) {
     if (tier === "VISION") throw new HttpError(422, vi.llm.ocrRequired, "OCR_REQUIRED");
     throw new HttpError(503, vi.llm.noModelConfigured);
   }
   for (const model of models) {
-    let result = await callModel(model, messages, json);
-    if (result.kind === "retryable") result = await callModel(model, messages, json);
+    let result = await callModel(config, model, messages, json);
+    if (result.kind === "retryable") result = await callModel(config, model, messages, json);
     if (result.kind === "ok") return result.content;
     if (result.kind === "busy") continue;
     throw new HttpError(502, vi.llm.connectionFailed);
@@ -69,9 +153,9 @@ export async function complete(tier: Tier, messages: ChatMessage[], json = false
 }
 
 /** JSON-mode completion validated with zod; retries the call once on parse/validation failure. */
-export async function completeJson<T>(tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
+export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await complete(tier, messages, true);
+    const raw = await complete(config, tier, messages, true);
     try {
       const parsed = schema.safeParse(JSON.parse(raw));
       if (parsed.success) return parsed.data;

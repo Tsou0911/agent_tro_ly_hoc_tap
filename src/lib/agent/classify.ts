@@ -1,4 +1,4 @@
-import { completeJson } from "../llm/client";
+import { completeJson, type LlmConfig } from "../llm/client";
 import { intentSchema, type TutorIntent } from "../llm/schemas";
 
 const CLASSIFY_SYSTEM_PROMPT = `Bạn là bộ phân loại ý định câu hỏi cho gia sư học ngoại ngữ của lớp học.
@@ -13,8 +13,9 @@ Hãy phân loại câu hỏi vào ĐÚNG MỘT trong 5 nhãn sau:
 
 Chỉ trả về JSON hợp lệ theo mẫu: {"intent":"<nhãn>","reason":"<lý do ngắn gọn dưới 200 ký tự>"}.`;
 
-export async function classifyQuestion(question: string, hasMaterials: boolean): Promise<TutorIntent> {
+export async function classifyQuestion(llm: LlmConfig, question: string, hasMaterials: boolean): Promise<TutorIntent> {
   return completeJson(
+    llm,
     "FAST",
     [
       { role: "system", content: CLASSIFY_SYSTEM_PROMPT },

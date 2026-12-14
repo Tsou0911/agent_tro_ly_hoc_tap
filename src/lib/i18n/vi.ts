@@ -220,12 +220,14 @@ export const vi = {
   },
   llm: {
     ocrRequired: "Hãy nhận dạng chữ trong ảnh bằng OCR.",
-    noModelConfigured: "Chưa cấu hình model cho 9Router.",
+    noModelConfigured: "Chưa cấu hình model AI.",
     emptyResponse: "Model trả về nội dung rỗng.",
-    connectionFailed: "Không thể kết nối tới model đã cấu hình trên 9Router.",
+    connectionFailed: "Không thể kết nối tới model AI đã cấu hình.",
     visionUnavailable: "Model ảnh đang hết lượt. Hãy dùng OCR.",
     modelsBusy: "Các model đang bận hoặc đã hết lượt. Vui lòng thử lại sau.",
     invalidResponse: "Không đọc được phản hồi của model. Vui lòng thử lại.",
+    keyInvalid: "Kết nối AI của lớp đang lỗi. Vui lòng thử lại sau hoặc báo giáo viên.",
+    quotaExhausted: "AI của lớp đã hết hạn mức hôm nay. Vui lòng thử lại sau.",
   },
   api: {
     forbidden: "Bạn không có quyền thực hiện thao tác này.",
