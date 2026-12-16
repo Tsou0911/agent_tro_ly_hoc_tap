@@ -538,6 +538,16 @@ export const vi = {
     autoEscalatedWeak: (intent: string, count: number, reason: string) =>
       `Tự động chuyển tiếp (${intent}): Đã tra cứu ${count} đoạn tài liệu nhưng nội dung chưa đủ để trả lời. Lý do: ${reason}`,
   },
+  tutorAgent: {
+    escalatedContext: (intent: string, reason: string, steps: string) =>
+      `Trợ giảng AI chuyển tiếp (${intent}): ${reason}\nCác bước đã làm:\n${steps}`,
+    reasonBudget: "Đã dùng hết số lượt tìm hoặc gọi AI cho câu hỏi này.",
+    reasonDeadline: "Quá thời gian xử lý cho phép.",
+    reasonPlannerInvalid: "AI trả kết quả không đúng định dạng.",
+    reasonEmpty: "Các đoạn tài liệu đã tìm chưa đủ để trả lời.",
+    reasonUnverified: (reason: string) => `Trích dẫn không kiểm chứng được (${reason}).`,
+    reasonPlanner: (reason: string) => `AI đề nghị chuyển giáo viên: ${reason}`,
+  },
   serverErrors: {
     uploadTooLarge: "Tài liệu vượt quá 4 MiB.",
     uploadBadForm: "Biểu mẫu tải tệp không hợp lệ.",

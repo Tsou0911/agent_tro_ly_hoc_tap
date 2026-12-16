@@ -4,12 +4,38 @@ import type { SourceAnswer } from "../../llm/schemas";
 import type { Chunk } from "../../rag/retriever";
 
 export type Citation = { title: string; chunkIndex: number };
+type Retrieved = Pick<Chunk, "id" | "content">;
+const INLINE_LABEL = /\[\s*(?:nguồn|source)\s*:/iu;
+
+export type GroundedCheck =
+  | { ok: true; answer: string; citations: Citation[] }
+  | { ok: false; reason: "unknown_source" | "inline_label" | "changed" | "empty" };
+
+/** Agent-loop variant of verifyGroundedAnswer: reports why an answer fails instead of throwing. */
+export async function checkGroundedAnswer(
+  ctx: Session,
+  groupId: string,
+  parts: SourceAnswer["parts"],
+  observed: Retrieved[],
+): Promise<GroundedCheck> {
+  if (parts.length === 0) return { ok: false, reason: "empty" };
+  if (parts.some((part) => part.source_ids.some((id) => !observed.some((chunk) => chunk.id === id)))) {
+    return { ok: false, reason: "unknown_source" };
+  }
+  if (parts.some((part) => INLINE_LABEL.test(part.text))) return { ok: false, reason: "inline_label" };
+  try {
+    return { ok: true, ...(await verifyGroundedAnswer(ctx, groupId, { parts }, observed)) };
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 409) return { ok: false, reason: "changed" };
+    throw error;
+  }
+}
 
 export async function verifyGroundedAnswer(
   ctx: Session,
   groupId: string,
   result: SourceAnswer,
-  retrieved: Chunk[],
+  retrieved: Retrieved[],
 ): Promise<{ answer: string; citations: Citation[] }> {
   if (result.parts.length === 0) {
     throw new HttpError(502, vi.ai.citationUnverified);
@@ -17,7 +43,7 @@ export async function verifyGroundedAnswer(
   const ids = [...new Set(result.parts.flatMap((part) => part.source_ids))];
   if (
     ids.some((id) => !retrieved.some((chunk) => chunk.id === id)) ||
-    result.parts.some((p) => /\[\s*(?:nguồn|source)\s*:/iu.test(p.text))
+    result.parts.some((p) => INLINE_LABEL.test(p.text))
   ) {
     throw new HttpError(422, vi.ai.citationOutside);
   }

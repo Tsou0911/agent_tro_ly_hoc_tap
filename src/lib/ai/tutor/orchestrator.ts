@@ -12,6 +12,7 @@ import {
 import { complete, type LlmConfig } from "../../llm/client";
 import { retrieve } from "../../rag/retriever";
 import type { Citation } from "./verify";
+import { runTutorAgent, type AgentTrace } from "./loop";
 import { transcriptionPrompt } from "../prompts";
 
 export type Question = {
@@ -28,6 +29,7 @@ export type TutorResponse = {
   answer: string;
   citations: Citation[];
   escalation_id?: string;
+  trace?: AgentTrace;
 };
 
 export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Promise<TutorResponse> {
@@ -76,6 +78,11 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Prom
       }
     }
     return { type: "offtopic", answer: guidePracticeRequest(), citations: [] };
+  }
+
+  // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23).
+  if (hasMaterials && process.env.TUTOR_MODE === "agent") {
+    return runTutorAgent(ctx, llm, { group_id: input.group_id, question: combinedQuestion, intent: classification });
   }
 
   const chunks = await retrieve(ctx, input.group_id, combinedQuestion);

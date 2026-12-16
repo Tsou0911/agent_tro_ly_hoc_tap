@@ -13,6 +13,14 @@ export const sourceAnswer = z.object({
 });
 export type SourceAnswer = z.infer<typeof sourceAnswer>;
 
+/** One tutor-agent planner step (C-23): search again, answer with cited ids, or hand over to the teacher. */
+export const agentStep = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("search"), query: z.string().trim().min(2).max(200) }),
+  z.object({ action: z.literal("answer"), parts: sourceAnswer.shape.parts }),
+  z.object({ action: z.literal("escalate"), reason: z.string().trim().min(1).max(300) }),
+]);
+export type AgentStep = z.infer<typeof agentStep>;
+
 /** Intent classification for student questions in the AI tutor pipeline. */
 export const intentSchema = z.object({
   intent: z.enum([

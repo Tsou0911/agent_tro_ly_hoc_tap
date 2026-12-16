@@ -41,7 +41,7 @@
     "C-10": {"status":"blocked","milestone":"M3","owner":"Codex","reviewer":"Claude","qa":"Antigravity","depends":["C-11","C-12","C-13","C-14","C-15","C-16","C-17","C-18","CP-04"],"passed_at":null,"commit":null},
     "REL-01": {"status":"pending","milestone":"M4","owner":"human","reviewer":"Claude","qa":"Antigravity","depends":["C-10"],"passed_at":null,"commit":null},
     "C-22": {"status":"in_progress","milestone":"M5","owner":"Claude","reviewer":"Codex","qa":"none","depends":["C-17"],"spec":".agents/tasks/C-22.md","passed_at":null,"commit":null},
-    "C-23": {"status":"spec_ready","milestone":"M5","owner":"Claude","reviewer":"Codex","qa":"none","audit":true,"depends":["C-22"],"spec":".agents/tasks/C-23.md","passed_at":null,"commit":null},
+    "C-23": {"status":"in_progress","milestone":"M5","owner":"Claude","reviewer":"Codex","qa":"none","audit":true,"depends":["C-22"],"spec":".agents/tasks/C-23.md","passed_at":null,"commit":null},
     "C-24": {"status":"spec_ready","milestone":"M5","owner":"Claude","reviewer":"Codex","qa":"none","audit":true,"depends":["C-23"],"spec":".agents/tasks/C-24.md","passed_at":null,"commit":null},
     "C-25": {"status":"spec_ready","milestone":"M5","owner":"Claude","reviewer":"Codex","qa":"none","audit":true,"depends":["C-23","C-20"],"spec":".agents/tasks/C-25.md","passed_at":null,"commit":null},
     "C-26": {"status":"spec_ready","milestone":"M5","owner":"Antigravity","reviewer":"Claude","qa":"Antigravity","depends":["C-24","C-25"],"spec":".agents/tasks/C-26.md","passed_at":null,"commit":null},
