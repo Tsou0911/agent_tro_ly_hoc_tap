@@ -13,7 +13,7 @@ const input = z.object({
   group_id: z.string().uuid(), question: z.string().trim().min(1).max(3000),
   image: z.string().max(4_000_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/u).optional(),
   ocr_text: z.string().trim().max(5000).optional(),
-});
+}).strict();
 
 export function POST(req: Request) {
   return respond(async () => {

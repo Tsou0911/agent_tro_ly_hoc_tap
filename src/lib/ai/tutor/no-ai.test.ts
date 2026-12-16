@@ -21,12 +21,17 @@ const { vi: copy } = await import("../../i18n/vi");
 
 const GROUP = "11111111-1111-4111-8111-111111111111";
 const escalations: Record<string, unknown>[] = [];
+let recentOpen: { id: string } | null = null;
 
 function ctx(): Session {
   const db = {
     from: (table: string) => table === "materials"
       ? { select: () => ({ eq: () => ({ in: async () => ({ data: [{ id: "m1", title: "Unit 1" }], error: null }) }) }) }
       : {
+        select: () => {
+          const q = { eq: () => q, gte: () => q, limit: () => q, maybeSingle: async () => ({ data: recentOpen, error: null }) };
+          return q;
+        },
         insert: (row: Record<string, unknown>) => {
           escalations.push(row);
           return { select: () => ({ single: async () => ({ data: { id: "esc-1" }, error: null }) }) };
@@ -39,6 +44,7 @@ function ctx(): Session {
 beforeEach(() => {
   retrieveMock.mockReset();
   escalations.length = 0;
+  recentOpen = null;
 });
 
 describe("noAiTutor", () => {
@@ -64,6 +70,14 @@ describe("noAiTutor", () => {
     expect(res.answer.startsWith(copy.ai.noAiNoMatch)).toBe(true);
     expect(res.citations).toEqual([]);
     expect(escalations).toHaveLength(1);
+  });
+
+  it("reuses a recent open escalation instead of opening another", async () => {
+    retrieveMock.mockResolvedValue([]);
+    recentOpen = { id: "esc-old" };
+    const res = await noAiTutor(ctx(), { group_id: GROUP, question: "hi again" });
+    expect(res.escalation_id).toBe("esc-old");
+    expect(escalations).toHaveLength(0);
   });
 
   it("keeps the do-my-work guardrail without escalating", async () => {

@@ -50,9 +50,10 @@ export function POST() {
     }
     const saved = await admin.from("teacher_llm_settings")
       .update({ status, ...(status === "ok" && { verified_at: new Date().toISOString() }) })
-      .eq("teacher_id", ctx.user.id).select("status,verified_at").single();
+      // Only the key that was tested: a key saved meanwhile stays unverified.
+      .eq("teacher_id", ctx.user.id).eq("key_ciphertext", row.key_ciphertext).select("status,verified_at").maybeSingle();
     checkDb(saved.error);
     const error = status === "ok" ? null : status === "invalid" ? vi.llm.settingsTestInvalid : vi.llm.settingsTestQuota;
-    return { ok: status === "ok", status: saved.data?.status, verified_at: saved.data?.verified_at, error };
+    return { ok: status === "ok", status: saved.data?.status ?? "unverified", verified_at: saved.data?.verified_at ?? null, error };
   });
 }

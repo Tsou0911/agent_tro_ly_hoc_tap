@@ -18,11 +18,15 @@ function envCap(name: string, fallback: number): number {
 export const trialDailyCap = () => envCap("LLM_TRIAL_DAILY_CAP", 50);
 /** LLM_TRIAL_TEACHER_DAILY_CAP: platform-key calls per teacher per day over all their groups (stops group farming). */
 export const trialTeacherDailyCap = () => envCap("LLM_TRIAL_TEACHER_DAILY_CAP", 150);
+/** LLM_TRIAL_GLOBAL_DAILY_CAP: platform-key calls per day over all groups (stops farming via many teacher accounts). */
+export const trialGlobalDailyCap = () => envCap("LLM_TRIAL_GLOBAL_DAILY_CAP", 2000);
 /** LLM_STUDENT_DAILY_CAP: AI calls one student may use per group per day, over every tier. */
 export const studentDailyCap = () => envCap("LLM_STUDENT_DAILY_CAP", 40);
 
-async function bump(admin: Admin, groupId: string, source: LlmSource, cap: number, ownerCap: number | null = null) {
-  const { data, error } = await admin.rpc("bump_llm_usage", { p_group_id: groupId, p_source: source, p_cap: cap, p_owner_cap: ownerCap });
+async function bump(admin: Admin, groupId: string, source: LlmSource, cap: number, ownerCap: number | null = null, globalCap: number | null = null) {
+  const { data, error } = await admin.rpc("bump_llm_usage", {
+    p_group_id: groupId, p_source: source, p_cap: cap, p_owner_cap: ownerCap, p_global_cap: globalCap,
+  });
   if (error) throw new Error("bump_llm_usage failed");
   return data === true;
 }
@@ -60,12 +64,9 @@ async function teacherTier(admin: Admin, group: Group): Promise<TeacherConfig | 
     );
   } catch (err) {
     if (!(err instanceof SecretBoxError)) throw err;
-    if (err.failure === "version_mismatch" || err.failure === "decrypt_failed") {
-      await markTeacherKey(admin, group.teacher_id, row.key_ciphertext, "invalid");
-    } else {
-      // A missing/bad LLM_KEY_SECRET is our misconfiguration, not the teacher's key. Code only, never data.
-      console.warn(`teacher key skipped: ${err.failure}`);
-    }
+    // Not marked invalid: a wrong/rotated LLM_KEY_SECRET on one deploy must not break every teacher's key.
+    // The teacher sees "re-enter the key" from the connection test. Code only, never data.
+    console.warn(`teacher key skipped: ${err.failure}`);
     return null;
   }
   if (!(await bump(admin, group.id, "teacher", row.daily_cap_per_group))) return null;
@@ -78,10 +79,10 @@ async function teacherTier(admin: Admin, group: Group): Promise<TeacherConfig | 
   return { config, ciphertext: row.key_ciphertext };
 }
 
-/** Tier 2: the platform key from env, capped per group and per teacher per day. */
+/** Tier 2: the platform key from env, capped per group, per teacher and platform-wide per day. */
 async function trialTier(admin: Admin, group: Group): Promise<LlmConfig | null> {
   const cap = trialDailyCap();
-  if (cap < 1 || !(await bump(admin, group.id, "trial", cap, trialTeacherDailyCap()))) return null;
+  if (cap < 1 || !(await bump(admin, group.id, "trial", cap, trialTeacherDailyCap(), trialGlobalDailyCap()))) return null;
   return withUsage(admin, group.id, envLlmConfig());
 }
 

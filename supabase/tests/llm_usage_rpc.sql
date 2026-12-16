@@ -57,5 +57,39 @@ begin
 end $$;
 reset role;
 
+-- Global trial budget across every group (function logic; grants are checked above).
+do $$
+declare g1 uuid := '00000000-0000-4000-8000-0000000001a1'; total bigint; r boolean;
+begin
+  select coalesce(sum(calls), 0) into total from public.llm_usage where day = (now() at time zone 'Asia/Ho_Chi_Minh')::date and source = 'trial';
+  r := public.bump_llm_usage(g1, 'trial', 1000, null, total::integer);
+  if r then raise exception 'FAIL global cap allowed a call at the limit'; end if;
+  r := public.bump_llm_usage(g1, 'trial', 1000, null, total::integer + 1);
+  if not r then raise exception 'FAIL global cap refused a call under the limit'; end if;
+  raise notice 'ok   global trial budget';
+end $$;
+
+-- Escalation limit: 30 per student per group per 24 h, enforced for direct inserts by the student.
+insert into public.memberships (group_id, student_id) values
+  ('00000000-0000-4000-8000-0000000001a1', '00000000-0000-4000-8000-0000000001cc');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000001cc","role":"authenticated"}';
+do $$
+begin
+  for i in 1..30 loop
+    insert into public.escalations (group_id, student_id, question) values
+      ('00000000-0000-4000-8000-0000000001a1', '00000000-0000-4000-8000-0000000001cc', 'q' || i);
+  end loop;
+  begin
+    insert into public.escalations (group_id, student_id, question) values
+      ('00000000-0000-4000-8000-0000000001a1', '00000000-0000-4000-8000-0000000001cc', 'q31');
+    raise exception 'FAIL 31st escalation accepted';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   31st escalation in 24 h rejected';
+  end;
+end $$;
+reset role;
+
 select 'ALL C-14 RPC CHECKS PASSED' as result;
 rollback;

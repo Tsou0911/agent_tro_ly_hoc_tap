@@ -31,7 +31,12 @@ export async function noAiTutor(ctx: Session, input: Question): Promise<TutorRes
     return `${text} ${vi.ai.sourceLabel(titles.get(c.material_id)!, c.chunk_index)}`;
   });
 
-  const esc = await escalateToTeacher(ctx, { group_id: input.group_id, question, ai_context: vi.ai.noAiContext(cited.length) });
+  // One open escalation per 30 minutes is enough for the teacher; repeated messages reuse it instead of piling up.
+  const recent = await ctx.db.from("escalations").select("id").eq("group_id", input.group_id).eq("student_id", ctx.user.id)
+    .eq("status", "open").gte("created_at", new Date(Date.now() - 30 * 60_000).toISOString()).limit(1).maybeSingle();
+  checkDb(recent.error);
+  const escalationId = recent.data?.id
+    ?? (await escalateToTeacher(ctx, { group_id: input.group_id, question, ai_context: vi.ai.noAiContext(cited.length) })).escalationId;
   const answer = [cited.length ? vi.ai.noAiIntro : vi.ai.noAiNoMatch, ...excerpts, vi.ai.noAiEscalated].join("\n\n");
-  return { type: "no_ai", answer, citations, escalation_id: esc.escalationId };
+  return { type: "no_ai", answer, citations, escalation_id: escalationId };
 }

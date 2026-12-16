@@ -17,14 +17,14 @@ const base = z.object({
 });
 const turn = base.extend({
   action: z.literal("roleplay"),
-  history: z.array(z.object({ role: z.enum(["user","assistant"]), content: z.string().trim().min(1).max(2000) })).max(16).default([]),
-});
+  history: z.array(z.object({ role: z.enum(["user","assistant"]), content: z.string().trim().min(1).max(2000) }).strict()).max(16).default([]),
+}).strict();
 const practice = base.extend({
   action: z.literal("complete").optional(), mode: z.enum(["listening","speaking","writing","image"]),
   session_id: z.string().uuid(),
   duration_seconds: z.number().int().nonnegative().max(14400),
-});
-const begin = z.object({ action: z.literal("begin"), group_id: z.string().uuid(), session_id: z.string().uuid() });
+}).strict();
+const begin = z.object({ action: z.literal("begin"), group_id: z.string().uuid(), session_id: z.string().uuid() }).strict();
 
 async function previousResult(ctx: Session, input: z.infer<typeof practice>) {
   const result = await ctx.db.from("practice_sessions").select("id,group_id,mode,ai_feedback")

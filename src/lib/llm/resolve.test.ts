@@ -36,7 +36,7 @@ vi.mock("../supabase/admin", () => ({
       }
       if (name === "bump_llm_usage") {
         state.bumps.push(args.p_source as Source);
-        if (args.p_source === "trial") state.ownerCaps.push(args.p_owner_cap);
+        if (args.p_source === "trial") state.ownerCaps.push(args.p_owner_cap, args.p_global_cap);
         return { data: state.allow[args.p_source as Source], error: null };
       }
       state.tokens.push(args);
@@ -109,10 +109,10 @@ describe("withLlm tiers", () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
-  it("marks a key that cannot be decrypted (copied from another teacher) as invalid, without counting a teacher call", async () => {
+  it("skips (does not mark) a key that cannot be decrypted, without counting a teacher call", async () => {
     state.row = teacherRow({}, teacherKeyContext("someone-else"));
     await expect(withLlm(group, source, noAi)).resolves.toBe("trial:platform-key");
-    expect(state.marks).toEqual(["invalid"]);
+    expect(state.marks).toEqual([]);
     expect(state.bumps).toEqual(["trial"]);
   });
 
@@ -133,10 +133,11 @@ describe("withLlm tiers", () => {
     expect(state.bumps).toEqual(["trial"]);
   });
 
-  it("passes the per-teacher trial budget to the RPC", async () => {
+  it("passes the per-teacher and platform-wide trial budgets to the RPC", async () => {
     vi.stubEnv("LLM_TRIAL_TEACHER_DAILY_CAP", "9");
+    vi.stubEnv("LLM_TRIAL_GLOBAL_DAILY_CAP", "500");
     await withLlm(group, source, noAi);
-    expect(state.ownerCaps).toEqual([9]);
+    expect(state.ownerCaps).toEqual([9, 500]);
   });
 
   it("stops a student who used their daily share before any tier is touched", async () => {

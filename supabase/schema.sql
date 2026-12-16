@@ -244,6 +244,7 @@ create index tests_group_id_idx on public.tests (group_id, created_at);
 create index test_attempts_student_idx on public.test_attempts (student_id, submitted_at);
 create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
+create index llm_usage_day_idx on public.llm_usage (day, source);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -652,6 +653,21 @@ begin
 end;
 $$;
 
+-- Caps escalations per student per group per rolling day (no-AI mode and direct inserts alike).
+create function learning_private.limit_escalations() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if (select count(*) from public.escalations e
+      where e.group_id = new.group_id and e.student_id = new.student_id and e.created_at > now() - interval '1 day') >= 30 then
+    raise exception 'Bạn đã gửi 30 câu hỏi cho giáo viên trong 24 giờ qua. Hãy chờ giáo viên trả lời trước khi gửi thêm.';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger limit_escalations
+before insert on public.escalations for each row execute function learning_private.limit_escalations();
+
 create function learning_private.log_practice_completion() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -827,9 +843,11 @@ end;
 $$;
 
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
--- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when p_owner_cap is set)
--- once all groups of the same teacher used p_owner_cap calls today on p_source.
-create or replace function public.bump_llm_usage(p_group_id uuid, p_source text, p_cap integer, p_owner_cap integer default null)
+-- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of
+-- the same teacher used p_owner_cap, or all groups together used p_global_cap calls today on p_source.
+create or replace function public.bump_llm_usage(
+  p_group_id uuid, p_source text, p_cap integer, p_owner_cap integer default null, p_global_cap integer default null
+)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare
   today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
@@ -838,6 +856,13 @@ declare
   bumped integer;
 begin
   if p_cap is null or p_cap < 1 then return false; end if;
+  if p_global_cap is not null then
+    -- Platform-wide budget (stops farming through many teacher accounts); one lock per source.
+    perform pg_advisory_xact_lock(hashtextextended('llm_usage:' || p_source, 0));
+    if (select coalesce(sum(u.calls), 0) from public.llm_usage u where u.day = today and u.source = p_source) >= p_global_cap then
+      return false;
+    end if;
+  end if;
   if p_owner_cap is not null then
     select g.teacher_id into owner_id from public.groups g where g.id = p_group_id;
     -- Serializes one teacher's groups so parallel requests cannot overshoot the owner budget.
@@ -932,10 +957,10 @@ grant execute on function
   public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
 to authenticated;
 
-revoke all on function public.bump_llm_usage(uuid, text, integer, integer),
+revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),
   public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
 from public, anon, authenticated, service_role;
-grant execute on function public.bump_llm_usage(uuid, text, integer, integer),
+grant execute on function public.bump_llm_usage(uuid, text, integer, integer, integer),
   public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
 to service_role;
 

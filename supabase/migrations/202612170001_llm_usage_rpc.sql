@@ -14,13 +14,17 @@ create table if not exists public.llm_student_usage (
 alter table public.llm_student_usage enable row level security;
 revoke all on table public.llm_student_usage from public, anon, authenticated, service_role;
 
--- Earlier 3-argument draft of bump_llm_usage (local databases only); the 4-argument version replaces it.
+-- Earlier drafts of bump_llm_usage (local databases only); the 5-argument version replaces them.
 drop function if exists public.bump_llm_usage(uuid, text, integer);
+drop function if exists public.bump_llm_usage(uuid, text, integer, integer);
+create index if not exists llm_usage_day_idx on public.llm_usage (day, source);
 
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
--- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when p_owner_cap is set)
--- once all groups of the same teacher used p_owner_cap calls today on p_source.
-create or replace function public.bump_llm_usage(p_group_id uuid, p_source text, p_cap integer, p_owner_cap integer default null)
+-- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of
+-- the same teacher used p_owner_cap, or all groups together used p_global_cap calls today on p_source.
+create or replace function public.bump_llm_usage(
+  p_group_id uuid, p_source text, p_cap integer, p_owner_cap integer default null, p_global_cap integer default null
+)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare
   today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
@@ -29,6 +33,13 @@ declare
   bumped integer;
 begin
   if p_cap is null or p_cap < 1 then return false; end if;
+  if p_global_cap is not null then
+    -- Platform-wide budget (stops farming through many teacher accounts); one lock per source.
+    perform pg_advisory_xact_lock(hashtextextended('llm_usage:' || p_source, 0));
+    if (select coalesce(sum(u.calls), 0) from public.llm_usage u where u.day = today and u.source = p_source) >= p_global_cap then
+      return false;
+    end if;
+  end if;
   if p_owner_cap is not null then
     select g.teacher_id into owner_id from public.groups g where g.id = p_group_id;
     -- Serializes one teacher's groups so parallel requests cannot overshoot the owner budget.
@@ -69,10 +80,10 @@ returns void language sql security definer set search_path = '' as $$
   where group_id = p_group_id and source = p_source and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 $$;
 
-revoke all on function public.bump_llm_usage(uuid, text, integer, integer),
+revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),
   public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
 from public, anon, authenticated, service_role;
-grant execute on function public.bump_llm_usage(uuid, text, integer, integer),
+grant execute on function public.bump_llm_usage(uuid, text, integer, integer, integer),
   public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
 to service_role;
 
