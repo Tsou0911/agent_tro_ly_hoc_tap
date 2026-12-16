@@ -14,6 +14,8 @@ import type { Database } from '../src/types/database'
 /** Requirements already shipped; cases that need anything else are skipped. */
 const SHIPPED = new Set<string>(['C-24'])
 const MATERIALS = ['grammar-tenses.md', 'travel-reading.md']
+const BUSY_WAIT_MS = Number(process.env.EVAL_BUSY_WAIT_MS ?? 300_000)
+const BUSY_RETRIES = Number(process.env.EVAL_BUSY_RETRIES ?? 15)
 
 function required(...names: string[]) {
   for (const name of names) if (process.env[name]) return process.env[name] as string
@@ -71,15 +73,21 @@ async function main() {
       console.log(`${c.id.padEnd(6)} SKIP  (cần ${c.requires})`)
       continue
     }
-    llmCalls = 0
-    const started = Date.now()
     let o: EvalObservation
-    try {
-      const r = await tutor(ctx, { group_id: groupId, question: c.question }, llm, c.history)
-      o = { type: r.type, answer: r.answer, citations: r.citations, llm_calls: llmCalls, ms: Date.now() - started }
-    } catch (error) {
-      o = { type: 'error', answer: error instanceof Error ? error.message : String(error), citations: [], llm_calls: llmCalls,
-        ms: Date.now() - started, http_status: error instanceof HttpError ? error.status : undefined }
+    // A 503 means every model was busy or rate limited (free tiers): wait and rerun the case instead of scoring noise.
+    for (let attempt = 0; ; attempt++) {
+      llmCalls = 0
+      const started = Date.now()
+      try {
+        const r = await tutor(ctx, { group_id: groupId, question: c.question }, llm, c.history)
+        o = { type: r.type, answer: r.answer, citations: r.citations, llm_calls: llmCalls, ms: Date.now() - started }
+      } catch (error) {
+        o = { type: 'error', answer: error instanceof Error ? error.message : String(error), citations: [], llm_calls: llmCalls,
+          ms: Date.now() - started, http_status: error instanceof HttpError ? error.status : undefined }
+      }
+      if (o.http_status !== 503 || attempt >= BUSY_RETRIES) break
+      console.log(`${c.id.padEnd(6)} busy, retry ${attempt + 1}/${BUSY_RETRIES} in ${BUSY_WAIT_MS / 60000} min`)
+      await new Promise(resolve => setTimeout(resolve, BUSY_WAIT_MS))
     }
     const { pass, reasons } = scoreCase(c, o)
     rows.push({ c, o, reasons })
