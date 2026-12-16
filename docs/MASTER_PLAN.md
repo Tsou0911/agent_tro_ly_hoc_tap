@@ -26,8 +26,8 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | | ID | Việc | Kết quả |
 |---|---|---|---|
 | [x] | P0-01 | Gộp hai nhánh đã code xong, đang chờ review: `feat/C-12-llm-config` (LLM config, phân loại lỗi provider) và `feat/C-19-aim-cadence-sql` (aim lặp lại). Đồng bộ trạng thái C-11 (đã merge PR #2) | Gộp C-12 + C-19; 124 test, build OK. Migration aim_cadence chưa áp lên DB thật (2026-12-17 00:19) |
-| [~] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | |
-| [ ] | P0-03 | Tách component lớn theo tính năng: `group-tabs.tsx` (493 dòng), `tests.tsx`, `app/student/tests/page.tsx`, `app/teacher/page.tsx` | |
+| [x] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | src/lib/ai/{guardrails,prompts}.ts + ai/tutor/*; bỏ verifyAnswer không dùng; 124 test, build OK (2026-12-17 00:21) |
+| [~] | P0-03 | Tách component lớn theo tính năng: `group-tabs.tsx` (493 dòng), `tests.tsx`, `app/student/tests/page.tsx`, `app/teacher/page.tsx` | |
 | [ ] | P0-04 | Đưa toàn bộ chuỗi UI hardcode (khoảng 30 file trong `components/`, `app/`, thông báo lỗi API) về `src/lib/i18n/vi.ts`. Regex, stopword và prompt LLM vẫn giữ trong code | |
 | [ ] | P0-05 | Đồng bộ `schema.sql` ↔ `migrations/`: thêm migration baseline cho DB mới, quy ước "mỗi thay đổi = 1 migration + sửa schema.sql", test kiểm tra mọi bảng/hàm trong migration đều có trong `schema.sql` | |
 | [ ] | P0-06 | Cập nhật `AGENTS.md` (bỏ free tiers, Human Override, cấu trúc `lib/ai`, MASTER_PLAN là nguồn trạng thái), `ROADMAP.md`/`TEAM.md` trỏ về đây | |
