@@ -74,3 +74,16 @@ background-image:linear-gradient(#6183691a 1px,transparent 1px),linear-gradient(
 @media(max-width:900px){.wrap,.bar{width:calc(100% - 48px)}.hero{gap:28px}.lesson-board{min-height:340px}.card-stack{width:73%}.bar nav{gap:14px}.hero-actions a{padding-inline:16px}}
 @media(max-width:700px){.wrap,.bar{width:calc(100% - 32px)}.bar{min-height:64px;gap:10px}.bar nav{display:none}.header-actions{gap:10px}.hero{grid-template-columns:1fr;padding:34px 0;gap:28px}.hero h1{font-size:clamp(3.1rem,10.6vw,4.25rem);margin:16px 0}.hero-copy>p{font-size:1rem}.hero-actions{margin-top:20px}.lesson-board{min-height:328px}.card-stack{width:60%;max-width:270px}.step-grid,.role-grid{grid-template-columns:1fr}.role-section{padding-block:34px}.step-top{margin-bottom:9px}.section-line{gap:12px}.brand{font-size:1.13rem}.brand-symbol{width:30px;height:30px}.header-actions .login-link{display:none}.home-footer{align-items:flex-start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+/* CP-04: touch targets >= 44px and 16px form text on phones (no iOS zoom); desktop unchanged. */
+@media(max-width:800px){
+  .brand,.role-grid a,.class-tabs a,.h-9,summary{min-height:44px}
+  .brand,.auth-alt a,.learn-link{display:inline-flex;align-items:center;min-height:44px}
+  button{min-height:44px;min-width:44px}
+  summary{padding-block:10px}
+  .workspace-sidebar nav a{min-height:44px;padding:8px 12px}
+  .workspace-account button,.password-field button{display:inline-flex;align-items:center;justify-content:center}
+  .password-field button{right:2px}
+  label:has(>input[type=checkbox]),label:has(>input[type=radio]){display:flex;align-items:center;min-height:44px}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
+  input:not([type=checkbox]):not([type=radio]),select{min-height:44px}
+}

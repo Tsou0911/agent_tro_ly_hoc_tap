@@ -33,7 +33,7 @@
     "C-15": {"status":"passed","milestone":"M2","owner":"Codex","reviewer":"Claude","qa":"none","audit":true,"depends":["C-14"],"passed_at":"2026-12-17T00:52:31+07:00","commit":null},
     "C-16": {"status":"passed","milestone":"M2","owner":"Antigravity","reviewer":"Claude","qa":"Antigravity","depends":["C-15"],"passed_at":"2026-12-17T01:00:18+07:00","commit":null},
     "C-17": {"status":"passed","milestone":"M2","owner":"Claude","reviewer":"Codex","qa":"Antigravity","depends":["C-14"],"passed_at":"2026-12-17T01:06:04+07:00","commit":null},
-    "CP-04": {"status":"pending","milestone":"M3","owner":"Antigravity","reviewer":"Claude","qa":"Antigravity","depends":["CP-01","CP-02","CP-03"],"passed_at":null,"commit":null},
+    "CP-04": {"status":"passed","milestone":"M3","owner":"Antigravity","reviewer":"Claude","qa":"Antigravity","depends":["CP-01","CP-02","CP-03"],"passed_at":"2026-12-17T01:23:44+07:00","commit":null},
     "C-18": {"status":"passed","milestone":"M3","owner":"Codex","reviewer":"Claude","qa":"none","depends":["C-11"],"passed_at":"2026-12-17T01:07:21+07:00","commit":null},
     "C-19": {"status":"passed","milestone":"M3","owner":"Claude","reviewer":"Codex","qa":"none","depends":["OPS-01"],"spec":".agents/tasks/C-19.md","passed_at":"2026-12-17T00:19:15+07:00","commit":"aca958f"},
     "C-20": {"status":"passed","milestone":"M3","owner":"Codex","reviewer":"Claude","qa":"none","depends":["C-19"],"spec":".agents/tasks/C-20.md","passed_at":"2026-12-17T01:10:38+07:00","commit":null},

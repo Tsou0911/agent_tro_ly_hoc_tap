@@ -43,7 +43,7 @@ export function ClassCard({ group: g }: { group: ClassCardData }) {
           <Link
             key={tab}
             href={`/teacher/groups/${g.id}?tab=${tab}`}
-            className="rounded-full border border-[#d4dfd6] bg-white px-2.5 py-1 text-xs font-medium text-[#183e38] transition-colors hover:bg-[#f2f6f1]"
+            className="rounded-full border border-[#d4dfd6] bg-white px-2.5 py-1 max-[800px]:inline-flex max-[800px]:min-h-11 max-[800px]:items-center text-xs font-medium text-[#183e38] transition-colors hover:bg-[#f2f6f1]"
           >
             {vi.classTabs.tabs[tab]}
           </Link>
