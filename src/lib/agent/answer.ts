@@ -1,6 +1,6 @@
 import type { Session } from "../api";
 import { tutorPrompt } from "../agents/prompts";
-import { completeJson } from "../llm/client";
+import { completeJson, type LlmConfig } from "../llm/client";
 import { sourceAnswer } from "../llm/schemas";
 import type { Chunk } from "../rag/retriever";
 import { verifyGroundedAnswer, type Citation } from "../verifier/deterministic";
@@ -13,6 +13,7 @@ export type GroundedTutorAnswer = {
 /** Generates a grounded answer strictly from retrieved chunks; returns null if chunks are insufficient. */
 export async function answerFromMaterials(
   ctx: Session,
+  llm: LlmConfig,
   groupId: string,
   question: string,
   chunks: Chunk[],
@@ -20,6 +21,7 @@ export async function answerFromMaterials(
   if (chunks.length === 0) return null;
 
   const draft = await completeJson(
+    llm,
     "SMART",
     [
       { role: "system", content: tutorPrompt },

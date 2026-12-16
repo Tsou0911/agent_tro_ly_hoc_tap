@@ -10,10 +10,12 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson } = await import("./client");
+const { complete, completeJson, envLlmConfig, LlmProviderError } = await import("./client");
+type LlmConfig = ReturnType<typeof envLlmConfig>;
 
-const ok = (content: string) => new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
-const status = (code: number) => new Response("{}", { status: code });
+const ok = (content: string, usage?: object) =>
+  new Response(JSON.stringify({ choices: [{ message: { content } }], ...(usage && { usage }) }), { status: 200 });
+const status = (code: number, body = "{}") => new Response(body, { status: code });
 const msgs = [{ role: "user" as const, content: "hi" }];
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -29,11 +31,31 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const modelOf = (call: unknown[]) => JSON.parse((call[1] as RequestInit).body as string).model as string;
+const teacher = (overrides: Partial<LlmConfig> = {}): LlmConfig => ({
+  source: "teacher",
+  baseUrl: "https://teacher.example/v1/",
+  apiKey: "sk-secret-123",
+  models: { smart: ["t-smart"], fast: ["t-fast"], vision: ["t-vision"] },
+  ...overrides,
+});
 
-describe("llm client", () => {
+describe("envLlmConfig", () => {
+  it("reads env at call time (AC9)", () => {
+    expect(envLlmConfig()).toEqual({
+      source: "trial",
+      baseUrl: "http://llm.test/v1/",
+      apiKey: "k",
+      models: { smart: ["smart-a", "smart-b"], fast: ["fast-a"], vision: ["smart-a", "smart-b"] },
+    });
+    process.env.LLM_MODEL_FAST = " x , ,y ";
+    expect(envLlmConfig().models.fast).toEqual(["x", "y"]);
+  });
+});
+
+describe("llm client — existing behaviour (AC4)", () => {
   it("posts to /chat/completions with bearer auth and returns content", async () => {
     fetchMock.mockResolvedValueOnce(ok(" hello "));
-    await expect(complete("FAST", msgs)).resolves.toBe("hello");
+    await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("hello");
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("http://llm.test/v1/chat/completions");
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer k");
@@ -42,36 +64,138 @@ describe("llm client", () => {
 
   it("falls back to the next model on 429", async () => {
     fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(ok("from b"));
-    await expect(complete("SMART", msgs)).resolves.toBe("from b");
+    await expect(complete(envLlmConfig(), "SMART", msgs)).resolves.toBe("from b");
     expect(fetchMock.mock.calls.map(modelOf)).toEqual(["smart-a", "smart-b"]);
   });
 
   it("retries the same model once on 5xx and network errors", async () => {
     fetchMock.mockResolvedValueOnce(status(500)).mockResolvedValueOnce(ok("ok"));
-    await expect(complete("FAST", msgs)).resolves.toBe("ok");
+    await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("ok");
     expect(fetchMock.mock.calls.map(modelOf)).toEqual(["fast-a", "fast-a"]);
 
     fetchMock.mockReset();
     fetchMock.mockRejectedValueOnce(new TypeError("net")).mockRejectedValueOnce(new TypeError("net"));
-    await expect(complete("FAST", msgs)).rejects.toMatchObject({ status: 502 });
+    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 502 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("throws 503 when every model is busy", async () => {
-    fetchMock.mockResolvedValue(status(429));
-    await expect(complete("SMART", msgs)).rejects.toMatchObject({ status: 503 });
+    fetchMock.mockImplementation(async () => status(429));
+    await expect(complete(envLlmConfig(), "SMART", msgs)).rejects.toMatchObject({ status: 503 });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("throws 422 OCR_REQUIRED when no vision model is configured", async () => {
+    const cfg = teacher({ models: { smart: ["s"], fast: ["f"], vision: [] } });
+    await expect(complete(cfg, "VISION", msgs)).rejects.toMatchObject({ status: 422, code: "OCR_REQUIRED" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("completeJson validates with zod and retries once before failing", async () => {
     const schema = z.object({ n: z.number() });
     fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok('{"n":1}'));
-    await expect(completeJson("FAST", msgs, schema)).resolves.toEqual({ n: 1 });
+    await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).resolves.toEqual({ n: 1 });
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).response_format).toEqual({ type: "json_object" });
 
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce(ok('{"n":"x"}')).mockResolvedValueOnce(ok("nope")).mockResolvedValueOnce(ok('{"n":2}'));
-    await expect(completeJson("FAST", msgs, schema)).rejects.toMatchObject({ status: 502 });
+    await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).rejects.toMatchObject({ status: 502 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("llm client — per-call config (C-12)", () => {
+  it("uses the given config instead of env (AC1) and refuses redirects (AC7)", async () => {
+    fetchMock.mockResolvedValueOnce(ok("hi"));
+    await complete(teacher(), "SMART", msgs);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://teacher.example/v1/chat/completions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer sk-secret-123");
+    expect(modelOf(fetchMock.mock.calls[0])).toBe("t-smart");
+    expect(init.redirect).toBe("error");
+  });
+
+  it("SMART chain is smart then fast, without duplicates", async () => {
+    fetchMock.mockImplementation(async () => status(503));
+    const cfg = teacher({ models: { smart: ["a", "b"], fast: ["b", "c"], vision: [] } });
+    await expect(complete(cfg, "SMART", msgs)).rejects.toMatchObject({ status: 503 });
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["a", "b", "c"]);
+  });
+
+  it.each([401, 403])("%i throws invalid_key after one fetch (AC2)", async code => {
+    fetchMock.mockResolvedValue(status(code));
+    const cfg = teacher({ models: { smart: ["a", "b"], fast: [], vision: [] } });
+    const error = await complete(cfg, "SMART", msgs).catch(e => e);
+    expect(error).toBeInstanceOf(LlmProviderError);
+    expect(error).toMatchObject({ failure: "invalid_key", source: "teacher", status: 503, code: "LLM_KEY_INVALID" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["402", () => status(402)],
+    ["429 code", () => status(429, '{"error":{"code":"insufficient_quota"}}')],
+    ["429 type", () => status(429, '{"error":{"type":"insufficient_quota","code":null}}')],
+  ])("%s throws quota_exhausted after one fetch (AC3)", async (_label, make) => {
+    fetchMock.mockImplementation(async () => make());
+    const cfg = teacher({ source: "trial", models: { smart: ["a", "b"], fast: [], vision: [] } });
+    await expect(complete(cfg, "SMART", msgs)).rejects.toMatchObject({
+      failure: "quota_exhausted", source: "trial", status: 503, code: "LLM_QUOTA_EXHAUSTED",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("429 with another or non-JSON body moves to the next model (AC3)", async () => {
+    fetchMock
+      .mockResolvedValueOnce(status(429, '{"error":{"code":"rate_limit_exceeded"}}'))
+      .mockResolvedValueOnce(status(429, "<html>slow down</html>"))
+      .mockResolvedValueOnce(ok("third"));
+    const cfg = teacher({ models: { smart: ["a", "b", "c"], fast: [], vision: [] } });
+    await expect(complete(cfg, "SMART", msgs)).resolves.toBe("third");
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["a", "b", "c"]);
+  });
+
+  it("reports usage, defaults to 0/0 and swallows hook errors (AC5)", async () => {
+    const onUsage = vi.fn();
+    fetchMock.mockResolvedValueOnce(ok("a", { prompt_tokens: 12, completion_tokens: 5 })).mockResolvedValueOnce(ok("b"));
+    await complete(teacher({ onUsage }), "FAST", msgs);
+    await complete(teacher({ onUsage }), "FAST", msgs);
+    expect(onUsage.mock.calls.map(c => c[0])).toEqual([
+      { source: "teacher", model: "t-fast", promptTokens: 12, completionTokens: 5 },
+      { source: "teacher", model: "t-fast", promptTokens: 0, completionTokens: 0 },
+    ]);
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(ok("still fine", { prompt_tokens: 1 }));
+    const failing = vi.fn(async () => { throw new Error("db down"); });
+    await expect(complete(teacher({ onUsage: failing }), "FAST", msgs)).resolves.toBe("still fine");
+    expect(failing).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith("llm usage hook failed");
+    warn.mockRestore();
+  });
+
+  it("completeJson reports usage for both attempts (AC5)", async () => {
+    const onUsage = vi.fn();
+    fetchMock
+      .mockResolvedValueOnce(ok("not json", { prompt_tokens: 3, completion_tokens: 1 }))
+      .mockResolvedValueOnce(ok('{"n":1}', { prompt_tokens: 4, completion_tokens: 2 }));
+    await completeJson(teacher({ onUsage }), "FAST", msgs, z.object({ n: z.number() }));
+    expect(onUsage).toHaveBeenCalledTimes(2);
+    expect(onUsage.mock.calls[1][0]).toMatchObject({ promptTokens: 4, completionTokens: 2 });
+  });
+
+  it("never leaks apiKey or baseUrl in error messages (AC6)", async () => {
+    const cfg = teacher({ models: { smart: ["a"], fast: [], vision: [] } });
+    const scenarios = [
+      () => status(401), () => status(402), () => status(400), () => status(503),
+      () => status(200, "garbage"),
+    ];
+    for (const make of scenarios) {
+      fetchMock.mockReset();
+      fetchMock.mockImplementation(async () => make());
+      const error = (await complete(cfg, "SMART", msgs).catch(e => e)) as Error & { code?: string };
+      const text = `${error.message} ${error.code ?? ""}`;
+      expect(text).not.toContain("sk-secret-123");
+      expect(text).not.toContain("teacher.example");
+    }
   });
 });

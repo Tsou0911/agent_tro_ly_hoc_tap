@@ -29,4 +29,20 @@ export type TutorIntent = z.infer<typeof intentSchema>;
 /** Minimal shape of an OpenAI-compatible /chat/completions response. */
 export const chatCompletionResponse = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().nullable().optional() }) })).default([]),
+  usage: z
+    .object({
+      prompt_tokens: z.number().nonnegative().optional(),
+      completion_tokens: z.number().nonnegative().optional(),
+    })
+    .nullish(),
+});
+
+/** Lenient shape of a provider error body (OpenAI-style), used to spot insufficient_quota on 429. */
+export const providerErrorBody = z.object({
+  error: z
+    .object({
+      code: z.union([z.string(), z.number()]).nullish(),
+      type: z.string().nullish(),
+    })
+    .nullish(),
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tutor } from "@/lib/agents/orchestrator";
+import { envLlmConfig } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 const input = z.object({
@@ -16,7 +17,7 @@ export function POST(req: Request) {
     enforceRateLimit(`chat:${ctx.user.id}`);
     const data = input.parse(await jsonBody(req));
     await requireGroup(ctx, data.group_id);
-    const result = await tutor(ctx, data);
+    const result = await tutor(ctx, data, envLlmConfig()); // C-14: resolveLlmConfig(group.id)
     const admin = createAdminClient();
     const log = await admin.from("activity_events").insert({
       group_id: data.group_id,

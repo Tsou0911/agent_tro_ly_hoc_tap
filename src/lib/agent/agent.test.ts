@@ -45,6 +45,13 @@ const MATERIAL_ID = "33333333-3333-4333-8333-333333333333";
 const CHUNK_ID = "44444444-4444-4444-8444-444444444444";
 const ESCALATION_ID = "55555555-5555-4555-8555-555555555555";
 
+const llm = {
+  source: "teacher" as const,
+  baseUrl: "http://teacher-llm.test/v1",
+  apiKey: "sk-teacher-fake",
+  models: { smart: ["t-smart"], fast: ["t-fast"], vision: ["t-vision"] },
+};
+
 interface InsertedEscalation {
   group_id: string;
   student_id: string;
@@ -198,7 +205,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Làm bài tập về nhà giúp em",
-    });
+    }, llm);
 
     expect(res.type).toBe("refused");
     expect(res.citations).toEqual([]);
@@ -233,7 +240,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Đoạn hội thoại dùng cấu trúc nào để đưa ra lời đề nghị?",
-    });
+    }, llm);
 
     expect(res.type).toBe("answer");
     expect(res.citations).toEqual([{ title: "Unit 3 - Polite Offers.pdf", chunkIndex: 2 }]);
@@ -252,7 +259,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Bài đọc tuần này quy định cách dùng mệnh đề quan hệ rút gọn thế nào?",
-    });
+    }, llm);
 
     expect(res.type).toBe("escalated");
     expect(res.escalation_id).toBe(ESCALATION_ID);
@@ -284,7 +291,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Đảo ngữ với 'Hardly... when' trong bài 7 dùng như thế nào?",
-    });
+    }, llm);
 
     expect(res.type).toBe("escalated");
     expect(res.escalation_id).toBe(ESCALATION_ID);
@@ -301,7 +308,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Viết code thuật toán sắp xếp nhanh trong C++ như thế nào?",
-    });
+    }, llm);
 
     expect(res.type).toBe("offtopic");
     expect(res.citations).toEqual([]);
@@ -319,7 +326,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Soạn sẵn cho mình 150 từ tiếng Anh tả kỳ nghỉ hè thật hay nhé.",
-    });
+    }, llm);
 
     expect(res.type).toBe("refused");
     expect(res.citations).toEqual([]);
@@ -338,7 +345,7 @@ describe("orchestrator — tutor pipeline", () => {
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
       question: "Cho em luyện nói phản xạ 5 phút nhé!",
-    });
+    }, llm);
 
     expect(res.type).toBe("offtopic");
     expect(res.answer).toContain("Luyện tập");
@@ -371,7 +378,30 @@ describe("orchestrator — tutor pipeline", () => {
       tutor(ctx, {
         group_id: GROUP_ID,
         question: "Lời đề nghị lịch sự dùng cấu trúc nào?",
-      }),
+      }, llm),
     ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it("passes the caller's LlmConfig to vision, classify and answer calls", async () => {
+    const { ctx } = makeSession();
+    completeMock.mockResolvedValueOnce("Would you like some tea?");
+    completeJsonMock
+      .mockResolvedValueOnce({ intent: "in_materials", reason: "Hỏi về câu trong ảnh" })
+      .mockResolvedValueOnce({ parts: [{ text: "Đây là lời đề nghị lịch sự.", source_ids: [CHUNK_ID] }] });
+    retrieveMock.mockResolvedValueOnce([
+      { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, content: "Use 'Would you like...' or 'How about...' to make polite offers in English.", score: 2 },
+    ]);
+
+    const res = await tutor(ctx, {
+      group_id: GROUP_ID,
+      question: "Câu trong ảnh nghĩa là gì?",
+      image: "data:image/png;base64,AAAA",
+    }, llm);
+
+    expect(res.type).toBe("answer");
+    expect(completeMock.mock.calls[0][0]).toBe(llm);
+    expect(completeMock.mock.calls[0][1]).toBe("VISION");
+    expect(completeJsonMock).toHaveBeenCalledTimes(2);
+    for (const call of completeJsonMock.mock.calls) expect(call[0]).toBe(llm);
   });
 });
