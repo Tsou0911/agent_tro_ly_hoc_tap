@@ -4,6 +4,8 @@ export type Role = 'teacher' | 'student'
 export type QuestionType = 'mcq' | 'short_answer' | 'essay'
 export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image'
 export type AimCadence = 'once' | 'daily' | 'weekly'
+export type LlmKeyStatus = 'unverified' | 'ok' | 'invalid' | 'quota_exhausted'
+export type LlmUsageSource = 'teacher' | 'trial'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
@@ -58,6 +60,12 @@ type Mastery = Entity & Learner & {
 type Reflection = Created & Learner & {
   week_start: string; plan_goals: Json; reflection_chat: Json; strengths: string; weaknesses: string; next_week_action: string
 }
+type TeacherLlmSettings = {
+  teacher_id: string; preset: string; base_url: string; model_smart: string; model_fast: string; model_vision: string | null
+  daily_cap_per_group: number; key_ciphertext: string; key_iv: string; key_tag: string; key_version: number; key_last4: string
+  status: LlmKeyStatus; verified_at: string | null; updated_at: string
+}
+type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
 export type AimPeriodSummary = {
@@ -81,6 +89,8 @@ type Tables = {
   activity_events: Table<Event,keyof Learner|'event_type',[GroupFK<'activity_events'>,PersonFK<'activity_events','student_id'>]>
   skill_mastery: Table<Mastery,keyof Learner|'skill',[GroupFK<'skill_mastery'>,PersonFK<'skill_mastery','student_id'>]>
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
+  teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
+  llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
 }
 export type Row<T extends keyof Tables> = Tables[T]['Row']
 type Rpc<Args, Returns> = { Args: Args; Returns: Returns }

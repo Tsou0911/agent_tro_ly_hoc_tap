@@ -21,6 +21,8 @@
 
 Test tĩnh ở trên không thay được việc chạy thật. Trước khi chủ dự án áp lên DB thật:
 
+`bash scripts/db-verify.sh` làm bước 1 và chạy mọi `supabase/tests/*.sql` trong một transaction rồi rollback (Supabase local phải đang chạy). Dòng `ERROR`/`FAIL` trong output là hỏng.
+
 1. Supabase local trống → chạy `schema.sql` → chạy lại toàn bộ `migrations/` (phải không lỗi).
 2. Bản sao DB cũ (hoặc `schema.sql` của tag trước) → chạy các migration mới → so `pg_dump --schema-only` với bước 1.
 

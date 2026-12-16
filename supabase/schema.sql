@@ -179,6 +179,36 @@ create table public.weekly_reflections (
   unique (group_id, student_id, week_start)
 );
 
+-- Teacher-supplied LLM keys (C-13). Only the server (service_role) reads or writes; no grant to authenticated.
+create table public.teacher_llm_settings (
+  teacher_id uuid primary key references public.profiles(id) on delete cascade,
+  preset text not null check (preset ~ '^[a-z0-9_-]{1,40}$'),
+  base_url text not null check (base_url ~ '^https://[^\s/?#@]+(/[^\s?#]*)?$' and char_length(base_url) <= 300),
+  model_smart text not null check (char_length(btrim(model_smart)) between 1 and 200),
+  model_fast text not null check (char_length(btrim(model_fast)) between 1 and 200),
+  model_vision text check (model_vision is null or char_length(btrim(model_vision)) between 1 and 200),
+  daily_cap_per_group integer not null default 100 check (daily_cap_per_group between 1 and 5000),
+  key_ciphertext text not null check (key_ciphertext ~ '^[A-Za-z0-9+/]+={0,2}$' and char_length(key_ciphertext) <= 4096),
+  key_iv text not null check (key_iv ~ '^[A-Za-z0-9+/]{16}$'),
+  key_tag text not null check (key_tag ~ '^[A-Za-z0-9+/]{22}==$'),
+  key_version smallint not null check (key_version >= 1),
+  key_last4 text not null check (char_length(key_last4) between 0 and 4),
+  status text not null default 'unverified' check (status in ('unverified', 'ok', 'invalid', 'quota_exhausted')),
+  verified_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- Daily AI usage per group and key source; day is the Asia/Ho_Chi_Minh date computed in code.
+create table public.llm_usage (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  day date not null,
+  source text not null check (source in ('teacher', 'trial')),
+  calls integer not null default 0 check (calls >= 0),
+  prompt_tokens bigint not null default 0 check (prompt_tokens >= 0),
+  completion_tokens bigint not null default 0 check (completion_tokens >= 0),
+  primary key (group_id, day, source)
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -221,6 +251,8 @@ alter table public.practice_sessions enable row level security;
 alter table public.activity_events enable row level security;
 alter table public.skill_mastery enable row level security;
 alter table public.weekly_reflections enable row level security;
+alter table public.teacher_llm_settings enable row level security;
+alter table public.llm_usage enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -789,6 +821,7 @@ revoke all on table
   public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
   public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
   public.activity_events, public.skill_mastery, public.weekly_reflections,
+  public.teacher_llm_settings, public.llm_usage,
   learning_private.test_starts, learning_private.practice_starts
 from public, anon, authenticated, service_role;
 
@@ -810,6 +843,8 @@ grant insert on public.practice_sessions, public.activity_events to service_role
 grant select (id) on public.practice_sessions to service_role;
 grant select, insert, update on public.skill_mastery to service_role;
 grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
+grant select on public.llm_usage to authenticated;
+grant select, insert, update, delete on public.teacher_llm_settings to service_role;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
@@ -855,6 +890,10 @@ using (
   learning_private.is_group_teacher(group_id)
   or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
 );
+
+-- teacher_llm_settings has no policy on purpose: RLS denies every role except the server.
+create policy llm_usage_read on public.llm_usage for select to authenticated
+using (learning_private.is_group_teacher(group_id));
 
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
