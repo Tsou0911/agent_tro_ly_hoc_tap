@@ -5,7 +5,7 @@ const GROUP = "44444444-4444-4444-8444-444444444444";
 const state = {
   user: STUDENT as string | null,
   rows: [] as { role: string; content: string; response_type: string | null }[],
-  inserts: [] as { table: string; values: unknown }[],
+  inserts: [] as { table: string; values: unknown; options?: { defaultToNull?: boolean } }[],
 };
 const tutorMock = vi.fn();
 
@@ -36,8 +36,8 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (table: string) => ({
-      insert: async (values: unknown) => {
-        state.inserts.push({ table, values });
+      insert: async (values: unknown, options?: { defaultToNull?: boolean }) => {
+        state.inserts.push({ table, values, options });
         return { error: null };
       },
     }),
@@ -82,6 +82,7 @@ describe("/api/chat history (C-24)", () => {
     // The question keeps the request time; the answer takes the later DB default, so the pair sorts correctly.
     expect(saved[0].created_at).toEqual(expect.any(String));
     expect(saved[1].created_at).toBeUndefined();
+    expect(state.inserts.find((insert) => insert.table === "tutor_messages")?.options).toEqual({ defaultToNull: false });
   });
 
   it("GET validates group_id and returns messages oldest first", async () => {

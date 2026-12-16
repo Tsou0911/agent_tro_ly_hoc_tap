@@ -1,10 +1,12 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, RequestError, Submit, request, useAction, val } from "./client"
 
 const T = vi.tutor
+const A = vi.tutorAgent
 
 async function readImage(file:File) {
   if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error(T.imageType)
@@ -24,12 +26,18 @@ async function readImage(file:File) {
 
 type TurnType = "answer" | "escalated" | "refused" | "offtopic" | "no_ai"
 interface CitationChip { title: string; chunkIndex: number }
+type Card =
+  | { kind: "practice"; mode: "listening" | "speaking" | "writing"; topic: string; href: string }
+  | { kind: "progress"; aims: { title: string; percent: number; periods_done: number; periods_elapsed: number; streak: number }[] }
 interface ChatApiResult {
   type?: TurnType
   answer: string
   citations?: CitationChip[]
   escalation_id?: string
+  trace?: { action: string; detail: string }[]
+  cards?: Card[]
 }
+interface StoredMessage { role: "user" | "assistant"; content: string; response_type: TurnType | null; citations: CitationChip[] }
 interface Exchange {
   question: string
   type: TurnType
@@ -37,6 +45,29 @@ interface Exchange {
   citations: CitationChip[]
   escalationId?: string
   imageName?: string
+  searches?: string[]
+  cards?: Card[]
+}
+
+/** Rebuilds question/answer pairs from GET /api/chat (oldest first); a question without a stored answer is skipped. */
+function pairMessages(rows: StoredMessage[]): Exchange[] {
+  return rows.flatMap((row, i) => {
+    const next = rows[i + 1]
+    if (row.role !== "user" || next?.role !== "assistant") return []
+    return [{ question: row.content, type: next.response_type ?? "answer", answer: next.content, citations: next.citations ?? [] }]
+  })
+}
+
+function AgentCard({card}:{card:Card}) {
+  if (card.kind==="practice") return <div className="learn-item border border-teal-200">
+    <strong>{A.practiceCard(vi.practice.modes[card.mode],card.topic)}</strong>
+    <div><Button asChild><Link href={card.href}>{A.practiceNow}</Link></Button></div>
+  </div>
+  return <div className="learn-item border border-violet-200"><strong>{A.progressCard}</strong>
+    {card.aims.map(aim=><div key={aim.title}><p className="learn-subtle">{aim.title} · {Math.round(aim.percent)}%</p>
+      <progress className="learn-progress" value={Math.min(100,aim.percent)} max={100} aria-label={aim.title}/>
+      <p className="learn-subtle">{A.progressLine(aim.periods_done,aim.periods_elapsed,aim.streak)}</p></div>)}
+  </div>
 }
 
 const TURN_STYLE: Record<TurnType, { label: string; badgeClass: string; boxClass: string }> = {
@@ -73,7 +104,18 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   const [messages,setMessages]=useState<Exchange[]>([])
   const [escalated,setEscalated]=useState<number[]>([])
   const [phase,setPhase]=useState("")
+  const [historyError,setHistoryError]=useState(false)
+  useEffect(()=>{
+    let live=true
+    fetch(`/api/chat?group_id=${encodeURIComponent(groupId)}`).then(async res=>{
+      if (!res.ok) throw new Error(String(res.status))
+      const body=await res.json() as {messages:StoredMessage[]}
+      if (live) setMessages(prev=>[...pairMessages(body.messages),...prev])
+    }).catch(()=>{if (live) setHistoryError(true)})
+    return ()=>{live=false}
+  },[groupId])
   return <section className="learn-box"><h2>{T.heading}</h2>
+    {historyError&&<p role="status" className="learn-subtle">{A.historyError}</p>}
     {messages.map((turn,i)=>{
       const meta=TURN_STYLE[turn.type]
       const autoEscalated=turn.type==="escalated"||Boolean(turn.escalationId)
@@ -82,11 +124,15 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
         <div><span className="learn-badge">{T.you}</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">{T.image(turn.imageName)}</p>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className={meta.badgeClass}>{meta.label}</span>
-          {(turn.type==="answer"||turn.type==="no_ai")&&turn.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
+          {(turn.type==="answer"||turn.type==="no_ai")&&turn.citations.map((c,idx)=>c.chunkIndex===-1
+            ?<span key={`data-${idx}`} className="learn-badge border-violet-300 bg-violet-50 text-violet-900 text-xs">{A.yourData}</span>
+            :<span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
             {T.citation(c.title,c.chunkIndex)}
           </span>)}
         </div>
         <p className={meta.boxClass}>{turn.answer}</p>
+        {turn.searches?.length?<details className="learn-subtle"><summary>{A.searchedCount(turn.searches.length)}</summary><p className="learn-wrap">{A.searched(turn.searches.join(", "))}</p></details>:null}
+        {turn.cards?.map((card,idx)=><AgentCard key={idx} card={card}/>)}
         <div><Button variant="outline" type="button" disabled={escalation.pending||autoEscalated||manuallyEscalated} onClick={()=>void escalation.run(async()=>{
           await request("escalations",{group_id:groupId,question:turn.question,ai_context:turn.answer.slice(0,4000)})
           setEscalated(v=>[...v,i])
@@ -122,6 +168,8 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
             citations:res.citations??[],
             escalationId:res.escalation_id,
             imageName:upload?.name,
+            searches:res.trace?.filter(step=>step.action==="search").map(step=>step.detail),
+            cards:res.cards,
           }])
           form.reset()
         } finally {setPhase("")}

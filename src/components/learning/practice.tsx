@@ -27,19 +27,19 @@ const voices=[
 ]
 const prompts:Record<Mode,string>=P.prompts
 
-export function Practice({groupId,language,excerpts}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[]}) {
-  const [mode,setMode]=useState<Mode>("listening")
+export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];initialMode?:Mode;initialTopic?:string}) {
+  const [mode,setMode]=useState<Mode>(initialMode)
   return <section className="learn-box"><h2>{P.chooseSkill}</h2><div className="learn-actions">
     {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/>{label}</Button>)}
-  </div><Exercise key={groupId+mode} groupId={groupId} language={language} excerpts={excerpts} mode={mode}/></section>
+  </div><Exercise key={groupId+mode} groupId={groupId} language={language} excerpts={excerpts} mode={mode} initialTopic={mode===initialMode?initialTopic:undefined}/></section>
 }
-function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode}) {
+function Exercise({groupId,language,excerpts,mode,initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode;initialTopic?:string}) {
   const op=useAction()
   const sample=voices.find(v=>v.pattern.test(language))
   const [lang,setLang]=useState(sample?.code??"en-US")
   const [source,setSource]=useState(excerpts[0]?.id??"sample")
   const [custom,setCustom]=useState(sample?.passage??"")
-  const [topic,setTopic]=useState(prompts[mode])
+  const [topic,setTopic]=useState(initialTopic||prompts[mode])
   const [input,setInput]=useState("")
   const [turns,setTurns]=useState<Turn[]>([])
   const [speaking,setSpeaking]=useState(false)

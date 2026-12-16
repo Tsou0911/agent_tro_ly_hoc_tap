@@ -51,7 +51,7 @@ export function POST(req: Request) {
       { group_id: data.group_id, student_id: ctx.user.id, role: "user", content: data.image ? `${data.question} [ảnh]` : data.question, created_at: askedAt },
       { group_id: data.group_id, student_id: ctx.user.id, role: "assistant", content: result.answer.slice(0, 6000),
         response_type: result.type, citations: result.citations },
-    ]);
+    ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (created_at, citations)
     checkDb(saved.error);
     const log = await admin.from("activity_events").insert({
       group_id: data.group_id,
@@ -70,6 +70,8 @@ export function POST(req: Request) {
       answer: result.answer,
       citations: result.citations,
       escalation_id: result.escalation_id,
+      trace: result.trace,
+      cards: result.cards,
     };
   });
 }

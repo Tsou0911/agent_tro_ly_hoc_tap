@@ -141,6 +141,10 @@ Cùng trang có:
    | Lời từ chối lịch sự | Câu hỏi nằm ngoài nội dung môn học. |
 
 4. Chưa hài lòng với câu trả lời? Bấm **Hỏi thêm giáo viên**.
+5. Có thể hỏi tiếp theo câu trước, ví dụ "cho thêm ví dụ", "giải thích ý 2". Gia sư nhớ tối đa 6 lượt gần nhất. Lịch sử trò chuyện còn nguyên khi bạn tải lại trang.
+6. Gia sư cũng trả lời được câu hỏi về việc học của chính bạn, ví dụ "tuần này mình còn thiếu gì?" hay "vì sao câu 3 bài kiểm tra tuần trước mình sai?" (chỉ sau hạn nộp của bài đó). Phần lấy từ dữ liệu của bạn có nhãn **Dữ liệu của bạn**. Gia sư không bao giờ nói thẳng đáp án đúng. Thẻ **Luyện ngay** mở trang Luyện tập với kỹ năng và chủ đề đã chọn sẵn. Dòng **Đã tra cứu** cho biết gia sư đã tìm những gì trong tài liệu.
+
+**Riêng tư:** giáo viên không đọc được lịch sử trò chuyện của bạn với gia sư. Giáo viên chỉ thấy những câu được chuyển vào Hộp thư.
 
 Hỏi tốt hơn bằng cách dùng đúng từ, cụm từ có trong tài liệu, ví dụ "Đoạn hội thoại dùng cách nào để đưa ra lời đề nghị?". Mỗi người có tối đa khoảng 20 lượt hỏi AI mỗi phút.
 
