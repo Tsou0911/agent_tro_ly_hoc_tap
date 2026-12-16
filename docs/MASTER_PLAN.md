@@ -47,7 +47,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | maxDuration=60 cho /api/chat và /api/practice; luật 2 ghi rõ RPC security definer tự kiểm membership (submit_test/begin_test) là đường ghi hợp lệ; skill_mastery đã khớp schema (kiểu Skill từ DB) (2026-12-17 01:07) |
 | [x] | C-19 | Aim lặp lại (SQL) | Gộp ở P0-01; migration 202612130001_aim_cadence.sql, schema.sql (2026-12-17 00:19) |
 | [x] | C-20 | Aim lặp lại (logic TS khớp SQL) | aimPeriods/currentAimPeriod/isValidAimSpan + computeAimProgress theo kỳ (pct/status kỳ hiện tại, periods_done/elapsed/total, streak khớp SQL); POST /api/aims nhận cadence; test SQL aim_periods; vitest alias @ (2026-12-17 01:10) |
-| [ ] | C-21 | Aim lặp lại (UI) | |
+| [x] | C-21 | Aim lặp lại (UI) | Form chọn Một lần/Mỗi ngày/Mỗi tuần + nhãn chỉ tiêu theo kỳ + kiểm tra độ dài; badge Hôm nay/Tuần này, Đạt x/y, chuỗi (nổi bật ≥3); QA trình duyệt S15/S16, số liệu UI khớp SQL group_aim_progress, 360px OK (2026-12-17 01:18) |
 | [ ] | CP-04 | Giao diện 360/390px cho mọi trang | |
 | [ ] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | |
 | [ ] | C-22 | Bộ eval tutor 40 case + baseline | |

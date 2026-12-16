@@ -5,8 +5,10 @@ import {
   type AimMetric,
   type AimPracticeInput,
   type AimProgressResult,
+  type AimPeriod,
   type AimStatus,
 } from "@/lib/progress/aims";
+import type { AimCadence } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
 import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "./common";
@@ -25,6 +27,7 @@ export interface ProgressAim {
   target_listening: number;
   target_writing: number;
   target_speaking_mins: number;
+  cadence?: AimCadence;
 }
 
 export interface ProgressStudent {
@@ -56,6 +59,13 @@ const STATUS_META: Record<AimStatus, { label: string; className: string; priorit
 };
 
 const METRIC_LABELS: Record<AimMetric, string> = P.metrics;
+const C = vi.aimCadence;
+const dayMonth = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+
+/** Period badge: vi.aimCadence.today for daily aims, thisWeek(from, to) for weekly ones. */
+function periodLabel(cadence: AimCadence, period: AimPeriod) {
+  return cadence === "daily" ? C.today : C.thisWeek(dayMonth(period.start_date), dayMonth(period.end_date));
+}
 
 function formatMetricValue(metric: AimMetric, value: number) {
   return metric === "speaking_mins" ? value.toFixed(1) : String(value);
@@ -162,6 +172,9 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
     <div className="learn-list">
       {aims.map((aim) => {
         const remainingDays = daysLeft(aim, now);
+        const cadence = aim.cadence ?? "once";
+        const recurring = cadence !== "once";
+        const unit = cadence === "daily" ? C.unitDay : C.unitWeek;
         const targetAim = { ...aim, group_id: aimGroupMap.get(aim.id) };
         const rows = sortProgressRows(
           students.map((student) => ({
@@ -186,8 +199,11 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                   {dateLabel(aim.start_date)} – {dateLabel(aim.end_date)}
                 </p>
               </div>
-              <span className="learn-badge">{P.daysLeft(remainingDays)}</span>
+              <span className="learn-badge">
+                {recurring && rows[0] ? periodLabel(cadence, rows[0].result.periods.period) : P.daysLeft(remainingDays)}
+              </span>
             </div>
+            {recurring && <p className="learn-subtle">{C[cadence]} · {P.daysLeft(remainingDays)}</p>}
             {aim.description && <p>{aim.description}</p>}
             <p className="learn-subtle">
               {P.targets(aim.target_tests, aim.target_min_score, aim.target_listening, aim.target_writing, aim.target_speaking_mins)}
@@ -210,7 +226,16 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                         </span>
                       </div>
                       <div className="learn-actions">
-                        <span className="learn-subtle">{P.daysLeft(remainingDays)}</span>
+                        {recurring ? (
+                          <>
+                            <span className="learn-subtle">{C.doneOf(result.periods.periods_done, result.periods.periods_elapsed, unit)}</span>
+                            <span className={result.periods.streak >= 3 ? "learn-badge border border-amber-300 bg-amber-50 text-amber-900" : "learn-subtle"}>
+                              {C.streak(result.periods.streak, unit)}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="learn-subtle">{P.daysLeft(remainingDays)}</span>
+                        )}
                         <strong>{pct}%</strong>
                       </div>
                     </div>

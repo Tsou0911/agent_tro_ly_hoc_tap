@@ -18,7 +18,10 @@ export function AimsPanel({ groupId, aims, nowIso }: { groupId: string; aims: Gr
             <article className="learn-item" key={aim.id}>
               <div className="learn-row">
                 <h3>{aim.title}</h3>
-                <span className="learn-badge">{t.daysLeft(daysLeft(aim, nowIso))}</span>
+                <span className="learn-actions">
+                  {aim.cadence !== "once" && <span className="learn-badge">{vi.aimCadence[aim.cadence]}</span>}
+                  <span className="learn-badge">{t.daysLeft(daysLeft(aim, nowIso))}</span>
+                </span>
               </div>
               <p className="learn-subtle">
                 {dateLabel(aim.start_date)} – {dateLabel(aim.end_date)}

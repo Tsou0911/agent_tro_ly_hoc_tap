@@ -8,6 +8,8 @@ import { joinDestination, normalizeJoinCode } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
+import { isValidAimSpan } from "@/lib/progress/aims"
+import type { AimCadence } from "@/types/database"
 
 export function CreateClass() {
   const op = useAction()
@@ -231,21 +233,29 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
 
 export function AimForm({groupId}:{groupId:string}) {
   const op = useAction()
+  const [cadence,setCadence] = useState<AimCadence>("once")
+  const C = vi.aimCadence
+  const per = cadence === "daily" ? ` ${C.perDay}` : cadence === "weekly" ? ` ${C.perWeek}` : ""
   return <form className="learn-form" onSubmit={e => {
     e.preventDefault(); const form=e.currentTarget; const data=new FormData(form)
     void op.run(async () => {
       if (val(data,"end_date") < val(data,"start_date")) throw new Error(vi.groups.dateOrder)
+      if (!isValidAimSpan(cadence,val(data,"start_date"),val(data,"end_date"))) throw new Error(C.spanTooLong)
       const targets = Object.fromEntries(["target_tests","target_min_score","target_listening","target_writing","target_speaking_mins"].map(k => [k,Number(val(data,k))]))
       if (!["target_tests","target_listening","target_writing","target_speaking_mins"].some(k=>targets[k]>0)) throw new Error(vi.groups.targetRequired)
-      await request("aims",{group_id:groupId,title:val(data,"title"),description:val(data,"description"),start_date:val(data,"start_date"),end_date:val(data,"end_date"),...targets})
-      form.reset()
+      await request("aims",{group_id:groupId,title:val(data,"title"),description:val(data,"description"),start_date:val(data,"start_date"),end_date:val(data,"end_date"),cadence,...targets})
+      form.reset(); setCadence("once")
     }, vi.groups.aimSaved)
   }}>
     <label>{vi.groups.aimTitle}<input name="title" required maxLength={180}/></label>
     <label>{vi.groups.aimDescription}<textarea name="description" maxLength={2000}/></label>
+    <label>{C.label}<select name="cadence" value={cadence} onChange={e=>setCadence(e.target.value as AimCadence)}>
+      {(["once","daily","weekly"] as const).map(c=><option key={c} value={c}>{C[c]}</option>)}
+    </select></label>
+    {cadence!=="once"&&<p className="learn-subtle">{C.hint}</p>}
     <div className="learn-columns"><label>{vi.groups.startsAt}<input type="date" name="start_date" required/></label><label>{vi.groups.endsAt}<input type="date" name="end_date" required/></label></div>
     <div className="learn-columns">{[["target_tests",vi.groups.targetTests],["target_min_score",vi.groups.targetScore],["target_listening",vi.groups.targetListening],["target_writing",vi.groups.targetWriting],["target_speaking_mins",vi.groups.targetSpeaking]].map(([key,label]) =>
-      <label key={key}>{label}<input type="number" name={key} min={0} max={key==="target_min_score"?100:10000} step={key==="target_min_score"?"0.1":1} defaultValue={0} required/></label>)}</div>
+      <label key={key}>{label}{key==="target_min_score"?"":per}<input type="number" name={key} min={0} max={key==="target_min_score"?100:10000} step={key==="target_min_score"?"0.1":1} defaultValue={0} required/></label>)}</div>
     <Submit pending={op.pending}>{vi.groups.saveAim}</Submit><Notice notice={op.notice}/>
   </form>
 }

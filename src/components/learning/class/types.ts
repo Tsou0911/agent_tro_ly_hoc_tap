@@ -1,3 +1,4 @@
+import type { AimCadence } from "@/types/database";
 export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "progress"] as const;
 
 export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
@@ -10,6 +11,7 @@ export interface GroupMemberItem {
 
 export interface GroupAimItem {
   id: string;
+  cadence: AimCadence;
   title: string;
   description: string;
   start_date: string;
