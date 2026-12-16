@@ -22,7 +22,7 @@ async function readImage(file:File) {
   } finally {bitmap.close()}
 }
 
-type TurnType = "answer" | "escalated" | "refused" | "offtopic"
+type TurnType = "answer" | "escalated" | "refused" | "offtopic" | "no_ai"
 interface CitationChip { title: string; chunkIndex: number }
 interface ChatApiResult {
   type?: TurnType
@@ -60,6 +60,11 @@ const TURN_STYLE: Record<TurnType, { label: string; badgeClass: string; boxClass
     badgeClass: "learn-badge border-stone-300 bg-stone-100 text-stone-700",
     boxClass: "learn-feedback border border-stone-200 bg-stone-50 text-stone-800",
   },
+  no_ai: {
+    label: T.turns.no_ai,
+    badgeClass: "learn-badge border-sky-300 bg-sky-50 text-sky-900",
+    boxClass: "learn-feedback border border-sky-200 bg-sky-50/70 text-sky-950",
+  },
 }
 
 export function TutorChat({groupId,language}:{groupId:string;language:string}) {
@@ -77,7 +82,7 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
         <div><span className="learn-badge">{T.you}</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">{T.image(turn.imageName)}</p>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className={meta.badgeClass}>{meta.label}</span>
-          {turn.type==="answer"&&turn.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
+          {(turn.type==="answer"||turn.type==="no_ai")&&turn.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
             {T.citation(c.title,c.chunkIndex)}
           </span>)}
         </div>

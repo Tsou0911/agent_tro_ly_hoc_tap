@@ -48,6 +48,7 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
   const [supported,setSupported]=useState({speaker:false,mic:false})
   const [voiceError,setVoiceError]=useState("")
   const [feedback,setFeedback]=useState("")
+  const [noAi,setNoAi]=useState(false)
   const [started,setStarted]=useState(false)
   const capture=useRef<RecognizerHandle|null>(null)
   const segment=useRef<number|null>(null)
@@ -128,7 +129,7 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
     setFeedback("");setInput("");setTurns([]);setHeard(false);setStarted(false);setVoiceError("")
     session.current="";since.current=Date.now();seconds.current=0
   }
-  if(feedback)return <div className="learn-list"><h3>{P.feedbackHeading}</h3><p className="learn-feedback">{feedback}</p><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
+  if(feedback)return <div className="learn-list"><h3>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<p className="learn-feedback">{feedback}</p><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
   const fullText=turns.map(t=>(t.role==="user"?P.me:P.partnerPrefix)+t.content).concat(input.trim()?[P.me+input.trim()]:[]).join("\n")
   return <div className="learn-form">
     <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
@@ -153,8 +154,9 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
         },"",false)}>{P.sendLine}</Button></div>
         <p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p></>}
       <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
-        const result=await request<{feedback:string}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
+        const result=await request<{feedback:string;no_ai?:boolean}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
         if(!result.feedback)throw new RequestError(P.noFeedback)
+        setNoAi(Boolean(result.no_ai))
         setFeedback(result.feedback)
       })}>{op.pending?P.processing:P.finish}</Button></div>
     </>}

@@ -21,7 +21,7 @@ export type Question = {
   ocr_text?: string;
 };
 
-export type TutorResponseType = "answer" | "escalated" | "refused" | "offtopic";
+export type TutorResponseType = "answer" | "escalated" | "refused" | "offtopic" | "no_ai";
 
 export type TutorResponse = {
   type: TutorResponseType;

@@ -356,6 +356,14 @@ export const vi = {
     micCounts: "Thời lượng nói được ghi nhận khi micro nhận được lời thoại.",
     noRecognition: "Trình duyệt thiếu nhận diện giọng nói. Bạn vẫn có thể hội thoại bằng văn bản.",
     noFeedback: "Chưa nhận được phản hồi.",
+    noAiLabel: "Chế độ không AI: phản hồi theo danh sách tự kiểm tra cố định.",
+    noAiRoleplay: "Hôm nay AI của lớp đã hết lượt nên không thể đóng vai. Hãy tự nói tiếp tình huống thêm 2–3 câu, rồi bấm hoàn thành để tự kiểm tra theo danh sách.",
+    noAiChecklist: {
+      listening: "Tự kiểm tra bài nghe:\n1. Bạn nắm được ý chính chưa? Viết lại trong 1 câu.\n2. Ghi 3 từ khóa hoặc con số nghe được.\n3. Nghe lại đoạn khó nhất và chép lại nguyên văn.\n4. Đánh dấu chỗ chưa chắc để hỏi giáo viên.",
+      speaking: "Tự kiểm tra bài nói:\n1. Bạn đã trả lời đúng tình huống chưa?\n2. Có câu nào dừng lâu hoặc lặp từ? Nói lại câu đó một lần nữa.\n3. Dùng ít nhất 2 từ nối (first, because, however…).\n4. Ghi âm lại và so với lần đầu.",
+      writing: "Tự kiểm tra bài viết:\n1. Câu mở đầu nêu rõ ý chính chưa?\n2. Mỗi đoạn có một ý và ví dụ chưa?\n3. Kiểm tra thì của động từ và số ít/số nhiều.\n4. Đọc to bài viết để tìm câu khó hiểu, rồi sửa.",
+      image: "Tự kiểm tra bài mô tả ảnh:\n1. Đã nêu ai/cái gì, ở đâu, đang làm gì chưa?\n2. Thêm 2 chi tiết về màu sắc, vị trí hoặc cảm xúc.\n3. Dùng thì hiện tại tiếp diễn cho hành động trong ảnh.\n4. Kết bằng một câu nhận xét của bạn.",
+    },
     processing: "Đang xử lý…",
     finish: "Hoàn thành và xem phản hồi",
   },
@@ -368,6 +376,7 @@ export const vi = {
       escalated: "Đã tự động chuyển giáo viên",
       refused: "Gợi ý tự làm bài",
       offtopic: "Ngoài phạm vi tài liệu",
+      no_ai: "Chế độ không AI · trích tài liệu",
     },
     heading: "Hỏi trợ giảng",
     you: "Bạn",
@@ -520,6 +529,10 @@ export const vi = {
     materialsChanged: "Tài liệu đã thay đổi. Hãy gửi lại câu hỏi.",
     chunkMaterialMissing: "Không tìm thấy tài liệu của đoạn trích.",
     sourceLabel: (title: string, index: number) => `[Nguồn: ${title} - Đoạn ${index}]`,
+    noAiIntro: "Hôm nay AI của lớp đã hết lượt. Đây là các đoạn tài liệu lớp gần với câu hỏi của bạn:",
+    noAiNoMatch: "Hôm nay AI của lớp đã hết lượt và chưa tìm thấy đoạn tài liệu nào khớp với câu hỏi.",
+    noAiEscalated: "Câu hỏi đã được chuyển cho giáo viên. Bạn sẽ thấy câu trả lời trong mục câu hỏi của lớp.",
+    noAiContext: (excerpts: number) => `Chế độ không AI (hết lượt AI). Đã gửi học viên ${excerpts} đoạn tài liệu khớp nhất.`,
     autoEscalatedNoChunks: (intent: string, reason: string) =>
       `Tự động chuyển tiếp (${intent}): Không tìm thấy đoạn tài liệu khớp từ khóa. Lý do: ${reason}`,
     autoEscalatedWeak: (intent: string, count: number, reason: string) =>

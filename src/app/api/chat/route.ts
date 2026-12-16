@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { checkDb, HttpError, jsonBody, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { tutor } from "@/lib/ai/tutor/orchestrator";
 import { withLlm } from "@/lib/llm/resolve";
-import { vi } from "@/lib/i18n/vi";
+import { noAiTutor } from "@/lib/ai/tutor/no-ai";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 const input = z.object({
@@ -18,9 +18,7 @@ export function POST(req: Request) {
     enforceRateLimit(`chat:${ctx.user.id}`);
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
-    const result = await withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, llm), () => {
-      throw new HttpError(503, vi.llm.aiUnavailable, "AI_UNAVAILABLE");
-    });
+    const result = await withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, llm), () => noAiTutor(ctx, data));
     const admin = createAdminClient();
     const log = await admin.from("activity_events").insert({
       group_id: data.group_id,
