@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageIntro } from "@/components/learning/common";
-import { GROUP_TAB_KEYS, GroupTabs, type GroupTabKey } from "@/components/learning/group-tabs";
+import { ClassTabs } from "@/components/learning/class/class-tabs";
+import { GROUP_TAB_KEYS, type GroupTabKey } from "@/components/learning/class/types";
 import { Progress } from "@/components/learning/progress";
 import { vi } from "@/lib/i18n/vi";
 import { createClient } from "@/lib/supabase/server";
@@ -188,10 +189,10 @@ export default async function GroupPage({
         {vi.teacherGroups.classesLink}
       </Link>
       <PageIntro title={group.name}>
-        {group.language} · {vi.groups.classCode} {group.join_code} · {memberItems.length} sinh viên
+        {group.language} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(memberItems.length)}
       </PageIntro>
 
-      <GroupTabs
+      <ClassTabs
         groupId={id}
         joinCode={group.join_code}
         initialTab={resolveTab(tab)}

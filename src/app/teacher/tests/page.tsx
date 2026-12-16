@@ -1,6 +1,7 @@
 import { classContext } from "@/lib/learning-data"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
-import { TestBuilder, Grade, Publish } from "@/components/learning/tests"
+import { TestBuilder } from "@/components/learning/tests/test-builder"
+import { Grade, Publish } from "@/components/learning/tests/teacher-actions"
 
 export default async function TeacherTests({searchParams}:{searchParams:Promise<{group?:string}>}) {
   const {db,groups,group}=await classContext((await searchParams).group)
