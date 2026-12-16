@@ -61,7 +61,7 @@ function formatMetricValue(metric: AimMetric, value: number) {
   return metric === "speaking_mins" ? value.toFixed(1) : String(value);
 }
 
-export function sortProgressRows<T extends { student: ProgressStudent; result: AimProgressResult }>(rows: T[]): T[] {
+export function sortProgressRows<T extends { student: ProgressStudent; result: Pick<AimProgressResult, "pct" | "status"> }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => {
     const priorityDiff = STATUS_META[a.result.status].priority - STATUS_META[b.result.status].priority;
     if (priorityDiff !== 0) return priorityDiff;
