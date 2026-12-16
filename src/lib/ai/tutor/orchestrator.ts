@@ -13,6 +13,7 @@ import { complete, type LlmConfig } from "../../llm/client";
 import { retrieve } from "../../rag/retriever";
 import type { Citation } from "./verify";
 import { runTutorAgent, type AgentTrace } from "./loop";
+import { withHistory, type HistoryTurn } from "./history";
 import { transcriptionPrompt } from "../prompts";
 
 export type Question = {
@@ -32,7 +33,8 @@ export type TutorResponse = {
   trace?: AgentTrace;
 };
 
-export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Promise<TutorResponse> {
+/** `history` comes from server-written tutor_messages (C-24); it helps read the question and is never a citation source. */
+export async function tutor(ctx: Session, input: Question, llm: LlmConfig, history: HistoryTurn[] = []): Promise<TutorResponse> {
   if (requestsFinishedWork(input.question)) {
     return { type: "refused", answer: refuseDoMyWork(input.question), citations: [] };
   }
@@ -59,7 +61,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Prom
   checkDb(materialsCheck.error);
   const hasMaterials = (materialsCheck.data?.length ?? 0) > 0;
 
-  const classification = await classifyQuestion(llm, combinedQuestion, hasMaterials);
+  const classification = await classifyQuestion(llm, withHistory(combinedQuestion, history), hasMaterials);
 
   if (classification.intent === "do_my_work") {
     return { type: "refused", answer: refuseDoMyWork(combinedQuestion), citations: [] };
@@ -82,7 +84,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Prom
 
   // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23).
   if (hasMaterials && process.env.TUTOR_MODE === "agent") {
-    return runTutorAgent(ctx, llm, { group_id: input.group_id, question: combinedQuestion, intent: classification });
+    return runTutorAgent(ctx, llm, { group_id: input.group_id, question: combinedQuestion, intent: classification, history });
   }
 
   const chunks = await retrieve(ctx, input.group_id, combinedQuestion);

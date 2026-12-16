@@ -4,6 +4,7 @@ import { completeJson, type LlmConfig } from "../../llm/client";
 import { agentStep, type AgentStep, type TutorIntent } from "../../llm/schemas";
 import { plannerPrompt } from "../prompts";
 import { escalateToTeacher } from "./escalate";
+import type { HistoryTurn } from "./history";
 import type { TutorResponse } from "./orchestrator";
 import { runSearch, type ObservedChunk, type Observation } from "./tools";
 import { checkGroundedAnswer } from "./verify";
@@ -20,7 +21,7 @@ const DEFAULT_BUDGET: AgentBudget = { maxLlmCalls: 3, maxSearches: 3, deadlineMs
 export async function runTutorAgent(
   ctx: Session,
   llm: LlmConfig,
-  input: { group_id: string; question: string; intent: TutorIntent },
+  input: { group_id: string; question: string; intent: TutorIntent; history?: HistoryTurn[] },
   budget?: Partial<AgentBudget>,
 ): Promise<TutorResponse & { trace: AgentTrace }> {
   const limits = { ...DEFAULT_BUDGET, ...budget };
@@ -68,6 +69,7 @@ export async function runTutorAgent(
           content: JSON.stringify({
             question: input.question,
             intent: input.intent.intent,
+            history: input.history ?? [],
             observations,
             remaining: { llm_calls: limits.maxLlmCalls - llmCalls, searches: limits.maxSearches - searches },
           }),

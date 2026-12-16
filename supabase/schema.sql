@@ -218,6 +218,19 @@ create table public.llm_student_usage (
   primary key (group_id, student_id, day)
 );
 
+-- Tutor chat history (C-24). Written only by /api/chat with the server client; each student reads only their own.
+create table public.tutor_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  role text not null constraint tutor_messages_role_check check (role in ('user', 'assistant')),
+  content text not null constraint tutor_messages_content_check check (char_length(content) between 1 and 6000),
+  response_type text constraint tutor_messages_response_type_check
+    check (response_type in ('answer', 'escalated', 'refused', 'offtopic', 'no_ai')),
+  citations jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -245,6 +258,7 @@ create index test_attempts_student_idx on public.test_attempts (student_id, subm
 create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
 create index llm_usage_day_idx on public.llm_usage (day, source);
+create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -264,6 +278,7 @@ alter table public.weekly_reflections enable row level security;
 alter table public.teacher_llm_settings enable row level security;
 alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
+alter table public.tutor_messages enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -908,7 +923,7 @@ revoke all on table
   public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
   public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
   public.activity_events, public.skill_mastery, public.weekly_reflections,
-  public.teacher_llm_settings, public.llm_usage, public.llm_student_usage,
+  public.teacher_llm_settings, public.llm_usage, public.llm_student_usage, public.tutor_messages,
   learning_private.test_starts, learning_private.practice_starts
 from public, anon, authenticated, service_role;
 
@@ -932,6 +947,8 @@ grant select, insert, update on public.skill_mastery to service_role;
 grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
 grant select on public.llm_usage to authenticated;
 grant select, insert, update, delete on public.teacher_llm_settings to service_role;
+grant select on public.tutor_messages to authenticated;
+grant select, insert, delete on public.tutor_messages to service_role;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
@@ -988,6 +1005,9 @@ using (
 -- teacher_llm_settings has no policy on purpose: RLS denies every role except the server.
 create policy llm_usage_read on public.llm_usage for select to authenticated
 using (learning_private.is_group_teacher(group_id));
+
+create policy tutor_messages_own on public.tutor_messages for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
 
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));

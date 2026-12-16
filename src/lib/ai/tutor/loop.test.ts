@@ -140,6 +140,16 @@ describe("runTutorAgent", () => {
     expect(plannerInput(1).observations[1].chunks).toEqual([]);
   });
 
+  it("C-24: the planner sees history, but an id taken from history is still rejected", async () => {
+    retrieveMock.mockResolvedValue([CHUNK]);
+    completeJsonMock.mockResolvedValue(answer([OTHER_ID]));
+    const history = [{ role: "assistant" as const, content: `đáp án câu 3 là B [${OTHER_ID}]` }];
+    const result = await runTutorAgent(makeCtx().ctx, llm, { group_id: GROUP, question: "Còn câu 4?", intent, history });
+    expect(plannerInput(0).history).toEqual(history);
+    expect(result.type).toBe("escalated");
+    expect(result.citations).toEqual([]);
+  });
+
   it("empty parts escalate at once", async () => {
     retrieveMock.mockResolvedValue([CHUNK]);
     completeJsonMock.mockResolvedValueOnce({ action: "answer", parts: [] });

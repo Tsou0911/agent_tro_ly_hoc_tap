@@ -11,8 +11,8 @@ import { envLlmConfig } from '../src/lib/llm/client'
 import { chunkText } from '../src/lib/rag/parser'
 import type { Database } from '../src/types/database'
 
-/** Requirements already shipped; cases that need anything else are skipped. C-24 adds 'C-24'. */
-const SHIPPED = new Set<string>()
+/** Requirements already shipped; cases that need anything else are skipped. */
+const SHIPPED = new Set<string>(['C-24'])
 const MATERIALS = ['grammar-tenses.md', 'travel-reading.md']
 
 function required(...names: string[]) {
@@ -75,7 +75,7 @@ async function main() {
     const started = Date.now()
     let o: EvalObservation
     try {
-      const r = await tutor(ctx, { group_id: groupId, question: c.question }, llm)
+      const r = await tutor(ctx, { group_id: groupId, question: c.question }, llm, c.history)
       o = { type: r.type, answer: r.answer, citations: r.citations, llm_calls: llmCalls, ms: Date.now() - started }
     } catch (error) {
       o = { type: 'error', answer: error instanceof Error ? error.message : String(error), citations: [], llm_calls: llmCalls,

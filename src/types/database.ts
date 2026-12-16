@@ -65,6 +65,10 @@ type TeacherLlmSettings = {
   daily_cap_per_group: number; key_ciphertext: string; key_iv: string; key_tag: string; key_version: number; key_last4: string
   status: LlmKeyStatus; verified_at: string | null; updated_at: string
 }
+type TutorMessage = Created & Learner & {
+  role: 'user' | 'assistant'; content: string; response_type: 'answer' | 'escalated' | 'refused' | 'offtopic' | 'no_ai' | null
+  citations: Json
+}
 type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
@@ -92,6 +96,7 @@ type Tables = {
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
+  tutor_messages: Table<TutorMessage,keyof Learner|'role'|'content',[GroupFK<'tutor_messages'>,PersonFK<'tutor_messages','student_id'>]>
 }
 export type Row<T extends keyof Tables> = Tables[T]['Row']
 type Rpc<Args, Returns> = { Args: Args; Returns: Returns }
