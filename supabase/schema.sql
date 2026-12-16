@@ -874,7 +874,7 @@ declare
 begin
   select a.test_id, a.answers into attempt_test, attempt_answers
   from public.test_attempts a join public.tests t on t.id = a.test_id
-  where a.id = p_attempt_id and a.student_id = (select auth.uid())
+  where a.id = p_attempt_id and a.student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id)
     and a.status = 'graded' and t.due_date is not null and t.due_date <= now();
   if not found then
     raise insufficient_privilege;
@@ -917,6 +917,19 @@ begin
   get diagnostics updated = row_count;
   return updated;
 end;
+$$;
+
+-- True while the caller has started a test and not submitted it (rule 12 interim until exam_sessions, M7-07).
+-- shortcut: an untimed test locks for 3 hours from its start; exam_sessions.status replaces this in M7-07.
+create function public.active_test_lock() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from learning_private.test_starts s
+    join public.tests t on t.id = s.test_id
+    where s.student_id = (select auth.uid())
+      and not exists (select 1 from public.test_attempts a where a.test_id = s.test_id and a.student_id = s.student_id)
+      and now() < least(coalesce(s.deadline, s.started_at + interval '3 hours'), coalesce(t.due_date, 'infinity'::timestamptz))
+  );
 $$;
 
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
@@ -1028,7 +1041,7 @@ revoke all on function
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
   public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
-  public.match_chunks(uuid, text, text, integer)
+  public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 from public, anon, authenticated, service_role;
 grant execute on function
   public.join_group(text), public.preview_group_invite(text),
@@ -1037,7 +1050,7 @@ grant execute on function
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
   public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
-  public.match_chunks(uuid, text, text, integer)
+  public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 to authenticated;
 
 revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),

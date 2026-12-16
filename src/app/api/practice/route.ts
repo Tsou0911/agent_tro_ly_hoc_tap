@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, HttpError, jsonBody, respond, requireGroup, session, type Session } from "@/lib/api";
+import { checkDb, HttpError, jsonBody, respond, requireGroup, requireNoActiveTest, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { vi } from "@/lib/i18n/vi";
 import { complete, type ChatMessage } from "@/lib/llm/client";
@@ -44,6 +44,7 @@ export function POST(req: Request) {
     enforceRateLimit(`practice:${ctx.user.id}`);
     const input = z.union([begin, turn, practice]).parse(await jsonBody(req));
     const group = await requireGroup(ctx, input.group_id);
+    await requireNoActiveTest(ctx);
     // Without any AI tier the student still gets deterministic text (C-17), flagged no_ai for the UI.
     const ask = (messages: ChatMessage[], fallback: string) => withLlm(group, ctx.user.id,
       async (llm) => ({ text: await complete(llm, "FAST", messages), noAi: false }),

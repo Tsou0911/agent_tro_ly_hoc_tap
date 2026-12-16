@@ -94,6 +94,20 @@ exception when insufficient_privilege then
 end $$;
 reset role;
 
+-- A student removed from the group cannot review even their own attempt (audit LOW).
+update public.tests set due_date = now() - interval '1 minute' where id = '00000000-0000-4000-8000-0000000004b1';
+delete from public.memberships where student_id = '00000000-0000-4000-8000-0000000004ab';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000004ab","role":"authenticated"}';
+do $$
+begin
+  perform public.my_test_review((select id from rv_ids where title = 'Quiz' and student_id = '00000000-0000-4000-8000-0000000004ab'));
+  raise exception 'FAIL removed student reviews';
+exception when insufficient_privilege then
+  raise notice 'ok   refused after removal from the group';
+end $$;
+reset role;
+
 do $$
 begin
   if exists (

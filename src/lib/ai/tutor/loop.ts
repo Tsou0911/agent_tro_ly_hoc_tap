@@ -10,7 +10,7 @@ import {
   getMyProgress, getTestReview, runSearch, suggestPractice,
   type Card, type ObservedChunk, type Observation, type ProgressObservation, type ReviewObservation,
 } from "./tools";
-import { checkGroundedAnswer, type ReviewItem } from "./verify";
+import { checkGroundedAnswer, mentionsHiddenOption, type ReviewItem } from "./verify";
 
 export type AgentBudget = { maxLlmCalls: number; maxSearches: number; deadlineMs: number };
 export type AgentTrace = { action: "search" | "tool" | "answer" | "escalate" | "repair"; detail: string }[];
@@ -28,7 +28,8 @@ export async function runTutorAgent(
   budget?: Partial<AgentBudget>,
 ): Promise<TutorResponse & { trace: AgentTrace }> {
   const limits = { ...DEFAULT_BUDGET, ...budget };
-  const started = Date.now();
+  // The route's deadlineAt (counted from the request start) also bounds the loop.
+  const deadline = Math.min(Date.now() + limits.deadlineMs, llm.deadlineAt ?? Infinity);
   const trace: AgentTrace = [];
   const observations: (Observation | ProgressObservation | ReviewObservation | { tool: "verifier"; reason: string })[] = [];
   const observed = new Map<string, ObservedChunk>();
@@ -41,7 +42,8 @@ export async function runTutorAgent(
   const note = (action: AgentTrace[number]["action"], detail: string) => trace.push({ action, detail: detail.slice(0, 200) });
   const search = async (query: string) => {
     searches += 1;
-    note("search", query);
+    // The search line is shown to the student: never echo a query that names a hidden option of a wrong item.
+    note("search", mentionsHiddenOption(query, data.review) ? "…" : query);
     const observation = await runSearch(ctx, input.group_id, query);
     // Show each chunk to the planner once; later searches list repeats by id only.
     observations.push({ ...observation, chunks: observation.chunks.filter((chunk) => !observed.has(chunk.id)) });
@@ -61,7 +63,7 @@ export async function runTutorAgent(
 
   await search(input.question);
   for (;;) {
-    if (Date.now() - started >= limits.deadlineMs) return escalate(vi.tutorAgent.reasonDeadline);
+    if (Date.now() >= deadline) return escalate(vi.tutorAgent.reasonDeadline);
     if (llmCalls >= limits.maxLlmCalls) return escalate(vi.tutorAgent.reasonBudget);
     llmCalls += 1;
 
@@ -82,6 +84,7 @@ export async function runTutorAgent(
       ], agentStep);
     } catch (error) {
       if (error instanceof HttpError && error.status === 502) return escalate(vi.tutorAgent.reasonPlannerInvalid);
+      if (error instanceof HttpError && Date.now() >= deadline) return escalate(vi.tutorAgent.reasonDeadline);
       throw error;
     }
 

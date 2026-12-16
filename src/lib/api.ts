@@ -34,6 +34,14 @@ export async function session(role?: "teacher" | "student") {
 
 export type Session = Awaited<ReturnType<typeof session>>;
 
+/** Rule 12: learning/AI routes answer 423 while the student is taking a test (interim lock until M7-07 exam_sessions). */
+export async function requireNoActiveTest(ctx: Session) {
+  if (ctx.role !== "student") return;
+  const lock = await ctx.db.rpc("active_test_lock");
+  checkDb(lock.error);
+  if (lock.data) throw new HttpError(423, vi.api.examLocked, "EXAM_LOCKED");
+}
+
 export async function requireGroup(ctx: Session, id: string) {
   const result = await ctx.db.from("groups").select("id,teacher_id,language").eq("id", id).maybeSingle();
   checkDb(result.error);

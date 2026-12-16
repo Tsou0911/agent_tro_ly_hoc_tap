@@ -4,6 +4,7 @@ const STUDENT = "33333333-3333-4333-8333-333333333333";
 const GROUP = "44444444-4444-4444-8444-444444444444";
 const state = {
   user: STUDENT as string | null,
+  locked: false,
   rows: [] as { role: string; content: string; response_type: string | null }[],
   inserts: [] as { table: string; values: unknown; options?: { defaultToNull?: boolean } }[],
 };
@@ -31,6 +32,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: state.user ? { id: state.user } : null }, error: state.user ? null : { message: "no session" } }) },
     from: (table: string) => chain(table === "tutor_messages" ? [...state.rows].reverse() : []),
+    rpc: async (name: string) => ({ data: name === "active_test_lock" ? state.locked : null, error: null }),
   }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
@@ -49,6 +51,7 @@ const post = (body: unknown) => POST(new Request("http://x/api/chat", { method: 
 
 beforeEach(() => {
   state.user = STUDENT;
+  state.locked = false;
   state.rows = [];
   state.inserts = [];
   tutorMock.mockReset();
@@ -83,6 +86,22 @@ describe("/api/chat history (C-24)", () => {
     expect(saved[0].created_at).toEqual(expect.any(String));
     expect(saved[1].created_at).toBeUndefined();
     expect(state.inserts.find((insert) => insert.table === "tutor_messages")?.options).toEqual({ defaultToNull: false });
+  });
+
+  it("rule 12: 423 during a test for POST and GET, with no tutor call or write", async () => {
+    state.locked = true;
+    expect((await post({ group_id: GROUP, question: "hi" })).status).toBe(423);
+    expect((await GET(new Request(`http://x/api/chat?group_id=${GROUP}`))).status).toBe(423);
+    expect(tutorMock).not.toHaveBeenCalled();
+    expect(state.inserts).toEqual([]);
+  });
+
+  it("returns only search steps of the trace and gives the tutor a time budget", async () => {
+    tutorMock.mockResolvedValue({ type: "escalated", answer: "x", citations: [],
+      trace: [{ action: "search", detail: "q" }, { action: "escalate", detail: "secret reason" }] });
+    const body = await (await post({ group_id: GROUP, question: "hi" })).json();
+    expect(body.trace).toEqual([{ action: "search", detail: "q" }]);
+    expect(tutorMock.mock.calls[0][2].deadlineAt).toBeGreaterThan(Date.now());
   });
 
   it("GET validates group_id and returns messages oldest first", async () => {

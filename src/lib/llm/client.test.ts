@@ -236,3 +236,10 @@ describe("embed (P1-01)", () => {
     expect(await embed(["a"])).toBeNull();
   });
 });
+
+describe("deadlineAt (audit M3)", () => {
+  it("starts no provider call once the route deadline has passed", async () => {
+    await expect(complete({ ...envLlmConfig(), deadlineAt: Date.now() - 1 }, "SMART", msgs)).rejects.toMatchObject({ status: 503 });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

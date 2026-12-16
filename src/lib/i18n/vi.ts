@@ -693,6 +693,7 @@ export const vi = {
     forbidden: "Bạn không có quyền thực hiện thao tác này.",
     duplicate: "Dữ liệu đã tồn tại. Hãy tải lại trang để kiểm tra.",
     invalidData: "Dữ liệu không hợp lệ hoặc đã thay đổi.",
+    examLocked: "Bạn đang làm bài kiểm tra. Trợ giảng và luyện tập tạm khóa cho tới khi bạn nộp bài.",
     notFound: "Không tìm thấy dữ liệu.",
     queryFailed: "Không thể hoàn tất truy vấn dữ liệu.",
     signIn: "Hãy đăng nhập để tiếp tục.",

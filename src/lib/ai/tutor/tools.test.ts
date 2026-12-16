@@ -123,6 +123,12 @@ describe("checkGroundedAnswer with student data", () => {
     expect(ok).toMatchObject({ ok: true, citations: [{ title: "Dữ liệu của bạn", chunkIndex: -1 }, { title: "grammar-tenses.md", chunkIndex: 2 }] });
   });
 
+  it("audit: naming a hidden option of a wrong item leaks even without 'đáp án đúng là'", async () => {
+    const data = { ids: new Set([`data:attempt:${ATTEMPT}`]), review: REVIEW };
+    const leak = part("Đúng rồi, câu này phải là has lived.", [`data:attempt:${ATTEMPT}`, CHUNK.id]);
+    expect(await checkGroundedAnswer(makeCtx().ctx, GROUP, leak, [CHUNK], data)).toEqual({ ok: false, reason: "answer_leak" });
+  });
+
   it("AC4: 'đáp án đúng là' plus another option of a wrong item is a leak", async () => {
     const data = { ids: new Set([`data:attempt:${ATTEMPT}`]), review: REVIEW };
     const leak = part("Đáp án đúng là has lived vì có since.", [`data:attempt:${ATTEMPT}`, CHUNK.id]);
@@ -156,6 +162,17 @@ describe("agent loop with student tools", () => {
     expect(result.type).toBe("escalated");
     expect(result.trace.map((step) => step.action)).toEqual(["search", "tool", "answer", "repair", "escalate"]);
     expect(result.answer).not.toMatch(/has lived/);
+  });
+
+  it("audit: a search query naming a hidden option is not echoed in the trace", async () => {
+    retrieveMock.mockResolvedValue([CHUNK]);
+    completeJsonMock
+      .mockResolvedValueOnce({ action: "get_test_review", attempt_id: ATTEMPT })
+      .mockResolvedValueOnce({ action: "search", query: "has lived since" })
+      .mockResolvedValueOnce({ action: "escalate", reason: "x" });
+    const result = await runTutorAgent(makeCtx().ctx, llm,
+      { group_id: GROUP, question: "Vì sao câu 1 mình sai?", intent: { intent: "in_materials", reason: "" } });
+    expect(result.trace.filter((step) => step.action === "search").map((step) => step.detail)).toEqual(["Vì sao câu 1 mình sai?", "…"]);
   });
 
   it("suggest_practice ends the turn with a card and no extra LLM call", async () => {

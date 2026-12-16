@@ -15,7 +15,7 @@ declare
 begin
   select a.test_id, a.answers into attempt_test, attempt_answers
   from public.test_attempts a join public.tests t on t.id = a.test_id
-  where a.id = p_attempt_id and a.student_id = (select auth.uid())
+  where a.id = p_attempt_id and a.student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id)
     and a.status = 'graded' and t.due_date is not null and t.due_date <= now();
   if not found then
     raise insufficient_privilege;

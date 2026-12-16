@@ -18,6 +18,8 @@ export type LlmConfig = {
   baseUrl: string;
   apiKey: string;
   models: { smart: string[]; fast: string[]; vision: string[] };
+  /** Epoch ms after which no new provider call starts and running calls are cut (route time budget). */
+  deadlineAt?: number;
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
   onUsage?: (usage: LlmUsage) => void | Promise<void>;
 };
@@ -96,8 +98,10 @@ async function reportUsage(config: LlmConfig, model: string, usage: RawUsage) {
 
 async function callModel(config: LlmConfig, model: string, messages: ChatMessage[], json: boolean): Promise<Attempt> {
   const baseUrl = config.baseUrl.replace(/\/+$/, "");
+  const remaining = Math.min(TIMEOUT_MS, (config.deadlineAt ?? Infinity) - Date.now());
+  if (remaining <= 0) return { kind: "busy" };
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), remaining);
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",

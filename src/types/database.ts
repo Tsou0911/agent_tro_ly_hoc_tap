@@ -122,6 +122,7 @@ export type Database = {
       bump_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string; p_cap: number },boolean>
       add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
+      active_test_lock: Rpc<Record<string, never>,boolean>
       match_chunks: Rpc<{ p_group_id: string; p_embedding: string; p_model: string; p_limit?: number },{
         id: string; material_id: string; chunk_index: number; content: string; similarity: number
       }[]>

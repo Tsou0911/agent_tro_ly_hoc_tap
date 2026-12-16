@@ -65,12 +65,15 @@ function assemble(parts: Part[], meta: Map<string, ChunkMeta>) {
   return { answer, citations };
 }
 
-/** True when the text claims "the correct answer is" and names an option the student did not pick on a wrong item. */
-function revealsKey(text: string, review: ReviewItem[]) {
-  if (!ANSWER_CLAIM.test(text)) return false;
+/**
+ * True when text names an option the student did not pick on a wrong item: any mention for options of 3+ characters,
+ * and for 1–2 character options ("A", "B") only next to a claim such as "đáp án đúng là".
+ */
+export function mentionsHiddenOption(text: string, review: ReviewItem[]) {
+  const claim = ANSWER_CLAIM.test(text);
   return review.some((item) => item.is_correct === false && Array.isArray(item.options) && item.options.some((option) =>
-    typeof option === "string" && option !== item.my_answer &&
-    new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(option)}(?:$|[^\\p{L}\\p{N}])`, "iu").test(text)));
+    typeof option === "string" && option.trim() !== "" && option !== item.my_answer && (claim || option.trim().length >= 3) &&
+    new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(option.trim())}(?:$|[^\\p{L}\\p{N}])`, "iu").test(text)));
 }
 
 export type GroundedCheck =
@@ -96,7 +99,7 @@ export async function checkGroundedAnswer(
   if (parts.some((part) => INLINE_LABEL.test(part.text))) return { ok: false, reason: "inline_label" };
   const chunkIds = ids.filter((id) => !DATA_SOURCE_ID.test(id));
   if (ids.some((id) => id.startsWith("data:attempt:")) && chunkIds.length === 0) return { ok: false, reason: "no_material" };
-  if (revealsKey(parts.map((part) => part.text).join("\n"), data.review ?? [])) return { ok: false, reason: "answer_leak" };
+  if (mentionsHiddenOption(parts.map((part) => part.text).join("\n"), data.review ?? [])) return { ok: false, reason: "answer_leak" };
   try {
     return { ok: true, ...assemble(parts, await chunkMeta(ctx, groupId, chunkIds, observed)) };
   } catch (error) {
