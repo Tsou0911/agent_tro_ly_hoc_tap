@@ -41,7 +41,7 @@ create table public.aims (
   target_writing integer not null default 0 check (target_writing between 0 and 100000),
   target_speaking_mins integer not null default 0 check (target_speaking_mins between 0 and 100000),
   -- Targets apply to each period: the whole span (once), each VN day (daily) or each Monday–Sunday week (weekly).
-  cadence text not null default 'once' check (cadence in ('once', 'daily', 'weekly')),
+  cadence text not null default 'once' constraint aims_cadence_check check (cadence in ('once', 'daily', 'weekly')),
   created_at timestamptz not null default now(),
   check (target_tests + target_listening + target_writing + target_speaking_mins > 0),
   constraint aims_cadence_span check (
