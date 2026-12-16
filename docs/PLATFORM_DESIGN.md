@@ -3,7 +3,7 @@
 Cập nhật 16/12/2026. Người viết: Claude (tech lead). Đầu vào: brief "Nền tảng học & khảo thí ngôn ngữ độc lập tích hợp AI Companion" (16/12/2026).
 Tài liệu này là **phần bổ sung** cho [ROADMAP.md](ROADMAP.md) (M0–M5) và [AGENT_DESIGN.md](AGENT_DESIGN.md). Nó không thay hai tài liệu đó.
 
-## 0. Quyết định chính (Bạn duyệt trước khi viết spec)
+## 0. Quyết định chính (đã chốt 17/12/2026, xem [MASTER_PLAN.md](MASTER_PLAN.md))
 
 | # | Brief gợi ý | Quyết định | Lý do |
 |---|---|---|---|
@@ -190,7 +190,7 @@ create table writing_baselines (   -- đặc trưng văn phong, không lưu lạ
 | Clipboard, chuột phải, chọn chữ, kéo thả | Chặn sự kiện `copy/cut/paste/contextmenu/dragstart/selectstart` + CSS `user-select:none`, và ghi event mỗi lần bị chặn | Như web + SEB tắt clipboard ở mức OS |
 | DevTools / PrintScreen | Chặn phím F12, Ctrl+Shift+I/J/C, Ctrl+U, PrintScreen (best-effort) và ghi `key_blocked` | SEB tắt |
 | AI companion | 423 từ server (§1) | Như web |
-| Watermark | Lớp phủ bán trong suốt, đổi vị trí ngẫu nhiên mỗi 20–40 giây, gồm **mã HV + 6 ký tự đầu `session_id` + giờ**. Không in IP lên màn hình: IP đã lưu ở server và tra lại được từ `session_id` | Như web |
+| Watermark | Lớp phủ bán trong suốt, đổi vị trí ngẫu nhiên mỗi 20–40 giây, gồm **mã HV + IP + giờ** (chủ dự án chốt 17/12/2026). IP là của chính HV nên không lộ dữ liệu người khác. `session_id` vẫn lưu ở server để truy vết | Như web |
 
 Server kiểm tra `lockdown=strict`: mỗi request `/api/exam/*` phải có header SEB hợp lệ, tức hash của (URL + config key) khớp giá trị GV đã cấu hình. Nếu không hợp lệ, trả 403 với thông báo "Hãy mở bằng ứng dụng thi". Wrapper native riêng dùng một header ký bằng khóa build-time. Khóa này có thể bị trích ra, nên chỉ dùng như một rào cản.
 
@@ -265,4 +265,4 @@ Phần lớn đã có: `requestsFinishedWork` (regex) → `refuseDoMyWork` → `
 
 **KPI theo dõi từ Pha 1:** % hoàn thành Weekly Aim, % nộp đúng hạn, thay đổi `skill_mastery` theo tuần, % câu tutor bị chuyển GV, tỷ lệ báo cáo High bị GV `cleared` (cảnh báo nhầm), p95 độ trễ tutor, số token mỗi HV mỗi tuần.
 
-**Bước tiếp theo:** Bạn duyệt D1–D7 (đặc biệt D6 về chi phí và D7 về pháp lý). Sau đó Claude viết spec M6 bằng `/lc-task-spec` và tách task theo vai trò trong [TEAM.md](TEAM.md) (SQL/RLS và integrity score: Claude; route exam/telemetry: Codex; exam UI và watermark: Antigravity).
+**Lộ trình thực thi và trạng thái:** [MASTER_PLAN.md](MASTER_PLAN.md) (Phase 0–4, M6–M8). Bảng trên là thiết kế gốc. Khi khác nhau, MASTER_PLAN được ưu tiên. Watermark hiển thị mã HV + IP + thời gian theo yêu cầu chủ dự án.

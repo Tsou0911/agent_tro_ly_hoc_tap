@@ -27,7 +27,7 @@ Nền tảng cho **giáo viên ngoại ngữ dạy lớp nhỏ**: gom lớp, tà
 
 | Mảng | Phụ trách | Mục tiêu | Pain point |
 |---|---|---|---|
-| [Hạ tầng & Vận hành](01-infra-ops.md) | Codex + Bạn | Chạy 24/7, chi phí 0đ, biết lỗi trước người dùng | T5, S4 |
+| [Hạ tầng & Vận hành](01-infra-ops.md) | Codex + Bạn | Chạy 24/7, chi phí đo được theo học viên, biết lỗi trước người dùng | T5, S4 |
 | [Dữ liệu](02-data.md) | Claude | Đúng, đúng người đọc, đo được việc học | T2, S3, T4 |
 | [Backend](03-backend.md) | Codex | Mọi thao tác an toàn, có giới hạn | T3, T5, S1 |
 | [Frontend](04-frontend.md) | Antigravity | Ít bước, dùng tốt trên điện thoại | T3, T5, S1–S4 |

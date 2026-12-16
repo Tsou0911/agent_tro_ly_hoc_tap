@@ -1,6 +1,6 @@
 # LinguaCompanion — Roadmap v1: AI bằng key của giáo viên → deploy
 
-Cập nhật 12/12/2026. Vai trò (Backend, Frontend, AI, Data, DevOps…) và cách phối hợp xem ở [TEAM.md](TEAM.md). Trạng thái task nằm trong [task-status.json](../.agents/task-status.json). Mục tiêu từng mảng và pain point thị trường: [areas/README.md](areas/README.md). Sau M5, các mốc M6–M8 (lớp học nâng cao, đề thi 4 kỹ năng, anti-cheat, lockdown, scale) nằm ở [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) §4. Task cho các mốc này chỉ được tạo sau khi Bạn duyệt D1–D7.
+Cập nhật 12/12/2026. Vai trò (Backend, Frontend, AI, Data, DevOps…) và cách phối hợp xem ở [TEAM.md](TEAM.md). Trạng thái task: [MASTER_PLAN.md](MASTER_PLAN.md) (nguồn duy nhất, đồng bộ với [task-status.json](../.agents/task-status.json)). Bảng task §3 dưới đây là thiết kế gốc; C-29 và C-33/C-34 đã chuyển sang M7-06 và M8-13. Mục tiêu từng mảng và pain point thị trường: [areas/README.md](areas/README.md). Sau M5, các mốc M6–M8 (lớp học nâng cao, đề thi 4 kỹ năng, anti-cheat, lockdown, scale) nằm ở [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) §4. Task cho các mốc này chỉ được tạo sau khi Bạn duyệt D1–D7.
 
 ## 1. Mục tiêu
 

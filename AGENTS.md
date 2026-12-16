@@ -1,23 +1,26 @@
-
 # AGENTS.md — lang-companion
 
 ## Product
 
-Language-learning platform with AI tutor.
+Commercial language-learning and assessment platform (4 skills: listening, speaking, reading, writing) with an AI learning companion (Plan → Do → Reflect) and proctored exams. Design: `docs/PLATFORM_DESIGN.md`. Task status: `docs/MASTER_PLAN.md` (single source of truth).
 
 - Teacher: creates groups (join by code / link / QR), sets time-boxed aims, uploads course materials, builds tests (Google-Forms style), tracks aim progress, answers questions the AI escalates.
 - Student: joins groups, asks the AI tutor (grounded in teacher materials, with citations), takes tests, practices listening / writing / speaking, can attach images.
 - UI language: Vietnamese (all strings via `src/lib/i18n/vi.ts`). Target language is set per group (default English).
 
-## Stack (free tiers only)
+## Stack
 
-Next.js App Router + TypeScript (strict) + Tailwind + shadcn/ui, Supabase (Auth, Postgres, Storage, RLS), zod, vitest, pnpm. Deploy: Vercel.
+Next.js App Router + TypeScript (strict) + Tailwind + shadcn/ui, Supabase (Auth, Postgres, Storage, RLS; pgvector from P1-01), zod, vitest, npm.
+
+- Production (commercial): Vercel Pro + Supabase Pro (Storage for audio and speaking recordings). Paid tiers are allowed; keep cost per student visible.
+- Local: Supabase in Docker + any OpenAI-compatible endpoint (9router by default). Everything must still run locally without paid services.
 
 ## Commands
 
 Package manager: **npm** (`package-lock.json`). On Windows PowerShell use `npm.cmd`.
 `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
-Run typecheck + lint + test before finishing any task.
+Run typecheck + lint + test + build before marking any task passed.
+Task status: `node scripts/task-status.mjs <ID> <status> ["result"] [commit]` (updates `docs/MASTER_PLAN.md` and `.agents/task-status.json` together).
 
 ## Structure
 
@@ -35,11 +38,13 @@ src/lib/ai/guardrails.ts                   "do my work" regex, refusals, Socrati
 src/lib/ai/prompts.ts                      prompts shared by tutor and practice
 src/lib/ai/tutor/{orchestrator,classify,answer,escalate,verify}.ts   tutor pipeline (entry: orchestrator)
 src/lib/rag/{parser,retriever}.ts          extract+chunk / search
-src/lib/progress/aims.ts
+src/lib/progress/{aims,mastery,overview}.ts
 src/lib/speech/{recognize,speak}.ts
-src/lib/i18n/vi.ts
-supabase/schema.sql         SOURCE OF TRUTH for data model + RLS
-scripts/seed.ts
+src/lib/i18n/vi.ts                         ALL UI and user-facing server copy (tests/i18n-literals.test.ts guards it)
+src/components/learning/{class,tests}/     feature components (one panel / concern per file)
+supabase/schema.sql         SOURCE OF TRUTH for data model + RLS (fresh install)
+supabase/migrations/        idempotent upgrades; rules in supabase/README.md, checked by tests/migrations.test.ts
+scripts/seed.ts · scripts/task-status.mjs
 ```
 
 ## Hard rules
@@ -54,10 +59,16 @@ scripts/seed.ts
 8. Every API route: auth check → zod-validate input → logic → typed JSON response. Rate-limit LLM routes.
 9. Speech uses the browser Web Speech API. Feature-detect and always provide a typed fallback.
 10. Log learning actions to `activity_events` (type + value).
+11. Every DB change = a new idempotent migration + the same change in `schema.sql` (supabase/README.md). Migrations never destroy data without `-- destructive: ok` and owner approval.
+12. Exams: while a student has an `active` exam session, every learning/AI route returns 423 (server-side, never client-only). Exam routes never import `src/lib/ai/*` tutor code.
+13. Integrity: risk scores are deterministic code; the LLM only explains computed signals. AI never voids a result; only the teacher decides. Telemetry and voice/writing baselines require recorded student consent.
+14. Materials: students and the tutor see only released materials (`material_visible`), enforced in RLS, Storage and the retriever.
 
 ## Team (three AI agents share this repo)
 
-Identify which tool you are and act only in that role. Roles (Backend, Frontend, AI, Data, DevOps, Security, QA), file ownership and handoff: `docs/TEAM.md`. Aims and plan per area: `docs/areas/`. Tasks, milestones and checkpoints: `docs/ROADMAP.md`.
+Identify which tool you are and act only in that role. Roles (Backend, Frontend, AI, Data, DevOps, Security, QA), file ownership and handoff: `docs/TEAM.md`. Aims and plan per area: `docs/areas/`. Task status: `docs/MASTER_PLAN.md`; key-vault design and checkpoints: `docs/ROADMAP.md`.
+
+**Human Override (from 2026-12-17):** the owner made Claude full-stack lead. Claude may change any area (SQL, routes, AI, UI, tests, this file) without a Codex/Antigravity handoff, one task at a time following `docs/MASTER_PLAN.md` (mark `[~]` → implement + tests → all four gates → mark `[x]`). Codex and Antigravity keep their roles when the owner assigns them a task.
 
 | You are | Role | Your skills / agents |
 |---|---|---|

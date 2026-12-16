@@ -1,6 +1,6 @@
 # Đội dự án — vai trò, quyền sở hữu, quy trình
 
-Mục tiêu, pain point và kế hoạch của từng mảng: [areas/](areas/README.md). Task và mốc: [ROADMAP.md](ROADMAP.md). Luật kỹ thuật: [AGENTS.md](../AGENTS.md). Cổng chất lượng: [task-gate](../.agents/skills/task-gate/SKILL.md).
+Mục tiêu, pain point và kế hoạch của từng mảng: [areas/](areas/README.md). Trạng thái task: [MASTER_PLAN.md](MASTER_PLAN.md) (nguồn duy nhất; từ 17/12/2026 Claude làm full-stack lead theo Human Override, xem AGENTS.md). Thiết kế key và checkpoint: [ROADMAP.md](ROADMAP.md). Luật kỹ thuật: [AGENTS.md](../AGENTS.md). Cổng chất lượng: [task-gate](../.agents/skills/task-gate/SKILL.md).
 
 ## 1. Vai trò
 

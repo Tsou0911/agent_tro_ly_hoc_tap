@@ -1,10 +1,10 @@
 # Hạ tầng & Vận hành — Codex + Bạn
 
 ## Mục tiêu
-Chạy 24/7 trên gói miễn phí (Vercel + Supabase), không phụ thuộc máy cá nhân, và đội biết có lỗi trước khi người dùng báo.
+Chạy 24/7 trên Vercel Pro + Supabase Pro (quyết định D6), không phụ thuộc máy cá nhân, vẫn chạy local được, và đội biết có lỗi trước khi người dùng báo.
 
 ## Pain point
-- **T5:** chi phí hạ tầng 0đ là điều kiện để mở miễn phí cho lớp nhỏ.
+- **T5:** chi phí hạ tầng phải đo được theo học viên/tháng để định giá.
 - **S4:** web phải nhẹ và ổn định trên điện thoại. Web sập giữa buổi học thì giáo viên bỏ dùng.
 
 ## Chỉ số
@@ -12,7 +12,7 @@ Chạy 24/7 trên gói miễn phí (Vercel + Supabase), không phụ thuộc má
 |---|---|
 | Uptime | ≥ 99%/tháng |
 | Từ lúc lỗi xảy ra tới lúc đội biết | ≤ 15 phút |
-| Chi phí hạ tầng | 0đ |
+| Chi phí hạ tầng | Báo cáo hằng tháng theo học viên hoạt động |
 | Khôi phục DB | Đã diễn tập, ≤ 1 giờ |
 
 ## Kế hoạch
@@ -23,4 +23,4 @@ Chạy 24/7 trên gói miễn phí (Vercel + Supabase), không phụ thuộc má
 | 3 | M3 | **C-10**: `vercel.json`, cron keep-alive, health kiểm tra DB, `.env.example` | Codex | Xong M2 và CP-04 |
 | 4 | M3 | **OPS-02** *(đề xuất)*: báo lỗi (Sentry gói miễn phí) + cảnh báo uptime | Codex + Bạn | Cùng C-10 |
 | 5 | M3 | **OPS-03** *(đề xuất)*: diễn tập sao lưu production, khôi phục lên staging | Bạn + Claude | Sau C-10 |
-| 6 | M4 | Theo dõi 24 giờ chạy thử: lỗi 5xx, 429, giới hạn gói miễn phí | Bạn | REL-01 |
+| 6 | M4 | Theo dõi 24 giờ chạy thử: lỗi 5xx, 429, giới hạn gói Pro (Storage, băng thông, function) | Bạn | REL-01 |
