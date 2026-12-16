@@ -1,0 +1,109 @@
+# MASTER PLAN — bảng theo dõi tiến độ duy nhất
+
+Cập nhật bởi Claude (Full-stack Lead, **Human Override** của chủ dự án từ 17/12/2026). File này là nguồn sự thật duy nhất về trạng thái task. `.agents/task-status.json` được đồng bộ bằng `node scripts/task-status.mjs <ID> <status>` (cập nhật cả hai file).
+Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AGENT_DESIGN.md](AGENT_DESIGN.md) (M5), [ROADMAP.md](ROADMAP.md) (thiết kế key giáo viên M1–M4).
+
+**Ký hiệu:** `[ ]` pending · `[~]` in_progress · `[x]` passed (ngày, file chính) · `[!]` blocked (lý do)
+**Vòng lặp mỗi task:** đánh `[~]` → code + test → `typecheck`, `lint`, `test`, `build` đều qua → đánh `[x]` → task tiếp theo.
+**Không đổi:** không agent nào merge vào `main`, gắn tag, sửa `.env*` hay chạy SQL lên Supabase thật. Đó là việc của chủ dự án.
+
+## Quyết định đã chốt (D1–D7)
+
+| # | Quyết định |
+|---|---|
+| D1 | Giữ Next.js route handler + Supabase. Telemetry thi gửi bằng HTTP theo lô, không dùng WebSocket |
+| D2 | Hybrid search: pgvector + FTS trong Supabase, không dùng Qdrant |
+| D3 | Agent dùng giao thức JSON + zod, không dùng LangGraph. Module nằm trong `src/lib/ai/*` |
+| D4 | Lockdown cấp OS: Safe Exam Browser (kiểm tra header ở server) + wrapper native (Tauri `setContentProtected`, Android `FLAG_SECURE`) cho thiết bị không có SEB |
+| D5 | Chưa dùng Redis. Bộ đếm nguyên tử trong Postgres. Chỉ dùng Upstash nếu load test cho thấy cần |
+| D6 | **Sản phẩm thương mại:** Vercel Pro + Supabase Pro (Storage cho audio). Bỏ ràng buộc "free tiers only". Vẫn chạy local được bằng Supabase Docker |
+| D7 | Phân tích văn phong/giọng nói chỉ là tín hiệu tham khảo. Bắt buộc HV đồng ý (màn hình consent). AI không tự hủy bài. Văn bản pháp lý (DPIA, chính sách) cần luật sư duyệt trước khi bật thu giọng nói ở production |
+
+---
+
+## Phase 0 — Chuẩn hóa cấu trúc & dọn nợ kỹ thuật
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [~] | P0-01 | Gộp hai nhánh đã code xong, đang chờ review: `feat/C-12-llm-config` (LLM config, phân loại lỗi provider) và `feat/C-19-aim-cadence-sql` (aim lặp lại). Đồng bộ trạng thái C-11 (đã merge PR #2) | |
+| [ ] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | |
+| [ ] | P0-03 | Tách component lớn theo tính năng: `group-tabs.tsx` (493 dòng), `tests.tsx`, `app/student/tests/page.tsx`, `app/teacher/page.tsx` | |
+| [ ] | P0-04 | Đưa toàn bộ chuỗi UI hardcode (khoảng 30 file trong `components/`, `app/`, thông báo lỗi API) về `src/lib/i18n/vi.ts`. Regex, stopword và prompt LLM vẫn giữ trong code | |
+| [ ] | P0-05 | Đồng bộ `schema.sql` ↔ `migrations/`: thêm migration baseline cho DB mới, quy ước "mỗi thay đổi = 1 migration + sửa schema.sql", test kiểm tra mọi bảng/hàm trong migration đều có trong `schema.sql` | |
+| [ ] | P0-06 | Cập nhật `AGENTS.md` (bỏ free tiers, Human Override, cấu trúc `lib/ai`, MASTER_PLAN là nguồn trạng thái), `ROADMAP.md`/`TEAM.md` trỏ về đây | |
+
+## Phase 1 — Hoàn tất lõi M0–M5
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [x] | OPS-01, C-01…C-09, CP-01…CP-03 | Lõi ban đầu, release/day-1 | Đã merge vào `main` trước 13/12/2026 |
+| [x] | C-11 | CI GitHub Actions + ghim Node 22 | Merge PR #2 (`bd46ebf`) |
+| [ ] | C-12 | `complete()` nhận `LlmConfig`, phân loại lỗi 401/402/429, đọc `usage` | Code đã có trên nhánh, gộp ở P0-01 |
+| [ ] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | |
+| [ ] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | |
+| [ ] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | |
+| [ ] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | |
+| [ ] | C-17 | Chế độ không AI (trích đoạn + trích dẫn + chuyển GV) | |
+| [ ] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | |
+| [ ] | C-19 | Aim lặp lại (SQL) | Code đã có trên nhánh, gộp ở P0-01 |
+| [ ] | C-20 | Aim lặp lại (logic TS khớp SQL) | |
+| [ ] | C-21 | Aim lặp lại (UI) | |
+| [ ] | CP-04 | Giao diện 360/390px cho mọi trang | |
+| [ ] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | |
+| [ ] | C-22 | Bộ eval tutor 40 case + baseline | |
+| [ ] | C-23 | Vòng lặp tutor agent (`search`/`answer`/`escalate`), `TUTOR_MODE` | |
+| [ ] | C-24 | Bộ nhớ hội thoại `tutor_messages` | |
+| [ ] | C-25 | Công cụ dữ liệu HV (`get_my_progress`, `get_test_review`, `suggest_practice`) | |
+| [ ] | C-26 | UI tutor: lịch sử, "Đã tra cứu…", card tiến độ | |
+| [ ] | P1-02 | Reflector: phiên phản tư 3–5 phút cuối tuần, số liệu do code tính, lưu `weekly_reflections` | |
+| [ ] | C-27 | Trợ lý GV cho câu hỏi được chuyển (soạn nháp, gom nhóm) | |
+| [ ] | C-28 | Soạn nháp đề từ tài liệu | |
+| [ ] | C-30 | Báo cáo tuần của lớp | |
+| [ ] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | |
+| [ ] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | |
+| [ ] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | |
+| [ ] | REL-01 | Chạy thử thật rồi mở đăng ký (chủ dự án) | |
+
+C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh báo sớm) chuyển sang M8-13.
+
+## Phase 2 (M6) — Lớp nâng cao & học liệu theo đợt
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [ ] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | |
+| [ ] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | |
+| [ ] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | |
+| [ ] | M6-04 | Upload Audio (MP3/WAV), Video/Transcript: STT một lần khi upload (`/audio/transcriptions`), chunk theo timestamp. PDF ghi số trang vào chunk | |
+| [ ] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | |
+| [ ] | M6-06 | UI drip: GV đặt Full Release / `release_at` / bài tiên quyết. HV thấy trạng thái khóa, trình phát audio, nút "Đã học xong" | |
+
+## Phase 3 (M7) — Khảo thí 4 kỹ năng & khóa AI phía server
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [ ] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | |
+| [ ] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | |
+| [ ] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | |
+| [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
+| [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
+| [ ] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | |
+| [ ] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | |
+
+## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [ ] | M8-01 | Consent: bảng `consents` (telemetry thi, baseline giọng/văn phong), màn hình đồng ý trước khi vào thi/luyện có thu âm | |
+| [ ] | M8-02 | Web lockdown client: chặn copy/cut/paste/contextmenu/select/drag, phím DevTools/PrintScreen, ép fullscreen, bắt `visibilitychange`/`blur`/thoát fullscreen. Server áp `violation_policy` (warn/lock/submit) | |
+| [ ] | M8-03 | Dynamic forensic watermark (mã HV + IP + timestamp, đổi vị trí ngẫu nhiên) | |
+| [ ] | M8-04 | `/api/exam/telemetry` theo lô + `exam_events` (seq, heartbeat, đổi IP/thiết bị, phiên song song) | |
+| [ ] | M8-05 | Integrity score (code thuần) + `integrity_reports` + cron tính sau khi nộp + LLM viết giải thích từ tín hiệu (kiểm tra số liệu) | |
+| [ ] | M8-06 | Baseline văn phong + keystroke: `writing_baselines`, tín hiệu `STYLE_SHIFT`, `TEXT_INJECTION` | |
+| [ ] | M8-07 | Giọng nói: `READ_ALOUD` (nhịp ngừng, wpm so baseline). Interface `VOICE_MISMATCH` cho service speaker verification bên ngoài | |
+| [ ] | M8-08 | SEB: `lockdown='strict'` bắt buộc header `X-SafeExamBrowser-ConfigKeyHash` hợp lệ ở mọi `/api/exam/*`, GV nhập config key | |
+| [ ] | M8-09 | Native wrapper: `apps/exam-desktop` (Tauri, `setContentProtected(true)`, kiosk) + cấu hình Android `FLAG_SECURE`, header ký phiên bản | |
+| [ ] | M8-10 | Trung tâm hậu kiểm cho GV: danh sách theo mức rủi ro, dòng thời gian bằng chứng, quyết định `cleared/warned/invalidated` | |
+| [ ] | M8-11 | `study_plan_items` + Planner (code thuần) chia lịch 4 kỹ năng theo ngày từ Weekly Aim + UI | |
+| [ ] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | |
+| [ ] | M8-13 | Cảnh báo sớm (gộp C-33/C-34): đánh dấu HV có nguy cơ trễ hạn, thông báo, cron hằng ngày | |
+| [ ] | M8-14 | Load test k6 1.000 HV thi đồng thời + cron retention (`exam_events` 180 ngày, ghi âm 1 năm) | |
