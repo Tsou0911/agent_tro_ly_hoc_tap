@@ -61,7 +61,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [ ] | C-30 | Báo cáo tuần của lớp | |
 | [ ] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | |
 | [ ] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | |
-| [ ] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | |
+| [!] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | Phần code xong: vercel.json (sin1, cron 6h gọi /api/health?deep=1), health deep có CRON_SECRET + test, DEPLOYMENT.md liệt kê biến mới. Chờ chủ dự án: tạo Vercel Pro + 2 project Supabase Pro + SMTP, đặt biến, chạy migration, thêm biến vào .env.example (2026-12-17 01:25) |
 | [ ] | REL-01 | Chạy thử thật rồi mở đăng ký (chủ dự án) | |
 
 C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh báo sớm) chuyển sang M8-13.

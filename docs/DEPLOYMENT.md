@@ -45,10 +45,10 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
    npm.cmd run build
    ```
 
-2. **Dữ liệu.** Tách Supabase thử nghiệm và Production trong hạn mức cho phép. Nếu thiếu dự án trống, dùng Supabase local cho phát triển và dành dự án thử nghiệm riêng cho Preview trước khi mở lớp. Không nối nhánh thử vào dữ liệu học viên thật. Với dự án mới, chạy `supabase/schema.sql` một lần trước đăng ký. Schema đã có preview invite và các quyền service_role. Với dự án đang dùng, sao lưu DB và tệp Storage, thử phục hồi riêng, đối chiếu lịch sử rồi chỉ áp dụng phần thiếu theo thứ tự `202611260001` → `202611260002` trên bản thử trước. Kiểm tra bucket materials riêng tư, trigger profiles và quyền RPC.
+2. **Dữ liệu.** Tách Supabase thử nghiệm và Production trong hạn mức cho phép. Nếu thiếu dự án trống, dùng Supabase local cho phát triển và dành dự án thử nghiệm riêng cho Preview trước khi mở lớp. Không nối nhánh thử vào dữ liệu học viên thật. Với dự án mới, chạy `supabase/schema.sql` một lần trước đăng ký. Schema đã có preview invite và các quyền service_role. Với dự án đang dùng, sao lưu DB và tệp Storage, thử phục hồi riêng, đối chiếu lịch sử rồi chỉ áp dụng phần thiếu theo thứ tự tên file trong `supabase/migrations/` trên bản thử trước. Chạy `bash scripts/db-verify.sh` trên Supabase local trước. Kiểm tra bucket materials riêng tư, trigger profiles và quyền RPC.
 3. **Auth.** Bật đăng nhập email và xác nhận email. Đặt Site URL theo từng môi trường, thêm URL `https://<host>/auth/callback` và trường hợp có `?next=...` theo [quy tắc redirect](https://supabase.com/docs/guides/auth/redirect-urls). Chỉ cho phép host đã duyệt. Dùng URL Preview ổn định hoặc cập nhật khi đổi host. Cấu hình [SMTP riêng](https://supabase.com/docs/guides/auth/auth-smtp) có hạn mức miễn phí hoặc Send Email Hook vì SMTP mặc định giới hạn người nhận trong nhóm dự án. Thử hộp thư ngoài nhóm. Xác nhận việc cho phép tự đăng ký vai trò giáo viên phù hợp với lớp.
 4. **AI.** Chọn dịch vụ miễn phí có địa chỉ HTTPS ổn định và yêu cầu khóa. Client tự nối `/chat/completions`. Nếu tự chạy proxy, chỉ công khai đường dẫn API cần thiết, giữ trang quản trị riêng. Kiểm tra model chính, model nhanh, JSON và ảnh hoặc OCR. Thử với tài liệu giả trước khi cho phép gửi nội dung lớp tới nhà cung cấp.
-5. **Vercel.** Import repo ở thư mục gốc, preset Next.js, install `npm ci`, build `npm run build`, giữ output mặc định. Kiểm tra nhánh Production trước khi push hoặc merge để tránh phát hành nhầm. Nhập biến theo bảng, tạo deployment mới sau khi đổi biến. Dùng cùng SHA đã kiểm thử và build với biến Production. Đối chiếu host callback sau khi có URL thật.
+5. **Vercel.** `vercel.json` đặt function ở `sin1` (Singapore): tạo project Supabase ở `ap-southeast-1` cho gần. Import repo ở thư mục gốc, preset Next.js, install `npm ci`, build `npm run build`, giữ output mặc định. Kiểm tra nhánh Production trước khi push hoặc merge để tránh phát hành nhầm. Nhập biến theo bảng, tạo deployment mới sau khi đổi biến. Dùng cùng SHA đã kiểm thử và build với biến Production. Đối chiếu host callback sau khi có URL thật.
 
 | Biến trên Vercel | Giá trị cần xác minh ở từng môi trường |
 |---|---|
@@ -56,6 +56,12 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 | `SUPABASE_SERVICE_ROLE_KEY` | Khóa của đúng dự án, chỉ máy chủ. |
 | `LLM_BASE_URL`, `LLM_API_KEY` | URL dạng `https://<host>/v1` và khóa riêng của ứng dụng, chỉ máy chủ. |
 | `LLM_MODEL`, `LLM_MODEL_FAST` | ID model mà khóa trên có quyền dùng trong gói miễn phí. |
+| `LLM_KEY_SECRET` | 32 byte ngẫu nhiên dạng base64 (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). Mã hóa key AI của giáo viên. Mỗi môi trường một giá trị, lưu trong trình quản lý bí mật. Mất hoặc đổi biến này thì giáo viên phải nhập lại key. |
+| `LLM_KEY_VERSION` | Số nguyên ≥ 1, mặc định 1. Chỉ tăng khi đổi `LLM_KEY_SECRET`. |
+| `LLM_ALLOWED_HOSTS` | Host thêm cho preset "Tùy chỉnh", phân tách bằng dấu phẩy (các preset trong `src/lib/llm/presets.ts` đã được phép sẵn). Để trống nếu không cần. |
+| `LLM_TRIAL_DAILY_CAP`, `LLM_TRIAL_TEACHER_DAILY_CAP`, `LLM_TRIAL_GLOBAL_DAILY_CAP` | Lượt dùng thử bằng key nền tảng mỗi ngày: theo lớp (mặc định 50), theo giáo viên (150), toàn hệ thống (2000). `LLM_TRIAL_DAILY_CAP=0` tắt dùng thử. |
+| `LLM_STUDENT_DAILY_CAP` | Lượt AI mỗi học viên mỗi lớp mỗi ngày (mặc định 40). |
+| `CRON_SECRET` | Chuỗi ngẫu nhiên dài. Vercel Cron gửi kèm khi gọi `/api/health?deep=1` (lịch trong `vercel.json`, 6 giờ một lần). |
 
 Chỉ dùng `SEED_TEACHER_EMAIL` và `SEED_TEACHER_PASSWORD` trong môi trường thử cục bộ với giáo viên đã xác nhận. Kiểm tra URL Supabase trước khi chạy `npm.cmd run seed` hai lần. Không commit tệp môi trường, lưu khóa trong biên bản hay seed Production.
 
@@ -67,7 +73,8 @@ Ghi SHA, URL, thời điểm, thiết bị, người thử, kết quả và liê
 - [ ] Tải PDF và DOCX có chữ, thử sát giới hạn 4 MiB và vượt giới hạn. Thành viên đọc được, người ngoài không tải được tệp riêng hoặc xem tiến độ lớp.
 - [ ] Hỏi có nguồn trả trích dẫn đúng tệp và đoạn. Thiếu nguồn chuyển giáo viên và nhận được phản hồi. Hỏi ngoài môn bị từ chối. Yêu cầu làm hộ chỉ nhận gợi ý.
 - [ ] Học viên không thấy đề nháp, đáp án hoặc rubric trong phản hồi. Tải lại không đặt lại giờ. Nộp muộn hoặc hai lần bị chặn. Kiểm tra điểm tự động, bài tự luận chờ chấm và giáo viên khác không chấm được.
-- [ ] Kiểm tra ghi bài qua RPC `begin_test`, `submit_test`, `grade_attempt` trong `api/tests` với quyền thực tế. Route hiện gọi bằng phiên người dùng. Đối chiếu quy tắc ghi qua admin trong AGENTS.md và xử lý chênh lệch trước phát hành, giữ kiểm tra thành viên và quyền bên trong SQL.
+- [ ] Kiểm tra ghi bài qua RPC `begin_test`, `submit_test`, `grade_attempt` trong `api/tests` với quyền thực tế (RPC `security definer` tự kiểm tra thành viên, đúng luật 2 trong AGENTS.md).
+- [ ] `/api/health?deep=1` trả 401 khi thiếu `CRON_SECRET`, 200 `db=ok` khi có. Trang "Kết nối AI": lưu key thử, nút kiểm tra báo đúng trạng thái. Đặt `LLM_TRIAL_DAILY_CAP=0` trên Preview để thấy chế độ không AI.
 - [ ] Thử nghe, viết, nói, ảnh, từ chối micro và nhập chữ thay thế. Kiểm tra mỗi lần hoàn tất chỉ ghi một hoạt động tương ứng. Đối chiếu cập nhật skill_mastery ở `api/practice` vì ghi chú schema cũ mô tả khác. Với mục tiêu một bài đạt và hai lần nghe, một bài đạt và một lần nghe phải cho 75%.
 - [ ] Thử lỗi AI trên môi trường thử, kiểm tra thông báo tiếng Việt và khả năng tiếp tục làm bài. Hạn mức hiện lưu trong bộ nhớ từng instance ở `src/lib/rate-limit.ts`. Đặt trần sử dụng tại nhà cung cấp và kiểm thử giới hạn dùng chung trước khi mở rộng.
 
