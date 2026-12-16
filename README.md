@@ -2,7 +2,7 @@
 
 LinguaCompanion là ứng dụng học ngoại ngữ theo chu trình **Plan → Do → Reflect**. Giáo viên lập lớp, giao mục tiêu và tài liệu. Sinh viên tham gia qua mã hoặc QR, lập kế hoạch tuần, luyện kỹ năng, hỏi gia sư theo tài liệu và xem tiến độ tính từ hoạt động thực tế.
 
-**Tài liệu:** [Hướng dẫn sử dụng](docs/USER_GUIDE.md) cho giáo viên và sinh viên · [Quy trình và luồng hoạt động](docs/WORKFLOW.md) · [Triển khai](docs/DEPLOYMENT.md) · [Schema và ca kiểm thử RPC](docs/SCHEMA_V2_NOTES.md)
+**Tài liệu:** [Hướng dẫn sử dụng](docs/USER_GUIDE.md) cho giáo viên và sinh viên · [Quy trình và luồng hoạt động](docs/WORKFLOW.md) · [Triển khai](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md) · [Thiết kế nền tảng (M6–M8)](docs/PLATFORM_DESIGN.md) · [Schema và ca kiểm thử RPC](docs/SCHEMA_V2_NOTES.md)
 
 ## 1. Mở ứng dụng trên máy
 
@@ -63,7 +63,7 @@ npm install -g 9router
 
 ## 5. Đưa ứng dụng lên Vercel và nối tới máy cá nhân
 
-Trước khi mở lớp thật, xem [kiến trúc và kế hoạch triển khai](docs/DEPLOYMENT.md) để chuẩn bị môi trường, kiểm thử phân quyền và khôi phục khi có lỗi. Phương án nối máy cá nhân dưới đây chỉ dùng cho buổi thử.
+Trước khi mở lớp thật, xem [hướng dẫn triển khai](docs/DEPLOYMENT.md) để chuẩn bị môi trường, kiểm thử phân quyền và khôi phục khi có lỗi. Phương án nối máy cá nhân dưới đây chỉ dùng cho buổi thử.
 
 1. Import repository vào Vercel, chọn preset **Next.js** và một phiên bản Node.js từ 22 trở lên. Thêm các biến Supabase và model trong **Settings → Environment Variables**. Chọn Hobby nếu dự án thuộc phạm vi sử dụng của gói.
 2. Trên máy cá nhân, đặt mật khẩu quản trị riêng cho dashboard 9Router và bật yêu cầu API key (`REQUIRE_API_KEY=true`). Kiểm tra rằng truy cập `/v1/models` thiếu khóa bị từ chối trước khi mở tunnel. Cài `cloudflared` rồi chạy lệnh sau trong một terminal riêng.

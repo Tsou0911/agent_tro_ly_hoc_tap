@@ -44,6 +44,7 @@ Nền tảng cho **giáo viên ngoại ngữ dạy lớp nhỏ**: gom lớp, tà
 | **M3** | FIX-02/03, DATA-01, AI-01 | C-10, OPS-02, FIX-04 | C-21, QA trên Preview | OPS-03 |
 | **M4** | LEGAL-01 | Sửa lỗi phát sinh khi chạy thử | Trang hướng dẫn key, LEGAL-01 | REL-01 |
 | **M5** | C-22 … C-35 | C-34 | C-26, C-31, C-32, C-36 | Bật `TUTOR_MODE=agent` |
+| **M6–M8** | SQL/RLS, integrity score | Route exam/telemetry, load test | Exam UI, watermark, trang hậu kiểm | Duyệt D1–D7 ([PLATFORM_DESIGN.md](../PLATFORM_DESIGN.md)) |
 
 Kế hoạch chi tiết, kèm điều kiện bắt đầu của từng việc, nằm trong file của mỗi mảng.
 
