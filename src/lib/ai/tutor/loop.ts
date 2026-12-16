@@ -6,11 +6,14 @@ import { plannerPrompt } from "../prompts";
 import { escalateToTeacher } from "./escalate";
 import type { HistoryTurn } from "./history";
 import type { TutorResponse } from "./orchestrator";
-import { runSearch, type ObservedChunk, type Observation } from "./tools";
-import { checkGroundedAnswer } from "./verify";
+import {
+  getMyProgress, getTestReview, runSearch, suggestPractice,
+  type Card, type ObservedChunk, type Observation, type ProgressObservation, type ReviewObservation,
+} from "./tools";
+import { checkGroundedAnswer, type ReviewItem } from "./verify";
 
 export type AgentBudget = { maxLlmCalls: number; maxSearches: number; deadlineMs: number };
-export type AgentTrace = { action: "search" | "answer" | "escalate" | "repair"; detail: string }[];
+export type AgentTrace = { action: "search" | "tool" | "answer" | "escalate" | "repair"; detail: string }[];
 
 const DEFAULT_BUDGET: AgentBudget = { maxLlmCalls: 3, maxSearches: 3, deadlineMs: 40_000 };
 
@@ -27,8 +30,10 @@ export async function runTutorAgent(
   const limits = { ...DEFAULT_BUDGET, ...budget };
   const started = Date.now();
   const trace: AgentTrace = [];
-  const observations: (Observation | { tool: "verifier"; reason: string })[] = [];
+  const observations: (Observation | ProgressObservation | ReviewObservation | { tool: "verifier"; reason: string })[] = [];
   const observed = new Map<string, ObservedChunk>();
+  const data = { ids: new Set<string>(), review: [] as ReviewItem[] };
+  const cards: Card[] = [];
   let llmCalls = 0;
   let searches = 0;
   let repaired = false;
@@ -86,10 +91,38 @@ export async function runTutorAgent(
       await search(step.query);
       continue;
     }
+    if (step.action === "get_my_progress") {
+      note("tool", step.action);
+      const progress = await getMyProgress(ctx, input.group_id);
+      observations.push(progress);
+      data.ids.add(progress.source_id);
+      if (!cards.some((card) => card.kind === "progress")) cards.push({ kind: "progress", aims: progress.aims });
+      continue;
+    }
+    if (step.action === "get_test_review") {
+      note("tool", `${step.action} ${step.attempt_id}`);
+      const review = await getTestReview(ctx, step.attempt_id);
+      observations.push(review);
+      if ("items" in review) {
+        data.ids.add(review.source_id);
+        data.review.push(...review.items);
+      }
+      continue;
+    }
+    if (step.action === "suggest_practice") {
+      note("tool", `${step.action} ${step.mode}`);
+      const card = suggestPractice(input.group_id, step.mode, step.topic);
+      return {
+        type: "answer", answer: vi.tutorAgent.practiceSuggested(vi.pages.practice.modes[step.mode], step.topic),
+        citations: [], cards: [card], trace,
+      };
+    }
 
     note(repaired ? "repair" : "answer", `${step.parts.length} parts`);
-    const checked = await checkGroundedAnswer(ctx, input.group_id, step.parts, [...observed.values()]);
-    if (checked.ok) return { type: "answer", answer: checked.answer, citations: checked.citations, trace };
+    const checked = await checkGroundedAnswer(ctx, input.group_id, step.parts, [...observed.values()], data);
+    if (checked.ok) {
+      return { type: "answer", answer: checked.answer, citations: checked.citations, trace, ...(cards.length ? { cards } : {}) };
+    }
     if (checked.reason === "empty") return escalate(vi.tutorAgent.reasonEmpty);
     if (repaired) return escalate(vi.tutorAgent.reasonUnverified(checked.reason));
     repaired = true;

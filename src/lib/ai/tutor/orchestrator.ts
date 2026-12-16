@@ -13,6 +13,7 @@ import { complete, type LlmConfig } from "../../llm/client";
 import { retrieve } from "../../rag/retriever";
 import type { Citation } from "./verify";
 import { runTutorAgent, type AgentTrace } from "./loop";
+import type { Card } from "./tools";
 import { withHistory, type HistoryTurn } from "./history";
 import { transcriptionPrompt } from "../prompts";
 
@@ -31,6 +32,7 @@ export type TutorResponse = {
   citations: Citation[];
   escalation_id?: string;
   trace?: AgentTrace;
+  cards?: Card[];
 };
 
 /** `history` comes from server-written tutor_messages (C-24); it helps read the question and is never a citation source. */
@@ -71,6 +73,12 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
     return { type: "offtopic", answer: refuseOutOfScope(), citations: [] };
   }
 
+  // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23); its
+  // read-only student tools (C-25) also serve practice requests and questions about the student's own progress.
+  if (process.env.TUTOR_MODE === "agent") {
+    return runTutorAgent(ctx, llm, { group_id: input.group_id, question: combinedQuestion, intent: classification, history });
+  }
+
   if (classification.intent === "practice_request") {
     const chunks = await retrieve(ctx, input.group_id, combinedQuestion);
     if (chunks.length > 0) {
@@ -80,11 +88,6 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
       }
     }
     return { type: "offtopic", answer: guidePracticeRequest(), citations: [] };
-  }
-
-  // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23).
-  if (hasMaterials && process.env.TUTOR_MODE === "agent") {
-    return runTutorAgent(ctx, llm, { group_id: input.group_id, question: combinedQuestion, intent: classification, history });
   }
 
   const chunks = await retrieve(ctx, input.group_id, combinedQuestion);

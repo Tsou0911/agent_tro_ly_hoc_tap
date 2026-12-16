@@ -122,6 +122,10 @@ export type Database = {
       bump_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string; p_cap: number },boolean>
       add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
+      my_test_review: Rpc<{ p_attempt_id: string },{
+        question_id: string; order_index: number; question_type: 'mcq' | 'short_answer' | 'essay'; prompt: string
+        options: Json; my_answer: string | null; is_correct: boolean | null
+      }[]>
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>

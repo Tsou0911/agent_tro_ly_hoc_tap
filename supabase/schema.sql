@@ -857,6 +857,38 @@ begin
 end;
 $$;
 
+-- The student's own graded attempt, question by question (C-25 tutor tool). Never returns correct_answer or rubric.
+-- Only after the due date, so classmates who have not submitted cannot learn answers through it.
+create function public.my_test_review(p_attempt_id uuid)
+returns table (
+  question_id uuid, order_index integer, question_type text, prompt text, options jsonb, my_answer text, is_correct boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  attempt_test uuid;
+  attempt_answers jsonb;
+begin
+  select a.test_id, a.answers into attempt_test, attempt_answers
+  from public.test_attempts a join public.tests t on t.id = a.test_id
+  where a.id = p_attempt_id and a.student_id = (select auth.uid())
+    and a.status = 'graded' and t.due_date is not null and t.due_date <= now();
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  -- Same rules as submit_test: exact mcq match, short_answer by lower + trim_outer, essays ungraded (null).
+  return query
+  select q.id, q.order_index, q.question_type, q.prompt, q.options, attempt_answers ->> q.id::text,
+    case q.question_type
+      when 'mcq' then coalesce(q.correct_answer = attempt_answers ->> q.id::text, false)
+      when 'short_answer' then coalesce(
+        lower(q.correct_answer) = lower(learning_private.trim_outer(attempt_answers ->> q.id::text)), false)
+    end
+  from public.test_questions q
+  where q.test_id = attempt_test
+  order by q.order_index;
+end;
+$$;
+
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
 -- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of
 -- the same teacher used p_owner_cap, or all groups together used p_global_cap calls today on p_source.
@@ -963,7 +995,7 @@ revoke all on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid)
 from public, anon, authenticated, service_role;
 grant execute on function
   public.join_group(text), public.preview_group_invite(text),
@@ -971,7 +1003,7 @@ grant execute on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid)
 to authenticated;
 
 revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),

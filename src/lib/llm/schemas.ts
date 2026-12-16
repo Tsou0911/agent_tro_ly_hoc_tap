@@ -13,10 +13,28 @@ export const sourceAnswer = z.object({
 });
 export type SourceAnswer = z.infer<typeof sourceAnswer>;
 
-/** One tutor-agent planner step (C-23): search again, answer with cited ids, or hand over to the teacher. */
+/** Agent answers may also cite the student's own data that a tool returned this turn (C-25). */
+export const DATA_SOURCE_ID = /^data:(?:progress|attempt:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const agentParts = z
+  .array(
+    z.object({
+      text: z.string().trim().min(1).max(1400),
+      source_ids: z.array(z.union([z.string().uuid(), z.string().regex(DATA_SOURCE_ID)])).min(1).max(5),
+    }),
+  )
+  .max(4);
+
+/** One tutor-agent planner step (C-23, C-25): a tool call, an answer with cited ids, or a hand-over to the teacher. */
 export const agentStep = z.discriminatedUnion("action", [
   z.object({ action: z.literal("search"), query: z.string().trim().min(2).max(200) }),
-  z.object({ action: z.literal("answer"), parts: sourceAnswer.shape.parts }),
+  z.object({ action: z.literal("get_my_progress") }),
+  z.object({ action: z.literal("get_test_review"), attempt_id: z.string().uuid() }),
+  z.object({
+    action: z.literal("suggest_practice"),
+    mode: z.enum(["listening", "speaking", "writing"]),
+    topic: z.string().trim().min(2).max(120),
+  }),
+  z.object({ action: z.literal("answer"), parts: agentParts }),
   z.object({ action: z.literal("escalate"), reason: z.string().trim().min(1).max(300) }),
 ]);
 export type AgentStep = z.infer<typeof agentStep>;

@@ -53,7 +53,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [~] | C-22 | Bộ eval tutor 40 case + baseline | |
 | [~] | C-23 | Vòng lặp tutor agent (`search`/`answer`/`escalate`), `TUTOR_MODE` | |
 | [~] | C-24 | Bộ nhớ hội thoại `tutor_messages` | |
-| [ ] | C-25 | Công cụ dữ liệu HV (`get_my_progress`, `get_test_review`, `suggest_practice`) | |
+| [~] | C-25 | Công cụ dữ liệu HV (`get_my_progress`, `get_test_review`, `suggest_practice`) | |
 | [ ] | C-26 | UI tutor: lịch sử, "Đã tra cứu…", card tiến độ | |
 | [ ] | P1-02 | Reflector: phiên phản tư 3–5 phút cuối tuần, số liệu do code tính, lưu `weekly_reflections` | |
 | [ ] | C-27 | Trợ lý GV cho câu hỏi được chuyển (soạn nháp, gom nhóm) | |

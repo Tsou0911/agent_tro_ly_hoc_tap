@@ -55,7 +55,7 @@ scripts/seed.ts · scripts/task-status.mjs
 4. LLM calls only via `src/lib/llm/client.ts` (OpenAI-compatible; env `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` for quality, `LLM_MODEL_FAST` for cheap tasks). No provider SDKs and no provider-specific code paths: endpoints appear only as data in `src/lib/llm/presets.ts`. Per request the key is chosen by `withLlm()` in `src/lib/llm/resolve.ts` (teacher key → platform trial → no AI). Teacher base URLs must pass `safeLlmBaseUrl()` (https + allowlisted host, `LLM_ALLOWED_HOSTS`). Default base URL is a 9router proxy (`http://localhost:20128/v1`).
 5. Every structured LLM output is JSON validated with zod; retry once on parse failure, then return a friendly error.
 6. Progress, aim status and objective grading (mcq/short) are deterministic code. The LLM never computes them.
-7. Tutor behaviour: answer ONLY from retrieved chunks and cite `[file, chunk]`; no relevant source → escalate to teacher; out of scope → polite refusal; "do my work" requests → refuse and give hints/steps, never finished graded work.
+7. Tutor giải thích kiến thức CHỈ từ các chunk tìm được trong lượt hiện tại và trích dẫn `[file, chunk]`. Thông tin về tiến độ hoặc bài đã chấm của chính học viên chỉ được lấy từ dữ liệu công cụ trong cùng lượt và được gắn nhãn "Dữ liệu của bạn". Không có nguồn phù hợp thì chuyển GV. Ngoài phạm vi thì từ chối lịch sự. Yêu cầu làm hộ thì từ chối và đưa gợi ý, không bao giờ đưa bài hoàn chỉnh hay đáp án.
 8. Every API route: auth check → zod-validate input → logic → typed JSON response. Rate-limit LLM routes.
 9. Speech uses the browser Web Speech API. Feature-detect and always provide a typed fallback.
 10. Log learning actions to `activity_events` (type + value).

@@ -529,6 +529,8 @@ export const vi = {
     materialsChanged: "Tài liệu đã thay đổi. Hãy gửi lại câu hỏi.",
     chunkMaterialMissing: "Không tìm thấy tài liệu của đoạn trích.",
     sourceLabel: (title: string, index: number) => `[Nguồn: ${title} - Đoạn ${index}]`,
+    dataLabel: "[Dữ liệu của bạn]",
+    yourData: "Dữ liệu của bạn",
     noAiIntro: "Hôm nay AI của lớp đã hết lượt. Đây là các đoạn tài liệu lớp gần với câu hỏi của bạn:",
     noAiNoMatch: "Hôm nay AI của lớp đã hết lượt và chưa tìm thấy đoạn tài liệu nào khớp với câu hỏi.",
     noAiEscalated: "Câu hỏi đã được chuyển cho giáo viên. Bạn sẽ thấy câu trả lời trong mục câu hỏi của lớp.",
@@ -547,6 +549,8 @@ export const vi = {
     reasonEmpty: "Các đoạn tài liệu đã tìm chưa đủ để trả lời.",
     reasonUnverified: (reason: string) => `Trích dẫn không kiểm chứng được (${reason}).`,
     reasonPlanner: (reason: string) => `AI đề nghị chuyển giáo viên: ${reason}`,
+    practiceSuggested: (mode: string, topic: string) =>
+      `Bạn thử bài luyện ${mode.toLowerCase()} về "${topic}" nhé. Bấm thẻ bên dưới để bắt đầu, làm xong hãy tự đối chiếu với danh sách tự kiểm tra.`,
   },
   serverErrors: {
     uploadTooLarge: "Tài liệu vượt quá 4 MiB.",
