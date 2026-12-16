@@ -29,7 +29,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | src/lib/ai/{guardrails,prompts}.ts + ai/tutor/*; bỏ verifyAnswer không dùng; 124 test, build OK (2026-12-17 00:21) |
 | [x] | P0-03 | Tách component lớn theo tính năng: `group-tabs.tsx` (493 dòng), `tests.tsx`, `app/student/tests/page.tsx`, `app/teacher/page.tsx` | components/learning/{class,tests}/*, teacher-overview.tsx, lib/progress/overview.ts (+test); 127 test, build OK (2026-12-17 00:25) |
 | [x] | P0-04 | Đưa toàn bộ chuỗi UI hardcode (khoảng 30 file trong `components/`, `app/`, thông báo lỗi API) về `src/lib/i18n/vi.ts`. Regex, stopword và prompt LLM vẫn giữ trong code | vi.ts thêm ~15 namespace; tests/i18n-literals.test.ts chặn chuỗi mới; 128 test, build OK (2026-12-17 00:34) |
-| [x] | P0-05 | Đồng bộ `schema.sql` ↔ `migrations/`: thêm migration baseline cho DB mới, quy ước "mỗi thay đổi = 1 migration + sửa schema.sql", test kiểm tra mọi bảng/hàm trong migration đều có trong `schema.sql` | supabase/README.md + tests/migrations.test.ts; sửa tên check cadence trong schema.sql. Chưa chạy thử trên Postgres thật (Docker chưa bật) (2026-12-17 00:36) |
+| [x] | P0-05 | Đồng bộ `schema.sql` ↔ `migrations/`: `schema.sql` cài DB mới, migration idempotent nâng cấp DB cũ, quy ước "mỗi thay đổi = 1 migration + sửa schema.sql", test kiểm tra mọi bảng/hàm trong migration đều có trong `schema.sql` | supabase/README.md + tests/migrations.test.ts; sửa tên check cadence trong schema.sql. Chưa chạy thử trên Postgres thật (Docker chưa bật) (2026-12-17 00:36) |
 | [x] | P0-06 | Cập nhật `AGENTS.md` (bỏ free tiers, Human Override, cấu trúc `lib/ai`, MASTER_PLAN là nguồn trạng thái), `ROADMAP.md`/`TEAM.md` trỏ về đây | AGENTS.md (stack Pro, Human Override, luật 11–14), TEAM/ROADMAP/areas/PLATFORM_DESIGN trỏ về MASTER_PLAN (2026-12-17 00:38) |
 
 ## Phase 1 — Hoàn tất lõi M0–M5
@@ -39,7 +39,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | OPS-01, C-01…C-09, CP-01…CP-03 | Lõi ban đầu, release/day-1 | Đã merge vào `main` trước 13/12/2026 |
 | [x] | C-11 | CI GitHub Actions + ghim Node 22 | Merge PR #2 (`bd46ebf`) |
 | [x] | C-12 | `complete()` nhận `LlmConfig`, phân loại lỗi 401/402/429, đọc `usage` | Gộp ở P0-01; client.ts, classify/answer, orchestrator (2026-12-17 00:19) |
-| [~] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | |
+| [ ] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | |
 | [ ] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | |
 | [ ] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | |
 | [ ] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | |
