@@ -40,6 +40,10 @@ function withUsage(admin: Admin, groupId: string, config: LlmConfig): LlmConfig 
   };
 }
 
+const vnDate = (ms: number) => new Date(ms + 7 * 3600_000).toISOString().slice(0, 10);
+/** Provider quotas are mostly daily: a key marked exhausted on an earlier VN day is tried again (and re-marked if still out). */
+const quotaMayHaveReset = (markedAt: string) => vnDate(Date.parse(markedAt)) < vnDate(Date.now());
+
 type TeacherConfig = { config: LlmConfig; ciphertext: string };
 
 /** Marks the key bad only if it is still the one this request used (the teacher may have saved a new one meanwhile). */
@@ -52,7 +56,7 @@ async function markTeacherKey(admin: Admin, teacherId: string, ciphertext: strin
 async function teacherTier(admin: Admin, group: Group): Promise<TeacherConfig | null> {
   const { data: row, error } = await admin.from("teacher_llm_settings").select("*").eq("teacher_id", group.teacher_id).maybeSingle();
   if (error) throw new Error("teacher_llm_settings read failed");
-  if (!row || row.status !== "ok") return null;
+  if (!row || !(row.status === "ok" || (row.status === "quota_exhausted" && quotaMayHaveReset(row.updated_at)))) return null;
   // Re-checked at call time: the allowlist may have shrunk since the row was saved.
   const baseUrl = safeLlmBaseUrl(row.base_url);
   if (!baseUrl) return null;

@@ -91,6 +91,13 @@ describe("withLlm tiers", () => {
     expect(state.bumps).toEqual(["trial", "trial"]);
   });
 
+  it("retries a quota_exhausted key on a later VN day only", async () => {
+    state.row = teacherRow({ status: "quota_exhausted", updated_at: new Date().toISOString() });
+    await expect(withLlm(group, source, noAi)).resolves.toBe("trial:platform-key");
+    state.row = teacherRow({ status: "quota_exhausted", updated_at: new Date(Date.now() - 2 * 86_400_000).toISOString() });
+    await expect(withLlm(group, source, noAi)).resolves.toBe("teacher:sk-teacher-key-1234");
+  });
+
   it("falls back to trial when the teacher cap is reached", async () => {
     state.row = teacherRow();
     state.allow.teacher = false;
