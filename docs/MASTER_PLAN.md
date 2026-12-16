@@ -49,7 +49,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-20 | Aim lặp lại (logic TS khớp SQL) | aimPeriods/currentAimPeriod/isValidAimSpan + computeAimProgress theo kỳ (pct/status kỳ hiện tại, periods_done/elapsed/total, streak khớp SQL); POST /api/aims nhận cadence; test SQL aim_periods; vitest alias @ (2026-12-17 01:10) |
 | [x] | C-21 | Aim lặp lại (UI) | Form chọn Một lần/Mỗi ngày/Mỗi tuần + nhãn chỉ tiêu theo kỳ + kiểm tra độ dài; badge Hôm nay/Tuần này, Đạt x/y, chuỗi (nổi bật ≥3); QA trình duyệt S15/S16, số liệu UI khớp SQL group_aim_progress, 360px OK (2026-12-17 01:18) |
 | [x] | CP-04 | Giao diện 360/390px cho mọi trang | CSS @media(max-width:800px): vùng chạm ≥44px, chữ form 16px; scripts/mobile-audit.js đo mọi trang ở 360/390: 0 cuộn ngang, 0 vùng chạm nhỏ, 0 ô chữ <16px; ảnh docs/checkpoints/evidence/CP-04 (2026-12-17 01:23) |
-| [ ] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | |
+| [x] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | pgvector(768) + embedding_model, match_chunks (RLS, theo model), save_chunk_embeddings (service_role), embed() qua khóa nền tảng LLM_MODEL_EMBED, RRF gộp BM25 + vector, upload embed best-effort; tắt thì giống FTS cũ. SQL test + 7 unit test (2026-12-17 01:53) |
 | [~] | C-22 | Bộ eval tutor 40 case + baseline | |
 | [~] | C-23 | Vòng lặp tutor agent (`search`/`answer`/`escalate`), `TUTOR_MODE` | |
 | [~] | C-24 | Bộ nhớ hội thoại `tutor_messages` | |

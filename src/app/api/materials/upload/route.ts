@@ -3,8 +3,31 @@ import { checkDb, HttpError, requireGroup, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { parseDocument, MAX_DOCUMENT_BYTES, type SupportedMaterialExt } from "@/lib/rag/parser";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { embed, embeddingModel } from "@/lib/llm/client";
+import { vectorLiteral } from "@/lib/rag/hybrid";
 
 export const runtime = "nodejs";
+// Parsing plus embedding batches (P1-01) can outlast the default function limit.
+export const maxDuration = 60;
+
+const EMBED_BATCH = 96;
+// shortcut: embeds at most the first 2000 chunks of a file; the rest are found by FTS only. Queue it if files grow.
+const EMBED_MAX_CHUNKS = 2000;
+
+/** Best effort (P1-01): any failure leaves embeddings null and the chunks stay searchable by FTS. */
+async function storeEmbeddings(materialId: string, chunks: string[]) {
+  const model = embeddingModel();
+  if (!model) return;
+  const vectors: string[] = [];
+  for (let start = 0; start < Math.min(chunks.length, EMBED_MAX_CHUNKS); start += EMBED_BATCH) {
+    const batch = await embed(chunks.slice(start, Math.min(start + EMBED_BATCH, EMBED_MAX_CHUNKS)));
+    if (!batch) break;
+    vectors.push(...batch.map(vectorLiteral));
+  }
+  if (!vectors.length) return;
+  const saved = await createAdminClient().rpc("save_chunk_embeddings", { p_material_id: materialId, p_model: model, p_embeddings: vectors });
+  if (saved.error) console.warn("chunk embeddings not saved", saved.error.code);
+}
 
 const MATERIAL_CONTENT_TYPES: Record<SupportedMaterialExt, string> = {
   pdf: "application/pdf",
@@ -62,6 +85,7 @@ export function POST(req: Request) {
       if (/^[0-9A-Z]{5}$/.test(result.error.code) && !result.error.code.startsWith("08")) await bucket.remove([key]);
       checkDb(result.error);
     }
+    if (result.data) await storeEmbeddings(result.data, chunks);
     return { id: result.data, chunks: chunks.length };
   });
 }

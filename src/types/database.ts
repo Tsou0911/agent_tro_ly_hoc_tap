@@ -35,7 +35,7 @@ type Aim = Created & InGroup & {
   cadence: AimCadence
 }
 type Material = Created & InGroup & { uploader_id: string; title: string; file_url: string; file_type: string }
-type Chunk = Entity & InGroup & { material_id: string; chunk_index: number; content: string; fts: string }
+type Chunk = Entity & InGroup & { material_id: string; chunk_index: number; content: string; fts: string; embedding: string | null; embedding_model: string | null }
 type Test = Created & InGroup & {
   creator_id: string; title: string; description: string; due_date: string | null; time_limit_mins: number | null; is_published: boolean
 }
@@ -122,6 +122,10 @@ export type Database = {
       bump_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string; p_cap: number },boolean>
       add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
+      match_chunks: Rpc<{ p_group_id: string; p_embedding: string; p_model: string; p_limit?: number },{
+        id: string; material_id: string; chunk_index: number; content: string; similarity: number
+      }[]>
+      save_chunk_embeddings: Rpc<{ p_material_id: string; p_model: string; p_embeddings: string[] },number>
       my_test_review: Rpc<{ p_attempt_id: string },{
         question_id: string; order_index: number; question_type: 'mcq' | 'short_answer' | 'essay'; prompt: string
         options: Json; my_answer: string | null; is_correct: boolean | null

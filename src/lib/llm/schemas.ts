@@ -72,3 +72,8 @@ export const providerErrorBody = z.object({
     })
     .nullish(),
 });
+
+/** Minimal shape of an OpenAI-compatible /embeddings response. */
+export const embeddingResponse = z.object({
+  data: z.array(z.object({ index: z.number().int().nonnegative(), embedding: z.array(z.number()) })),
+});

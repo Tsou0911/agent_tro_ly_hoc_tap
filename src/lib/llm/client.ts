@@ -2,7 +2,7 @@ import "server-only";
 import type { ZodType } from "zod";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
-import { chatCompletionResponse, providerErrorBody } from "./schemas";
+import { chatCompletionResponse, embeddingResponse, providerErrorBody } from "./schemas";
 
 export type Tier = "FAST" | "SMART" | "VISION";
 export type ContentPart =
@@ -166,4 +166,39 @@ export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: C
     }
   }
   throw new HttpError(502, vi.llm.invalidResponse);
+}
+
+export const EMBEDDING_DIMENSIONS = 768;
+
+/** Platform embedding model, or null when hybrid search is off (P1-01). */
+export const embeddingModel = () => process.env.LLM_MODEL_EMBED?.trim() || null;
+
+/**
+ * Embeddings for hybrid search, always with the platform key so every vector shares one space.
+ * Never throws: not configured, network/HTTP errors or a wrong shape all return null (FTS still works).
+ */
+export async function embed(texts: string[]): Promise<number[][] | null> {
+  const model = embeddingModel();
+  if (!model || texts.length === 0) return null;
+  const config = envLlmConfig();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${config.baseUrl.replace(/\/+$/, "")}/embeddings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+      body: JSON.stringify({ model, input: texts, dimensions: EMBEDDING_DIMENSIONS }),
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const parsed = embeddingResponse.safeParse(await res.json().catch(() => null));
+    if (!parsed.success || parsed.data.data.length !== texts.length) return null;
+    const vectors = [...parsed.data.data].sort((a, b) => a.index - b.index).map((row) => row.embedding);
+    return vectors.every((v) => v.length === EMBEDDING_DIMENSIONS) ? vectors : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }

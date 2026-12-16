@@ -2,6 +2,7 @@
 begin;
 
 create schema learning_private;
+create extension if not exists vector with schema extensions;
 revoke all on schema learning_private from public, anon, authenticated;
 
 create table public.profiles (
@@ -70,6 +71,9 @@ create table public.material_chunks (
   chunk_index integer not null check (chunk_index > 0),
   content text not null check (btrim(content) <> ''),
   fts tsvector generated always as (to_tsvector('pg_catalog.simple'::regconfig, content)) stored,
+  -- P1-01: null when no embeddings endpoint is configured; only rows of the current embedding_model are searched.
+  embedding extensions.vector(768),
+  embedding_model text,
   foreign key (material_id, group_id) references public.materials(id, group_id) on delete cascade,
   unique (material_id, chunk_index)
 );
@@ -889,6 +893,32 @@ begin
 end;
 $$;
 
+-- Nearest chunks by cosine similarity (P1-01). security invoker: material_chunks RLS still decides what the caller sees.
+create function public.match_chunks(p_group_id uuid, p_embedding text, p_model text, p_limit integer default 8)
+returns table (id uuid, material_id uuid, chunk_index integer, content text, similarity double precision)
+language sql stable security invoker set search_path = '' as $$
+  select c.id, c.material_id, c.chunk_index, c.content,
+    1 - (c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768))
+  from public.material_chunks c
+  where c.group_id = p_group_id and c.embedding_model = p_model and c.embedding is not null
+  order by c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768)
+  limit least(greatest(coalesce(p_limit, 8), 1), 20);
+$$;
+
+-- Stores one embedding per chunk (element i → chunk_index i). Server only, after save_material.
+create function public.save_chunk_embeddings(p_material_id uuid, p_model text, p_embeddings text[])
+returns integer language plpgsql security definer set search_path = '' as $$
+declare
+  updated integer;
+begin
+  update public.material_chunks c
+  set embedding = p_embeddings[c.chunk_index]::extensions.vector(768), embedding_model = p_model
+  where c.material_id = p_material_id and c.chunk_index <= coalesce(array_length(p_embeddings, 1), 0);
+  get diagnostics updated = row_count;
+  return updated;
+end;
+$$;
+
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
 -- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of
 -- the same teacher used p_owner_cap, or all groups together used p_global_cap calls today on p_source.
@@ -980,6 +1010,8 @@ grant select, delete on public.memberships, public.materials, public.material_ch
 grant select on public.llm_usage to authenticated;
 grant select, insert, update, delete on public.teacher_llm_settings to service_role;
 grant select on public.tutor_messages to authenticated;
+revoke all on function public.save_chunk_embeddings(uuid, text, text[]) from public, anon, authenticated, service_role;
+grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to service_role;
 grant select, insert, delete on public.tutor_messages to service_role;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
@@ -995,7 +1027,8 @@ revoke all on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
+  public.match_chunks(uuid, text, text, integer)
 from public, anon, authenticated, service_role;
 grant execute on function
   public.join_group(text), public.preview_group_invite(text),
@@ -1003,7 +1036,8 @@ grant execute on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
+  public.match_chunks(uuid, text, text, integer)
 to authenticated;
 
 revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),

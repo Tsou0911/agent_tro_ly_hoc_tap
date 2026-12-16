@@ -10,7 +10,7 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson, envLlmConfig, LlmProviderError } = await import("./client");
+const { complete, completeJson, embed, envLlmConfig, LlmProviderError } = await import("./client");
 type LlmConfig = ReturnType<typeof envLlmConfig>;
 
 const ok = (content: string, usage?: object) =>
@@ -200,5 +200,39 @@ describe("llm client — per-call config (C-12)", () => {
       expect(text).not.toContain("sk-secret-123");
       expect(text).not.toContain("teacher.example");
     }
+  });
+});
+
+describe("embed (P1-01)", () => {
+  const vec = (x: number) => Array.from({ length: 768 }, (_, i) => (i === 0 ? x : 0));
+  const body = (rows: { index: number; embedding: number[] }[]) => new Response(JSON.stringify({ data: rows }), { status: 200 });
+  afterEach(() => {
+    delete process.env.LLM_MODEL_EMBED;
+  });
+
+  it("is off without LLM_MODEL_EMBED", async () => {
+    expect(await embed(["a"])).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("asks for 768 dimensions and returns vectors in input order", async () => {
+    process.env.LLM_MODEL_EMBED = "emb";
+    fetchMock.mockResolvedValueOnce(body([{ index: 1, embedding: vec(2) }, { index: 0, embedding: vec(1) }]));
+    expect((await embed(["a", "b"]))?.map((v) => v[0])).toEqual([1, 2]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://llm.test/v1/embeddings");
+    expect(JSON.parse(init.body)).toEqual({ model: "emb", input: ["a", "b"], dimensions: 768 });
+  });
+
+  it("returns null instead of throwing on HTTP errors, wrong sizes or network failures", async () => {
+    process.env.LLM_MODEL_EMBED = "emb";
+    fetchMock.mockResolvedValueOnce(status(401));
+    expect(await embed(["a"])).toBeNull();
+    fetchMock.mockResolvedValueOnce(body([{ index: 0, embedding: [1, 2, 3] }]));
+    expect(await embed(["a"])).toBeNull();
+    fetchMock.mockResolvedValueOnce(body([]));
+    expect(await embed(["a"])).toBeNull();
+    fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
+    expect(await embed(["a"])).toBeNull();
   });
 });
