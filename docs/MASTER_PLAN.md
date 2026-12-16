@@ -42,7 +42,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | Bảng teacher_llm_settings + llm_usage, RLS (16 kiểm tra psql đạt), secret-box AES-256-GCM (14 test), scripts/db-verify.sh (2026-12-17 00:46) |
 | [x] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | withLlm(): key GV → trial → không AI; trần trial theo lớp (LLM_TRIAL_DAILY_CAP=50) + theo GV (LLM_TRIAL_TEACHER_DAILY_CAP=150) + theo HV (LLM_STUDENT_DAILY_CAP=40); 403 không khóa key; sửa theo audit M1 (2026-12-17 00:55) |
 | [x] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | GET/PUT/DELETE /api/teacher/llm-settings + POST /test; presets.ts + safeLlmBaseUrl (https, allowlist, không IP); key chỉ dùng lại cho cùng host; AGENTS luật 4; 10 test (2026-12-17 00:52) |
-| [ ] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | |
+| [x] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | Trang /teacher/ai (preset, key ô mật khẩu, model, giới hạn/ngày, kiểm tra, xóa, thống kê 7 ngày, cảnh báo) + banner dashboard khi key lỗi; QA trình duyệt local (lưu key giả → 'Key bị từ chối', banner, 360px) (2026-12-17 01:00) |
 | [ ] | C-17 | Chế độ không AI (trích đoạn + trích dẫn + chuyển GV) | |
 | [ ] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | |
 | [x] | C-19 | Aim lặp lại (SQL) | Gộp ở P0-01; migration 202612130001_aim_cadence.sql, schema.sql (2026-12-17 00:19) |

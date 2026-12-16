@@ -6,19 +6,22 @@ import { CreateClass } from "@/components/learning/groups";
 import { PageIntro, Empty } from "@/components/learning/common";
 import { ClassCard, LateList, OpenQuestions } from "@/components/learning/teacher-overview";
 import { vi } from "@/lib/i18n/vi";
+import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const t = vi.teacherGroups;
 const none = Promise.resolve({ data: [], error: null });
 
 export default async function TeacherPage() {
   const { db, groups } = await classContext();
+  const { data: { user } } = await db.auth.getUser();
   const ids = groups.map((g) => g.id);
   const now = new Date();
   const nowIso = now.toISOString();
   const todayVn = new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
   const has = ids.length > 0;
 
-  const [members, tests, attempts, profiles, escalations, aims] = await Promise.all([
+  const [members, tests, attempts, profiles, escalations, aims, aiKey] = await Promise.all([
     has ? db.from("memberships").select("group_id,student_id,joined_at").in("group_id", ids) : none,
     has
       ? db
@@ -40,7 +43,10 @@ export default async function TeacherPage() {
           .order("created_at", { ascending: false })
       : none,
     has ? db.from("aims").select("*").in("group_id", ids).gte("end_date", todayVn) : none,
+    // Key status for the banner; the table is server-only, so the admin client reads just this column.
+    user ? createAdminClient().from("teacher_llm_settings").select("status").eq("teacher_id", user.id).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
+  const keyStatus = aiKey.data?.status;
 
   if ([members, tests, attempts, profiles, escalations, aims].some((q) => q.error)) {
     throw new Error(vi.groups.errors.overviewUnavailable);
@@ -72,6 +78,12 @@ export default async function TeacherPage() {
   return (
     <main className="learn-page">
       <PageIntro title={t.heading}>{t.intro}</PageIntro>
+      {(keyStatus === "invalid" || keyStatus === "quota_exhausted") && (
+        <p className="learn-msg" data-error="true" role="alert">
+          {keyStatus === "invalid" ? vi.aiSettings.bannerInvalid : vi.aiSettings.bannerQuota}{" "}
+          <Link className="learn-link" href="/teacher/ai">{vi.aiSettings.bannerAction}</Link>
+        </p>
+      )}
 
       <div className="learn-grid">
         {metrics.map(({ Icon, value, label }) => (

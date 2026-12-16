@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardList, LayoutDashboard, LogOut, MessagesSquare, Mic, BookOpenText } from "lucide-react";
+import { ClipboardList, LayoutDashboard, LogOut, MessagesSquare, Mic, BookOpenText, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { vi } from "@/lib/i18n/vi";
@@ -12,7 +12,7 @@ export function WorkspaceNav({role,name,openEscalations}:{role:Role;name:string;
   const router=useRouter();
   const [error,setError]=useState("");
   const items=role==="teacher" ? [
-    {href:"/teacher",label:vi.workspace.classes,Icon:LayoutDashboard},{href:"/teacher/tests",label:vi.workspace.tests,Icon:ClipboardList},{href:"/teacher/escalations",label:vi.workspace.inbox,Icon:MessagesSquare}
+    {href:"/teacher",label:vi.workspace.classes,Icon:LayoutDashboard},{href:"/teacher/tests",label:vi.workspace.tests,Icon:ClipboardList},{href:"/teacher/escalations",label:vi.workspace.inbox,Icon:MessagesSquare},{href:"/teacher/ai",label:vi.workspace.aiConnection,Icon:KeyRound}
   ] : [
     {href:"/student",label:vi.workspace.week,Icon:LayoutDashboard},{href:"/student/tutor",label:vi.workspace.tutor,Icon:BookOpenText},{href:"/student/practice",label:vi.workspace.practice,Icon:Mic},{href:"/student/tests",label:vi.workspace.tests,Icon:ClipboardList}
   ];

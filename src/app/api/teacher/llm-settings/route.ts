@@ -5,9 +5,8 @@ import { vi } from "@/lib/i18n/vi";
 import { SecretBoxError, sealSecret, secretLast4, teacherKeyContext } from "@/lib/crypto/secret-box";
 import { LLM_PRESETS, findPreset, safeLlmBaseUrl } from "@/lib/llm/presets";
 import { trialDailyCap } from "@/lib/llm/resolve";
+import { loadLlmSettings, PUBLIC_LLM_COLUMNS as PUBLIC_COLUMNS } from "@/lib/llm/settings";
 
-// Columns safe to send to the browser: never the ciphertext, IV or tag.
-const PUBLIC_COLUMNS = "preset,base_url,model_smart,model_fast,model_vision,daily_cap_per_group,key_last4,status,verified_at,updated_at";
 const model = z.string().trim().min(1).max(200);
 const input = z.object({
   preset: z.string().refine((id) => Boolean(findPreset(id))),
@@ -19,21 +18,10 @@ const input = z.object({
   daily_cap_per_group: z.number().int().min(1).max(5000),
 }).strict();
 
-function vnDaysAgo(days: number) {
-  return new Date(Date.now() + 7 * 3600_000 - days * 86_400_000).toISOString().slice(0, 10);
-}
-
 export function GET() {
   return respond(async () => {
     const ctx = await session("teacher");
-    const admin = createAdminClient();
-    const settings = await admin.from("teacher_llm_settings").select(PUBLIC_COLUMNS).eq("teacher_id", ctx.user.id).maybeSingle();
-    checkDb(settings.error);
-    // RLS limits llm_usage to this teacher's groups.
-    const usage = await ctx.db.from("llm_usage").select("group_id,day,source,calls,prompt_tokens,completion_tokens")
-      .gte("day", vnDaysAgo(6)).order("day", { ascending: false });
-    checkDb(usage.error);
-    return { settings: settings.data, presets: LLM_PRESETS, trial_daily_cap: trialDailyCap(), usage: usage.data ?? [] };
+    return { ...(await loadLlmSettings(ctx.user.id, ctx.db)), presets: LLM_PRESETS, trial_daily_cap: trialDailyCap() };
   });
 }
 

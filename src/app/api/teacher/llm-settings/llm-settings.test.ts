@@ -8,6 +8,7 @@ vi.mock("@/lib/crypto/secret-box", () => import("../../../../lib/crypto/secret-b
 vi.mock("@/lib/llm/presets", () => import("../../../../lib/llm/presets"));
 vi.mock("@/lib/llm/resolve", () => ({ trialDailyCap: () => 50 }));
 vi.mock("@/lib/llm/client", () => import("../../../../lib/llm/client"));
+vi.mock("@/lib/llm/settings", () => import("../../../../lib/llm/settings"));
 vi.mock("@/lib/rate-limit", () => import("../../../../lib/rate-limit"));
 
 const TEACHER = "11111111-1111-4111-8111-111111111111";
