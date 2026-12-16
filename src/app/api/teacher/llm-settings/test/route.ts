@@ -46,7 +46,7 @@ export function POST() {
         if (err instanceof HttpError) return { ok: false, status: row.status, verified_at: row.verified_at, error: err.message };
         throw err;
       }
-      status = err.failure === "invalid_key" ? "invalid" : "quota_exhausted";
+      status = err.failure === "quota_exhausted" ? "quota_exhausted" : "invalid";
     }
     const saved = await admin.from("teacher_llm_settings")
       .update({ status, ...(status === "ok" && { verified_at: new Date().toISOString() }) })

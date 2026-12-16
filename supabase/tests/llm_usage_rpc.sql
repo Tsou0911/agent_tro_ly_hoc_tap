@@ -30,10 +30,30 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000001aa","role":"authenticated"}';
 do $$
 begin
-  perform public.bump_llm_usage('00000000-0000-4000-8000-0000000001a1', 'teacher', 1000);
+  perform public.bump_llm_usage('00000000-0000-4000-8000-0000000001a1', 'teacher', 1000, null);
   raise exception 'FAIL authenticated can bump';
 exception when insufficient_privilege then
   raise notice 'ok   authenticated cannot call bump_llm_usage';
+end $$;
+reset role;
+
+-- Owner budget spans the teacher's groups; student cap is per student.
+insert into public.groups (id, teacher_id, name) values
+  ('00000000-0000-4000-8000-0000000001a2', '00000000-0000-4000-8000-0000000001aa', 'RPC A2');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000001cc', 'rpc-student@example.test', '{"role":"student"}');
+set local role service_role;
+do $$
+declare g1 uuid := '00000000-0000-4000-8000-0000000001a1'; g2 uuid := '00000000-0000-4000-8000-0000000001a2';
+  s uuid := '00000000-0000-4000-8000-0000000001cc'; r boolean[];
+begin
+  -- trial already has 1 call in g1 from above; owner cap 2 allows one more across both groups.
+  r := array[public.bump_llm_usage(g2, 'trial', 10, 2), public.bump_llm_usage(g1, 'trial', 10, 2), public.bump_llm_usage(g2, 'trial', 10, null)];
+  if r <> array[true, false, true] then raise exception 'FAIL owner cap %', r; end if;
+  r := array[public.bump_student_llm_usage(g1, s, 2), public.bump_student_llm_usage(g1, s, 2), public.bump_student_llm_usage(g1, s, 2),
+    public.bump_student_llm_usage(g2, s, 2)];
+  if r <> array[true, true, false, true] then raise exception 'FAIL student cap %', r; end if;
+  raise notice 'ok   owner budget across groups and per-student cap';
 end $$;
 reset role;
 

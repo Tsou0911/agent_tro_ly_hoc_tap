@@ -91,6 +91,7 @@ type Tables = {
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
+  llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
 }
 export type Row<T extends keyof Tables> = Tables[T]['Row']
 type Rpc<Args, Returns> = { Args: Args; Returns: Returns }
@@ -112,7 +113,8 @@ export type Database = {
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
-      bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number },boolean>
+      bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number; p_owner_cap?: number | null },boolean>
+      bump_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string; p_cap: number },boolean>
       add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
     }

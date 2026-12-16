@@ -18,7 +18,7 @@ export function POST(req: Request) {
     enforceRateLimit(`chat:${ctx.user.id}`);
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
-    const result = await withLlm(group, (llm) => tutor(ctx, data, llm), () => {
+    const result = await withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, llm), () => {
       throw new HttpError(503, vi.llm.aiUnavailable, "AI_UNAVAILABLE");
     });
     const admin = createAdminClient();

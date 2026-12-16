@@ -21,15 +21,16 @@ export type LlmConfig = {
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
   onUsage?: (usage: LlmUsage) => void | Promise<void>;
 };
-export type LlmFailure = "invalid_key" | "quota_exhausted";
+/** rejected = 403: may be moderation of one input, so it does not prove the key is bad. */
+export type LlmFailure = "invalid_key" | "rejected" | "quota_exhausted";
 
-/** The provider rejected the key (401/403) or its quota is gone (402, 429 insufficient_quota). */
+/** The provider rejected the key (401), refused the request (403) or its quota is gone (402, 429 insufficient_quota). */
 export class LlmProviderError extends HttpError {
   constructor(readonly failure: LlmFailure, readonly source: LlmSource) {
     super(
       503,
-      failure === "invalid_key" ? vi.llm.keyInvalid : vi.llm.quotaExhausted,
-      failure === "invalid_key" ? "LLM_KEY_INVALID" : "LLM_QUOTA_EXHAUSTED",
+      failure === "quota_exhausted" ? vi.llm.quotaExhausted : vi.llm.keyInvalid,
+      failure === "quota_exhausted" ? "LLM_QUOTA_EXHAUSTED" : failure === "rejected" ? "LLM_REJECTED" : "LLM_KEY_INVALID",
     );
   }
 }
@@ -108,7 +109,8 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       redirect: "error",
       signal: controller.signal,
     });
-    if (res.status === 401 || res.status === 403) throw new LlmProviderError("invalid_key", config.source);
+    if (res.status === 401) throw new LlmProviderError("invalid_key", config.source);
+    if (res.status === 403) throw new LlmProviderError("rejected", config.source);
     if (res.status === 402) throw new LlmProviderError("quota_exhausted", config.source);
     if (res.status === 429) {
       if (isInsufficientQuota(await readErrorBody(res))) throw new LlmProviderError("quota_exhausted", config.source);

@@ -122,12 +122,15 @@ describe("llm client — per-call config (C-12)", () => {
     expect(fetchMock.mock.calls.map(modelOf)).toEqual(["a", "b", "c"]);
   });
 
-  it.each([401, 403])("%i throws invalid_key after one fetch (AC2)", async code => {
+  it.each([
+    [401, "invalid_key", "LLM_KEY_INVALID"],
+    [403, "rejected", "LLM_REJECTED"],
+  ])("%i throws %s after one fetch (AC2)", async (code, failure, errorCode) => {
     fetchMock.mockResolvedValue(status(code));
     const cfg = teacher({ models: { smart: ["a", "b"], fast: [], vision: [] } });
     const error = await complete(cfg, "SMART", msgs).catch(e => e);
     expect(error).toBeInstanceOf(LlmProviderError);
-    expect(error).toMatchObject({ failure: "invalid_key", source: "teacher", status: 503, code: "LLM_KEY_INVALID" });
+    expect(error).toMatchObject({ failure, source: "teacher", status: 503, code: errorCode });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

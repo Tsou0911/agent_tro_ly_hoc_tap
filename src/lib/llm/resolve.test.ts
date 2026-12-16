@@ -10,11 +10,12 @@ vi.mock("../api", () => ({
   },
 }));
 
-type Source = "teacher" | "trial";
+type Source = "teacher" | "trial" | "student";
 const state = {
   row: null as Record<string, unknown> | null,
-  allow: { teacher: true, trial: true } as Record<Source, boolean>,
+  allow: { teacher: true, trial: true, student: true } as Record<Source, boolean>,
   bumps: [] as Source[],
+  ownerCaps: [] as unknown[],
   marks: [] as string[],
   tokens: [] as Record<string, unknown>[],
 };
@@ -22,16 +23,20 @@ vi.mock("../supabase/admin", () => ({
   createAdminClient: () => ({
     from: () => ({
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }) }),
-      update: (values: { status: string }) => ({
-        eq: async () => {
-          state.marks.push(values.status);
-          return { error: null };
-        },
-      }),
+      update: (values: { status: string }) => {
+        state.marks.push(values.status);
+        const filter = { eq: () => filter, then: (resolve: (v: unknown) => void) => resolve({ error: null }) };
+        return filter;
+      },
     }),
     rpc: async (name: string, args: Record<string, unknown>) => {
+      if (name === "bump_student_llm_usage") {
+        state.bumps.push("student");
+        return { data: state.allow.student, error: null };
+      }
       if (name === "bump_llm_usage") {
         state.bumps.push(args.p_source as Source);
+        if (args.p_source === "trial") state.ownerCaps.push(args.p_owner_cap);
         return { data: state.allow[args.p_source as Source], error: null };
       }
       state.tokens.push(args);
@@ -42,9 +47,11 @@ vi.mock("../supabase/admin", () => ({
 
 import { sealSecret, teacherKeyContext } from "../crypto/secret-box";
 import { LlmProviderError, type LlmConfig } from "./client";
-import { trialDailyCap, withLlm } from "./resolve";
+import { trialDailyCap, withLlm as withLlmFor } from "./resolve";
 
 const group = { id: "group-1", teacher_id: "teacher-1" };
+// Most cases run without a student (teacher-run AI); the student cap has its own tests.
+const withLlm = <T>(g: typeof group, run: (llm: LlmConfig) => Promise<T>, fallback: () => T) => withLlmFor(g, null, run, fallback);
 const noAi = () => "no-ai";
 const source = async (llm: LlmConfig) => `${llm.source}:${llm.apiKey}`;
 
@@ -62,7 +69,10 @@ beforeEach(() => {
   vi.stubEnv("LLM_KEY_VERSION", "");
   vi.stubEnv("LLM_API_KEY", "platform-key");
   vi.stubEnv("LLM_TRIAL_DAILY_CAP", "");
-  Object.assign(state, { row: null, allow: { teacher: true, trial: true }, bumps: [], marks: [], tokens: [] });
+  vi.stubEnv("LLM_ALLOWED_HOSTS", "api.example.com");
+  vi.stubEnv("LLM_TRIAL_TEACHER_DAILY_CAP", "");
+  vi.stubEnv("LLM_STUDENT_DAILY_CAP", "");
+  Object.assign(state, { row: null, allow: { teacher: true, trial: true, student: true }, bumps: [], ownerCaps: [], marks: [], tokens: [] });
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -99,10 +109,44 @@ describe("withLlm tiers", () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
-  it("marks a key that cannot be decrypted (copied from another teacher) as invalid", async () => {
+  it("marks a key that cannot be decrypted (copied from another teacher) as invalid, without counting a teacher call", async () => {
     state.row = teacherRow({}, teacherKeyContext("someone-else"));
     await expect(withLlm(group, source, noAi)).resolves.toBe("trial:platform-key");
     expect(state.marks).toEqual(["invalid"]);
+    expect(state.bumps).toEqual(["trial"]);
+  });
+
+  it("does not mark the key on a 403 (may be moderation of one input)", async () => {
+    state.row = teacherRow();
+    const run = async (llm: LlmConfig) => {
+      if (llm.source === "teacher") throw new LlmProviderError("rejected", "teacher");
+      return "trial-answer";
+    };
+    await expect(withLlm(group, run, noAi)).resolves.toBe("trial-answer");
+    expect(state.marks).toEqual([]);
+  });
+
+  it("skips a teacher key whose host is no longer allowlisted", async () => {
+    state.row = teacherRow();
+    vi.stubEnv("LLM_ALLOWED_HOSTS", "");
+    await expect(withLlm(group, source, noAi)).resolves.toBe("trial:platform-key");
+    expect(state.bumps).toEqual(["trial"]);
+  });
+
+  it("passes the per-teacher trial budget to the RPC", async () => {
+    vi.stubEnv("LLM_TRIAL_TEACHER_DAILY_CAP", "9");
+    await withLlm(group, source, noAi);
+    expect(state.ownerCaps).toEqual([9]);
+  });
+
+  it("stops a student who used their daily share before any tier is touched", async () => {
+    state.allow.student = false;
+    await expect(withLlmFor(group, "student-1", source, noAi)).resolves.toBe("no-ai");
+    expect(state.bumps).toEqual(["student"]);
+    state.allow.student = true;
+    state.bumps = [];
+    await expect(withLlmFor(group, "student-1", source, noAi)).resolves.toBe("trial:platform-key");
+    expect(state.bumps).toEqual(["student", "trial"]);
   });
 
   it("does not blame the teacher when the server secret is missing", async () => {

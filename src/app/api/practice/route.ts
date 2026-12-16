@@ -41,7 +41,7 @@ export function POST(req: Request) {
     enforceRateLimit(`practice:${ctx.user.id}`);
     const input = z.union([begin, turn, practice]).parse(await jsonBody(req));
     const group = await requireGroup(ctx, input.group_id);
-    const ask = (messages: ChatMessage[]) => withLlm(group, (llm) => complete(llm, "FAST", messages), () => {
+    const ask = (messages: ChatMessage[]) => withLlm(group, ctx.user.id, (llm) => complete(llm, "FAST", messages), () => {
       throw new HttpError(503, vi.llm.aiUnavailable, "AI_UNAVAILABLE");
     });
     if (input.action === "begin") {
