@@ -25,8 +25,8 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [~] | P0-01 | Gộp hai nhánh đã code xong, đang chờ review: `feat/C-12-llm-config` (LLM config, phân loại lỗi provider) và `feat/C-19-aim-cadence-sql` (aim lặp lại). Đồng bộ trạng thái C-11 (đã merge PR #2) | |
-| [ ] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | |
+| [x] | P0-01 | Gộp hai nhánh đã code xong, đang chờ review: `feat/C-12-llm-config` (LLM config, phân loại lỗi provider) và `feat/C-19-aim-cadence-sql` (aim lặp lại). Đồng bộ trạng thái C-11 (đã merge PR #2) | Gộp C-12 + C-19; 124 test, build OK. Migration aim_cadence chưa áp lên DB thật (2026-12-17 00:19) |
+| [~] | P0-02 | Gom `src/lib/agent/*` + `src/lib/agents/*` thành `src/lib/ai/`: `tutor/` (orchestrator, classify, answer, escalate, prompts), `guardrails.ts`. Planner, Evaluator, Reflector, Integrity được tạo trong task cần chúng, không tạo thư mục rỗng | |
 | [ ] | P0-03 | Tách component lớn theo tính năng: `group-tabs.tsx` (493 dòng), `tests.tsx`, `app/student/tests/page.tsx`, `app/teacher/page.tsx` | |
 | [ ] | P0-04 | Đưa toàn bộ chuỗi UI hardcode (khoảng 30 file trong `components/`, `app/`, thông báo lỗi API) về `src/lib/i18n/vi.ts`. Regex, stopword và prompt LLM vẫn giữ trong code | |
 | [ ] | P0-05 | Đồng bộ `schema.sql` ↔ `migrations/`: thêm migration baseline cho DB mới, quy ước "mỗi thay đổi = 1 migration + sửa schema.sql", test kiểm tra mọi bảng/hàm trong migration đều có trong `schema.sql` | |
@@ -38,14 +38,14 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 |---|---|---|---|
 | [x] | OPS-01, C-01…C-09, CP-01…CP-03 | Lõi ban đầu, release/day-1 | Đã merge vào `main` trước 13/12/2026 |
 | [x] | C-11 | CI GitHub Actions + ghim Node 22 | Merge PR #2 (`bd46ebf`) |
-| [ ] | C-12 | `complete()` nhận `LlmConfig`, phân loại lỗi 401/402/429, đọc `usage` | Code đã có trên nhánh, gộp ở P0-01 |
+| [x] | C-12 | `complete()` nhận `LlmConfig`, phân loại lỗi 401/402/429, đọc `usage` | Gộp ở P0-01; client.ts, classify/answer, orchestrator (2026-12-17 00:19) |
 | [ ] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | |
 | [ ] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | |
 | [ ] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | |
 | [ ] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | |
 | [ ] | C-17 | Chế độ không AI (trích đoạn + trích dẫn + chuyển GV) | |
 | [ ] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | |
-| [ ] | C-19 | Aim lặp lại (SQL) | Code đã có trên nhánh, gộp ở P0-01 |
+| [x] | C-19 | Aim lặp lại (SQL) | Gộp ở P0-01; migration 202612130001_aim_cadence.sql, schema.sql (2026-12-17 00:19) |
 | [ ] | C-20 | Aim lặp lại (logic TS khớp SQL) | |
 | [ ] | C-21 | Aim lặp lại (UI) | |
 | [ ] | CP-04 | Giao diện 360/390px cho mọi trang | |
