@@ -43,19 +43,19 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("teacher");
     if (Number(req.headers.get("content-length")) > MAX_DOCUMENT_BYTES + 64000) {
-      throw new HttpError(413, "Tài liệu vượt quá 4 MiB.");
+      throw new HttpError(413, vi.serverErrors.uploadTooLarge);
     }
-    const form = await req.formData().catch(() => { throw new HttpError(400, "Biểu mẫu tải tệp không hợp lệ."); });
+    const form = await req.formData().catch(() => { throw new HttpError(400, vi.serverErrors.uploadBadForm); });
     const groupId = z.string().uuid().parse(form.get("group_id"));
     await requireGroup(ctx, groupId);
     const file = form.get("file");
-    if (!(file instanceof File)) throw new HttpError(400, "Hãy chọn một tài liệu.");
+    if (!(file instanceof File)) throw new HttpError(400, vi.serverErrors.uploadNoFile);
     const title = z.string().trim().min(1).max(255).regex(/^[^\[\]\r\n]+$/u).parse(file.name);
     const { chunks, ext } = await parseDocument(file);
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
     const bucket = ctx.db.storage.from("materials");
     const upload = await bucket.upload(key, file, { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });
-    if (upload.error) throw new HttpError(502, "Không thể lưu tệp vào kho tài liệu của lớp.");
+    if (upload.error) throw new HttpError(502, vi.serverErrors.uploadStoreFailed);
     const result = await ctx.db.rpc("save_material", { p_group_id: groupId, p_title: title, p_file_url: key, p_file_type: ext, p_chunks: chunks });
     if (result.error) {
       // A transport failure can occur after commit. Only compensate an explicit database rejection.
@@ -89,7 +89,7 @@ export function DELETE(req: Request) {
       const statusCode = "statusCode" in removedStorage.error ? String(removedStorage.error.statusCode) : "";
       const isNotFound = statusCode === "404" || msg.includes("not found") || msg.includes("no such");
       if (!isNotFound) {
-        throw new HttpError(502, "Không thể xóa tệp khỏi kho tài liệu của lớp.");
+        throw new HttpError(502, vi.serverErrors.uploadRemoveFailed);
       }
     }
 

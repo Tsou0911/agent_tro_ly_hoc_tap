@@ -5,14 +5,17 @@ import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
 import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from "@/lib/speech/recognize"
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
+import { vi } from "@/lib/i18n/vi"
+
+const P = vi.practice
 
 type Mode="listening"|"speaking"|"writing"
 type Turn={role:"user"|"assistant";content:string}
 
 const choices=[
-  {id:"listening" as const,label:"Nghe",icon:Headphones},
-  {id:"speaking" as const,label:"Nói nhập vai",icon:Mic},
-  {id:"writing" as const,label:"Viết",icon:PencilLine}
+  {id:"listening" as const,label:P.modes.listening,icon:Headphones},
+  {id:"speaking" as const,label:P.modes.speaking,icon:Mic},
+  {id:"writing" as const,label:P.modes.writing,icon:PencilLine}
 ]
 const voices=[
   {pattern:/english|tiếng anh/i,code:"en-US",passage:"Excuse me, does this bus stop near the library? Yes, get off after the bridge. The library is on the left, opposite the bakery."},
@@ -22,15 +25,11 @@ const voices=[
   {pattern:/korean|hàn/i,code:"ko-KR",passage:"실례합니다. 도서관은 어디에 있나요? 다리를 건너세요. 도서관은 빵집 맞은편 왼쪽에 있어요."},
   {pattern:/spanish|tây ban nha/i,code:"es-ES",passage:"Disculpe, ¿dónde está la biblioteca? Cruce el puente. Está a la izquierda, enfrente de la panadería."}
 ]
-const prompts:Record<Mode,string>={
-  listening:"Nghe đoạn hội thoại và ghi lại ý chính bằng lời của bạn.",
-  speaking:"Bạn đang ở một thành phố mới. Hỏi đường đến thư viện và xác nhận một chi tiết trong lời chỉ dẫn.",
-  writing:"Viết một lời mời ngắn cho bạn cùng lớp. Nêu thời gian, địa điểm và lý do muốn gặp."
-}
+const prompts:Record<Mode,string>=P.prompts
 
 export function Practice({groupId,language,excerpts}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[]}) {
   const [mode,setMode]=useState<Mode>("listening")
-  return <section className="learn-box"><h2>Chọn kỹ năng</h2><div className="learn-actions">
+  return <section className="learn-box"><h2>{P.chooseSkill}</h2><div className="learn-actions">
     {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/>{label}</Button>)}
   </div><Exercise key={groupId+mode} groupId={groupId} language={language} excerpts={excerpts} mode={mode}/></section>
 }
@@ -89,7 +88,7 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
         if(!mounted.current||playToken.current!==token)return
         speakingNow.current=false
         setSpeaking(false)
-        setVoiceError("Không phát được âm thanh. Kiểm tra giọng đọc đã cài trên thiết bị.")
+        setVoiceError(P.playFailed)
       },
     )
   }
@@ -115,7 +114,7 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
       },
       onError:error=>{
         if(!mounted.current)return
-        setVoiceError(error==="not-allowed"?"Quyền dùng micro đã bị từ chối. Bạn có thể nhập lời thoại.":"Chưa nhận được giọng nói. Hãy thử lại hoặc nhập lời thoại.")
+        setVoiceError(error==="not-allowed"?P.micDenied:P.noSpeech)
       },
     })
     if(!rec)return
@@ -129,35 +128,35 @@ function Exercise({groupId,language,excerpts,mode}:{groupId:string;language:stri
     setFeedback("");setInput("");setTurns([]);setHeard(false);setStarted(false);setVoiceError("")
     session.current="";since.current=Date.now();seconds.current=0
   }
-  if(feedback)return <div className="learn-list"><h3>Phản hồi luyện tập</h3><p className="learn-feedback">{feedback}</p><div><Button type="button" variant="outline" onClick={reset}>Luyện thêm một lượt</Button></div></div>
-  const fullText=turns.map(t=>(t.role==="user"?"Tôi: ":"Bạn hội thoại: ")+t.content).concat(input.trim()?["Tôi: "+input.trim()]:[]).join("\n")
+  if(feedback)return <div className="learn-list"><h3>{P.feedbackHeading}</h3><p className="learn-feedback">{feedback}</p><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
+  const fullText=turns.map(t=>(t.role==="user"?P.me:P.partnerPrefix)+t.content).concat(input.trim()?[P.me+input.trim()]:[]).join("\n")
   return <div className="learn-form">
-    <label>Chủ đề luyện {language}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
-    {mode!=="writing"&&<label>Ngôn ngữ giọng đọc và micro<select value={lang} onChange={e=>setLang(e.target.value)}>{[["en-US","English"],["zh-CN","中文"],["fr-FR","Français"],["ja-JP","日本語"],["ko-KR","한국어"],["es-ES","Español"],["de-DE","Deutsch"],["vi-VN","Tiếng Việt"]].map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>}
+    <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
+    {mode!=="writing"&&<label>{P.voiceLanguage}<select value={lang} onChange={e=>setLang(e.target.value)}>{[["en-US","English"],["zh-CN","中文"],["fr-FR","Français"],["ja-JP","日本語"],["ko-KR","한국어"],["es-ES","Español"],["de-DE","Deutsch"],["vi-VN","Tiếng Việt"]].map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>}
     {mode==="listening"&&<>
-      <label>Nội dung nghe<select value={source} onChange={e=>{if(supported.speaker)stopSound();setSource(e.target.value);setHeard(false)}}>{excerpts.map(ex=><option key={ex.id} value={ex.id}>{ex.title} · Đoạn {ex.index}</option>)}<option value="sample">Đoạn luyện tập tự chọn</option></select></label>
-      {source==="sample"&&<details className="learn-details" open={!sample||undefined}><summary>Xem hoặc nhập đoạn luyện nghe</summary><label>Nội dung để phát<textarea value={custom} onChange={e=>{setCustom(e.target.value);setHeard(false)}} maxLength={1600}/></label></details>}
-      <div><Button type="button" variant="outline" disabled={!supported.speaker||!passage.trim()} onClick={()=>speaking?stopSound():play(passage)}><Headphones size={17}/>{speaking?"Dừng phát":heard?"Nghe lại":"Phát đoạn nghe"}</Button></div>
-      {!supported.speaker&&<p className="learn-subtle">Trình duyệt thiếu tính năng đọc thành tiếng. Hãy mở bài nghe trên trình duyệt có Web Speech API.</p>}
-      {excerpt&&<details className="learn-details"><summary>Xem văn bản đối chiếu</summary><p className="learn-quote">{excerpt.content}</p></details>}
+      <label>{P.listenSource}<select value={source} onChange={e=>{if(supported.speaker)stopSound();setSource(e.target.value);setHeard(false)}}>{excerpts.map(ex=><option key={ex.id} value={ex.id}>{P.excerptOption(ex.title,ex.index)}</option>)}<option value="sample">{P.customOption}</option></select></label>
+      {source==="sample"&&<details className="learn-details" open={!sample||undefined}><summary>{P.customSummary}</summary><label>{P.customText}<textarea value={custom} onChange={e=>{setCustom(e.target.value);setHeard(false)}} maxLength={1600}/></label></details>}
+      <div><Button type="button" variant="outline" disabled={!supported.speaker||!passage.trim()} onClick={()=>speaking?stopSound():play(passage)}><Headphones size={17}/>{speaking?P.stop:heard?P.replay:P.play}</Button></div>
+      {!supported.speaker&&<p className="learn-subtle">{P.noSynthesis}</p>}
+      {excerpt&&<details className="learn-details"><summary>{P.transcript}</summary><p className="learn-quote">{excerpt.content}</p></details>}
     </>}
-    {mode==="speaking"&&!started&&<div><Button type="button" disabled={op.pending} onClick={()=>void op.run(begin,"",false)}><AudioLines size={17}/> Bắt đầu hội thoại</Button></div>}
-    {turns.map((t,i)=><div key={i} className={t.role==="assistant"?"learn-feedback":"learn-quote"}><strong>{t.role==="user"?"Bạn":"Bạn hội thoại"}</strong><p>{t.content}</p>
-      {t.role==="assistant"&&supported.speaker&&<button type="button" className="learn-link inline-flex items-center gap-1" onClick={()=>play(t.content)}><Volume2 size={16}/> Nghe câu trả lời</button>}</div>)}
+    {mode==="speaking"&&!started&&<div><Button type="button" disabled={op.pending} onClick={()=>void op.run(begin,"",false)}><AudioLines size={17}/> {P.startConversation}</Button></div>}
+    {turns.map((t,i)=><div key={i} className={t.role==="assistant"?"learn-feedback":"learn-quote"}><strong>{t.role==="user"?P.you:P.partner}</strong><p>{t.content}</p>
+      {t.role==="assistant"&&supported.speaker&&<button type="button" className="learn-link inline-flex items-center gap-1" onClick={()=>play(t.content)}><Volume2 size={16}/> {P.listenReply}</button>}</div>)}
     {(mode!=="speaking"||started)&&<>
-      <label>{mode==="writing"?"Bài viết của bạn":mode==="listening"?"Ý chính bạn nghe được":"Lời thoại của bạn"}<textarea value={input} onChange={e=>setInput(e.target.value)} maxLength={3500} rows={4}/></label>
-      {mode==="speaking"&&<><div className="learn-actions"><Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?"Dừng ghi":"Dùng micro"}</Button>
+      <label>{mode==="writing"?P.yourWriting:mode==="listening"?P.yourNotes:P.yourLine}<textarea value={input} onChange={e=>setInput(e.target.value)} maxLength={3500} rows={4}/></label>
+      {mode==="speaking"&&<><div className="learn-actions"><Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?P.stopRecording:P.useMic}</Button>
         <Button type="button" variant="outline" disabled={op.pending||recognizing||!input.trim()||!topic.trim()||turns.length>=16} onClick={()=>void op.run(async()=>{
           const content=input.trim()
           const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,input_summary:content,history:turns.slice(-8)})
           setTurns(list=>[...list,{role:"user",content},{role:"assistant",content:reply}]);setInput("")
-        },"",false)}>Gửi lời thoại</Button></div>
-        <p className="learn-subtle">{supported.mic?"Thời lượng nói được ghi nhận khi micro nhận được lời thoại.":"Trình duyệt thiếu nhận diện giọng nói. Bạn vẫn có thể hội thoại bằng văn bản."}</p></>}
+        },"",false)}>{P.sendLine}</Button></div>
+        <p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p></>}
       <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
         const result=await request<{feedback:string}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
-        if(!result.feedback)throw new RequestError("Chưa nhận được phản hồi.")
+        if(!result.feedback)throw new RequestError(P.noFeedback)
         setFeedback(result.feedback)
-      })}>{op.pending?"Đang xử lý…":"Hoàn thành và xem phản hồi"}</Button></div>
+      })}>{op.pending?P.processing:P.finish}</Button></div>
     </>}
     {voiceError&&<p role="alert" className="learn-msg" data-error="true">{voiceError}</p>}<Notice notice={op.notice}/>
   </div>

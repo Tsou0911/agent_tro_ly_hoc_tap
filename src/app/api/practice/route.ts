@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, requireGroup, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { vi } from "@/lib/i18n/vi";
 import { complete, envLlmConfig } from "@/lib/llm/client";
 import { practicePrompt } from "@/lib/ai/prompts";
 import { requestsFinishedWork, socraticReply } from "@/lib/ai/guardrails";
@@ -27,7 +28,7 @@ async function previousResult(ctx: Session, input: z.infer<typeof practice>) {
   checkDb(result.error);
   if (!result.data) return null;
   if (result.data.group_id !== input.group_id || result.data.mode !== input.mode) {
-    throw new HttpError(409, "Mã buổi luyện này đã được dùng cho bài khác.");
+    throw new HttpError(409, vi.serverErrors.practiceSessionReused);
   }
   const saved = z.object({ feedback: z.string() }).parse(result.data.ai_feedback);
   return { id: result.data.id, feedback: saved.feedback, recorded: true };

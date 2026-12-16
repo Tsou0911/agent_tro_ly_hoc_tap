@@ -8,7 +8,10 @@ import {
   type AimStatus,
 } from "@/lib/progress/aims";
 import { createClient } from "@/lib/supabase/server";
+import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "./common";
+
+const P = vi.progress;
 
 export interface ProgressAim {
   id: string;
@@ -31,33 +34,28 @@ export interface ProgressStudent {
 
 const STATUS_META: Record<AimStatus, { label: string; className: string; priority: number }> = {
   late: {
-    label: "Quá hạn",
+    label: P.status.late,
     className: "border-red-200 bg-red-50 text-red-800",
     priority: 0,
   },
   at_risk: {
-    label: "Cần chú ý",
+    label: P.status.at_risk,
     className: "border-amber-200 bg-amber-50 text-amber-900",
     priority: 1,
   },
   on_track: {
-    label: "Đúng tiến độ",
+    label: P.status.on_track,
     className: "border-emerald-200 bg-emerald-50 text-emerald-800",
     priority: 2,
   },
   done: {
-    label: "Hoàn thành",
+    label: P.status.done,
     className: "border-teal-200 bg-teal-100 text-teal-900",
     priority: 3,
   },
 };
 
-const METRIC_LABELS: Record<AimMetric, string> = {
-  tests: "Bài kiểm tra đạt",
-  listening: "Bài nghe",
-  writing: "Bài viết",
-  speaking_mins: "Phút nói",
-};
+const METRIC_LABELS: Record<AimMetric, string> = P.metrics;
 
 function formatMetricValue(metric: AimMetric, value: number) {
   return metric === "speaking_mins" ? value.toFixed(1) : String(value);
@@ -76,9 +74,7 @@ export function sortProgressRows<T extends { student: ProgressStudent; result: A
 export async function Progress({ aims, students }: { aims: ProgressAim[]; students: ProgressStudent[] }) {
   if (!aims.length) {
     return (
-      <Empty title="Chưa có mục tiêu">
-        Mục tiêu và chỉ tiêu sẽ hiển thị khi giáo viên thiết lập.
-      </Empty>
+      <Empty title={P.noAimsTitle}>{P.noAims}</Empty>
     );
   }
 
@@ -94,7 +90,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
   if (missingGroupAimIds.length > 0) {
     const aimRows = await db.from("aims").select("id,group_id").in("id", missingGroupAimIds);
     if (aimRows.error) {
-      return <p role="alert">Chưa tải được dữ liệu mục tiêu.</p>;
+      return <p role="alert">{P.aimsError}</p>;
     }
     for (const row of aimRows.data ?? []) {
       aimGroupMap.set(row.id, row.group_id);
@@ -117,7 +113,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
     ]);
 
     if (testsRes.error || sessionsRes.error) {
-      return <p role="alert">Chưa tải được dữ liệu tiến độ.</p>;
+      return <p role="alert">{P.progressError}</p>;
     }
 
     for (const session of sessionsRes.data ?? []) {
@@ -142,7 +138,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
         .in("student_id", studentIds);
 
       if (attemptsRes.error) {
-        return <p role="alert">Chưa tải được dữ liệu điểm kiểm tra.</p>;
+        return <p role="alert">{P.scoresError}</p>;
       }
 
       for (const attempt of attemptsRes.data ?? []) {
@@ -190,15 +186,15 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                   {dateLabel(aim.start_date)} – {dateLabel(aim.end_date)}
                 </p>
               </div>
-              <span className="learn-badge">Còn {remainingDays} ngày</span>
+              <span className="learn-badge">{P.daysLeft(remainingDays)}</span>
             </div>
             {aim.description && <p>{aim.description}</p>}
             <p className="learn-subtle">
-              Chỉ tiêu: {aim.target_tests} bài kiểm tra đạt từ {aim.target_min_score}/100 · {aim.target_listening} bài nghe · {aim.target_writing} bài viết · {aim.target_speaking_mins} phút nói.
+              {P.targets(aim.target_tests, aim.target_min_score, aim.target_listening, aim.target_writing, aim.target_speaking_mins)}
             </p>
 
             {!rows.length ? (
-              <p className="learn-subtle">Chưa có sinh viên trong lớp.</p>
+              <p className="learn-subtle">{P.noStudents}</p>
             ) : (
               rows.map(({ student, result }) => {
                 const pct = Math.min(100, Math.max(0, Math.round(result.pct)));
@@ -214,20 +210,20 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                         </span>
                       </div>
                       <div className="learn-actions">
-                        <span className="learn-subtle">Còn {remainingDays} ngày</span>
+                        <span className="learn-subtle">{P.daysLeft(remainingDays)}</span>
                         <strong>{pct}%</strong>
                       </div>
                     </div>
 
                     <progress
                       className="learn-progress"
-                      aria-label={`Tiến độ ${student.name}`}
+                      aria-label={P.aria(student.name)}
                       value={pct}
                       max={100}
                     />
 
                     <details className="learn-details" open={singleStudent}>
-                      <summary>Chi tiết chỉ tiêu</summary>
+                      <summary>{P.details}</summary>
                       <dl className="learn-stats">
                         {result.parts.map((part) => (
                           <div key={part.metric}>

@@ -1,6 +1,7 @@
 import "server-only";
 import mammoth from "mammoth";
 import { HttpError } from "../api";
+import { vi } from "../i18n/vi";
 
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 
@@ -165,11 +166,11 @@ export function chunkText(rawText: string, opts?: ChunkOptions): string[] {
 
 export async function parseDocument(file: File): Promise<{ chunks: string[]; ext: SupportedMaterialExt }> {
   if (!file.size || file.size > MAX_DOCUMENT_BYTES) {
-    throw new HttpError(413, "Hãy chọn tài liệu nhỏ hơn hoặc bằng 4 MiB.");
+    throw new HttpError(413, vi.serverErrors.parseTooLarge);
   }
   const rawExt = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : undefined;
   if (rawExt !== "pdf" && rawExt !== "docx" && rawExt !== "txt" && rawExt !== "md") {
-    throw new HttpError(415, "Chỉ hỗ trợ tệp PDF có văn bản, DOCX, TXT hoặc MD.");
+    throw new HttpError(415, vi.serverErrors.parseUnsupported);
   }
   const ext: SupportedMaterialExt = rawExt;
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -185,17 +186,17 @@ export async function parseDocument(file: File): Promise<{ chunks: string[]; ext
       content = buffer.toString("utf8").replace(/^\uFEFF/, "").replace(/\u0000/g, "");
     }
   } catch {
-    throw new HttpError(422, "Không đọc được tài liệu. Hãy kiểm tra định dạng hoặc mật khẩu của tệp.");
+    throw new HttpError(422, vi.serverErrors.parseUnreadable);
   }
 
   const sanitized = content.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
   if (sanitized.length > 1_000_000) {
-    throw new HttpError(413, "Văn bản quá dài. Hãy chia tài liệu thành các phần nhỏ hơn.");
+    throw new HttpError(413, vi.serverErrors.parseTooLong);
   }
 
   const chunks = chunkText(sanitized);
   if (!chunks.length) {
-    throw new HttpError(422, "Tệp không có lớp văn bản. Hãy tải bản PDF có thể chọn chữ, DOCX, TXT hoặc MD.");
+    throw new HttpError(422, vi.serverErrors.parseNoText);
   }
 
   return { chunks, ext };

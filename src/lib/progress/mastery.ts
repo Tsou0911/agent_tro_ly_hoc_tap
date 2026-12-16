@@ -1,7 +1,8 @@
+import { vi } from "../i18n/vi";
 import type { PracticeMode, Row } from "@/types/database";
 
 export type Skill = Row<"skill_mastery">["skill"];
-export type MasteryLevel = "Khởi động" | "Đang tiến bộ" | "Vững vàng";
+export type MasteryLevel = keyof typeof vi.mastery.levels;
 
 export interface SkillMeta {
   readonly skill: Skill;
@@ -25,7 +26,8 @@ export interface SkillMasterySummary {
   label: string;
   prob: number;
   pct: number;
-  levelLabel: MasteryLevel;
+  level: MasteryLevel;
+  levelLabel: string;
   hasRecord: boolean;
   updatedAt: string | null;
 }
@@ -41,11 +43,11 @@ const FULL_DURATION_SECONDS = 300;
 const SCORE_WEIGHT = 0.25;
 
 export const SKILLS: readonly SkillMeta[] = [
-  { skill: "listening", label: "Nghe hiểu" },
-  { skill: "speaking", label: "Nói phản xạ" },
-  { skill: "reading", label: "Đọc tài liệu" },
-  { skill: "writing", label: "Viết diễn đạt" },
-  { skill: "grammar_vocab", label: "Ngữ pháp & Từ vựng" },
+  { skill: "listening", label: vi.mastery.skills.listening },
+  { skill: "speaking", label: vi.mastery.skills.speaking },
+  { skill: "reading", label: vi.mastery.skills.reading },
+  { skill: "writing", label: vi.mastery.skills.writing },
+  { skill: "grammar_vocab", label: vi.mastery.skills.grammar_vocab },
 ] as const;
 
 const MODE_TO_SKILL: Record<PracticeMode, Skill> = {
@@ -106,13 +108,12 @@ export function computeNextMastery(
   return clamp(round4(clamp(next, MIN_MASTERY, MAX_MASTERY)), MIN_MASTERY, MAX_MASTERY);
 }
 
-/** Returns the rounded integer percentage (0..100) and Vietnamese mastery level label. */
-export function masteryLevelLabel(prob: number): { label: MasteryLevel; pct: number } {
+/** Returns the rounded integer percentage (0..100), the mastery level and its display label. */
+export function masteryLevelLabel(prob: number): { level: MasteryLevel; label: string; pct: number } {
   const safe = Number.isFinite(prob) ? clamp(prob, 0, 1) : 0;
   const pct = Math.round(safe * 100);
-  if (pct < 40) return { label: "Khởi động", pct };
-  if (pct < 75) return { label: "Đang tiến bộ", pct };
-  return { label: "Vững vàng", pct };
+  const level: MasteryLevel = pct < 40 ? "starting" : pct < 75 ? "progressing" : "solid";
+  return { level, label: vi.mastery.levels[level], pct };
 }
 
 /** Builds a complete ordered 5-skill summary, defaulting unrecorded skills to baseline. */
@@ -131,12 +132,13 @@ export function buildSkillMasterySummary(
       record !== undefined && Number.isFinite(parsedProb)
         ? clamp(parsedProb, 0, 1)
         : BASELINE_MASTERY;
-    const { label: levelLabel, pct } = masteryLevelLabel(prob);
+    const { level, label: levelLabel, pct } = masteryLevelLabel(prob);
     return {
       skill,
       label,
       prob,
       pct,
+      level,
       levelLabel,
       hasRecord: record !== undefined,
       updatedAt: record?.updated_at ?? null,

@@ -1,4 +1,5 @@
 import { checkDb, type Session } from "../../api";
+import { vi } from "../../i18n/vi";
 import { answerFromMaterials } from "./answer";
 import { classifyQuestion } from "./classify";
 import { escalateToTeacher } from "./escalate";
@@ -82,7 +83,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Prom
     const esc = await escalateToTeacher(ctx, {
       group_id: input.group_id,
       question: combinedQuestion,
-      ai_context: `Tự động chuyển tiếp (${classification.intent}): Không tìm thấy đoạn tài liệu khớp từ khóa. Lý do: ${classification.reason}`,
+      ai_context: vi.ai.autoEscalatedNoChunks(classification.intent, classification.reason),
     });
     return {
       type: "escalated",
@@ -97,7 +98,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig): Prom
     const esc = await escalateToTeacher(ctx, {
       group_id: input.group_id,
       question: combinedQuestion,
-      ai_context: `Tự động chuyển tiếp (${classification.intent}): Đã tra cứu ${chunks.length} đoạn tài liệu nhưng nội dung chưa đủ để trả lời. Lý do: ${classification.reason}`,
+      ai_context: vi.ai.autoEscalatedWeak(classification.intent, chunks.length, classification.reason),
     });
     return {
       type: "escalated",

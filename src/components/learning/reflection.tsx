@@ -1,7 +1,10 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
+import { vi } from "@/lib/i18n/vi";
 import { Notice, Submit, request, useAction } from "./client";
+
+const R = vi.reflection;
 
 interface Reflection {
   plan_goals: unknown;
@@ -70,25 +73,25 @@ export function ReflectionForm({
   return (
     <section className="learn-box" aria-labelledby={`${baseId}-heading`}>
       <div className="learn-row">
-        <h2 id={`${baseId}-heading`}>Nhật ký tuần</h2>
+        <h2 id={`${baseId}-heading`}>{R.heading}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="learn-badge">Tuần từ {week.split("-").reverse().join("/")}</span>
-          <span className="learn-badge">{goalCount} mục tiêu</span>
+          <span className="learn-badge">{R.week(week.split("-").reverse().join("/"))}</span>
+          <span className="learn-badge">{R.goals(goalCount)}</span>
         </div>
       </div>
 
       {(row || isDirty) && (
         <p className="learn-subtle" aria-live="polite">
-          {row ? "Đã lưu bản tuần này" : "Chưa có bản lưu tuần này"}
-          {isDirty ? " · Có thay đổi chưa lưu" : ""}
+          {row ? R.saved : R.notSaved}
+          {isDirty ? R.dirty : ""}
         </p>
       )}
 
-      <div className="class-tabs" role="tablist" aria-label="Giai đoạn nhật ký tuần">
+      <div className="class-tabs" role="tablist" aria-label={R.stages}>
         {(
           [
-            { id: "plan" as const, label: "Plan · Lập kế hoạch" },
-            { id: "reflect" as const, label: "Reflect · Nhìn lại" },
+            { id: "plan" as const, label: R.plan },
+            { id: "reflect" as const, label: R.reflect },
           ] as const
         ).map((tab) => {
           const selected = stage === tab.id;
@@ -133,7 +136,7 @@ export function ReflectionForm({
               },
               "PUT",
             );
-          }, "Đã lưu nhật ký tuần.");
+          }, R.savedNotice);
         }}
       >
         <div
@@ -143,14 +146,14 @@ export function ReflectionForm({
           hidden={stage !== "plan"}
         >
           <label>
-            Mục tiêu cá nhân, mỗi dòng một mục
+            {R.goalsLabel}
             <textarea
               name="goals"
               rows={4}
               maxLength={2000}
               value={goals}
               onChange={(e) => setGoals(e.target.value)}
-              placeholder="Ví dụ: Kể lại một đoạn hội thoại bằng lời của mình."
+              placeholder={R.goalsPlaceholder}
             />
           </label>
         </div>
@@ -163,7 +166,7 @@ export function ReflectionForm({
         >
           <div className="learn-list">
             <label>
-              Điều đã làm tốt
+              {R.strengths}
               <textarea
                 name="strengths"
                 value={strengths}
@@ -172,7 +175,7 @@ export function ReflectionForm({
               />
             </label>
             <label>
-              Điều còn khó
+              {R.weaknesses}
               <textarea
                 name="weaknesses"
                 value={weaknesses}
@@ -181,7 +184,7 @@ export function ReflectionForm({
               />
             </label>
             <label>
-              Hành động cho tuần tới
+              {R.next}
               <textarea
                 name="next_week_action"
                 value={nextWeekAction}
@@ -192,7 +195,7 @@ export function ReflectionForm({
           </div>
         </div>
 
-        <Submit pending={op.pending}>Lưu nhật ký</Submit>
+        <Submit pending={op.pending}>{R.save}</Submit>
         <Notice notice={op.notice} />
       </form>
     </section>

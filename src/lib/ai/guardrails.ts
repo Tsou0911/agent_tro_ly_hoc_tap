@@ -1,5 +1,6 @@
-export const socraticReply =
-  "Bạn thử nêu ý chính hoặc viết câu đầu tiên nhé. Bạn đang vướng ở bước hiểu đề, chọn từ hay sắp xếp ý?";
+import { vi } from "../i18n/vi";
+
+export const socraticReply = vi.ai.socraticReply;
 
 const METHOD_PHRASES = [
   /\b(?:huong\s+dan|goi\s+y|chi\s+cho|day|giai\s+thich)\s+(?:em\s+|minh\s+|toi\s+|cho\s+em\s+|cho\s+minh\s+)?(?:cach\s+|phuong\s+phap\s+|cac\s+buoc\s+)?(?:de\s+)?(?:viet|lam|giai|tra\s+loi|hoan\s+thanh)\b/g,
@@ -60,28 +61,18 @@ export function refuseDoMyWork(question?: string): string {
   const isWritingTask = /\b(?:viet|luan|van|doan|essay|paragraph|composition|paper)\b/.test(normalized);
 
   if (isWritingTask) {
-    return [
-      "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!",
-      "1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.",
-      "2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.",
-      "3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
-    ].join("\n");
+    return vi.ai.refuseWriting.join("\n");
   }
 
-  return [
-    "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!",
-    "1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.",
-    "2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.",
-    "3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
-  ].join("\n");
+  return vi.ai.refuseWork.join("\n");
 }
 
 /** Polite Vietnamese refusal for questions unrelated to language learning or class materials. */
 export function refuseOutOfScope(): string {
-  return "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!";
+  return vi.ai.outOfScope;
 }
 
 /** Helpful Vietnamese guidance pointing students to the Practice tab while offering concept explanations. */
 export function guidePracticeRequest(): string {
-  return "Để luyện nghe, nói hoặc viết có phản hồi tương tác và ghi nhận vào tiến độ tuần, bạn hãy mở mục Luyện tập trên thanh điều hướng nhé. Nếu bạn muốn ôn lại từ vựng hay cấu trúc ngữ pháp trong tài liệu lớp trước khi luyện, cứ hỏi cụ thể tại đây để mình giải thích!";
+  return vi.ai.practiceGuide;
 }

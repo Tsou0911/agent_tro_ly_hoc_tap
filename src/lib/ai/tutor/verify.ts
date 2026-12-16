@@ -1,4 +1,5 @@
 import { checkDb, HttpError, type Session } from "../../api";
+import { vi } from "../../i18n/vi";
 import type { SourceAnswer } from "../../llm/schemas";
 import type { Chunk } from "../../rag/retriever";
 
@@ -11,14 +12,14 @@ export async function verifyGroundedAnswer(
   retrieved: Chunk[],
 ): Promise<{ answer: string; citations: Citation[] }> {
   if (result.parts.length === 0) {
-    throw new HttpError(502, "Chưa kiểm chứng được nguồn trích dẫn. Hãy thử diễn đạt lại câu hỏi.");
+    throw new HttpError(502, vi.ai.citationUnverified);
   }
   const ids = [...new Set(result.parts.flatMap((part) => part.source_ids))];
   if (
     ids.some((id) => !retrieved.some((chunk) => chunk.id === id)) ||
     result.parts.some((p) => /\[\s*(?:nguồn|source)\s*:/iu.test(p.text))
   ) {
-    throw new HttpError(422, "Có trích dẫn ngoài các đoạn tài liệu được tìm thấy.");
+    throw new HttpError(422, vi.ai.citationOutside);
   }
   const chunks = await ctx.db
     .from("material_chunks")
@@ -31,7 +32,7 @@ export async function verifyGroundedAnswer(
     rows.length !== ids.length ||
     rows.some((row) => row.content !== retrieved.find((c) => c.id === row.id)?.content)
   ) {
-    throw new HttpError(409, "Tài liệu đã thay đổi. Hãy gửi lại câu hỏi.");
+    throw new HttpError(409, vi.ai.materialsChanged);
   }
   const materials = await ctx.db
     .from("materials")
@@ -43,13 +44,13 @@ export async function verifyGroundedAnswer(
   const metaById = new Map(
     rows.map((c) => {
       const title = materials.data?.find((m) => m.id === c.material_id)?.title;
-      if (!title) throw new HttpError(409, "Không tìm thấy tài liệu của đoạn trích.");
+      if (!title) throw new HttpError(409, vi.ai.chunkMaterialMissing);
       return [
         c.id,
         {
           title,
           chunkIndex: c.chunk_index,
-          label: `[Nguồn: ${title} - Đoạn ${c.chunk_index}]`,
+          label: vi.ai.sourceLabel(title, c.chunk_index),
         },
       ];
     }),

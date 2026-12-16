@@ -1,4 +1,5 @@
 import { checkDb, HttpError, type Session } from "../../api";
+import { vi } from "../../i18n/vi";
 
 export type EscalationInput = {
   group_id: string;
@@ -29,12 +30,11 @@ export async function escalateToTeacher(ctx: Session, input: EscalationInput): P
 
   checkDb(result.error);
   if (!result.data?.id) {
-    throw new HttpError(500, "Không thể chuyển câu hỏi tới giáo viên.");
+    throw new HttpError(500, vi.ai.escalateFailed);
   }
 
   return {
     escalationId: result.data.id,
-    message:
-      "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+    message: vi.ai.escalated,
   };
 }
