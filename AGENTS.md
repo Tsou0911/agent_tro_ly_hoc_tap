@@ -52,7 +52,7 @@ scripts/seed.ts · scripts/task-status.mjs
 1. Roles live in `profiles.role` (teacher | student). Enforce with RLS AND server-side checks. Never trust the client.
 2. Writes to attempts, answers, activity_events, practice_sessions go through server routes using the admin client AFTER verifying auth + group membership. Never expose `SUPABASE_SERVICE_ROLE_KEY` to the client.
 3. Students must never receive `question_keys` (answers/rubrics).
-4. LLM calls only via `src/lib/llm/client.ts` (OpenAI-compatible; env `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` for quality, `LLM_MODEL_FAST` for cheap tasks). No provider hardcoding, no provider SDKs. Default base URL is a 9router proxy (`http://localhost:20128/v1`).
+4. LLM calls only via `src/lib/llm/client.ts` (OpenAI-compatible; env `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` for quality, `LLM_MODEL_FAST` for cheap tasks). No provider SDKs and no provider-specific code paths: endpoints appear only as data in `src/lib/llm/presets.ts`. Per request the key is chosen by `withLlm()` in `src/lib/llm/resolve.ts` (teacher key → platform trial → no AI). Teacher base URLs must pass `safeLlmBaseUrl()` (https + allowlisted host, `LLM_ALLOWED_HOSTS`). Default base URL is a 9router proxy (`http://localhost:20128/v1`).
 5. Every structured LLM output is JSON validated with zod; retry once on parse failure, then return a friendly error.
 6. Progress, aim status and objective grading (mcq/short) are deterministic code. The LLM never computes them.
 7. Tutor behaviour: answer ONLY from retrieved chunks and cite `[file, chunk]`; no relevant source → escalate to teacher; out of scope → polite refusal; "do my work" requests → refuse and give hints/steps, never finished graded work.
