@@ -40,8 +40,15 @@ create table public.aims (
   target_listening integer not null default 0 check (target_listening between 0 and 100000),
   target_writing integer not null default 0 check (target_writing between 0 and 100000),
   target_speaking_mins integer not null default 0 check (target_speaking_mins between 0 and 100000),
+  -- Targets apply to each period: the whole span (once), each VN day (daily) or each Monday–Sunday week (weekly).
+  cadence text not null default 'once' check (cadence in ('once', 'daily', 'weekly')),
   created_at timestamptz not null default now(),
-  check (target_tests + target_listening + target_writing + target_speaking_mins > 0)
+  check (target_tests + target_listening + target_writing + target_speaking_mins > 0),
+  constraint aims_cadence_span check (
+    cadence = 'once'
+    or (cadence = 'daily' and end_date - start_date <= 365)
+    or (cadence = 'weekly' and end_date - start_date <= 370)
+  )
 );
 
 create table public.materials (
@@ -622,14 +629,16 @@ $$;
 create trigger log_practice_completion
 after insert on public.practice_sessions for each row execute function learning_private.log_practice_completion();
 
--- The public progress RPCs authorize the pair before using this shared calculation.
-create function learning_private.calculate_aim_progress(p_aim_id uuid, p_student_id uuid)
+-- Progress inside one VN-local date window [p_from, p_to].
+create function learning_private.calculate_window_progress(
+  p_aim_id uuid, p_student_id uuid, p_from date, p_to date
+)
 returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
 language sql stable set search_path = '' as $$
   with target as (
     select a.*,
-      a.start_date::timestamp at time zone 'Asia/Ho_Chi_Minh' as starts_at,
-      (a.end_date + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh' as ends_before
+      p_from::timestamp at time zone 'Asia/Ho_Chi_Minh' as starts_at,
+      (p_to + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh' as ends_before
     from public.aims a where a.id = p_aim_id
   ),
   totals as (
@@ -662,6 +671,53 @@ language sql stable set search_path = '' as $$
   from totals t;
 $$;
 
+-- All periods of an aim, 0-based. Weeks run Monday–Sunday, clipped to the aim's dates.
+create function learning_private.aim_periods(p_aim_id uuid)
+returns table (period_index integer, period_start date, period_end date)
+language sql stable set search_path = '' as $$
+  select (row_number() over (order by span.starts) - 1)::integer, span.starts, span.ends
+  from public.aims a
+  cross join lateral (
+    select a.start_date as starts, a.end_date as ends
+    where a.cadence = 'once'
+    union all
+    select a.start_date + day_offset, a.start_date + day_offset
+    from generate_series(0, a.end_date - a.start_date) day_offset
+    where a.cadence = 'daily'
+    union all
+    select greatest(monday, a.start_date), least(monday + 6, a.end_date)
+    from generate_series(0, (a.end_date - (a.start_date - (extract(isodow from a.start_date)::integer - 1))) / 7) week_offset
+    cross join lateral (
+      select a.start_date - (extract(isodow from a.start_date)::integer - 1) + 7 * week_offset as monday
+    ) week
+    where a.cadence = 'weekly'
+  ) span
+  where a.id = p_aim_id;
+$$;
+
+-- Current period: the first one before the aim starts, the last one after it ends, else the one holding today (VN).
+create function learning_private.aim_current_period(p_aim_id uuid)
+returns table (period_index integer, period_start date, period_end date)
+language sql stable set search_path = '' as $$
+  select per.period_index, per.period_start, per.period_end
+  from public.aims a
+  cross join lateral learning_private.aim_periods(a.id) per
+  where a.id = p_aim_id
+    and per.period_start <= greatest((now() at time zone 'Asia/Ho_Chi_Minh')::date, a.start_date)
+  order by per.period_start desc
+  limit 1;
+$$;
+
+-- The public progress RPCs authorize the pair before using this shared calculation.
+-- Same signature as before; now reports the current period (unchanged for cadence 'once').
+create function learning_private.calculate_aim_progress(p_aim_id uuid, p_student_id uuid)
+returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
+language sql stable set search_path = '' as $$
+  select w.tests, w.listening, w.writing, w.speaking_mins, w.percent
+  from learning_private.aim_current_period(p_aim_id) cp
+  cross join lateral learning_private.calculate_window_progress(p_aim_id, p_student_id, cp.period_start, cp.period_end) w;
+$$;
+
 create function public.aim_progress(p_aim_id uuid, p_student_id uuid)
 returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
 language plpgsql stable security definer set search_path = '' as $$
@@ -686,23 +742,43 @@ $$;
 
 create function public.group_aim_progress(p_group_id uuid)
 returns table (
-  aim_id uuid, student_id uuid, tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric
+  aim_id uuid, student_id uuid, tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric,
+  period_start date, period_end date, periods_done integer, periods_elapsed integer, periods_total integer, streak integer
 )
 language plpgsql stable security definer set search_path = '' as $$
 declare
   caller_id uuid := auth.uid();
   is_teacher boolean := learning_private.is_group_teacher(p_group_id);
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   if not is_teacher and not learning_private.is_group_student(p_group_id) then
     raise insufficient_privilege;
   end if;
 
   return query
-  select a.id, m.student_id, progress.*
+  select a.id, m.student_id,
+    cur.tests, cur.listening, cur.writing, cur.speaking_mins, cur.percent,
+    cp.period_start, cp.period_end,
+    hist.done_count, hist.elapsed_count, span.total_count,
+    greatest(0, run.start_index - coalesce(hist.last_miss, -1))::integer
   from public.aims a
   join public.memberships m on m.group_id = a.group_id
   join public.profiles p on p.id = m.student_id and p.role = 'student'
-  cross join lateral learning_private.calculate_aim_progress(a.id, m.student_id) progress
+  cross join lateral learning_private.aim_current_period(a.id) cp
+  cross join lateral learning_private.calculate_window_progress(a.id, m.student_id, cp.period_start, cp.period_end) cur
+  cross join lateral (select count(*)::integer as total_count from learning_private.aim_periods(a.id)) span
+  -- A running period that is not met yet does not break the streak.
+  cross join lateral (
+    select case when cur.percent >= 100 or today > a.end_date then cp.period_index else cp.period_index - 1 end as start_index
+  ) run
+  cross join lateral (
+    select count(*)::integer as elapsed_count,
+      (count(*) filter (where w.percent >= 100))::integer as done_count,
+      max(per.period_index) filter (where w.percent < 100 and per.period_index <= run.start_index) as last_miss
+    from learning_private.aim_periods(a.id) per
+    cross join lateral learning_private.calculate_window_progress(a.id, m.student_id, per.period_start, per.period_end) w
+    where per.period_start <= today
+  ) hist
   where a.group_id = p_group_id and (is_teacher or m.student_id = caller_id)
   order by a.end_date desc, a.id, m.student_id;
 end;
@@ -723,7 +799,7 @@ grant select on table
 to authenticated;
 grant insert (id, teacher_id, name, language, join_code) on public.groups to authenticated;
 grant insert (id, group_id, title, description, start_date, end_date,
-  target_tests, target_min_score, target_listening, target_writing, target_speaking_mins) on public.aims to authenticated;
+  target_tests, target_min_score, target_listening, target_writing, target_speaking_mins, cadence) on public.aims to authenticated;
 grant update (is_published) on public.tests to authenticated;
 grant insert (group_id, student_id, question, ai_context) on public.escalations to authenticated;
 grant update (teacher_reply, status, answered_at) on public.escalations to authenticated;
