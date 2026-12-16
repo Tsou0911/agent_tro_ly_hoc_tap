@@ -1,17 +1,17 @@
-import { checkDb, type Session } from "../api";
-import { answerFromMaterials } from "../agent/answer";
-import { classifyQuestion } from "../agent/classify";
-import { escalateToTeacher } from "../agent/escalate";
+import { checkDb, type Session } from "../../api";
+import { answerFromMaterials } from "./answer";
+import { classifyQuestion } from "./classify";
+import { escalateToTeacher } from "./escalate";
 import {
   guidePracticeRequest,
   refuseDoMyWork,
   refuseOutOfScope,
   requestsFinishedWork,
-} from "../agent/guardrails";
-import { complete, type LlmConfig } from "../llm/client";
-import { retrieve } from "../rag/retriever";
-import type { Citation } from "../verifier/deterministic";
-import { transcriptionPrompt } from "./prompts";
+} from "../guardrails";
+import { complete, type LlmConfig } from "../../llm/client";
+import { retrieve } from "../../rag/retriever";
+import type { Citation } from "./verify";
+import { transcriptionPrompt } from "../prompts";
 
 export type Question = {
   group_id: string;

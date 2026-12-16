@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Session } from "../api";
-import type { Chunk } from "../rag/retriever";
+import type { Session } from "../../api";
+import type { Chunk } from "../../rag/retriever";
 
 class MockHttpError extends Error {
   constructor(
@@ -17,17 +17,17 @@ const completeJsonMock = vi.fn();
 const retrieveMock = vi.fn();
 
 vi.mock("server-only", () => ({}));
-vi.mock("../api", () => ({
+vi.mock("../../api", () => ({
   HttpError: MockHttpError,
   checkDb: (error: { message: string } | null) => {
     if (error) throw new MockHttpError(500, error.message);
   },
 }));
-vi.mock("../llm/client", () => ({
+vi.mock("../../llm/client", () => ({
   complete: (...args: unknown[]) => completeMock(...args),
   completeJson: (...args: unknown[]) => completeJsonMock(...args),
 }));
-vi.mock("../rag/retriever", () => ({
+vi.mock("../../rag/retriever", () => ({
   retrieve: (...args: unknown[]) => retrieveMock(...args),
 }));
 
@@ -36,8 +36,8 @@ const {
   refuseDoMyWork,
   refuseOutOfScope,
   requestsFinishedWork,
-} = await import("./guardrails");
-const { tutor } = await import("../agents/orchestrator");
+} = await import("../guardrails");
+const { tutor } = await import("./orchestrator");
 
 const GROUP_ID = "11111111-1111-4111-8111-111111111111";
 const STUDENT_ID = "22222222-2222-4222-8222-222222222222";

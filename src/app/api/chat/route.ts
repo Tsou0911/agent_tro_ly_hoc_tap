@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { tutor } from "@/lib/agents/orchestrator";
+import { tutor } from "@/lib/ai/tutor/orchestrator";
 import { envLlmConfig } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 

@@ -26,7 +26,7 @@ Spec của task có thể mở rộng Scope. Sửa file của vai trò khác ch�
 |---|---|
 | Backend | `src/app/api/**`, `src/lib/{api,rate-limit,utils,learning-data}.ts`, `src/lib/{progress,tests,usage}/**`, `tests/**`, `scripts/**` |
 | Frontend | `src/app/**/page.tsx`, `layout.tsx`, `error.tsx`, `src/components/**`, `src/app/*.css`, `public/**`, `docs/checkpoints/evidence/**` |
-| AI | `src/lib/llm/**`, `src/lib/agent/**`, `src/lib/agents/**`, `src/lib/verifier/**`, `src/lib/rag/**` |
+| AI | `src/lib/llm/**`, `src/lib/ai/**`, `src/lib/rag/**` |
 | Data | `supabase/**`, `src/types/database.ts` |
 | Bảo mật | `src/lib/crypto/**` |
 | Hạ tầng | `.github/**`, `vercel.json` |

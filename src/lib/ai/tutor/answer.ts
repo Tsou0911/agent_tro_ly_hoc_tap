@@ -1,9 +1,9 @@
-import type { Session } from "../api";
-import { tutorPrompt } from "../agents/prompts";
-import { completeJson, type LlmConfig } from "../llm/client";
-import { sourceAnswer } from "../llm/schemas";
-import type { Chunk } from "../rag/retriever";
-import { verifyGroundedAnswer, type Citation } from "../verifier/deterministic";
+import type { Session } from "../../api";
+import { tutorPrompt } from "../prompts";
+import { completeJson, type LlmConfig } from "../../llm/client";
+import { sourceAnswer } from "../../llm/schemas";
+import type { Chunk } from "../../rag/retriever";
+import { verifyGroundedAnswer, type Citation } from "./verify";
 
 export type GroundedTutorAnswer = {
   answer: string;

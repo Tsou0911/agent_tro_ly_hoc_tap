@@ -31,9 +31,9 @@ src/lib/supabase/{client,server,admin}.ts
 src/lib/api.ts              session() → zod → requireGroup() → respond() helpers
 src/lib/llm/{client,schemas}.ts
 src/lib/rate-limit.ts
-src/lib/agent/{classify,answer,guardrails,escalate}.ts
-src/lib/agents/{orchestrator,prompts}.ts   tutor pipeline entry (calls lib/agent/*)
-src/lib/verifier/deterministic.ts          citation verification + "do my work" regex
+src/lib/ai/guardrails.ts                   "do my work" regex, refusals, Socratic hints
+src/lib/ai/prompts.ts                      prompts shared by tutor and practice
+src/lib/ai/tutor/{orchestrator,classify,answer,escalate,verify}.ts   tutor pipeline (entry: orchestrator)
 src/lib/rag/{parser,retriever}.ts          extract+chunk / search
 src/lib/progress/aims.ts
 src/lib/speech/{recognize,speak}.ts

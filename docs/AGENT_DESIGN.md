@@ -36,7 +36,7 @@ agentStep = z.discriminatedUnion("action", [
 ])
 ```
 
-Vòng lặp nằm trong `src/lib/agents/loop.ts` (C-23):
+Vòng lặp nằm trong `src/lib/ai/tutor/loop.ts` (C-23):
 
 1. Regex `requestsFinishedWork` và bước phân loại FAST **giữ nguyên** làm cửa đầu (rẻ, tất định, đã có test).
 2. Câu hỏi được vào vòng lặp thì: planner (SMART) → thực thi công cụ → nối kết quả (observation, dạng JSON, đánh dấu là dữ liệu không tin cậy) → lặp lại.

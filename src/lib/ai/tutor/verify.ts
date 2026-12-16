@@ -1,9 +1,6 @@
-import { checkDb, HttpError, type Session } from "../api";
-import { sourceAnswer, type SourceAnswer } from "../llm/schemas";
-import type { Chunk } from "../rag/retriever";
-import { requestsFinishedWork, socraticReply } from "../agent/guardrails";
-
-export { requestsFinishedWork, socraticReply };
+import { checkDb, HttpError, type Session } from "../../api";
+import type { SourceAnswer } from "../../llm/schemas";
+import type { Chunk } from "../../rag/retriever";
 
 export type Citation = { title: string; chunkIndex: number };
 
@@ -75,15 +72,4 @@ export async function verifyGroundedAnswer(
   }
 
   return { answer, citations };
-}
-
-export async function verifyAnswer(ctx: Session, groupId: string, draft: string, retrieved: Chunk[]) {
-  let result: SourceAnswer;
-  try {
-    result = sourceAnswer.parse(JSON.parse(draft));
-  } catch {
-    throw new HttpError(502, "Chưa kiểm chứng được nguồn trích dẫn. Hãy thử diễn đạt lại câu hỏi.");
-  }
-  const verified = await verifyGroundedAnswer(ctx, groupId, result, retrieved);
-  return verified.answer;
 }

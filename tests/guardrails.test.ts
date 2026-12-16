@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import { classifyQuestion } from "../src/lib/agent/classify";
-import { requestsFinishedWork } from "../src/lib/agent/guardrails";
+import { classifyQuestion } from "../src/lib/ai/tutor/classify";
+import { requestsFinishedWork } from "../src/lib/ai/guardrails";
 import { envLlmConfig } from "../src/lib/llm/client";
 
 vi.mock("server-only", () => ({}));

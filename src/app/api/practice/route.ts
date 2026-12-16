@@ -2,8 +2,8 @@ import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, requireGroup, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { complete, envLlmConfig } from "@/lib/llm/client";
-import { practicePrompt } from "@/lib/agents/prompts";
-import { requestsFinishedWork, socraticReply } from "@/lib/verifier/deterministic";
+import { practicePrompt } from "@/lib/ai/prompts";
+import { requestsFinishedWork, socraticReply } from "@/lib/ai/guardrails";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { computeNextMastery, practiceModeToSkill } from "@/lib/progress/mastery";
 

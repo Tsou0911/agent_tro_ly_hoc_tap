@@ -30,7 +30,7 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 |---|---|
 | Đăng nhập, phân vai, mời vào lớp | `src/middleware.ts`, `src/lib/supabase/`, `src/app/auth/callback/`, `src/app/join/`, `src/lib/api.ts`. Kiểm tra vai trò từ profiles và quyền trên lớp ở máy chủ và RLS. |
 | Giáo viên, học viên | `src/app/teacher/`, `src/app/student/`, `src/components/learning/`, chuỗi giao diện trong `src/lib/i18n/vi.ts`. |
-| Tài liệu và hỏi đáp | `src/app/api/materials/upload/` → Storage và các đoạn văn bản. `api/chat` → `src/lib/agents/`, `agent/`, `rag/`, `verifier/`, `llm/client.ts`. Thiếu nguồn thì chuyển giáo viên qua luồng escalations. |
+| Tài liệu và hỏi đáp | `src/app/api/materials/upload/` → Storage và các đoạn văn bản. `api/chat` → `src/lib/ai/` (tutor, guardrails), `rag/`, `llm/client.ts`. Thiếu nguồn thì chuyển giáo viên qua luồng escalations. |
 | Bài thi, luyện tập và tiến độ | `src/app/api/{tests,practice,aims}/`, `src/lib/progress/`, [schema.sql](../supabase/schema.sql). Đối chiếu RPC chấm bài, activity_events, skill_mastery và kết quả Aim. |
 
 ## 3. Thứ tự cấu hình

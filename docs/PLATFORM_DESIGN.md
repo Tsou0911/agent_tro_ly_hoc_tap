@@ -9,7 +9,7 @@ Tài liệu này là **phần bổ sung** cho [ROADMAP.md](ROADMAP.md) (M0–M5)
 |---|---|---|---|
 | D1 | FastAPI/NestJS + WebSocket | **Giữ Next.js route handler + Supabase.** Telemetry thi gửi bằng HTTP theo lô, không dùng WebSocket | Code, RLS và test hiện có đều dựa trên stack này. 1.000 HV × 1 lô/10 giây = khoảng 100 req/s. Serverless chịu được mức này. Supabase Realtime gói Free chỉ cho 200 kết nối đồng thời |
 | D2 | Qdrant + Reranker | **pgvector trong Supabase + FTS sẵn có (hybrid)** | Không thêm hạ tầng. Lượng chunk của mỗi lớp nhỏ, khoảng vài nghìn. Chỉ xét Qdrant khi tổng số chunk > 5 triệu |
-| D3 | LangGraph | **Giữ giao thức agent JSON + zod** ([AGENT_DESIGN.md](AGENT_DESIGN.md) §3) | Model miễn phí gọi tool kém ổn định. LangGraph là Python, không hợp với stack. Các "node" trong brief được làm thành các module dưới `src/lib/agents/*` |
+| D3 | LangGraph | **Giữ giao thức agent JSON + zod** ([AGENT_DESIGN.md](AGENT_DESIGN.md) §3) | Model miễn phí gọi tool kém ổn định. LangGraph là Python, không hợp với stack. Các "node" trong brief được làm thành các module dưới `src/lib/ai/*` |
 | D4 | Tự viết Tauri/Electron + RN/Flutter | **Pha 3a: tích hợp Safe Exam Browser (SEB)** cho Windows/macOS/iOS. **Pha 3b:** chỉ tự viết wrapper Android (FLAG_SECURE) và Tauri nếu SEB không đủ | SEB là mã nguồn mở, đã có kiosk, chặn chụp màn hình, chặn app phụ. Server chỉ cần kiểm tra header `X-SafeExamBrowser-ConfigKeyHash`. Tự viết kiosk tốn vài tháng |
 | D5 | Redis | **Chưa dùng.** Pha 3 dùng Upstash Redis nếu bộ đếm trong Postgres trở thành nút cổ chai | `bump_llm_usage` (C-14) đã là bộ đếm nguyên tử dùng chung |
 | D6 | "Free tiers only" (AGENTS.md) | **Cần Bạn quyết:** brief là sản phẩm **thương mại** | Vercel Hobby **cấm dùng thương mại**. Supabase Free giới hạn 1 GB storage (file ghi âm sẽ vượt nhanh) và tạm dừng project sau 7 ngày không hoạt động. Thương mại cần Vercel Pro + Supabase Pro |
@@ -26,7 +26,7 @@ flowchart LR
   subgraph Vercel["Next.js route handlers"]
     API[/api/* : session → zod → requireGroup/]
     EXAM[/api/exam/* : start, answer, telemetry, submit/]
-    AI[src/lib/agents<br/>Planner · Tutor · Evaluator · Reflector · Integrity]
+    AI[src/lib/ai<br/>Planner · Tutor · Evaluator · Reflector · Integrity]
     LLM[src/lib/llm/client.ts<br/>key GV → trial → no-AI]
     CRON[/api/cron/* : coach, risk, retention/]
   end
@@ -47,7 +47,7 @@ flowchart LR
 
 **Ranh giới cứng giữa chế độ học và chế độ thi:**
 - `exam_sessions` đang `active` của một HV làm `/api/chat`, `/api/practice` và mọi route AI của HV trả về **423 Locked** (khóa từ server, không dựa vào client).
-- Route thi không import `src/lib/agents/*`. Câu hỏi thi được lấy qua RPC không trả `correct_answer`/`rubric` (luật 3, như `list_test_questions` hiện có).
+- Route thi không import `src/lib/ai/*`. Câu hỏi thi được lấy qua RPC không trả `correct_answer`/`rubric` (luật 3, như `list_test_questions` hiện có).
 - Khóa này chỉ chặn **tài khoản này trong app này**. Nó không chặn ChatGPT trên điện thoại khác. Phần đó do lớp lockdown (§3.1) và lớp phát hiện (§3.2) xử lý.
 
 **Luồng audio:**
