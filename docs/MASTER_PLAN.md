@@ -44,7 +44,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | GET/PUT/DELETE /api/teacher/llm-settings + POST /test; presets.ts + safeLlmBaseUrl (https, allowlist, không IP); key chỉ dùng lại cho cùng host; AGENTS luật 4; 10 test (2026-12-17 00:52) |
 | [x] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | Trang /teacher/ai (preset, key ô mật khẩu, model, giới hạn/ngày, kiểm tra, xóa, thống kê 7 ngày, cảnh báo) + banner dashboard khi key lỗi; QA trình duyệt local (lưu key giả → 'Key bị từ chối', banner, 360px) (2026-12-17 01:00) |
 | [x] | C-17 | Chế độ không AI (trích đoạn + trích dẫn + chuyển GV) | noAiTutor (trích ≤2 đoạn nguyên văn + trích dẫn + chuyển GV, type no_ai), luyện tập trả checklist cố định theo kỹ năng (no_ai), nhãn UI; QA local với LLM_TRIAL_DAILY_CAP=0 (2026-12-17 01:06) |
-| [ ] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | |
+| [x] | C-18 | Nợ cũ: `api/tests` theo luật 2, `skill_mastery` khớp schema, `maxDuration` | maxDuration=60 cho /api/chat và /api/practice; luật 2 ghi rõ RPC security definer tự kiểm membership (submit_test/begin_test) là đường ghi hợp lệ; skill_mastery đã khớp schema (kiểu Skill từ DB) (2026-12-17 01:07) |
 | [x] | C-19 | Aim lặp lại (SQL) | Gộp ở P0-01; migration 202612130001_aim_cadence.sql, schema.sql (2026-12-17 00:19) |
 | [ ] | C-20 | Aim lặp lại (logic TS khớp SQL) | |
 | [ ] | C-21 | Aim lặp lại (UI) | |

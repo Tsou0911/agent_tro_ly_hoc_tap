@@ -9,6 +9,9 @@ import { requestsFinishedWork, socraticReply } from "@/lib/ai/guardrails";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { computeNextMastery, practiceModeToSkill } from "@/lib/progress/mastery";
 
+// LLM routes: tutor runs up to 4 model calls with a 30 s timeout each (Vercel default is lower).
+export const maxDuration = 60;
+
 const base = z.object({
   group_id: z.string().uuid(), topic: z.string().trim().min(1).max(600), input_summary: z.string().trim().min(1).max(6000),
 });

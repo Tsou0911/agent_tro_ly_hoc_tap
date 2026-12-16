@@ -6,6 +6,9 @@ import { withLlm } from "@/lib/llm/resolve";
 import { noAiTutor } from "@/lib/ai/tutor/no-ai";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
+// LLM routes: tutor runs up to 4 model calls with a 30 s timeout each (Vercel default is lower).
+export const maxDuration = 60;
+
 const input = z.object({
   group_id: z.string().uuid(), question: z.string().trim().min(1).max(3000),
   image: z.string().max(4_000_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/u).optional(),
