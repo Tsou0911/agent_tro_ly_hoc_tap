@@ -50,7 +50,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-21 | Aim lặp lại (UI) | Form chọn Một lần/Mỗi ngày/Mỗi tuần + nhãn chỉ tiêu theo kỳ + kiểm tra độ dài; badge Hôm nay/Tuần này, Đạt x/y, chuỗi (nổi bật ≥3); QA trình duyệt S15/S16, số liệu UI khớp SQL group_aim_progress, 360px OK (2026-12-17 01:18) |
 | [x] | CP-04 | Giao diện 360/390px cho mọi trang | CSS @media(max-width:800px): vùng chạm ≥44px, chữ form 16px; scripts/mobile-audit.js đo mọi trang ở 360/390: 0 cuộn ngang, 0 vùng chạm nhỏ, 0 ô chữ <16px; ảnh docs/checkpoints/evidence/CP-04 (2026-12-17 01:23) |
 | [ ] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | |
-| [ ] | C-22 | Bộ eval tutor 40 case + baseline | |
+| [~] | C-22 | Bộ eval tutor 40 case + baseline | |
 | [ ] | C-23 | Vòng lặp tutor agent (`search`/`answer`/`escalate`), `TUTOR_MODE` | |
 | [ ] | C-24 | Bộ nhớ hội thoại `tutor_messages` | |
 | [ ] | C-25 | Công cụ dữ liệu HV (`get_my_progress`, `get_test_review`, `suggest_practice`) | |

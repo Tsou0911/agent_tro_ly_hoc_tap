@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "eval:tutor": "tsx --conditions=react-server --env-file=.env.local scripts/eval-tutor.ts",
     "eval:guardrails": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/guardrails.test.ts"
   },
   "dependencies": {
