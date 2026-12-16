@@ -112,6 +112,8 @@ export type Database = {
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
+      bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number },boolean>
+      add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
     }
     Enums: Record<never, never>

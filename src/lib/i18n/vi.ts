@@ -594,6 +594,7 @@ export const vi = {
     invalidResponse: "Không đọc được phản hồi của model. Vui lòng thử lại.",
     keyInvalid: "Kết nối AI của lớp đang lỗi. Vui lòng thử lại sau hoặc báo giáo viên.",
     quotaExhausted: "AI của lớp đã hết hạn mức hôm nay. Vui lòng thử lại sau.",
+    aiUnavailable: "Hôm nay lớp đã dùng hết lượt AI. Bạn hãy hỏi giáo viên hoặc thử lại vào ngày mai.",
   },
   api: {
     forbidden: "Bạn không có quyền thực hiện thao tác này.",

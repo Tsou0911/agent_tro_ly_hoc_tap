@@ -40,7 +40,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-11 | CI GitHub Actions + ghim Node 22 | Merge PR #2 (`bd46ebf`) |
 | [x] | C-12 | `complete()` nhận `LlmConfig`, phân loại lỗi 401/402/429, đọc `usage` | Gộp ở P0-01; client.ts, classify/answer, orchestrator (2026-12-17 00:19) |
 | [x] | C-13 | Kho key giáo viên: `teacher_llm_settings`, `llm_usage`, `secret-box.ts` AES-256-GCM, RLS không policy | Bảng teacher_llm_settings + llm_usage, RLS (16 kiểm tra psql đạt), secret-box AES-256-GCM (14 test), scripts/db-verify.sh (2026-12-17 00:46) |
-| [ ] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | |
+| [x] | C-14 | `resolveLlmConfig(groupId)` 3 tầng (key GV → trial → không AI) + RPC `bump_llm_usage` | withLlm(): key GV → trial (LLM_TRIAL_DAILY_CAP, mặc định 50) → không AI; RPC bump_llm_usage/add_llm_tokens (service_role); chat + practice dùng withLlm; 11 test + kiểm tra SQL (2026-12-17 00:49) |
 | [ ] | C-15 | API `/api/teacher/llm-settings` + `/test`, `LLM_ALLOWED_HOSTS` chống SSRF, `presets.ts` | |
 | [ ] | C-16 | Trang GV "Kết nối AI" + banner khi key lỗi | |
 | [ ] | C-17 | Chế độ không AI (trích đoạn + trích dẫn + chuyển GV) | |
