@@ -5,6 +5,8 @@ import { ClassTabs } from "@/components/learning/class/class-tabs";
 import { GROUP_TAB_KEYS, type GroupTabKey } from "@/components/learning/class/types";
 import { Progress } from "@/components/learning/progress";
 import { vi } from "@/lib/i18n/vi";
+import { INACTIVE_DAYS } from "@/lib/progress/early-warning";
+import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { createClient } from "@/lib/supabase/server";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,7 +110,7 @@ export default async function GroupPage({
       ? db.from("test_questions").select("test_id").in("test_id", testIds)
       : Promise.resolve({ data: [], error: null }),
     testIds.length
-      ? db.from("test_attempts").select("test_id").in("test_id", testIds)
+      ? db.from("test_attempts").select("test_id,student_id").in("test_id", testIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -187,6 +189,19 @@ export default async function GroupPage({
 
   const openEscalationCount = sortedEscalations.filter((e) => e.status === "open").length;
   const studentList = activeMembers.map((m) => ({ id: m.id, name: m.name }));
+  // M8-13: inputs for the early-warning box (activity in the last 3 days, published tests past due without a submission).
+  const recent = await db.from("activity_events").select("student_id").eq("group_id", id)
+    .gte("created_at", new Date(Date.now() - INACTIVE_DAYS * 86_400_000).toISOString());
+  if (recent.error) throw new Error(vi.groups.errors.groupDataUnavailable);
+  const pastDue = tests.filter((t) => t.is_published && t.due_date && Date.parse(t.due_date) < Date.now());
+  const early = {
+    joinedAt: new Map(activeMembers.map((m) => [m.id, m.joined_at])),
+    activeIds: new Set((recent.data ?? []).map((e) => e.student_id)),
+    lateCounts: countBy(
+      lateSubmissions(pastDue.map((t) => ({ ...t, group_id: id })), activeMembers.map((m) => ({ group_id: id, student_id: m.id, joined_at: m.joined_at })), attemptsRes.data ?? []),
+      (row) => row.studentId,
+    ),
+  };
 
   return (
     <main className="learn-page">
@@ -209,7 +224,7 @@ export default async function GroupPage({
         tests={testItems}
         escalations={sortedEscalations}
         openEscalationCount={openEscalationCount}
-        progressPanel={<Progress aims={aims} students={studentList} />}
+        progressPanel={<Progress aims={aims} students={studentList} early={early} />}
       />
     </main>
   );

@@ -747,6 +747,14 @@ export const vi = {
     openMaterials: "Mở tài liệu",
     practice: "Luyện tập",
   },
+  /** M8-13: teacher's early-warning box at the top of the Progress tab. */
+  earlyWarning: {
+    heading: "Học viên cần chú ý",
+    none: "Chưa có học viên nào cần chú ý.",
+    aim: "Tiến độ mục tiêu chậm hơn thời gian",
+    inactive: (days: number) => `Không có hoạt động ${days} ngày`,
+    lateTests: (n: number) => `${n} bài quá hạn chưa nộp`,
+  },
   materialRelease: {
     prerequisiteInvalid: "Bài tiên quyết phải là một tài liệu khác của cùng lớp.",
     prerequisiteCycle: "Không thể đặt bài tiên quyết này vì sẽ tạo vòng lặp: các tài liệu sẽ khóa nhau mãi.",

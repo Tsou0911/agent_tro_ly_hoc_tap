@@ -10,6 +10,7 @@ import {
 } from "@/lib/progress/aims";
 import type { AimCadence } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
+import { earlyWarnings, INACTIVE_DAYS } from "@/lib/progress/early-warning";
 import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "./common";
 
@@ -81,10 +82,40 @@ export function sortProgressRows<T extends { student: ProgressStudent; result: P
   });
 }
 
-export async function Progress({ aims, students }: { aims: ProgressAim[]; students: ProgressStudent[] }) {
+/** M8-13: teacher-only signals the page already loaded; Progress adds the aim flags it computes. */
+export interface EarlySignals { joinedAt: ReadonlyMap<string, string>; activeIds: ReadonlySet<string>; lateCounts: ReadonlyMap<string, number> }
+
+function EarlyWarningList({ students, signals, aimFlagged }: { students: ProgressStudent[]; signals: EarlySignals; aimFlagged: ReadonlySet<string> }) {
+  const W = vi.earlyWarning;
+  const names = new Map(students.map((s) => [s.id, s.name]));
+  const flagged = earlyWarnings({
+    students: students.map((s) => ({ id: s.id, joined_at: signals.joinedAt.get(s.id) ?? new Date().toISOString() })),
+    now: Date.now(), activeIds: signals.activeIds, lateCounts: signals.lateCounts, aimFlagged,
+  });
+  return (
+    <article className="learn-question" aria-live="polite">
+      <h3>{W.heading}</h3>
+      {flagged.length ? (
+        <ul className="learn-list">
+          {flagged.map((w) => (
+            <li key={w.studentId} className="learn-row">
+              <strong>{names.get(w.studentId)}</strong>
+              <span className="learn-subtle">{w.reasons.map((r) => (r === "late_tests" ? W.lateTests(w.lateTests) : r === "inactive" ? W.inactive(INACTIVE_DAYS) : W.aim)).join(" · ")}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="learn-subtle">{W.none}</p>}
+    </article>
+  );
+}
+
+export async function Progress({ aims, students, early }: { aims: ProgressAim[]; students: ProgressStudent[]; early?: EarlySignals }) {
   if (!aims.length) {
     return (
-      <Empty title={P.noAimsTitle}>{P.noAims}</Empty>
+      <>
+        {early && <EarlyWarningList students={students} signals={early} aimFlagged={new Set()} />}
+        <Empty title={P.noAimsTitle}>{P.noAims}</Empty>
+      </>
     );
   }
 
@@ -167,28 +198,34 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
 
   const now = new Date();
   const singleStudent = students.length === 1;
+  const progressByAim = aims.map((aim) => ({
+    aim,
+    rows: sortProgressRows(
+      students.map((student) => ({
+        student,
+        result: computeAimProgress(
+          { ...aim, group_id: aimGroupMap.get(aim.id) },
+          {
+            attempts: attemptsByStudent.get(student.id) ?? [],
+            practiceSessions: sessionsByStudent.get(student.id) ?? [],
+          },
+          now,
+        ),
+      })),
+    ),
+  }));
+  const aimFlagged = new Set(
+    progressByAim.flatMap(({ rows }) => rows.filter((r) => r.result.status === "at_risk" || r.result.status === "late").map((r) => r.student.id)),
+  );
 
   return (
     <div className="learn-list">
-      {aims.map((aim) => {
+      {early && <EarlyWarningList students={students} signals={early} aimFlagged={aimFlagged} />}
+      {progressByAim.map(({ aim, rows }) => {
         const remainingDays = daysLeft(aim, now);
         const cadence = aim.cadence ?? "once";
         const recurring = cadence !== "once";
         const unit = cadence === "daily" ? C.unitDay : C.unitWeek;
-        const targetAim = { ...aim, group_id: aimGroupMap.get(aim.id) };
-        const rows = sortProgressRows(
-          students.map((student) => ({
-            student,
-            result: computeAimProgress(
-              targetAim,
-              {
-                attempts: attemptsByStudent.get(student.id) ?? [],
-                practiceSessions: sessionsByStudent.get(student.id) ?? [],
-              },
-              now,
-            ),
-          })),
-        );
 
         return (
           <article className="learn-question" key={aim.id}>
