@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **509 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **519 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -25,6 +25,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M6-05 | Retriever chỉ thấy tài liệu đã mở, trích dẫn có trang/mốc giờ, `/api/materials/complete` |
 | [x] M6-06 | GV đặt lịch mở/bài tiên quyết (chặn vòng lặp), trang HV `/student/materials` (khóa + lý do, audio, Đã học xong) |
 | [x] M7-01 | SQL đề 4 kỹ năng, `exam_sessions`, RPC `start_exam`/`exam_questions` (đảo theo seed, không lộ đáp án) |
+| [x] M8-14 | Cron 02:00 VN: chốt bài bỏ dở quá hạn, xóa telemetry 180 ngày / ghi âm 1 năm; kịch bản k6 1.000 HV (chưa chạy) |
 | [x] M8-04 + M8-02 | Telemetry exam_events (chỉ service_role ghi, cần consent + SEB) + khóa web, áp violation_policy (cảnh báo/khóa/tự nộp) |
 | [x] M7-05 | Ghi âm câu nói trong bài thi → STT điền câu trả lời; GV nghe lại khi chấm. **M7 hoàn tất** |
 | [x] M8-03 | Dấu mờ truy vết (mã HV + IP + giờ) đổi vị trí trên bài có giám sát |
@@ -59,7 +60,7 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-ĐANG CHẠY (2 agent song song): agent M8-05 phần 2 + M8-10 (bảng integrity_reports, route GV tính báo cáo/timeline/giải thích AI/quyết định, trang `/teacher/tests/[id]/integrity`; migration dự kiến 202612181201, base 1a8a31b) và agent SEC-01 (audit HIGH-1: 6 RPC thi chỉ service_role cho bài lockdown≠off, route gọi bằng admin + p_student_id sau requireSeb/hasConsent; migration dự kiến 202612181101). Khi xong: gộp, cập nhật §6b, rồi M8-05 phần 2 (phần 1 xong: `src/lib/integrity/score.ts` integrityReport code thuần + client gửi `meta.away_ms`; còn: bảng `integrity_reports`, route GV tính/làm mới báo cáo từ exam_events + writing_baselines (STYLE_SHIFT) + mẫu giọng (READ_ALOUD), LLM giải thích có kiểm số liệu) → M8-06/M8-07 phần 2 → M8-10 → M8-14 phần 2. Dọn worktree cũ `.claude/worktrees/agent-a1dcd9a8583d6d45c` (đã gộp, chỉ còn là thư mục làm việc của shell). M8-07 [~]: đã có `src/lib/integrity/speech.ts`, còn lưu mẫu giọng (consent voice_baseline) + nối vào M8-05.
+ĐANG CHẠY (2 agent song song): agent M8-05 phần 2 + M8-10 (bảng integrity_reports, route GV tính báo cáo/timeline/giải thích AI/quyết định, trang `/teacher/tests/[id]/integrity`; migration dự kiến 202612181201, base 1a8a31b) và agent SEC-01 (audit HIGH-1: 6 RPC thi chỉ service_role cho bài lockdown≠off, route gọi bằng admin + p_student_id sau requireSeb/hasConsent; migration dự kiến 202612181101). Khi xong: gộp, cập nhật §6b, rồi M8-05 phần 2 (phần 1 xong: `src/lib/integrity/score.ts` integrityReport code thuần + client gửi `meta.away_ms`; còn: bảng `integrity_reports`, route GV tính/làm mới báo cáo từ exam_events + writing_baselines (STYLE_SHIFT) + mẫu giọng (READ_ALOUD), LLM giải thích có kiểm số liệu) → M8-06/M8-07 phần 2. Dọn worktree cũ `.claude/worktrees/agent-a1dcd9a8583d6d45c` (đã gộp, chỉ còn là thư mục làm việc của shell). M8-07 [~]: đã có `src/lib/integrity/speech.ts`, còn lưu mẫu giọng (consent voice_baseline) + nối vào M8-05.
 
 ## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đang sửa
 
