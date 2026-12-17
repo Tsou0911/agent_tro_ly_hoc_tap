@@ -6,6 +6,7 @@ import { AimsPanel } from "./aims-panel";
 import { MaterialsPanel } from "./materials-panel";
 import { MembersPanel } from "./members-panel";
 import { QuestionsPanel } from "./questions-panel";
+import { InsightsPanel } from "./insights-panel";
 import { ReportPanel } from "./report-panel";
 import { TestsPanel } from "./tests-panel";
 import {
@@ -81,7 +82,12 @@ export function ClassTabs(props: ClassTabsProps) {
         {props.progressPanel}
       </section>
     ),
-    report: <ReportPanel groupId={groupId} />,
+    report: (
+      <>
+        <ReportPanel groupId={groupId} />
+        <InsightsPanel groupId={groupId} />
+      </>
+    ),
   };
 
   return (

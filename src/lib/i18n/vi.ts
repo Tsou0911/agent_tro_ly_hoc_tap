@@ -707,6 +707,18 @@ export const vi = {
     practiceSuggested: (mode: string, topic: string) =>
       `Bạn thử bài luyện ${mode.toLowerCase()} về "${topic}" nhé. Bấm thẻ bên dưới để bắt đầu, làm xong hãy tự đối chiếu với danh sách tự kiểm tra.`,
   },
+  /** M8-12: teacher view of what students ask the tutor about. */
+  contentInsights: {
+    heading: "Tài liệu được hỏi nhiều nhất (7 ngày)",
+    intro: "Đếm số lần trợ giảng AI trích dẫn từng đoạn tài liệu khi trả lời học viên. Chỉ hiện số đếm, không hiện ai hỏi.",
+    load: "Xem thống kê",
+    hidden: (n: number) => `Lớp mới có ${n} học viên. Thống kê chỉ hiện khi lớp có từ 5 học viên trở lên để không lộ câu hỏi của từng người.`,
+    summary: (questions: number, escalated: number) => `${questions} câu trả lời của trợ giảng, ${escalated} câu đã chuyển giáo viên.`,
+    empty: "Chưa có câu trả lời nào trích dẫn tài liệu trong 7 ngày qua.",
+    source: (title: string, chunk: number) => `${title} · đoạn ${chunk + 1}`,
+    page: (page: number) => `trang ${page}`,
+    counts: (asks: number, students: number) => `${asks} lần · ${students} học viên`,
+  },
   materialRelease: {
     prerequisiteInvalid: "Bài tiên quyết phải là một tài liệu khác của cùng lớp.",
     prerequisiteCycle: "Không thể đặt bài tiên quyết này vì sẽ tạo vòng lặp: các tài liệu sẽ khóa nhau mãi.",
