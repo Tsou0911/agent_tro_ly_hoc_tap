@@ -88,7 +88,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
 | [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
 | [ ] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | |
-| [ ] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | |
+| [x] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | active_test_lock (exam_sessions active/locked) → 423 ở mọi route học tập/AI của HV; thêm khóa cho PUT /api/aims, POST /api/escalations; tests/exam-lock.test.ts quét tĩnh mọi route (route mới quên khóa → test đỏ). 411 test (2026-12-17 23:25) |
 
 ## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
 
