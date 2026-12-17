@@ -55,10 +55,10 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [~] | C-24 | Bộ nhớ hội thoại `tutor_messages` | |
 | [~] | C-25 | Công cụ dữ liệu HV (`get_my_progress`, `get_test_review`, `suggest_practice`) | |
 | [~] | C-26 | UI tutor: lịch sử, "Đã tra cứu…", card tiến độ | |
-| [ ] | P1-02 | Reflector: phiên phản tư 3–5 phút cuối tuần, số liệu do code tính, lưu `weekly_reflections` | |
-| [ ] | C-27 | Trợ lý GV cho câu hỏi được chuyển (soạn nháp, gom nhóm) | |
-| [ ] | C-28 | Soạn nháp đề từ tài liệu | |
-| [ ] | C-30 | Báo cáo tuần của lớp | |
+| [x] | P1-02 | Reflector: phiên phản tư 3–5 phút cuối tuần, số liệu do code tính, lưu `weekly_reflections` | Phản tư cuối tuần dạng chat (POST /api/reflection, lib/ai/reflector.ts): số liệu tuần do code tính, LLM FAST hỏi gợi mở, bỏ câu có số không có trong số liệu (trừ số HV tự viết), lượt cuối bắt buộc done; không AI dùng 3 câu cố định; upsert weekly_reflections + reflection_done 1 lần/tuần (migration 202612170101). Chưa QA trình duyệt (2026-12-17 13:14) |
+| [x] | C-27 | Trợ lý GV cho câu hỏi được chuyển (soạn nháp, gom nhóm) | POST /api/escalations/assist: soạn nháp trả lời có trích dẫn (không tự gửi, GV bấm gửi qua PATCH), gom nhóm ≤50 câu open (code lọc id lạ/trùng); không AI trả đoạn trích. Chưa QA trình duyệt (2026-12-17 13:14) |
+| [x] | C-28 | Soạn nháp đề từ tài liệu | GET/POST /api/tests/draft: soạn nháp ≤5 câu từ chunk tài liệu, code bỏ câu sai nguồn/sai dạng (mcq 2–6 lựa chọn, đáp án nằm trong lựa chọn), không ghi DB, đổ vào form tạo đề; không AI trả 422 NO_AI (2026-12-17 13:14) |
+| [x] | C-30 | Báo cáo tuần của lớp | GET /api/reports: số liệu tuần của lớp do code tính (giờ VN, đọc theo trang vượt trần 1000 dòng) + 3–5 câu nhận xét LLM, câu có số lạ bị bỏ; cache nhận xét theo số liệu; không gửi tên HV cho LLM (2026-12-17 13:14) |
 | [ ] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | |
 | [ ] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | |
 | [!] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | Phần code xong: vercel.json (sin1, cron 6h gọi /api/health?deep=1), health deep có CRON_SECRET + test, DEPLOYMENT.md liệt kê biến mới. Chờ chủ dự án: tạo Vercel Pro + 2 project Supabase Pro + SMTP, đặt biến, chạy migration, thêm biến vào .env.example (2026-12-17 01:25) |
@@ -70,19 +70,19 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [ ] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | |
-| [ ] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | |
-| [ ] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | |
+| [~] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | |
+| [~] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | |
+| [~] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | |
 | [ ] | M6-04 | Upload Audio (MP3/WAV), Video/Transcript: STT một lần khi upload (`/audio/transcriptions`), chunk theo timestamp. PDF ghi số trang vào chunk | |
-| [ ] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | |
+| [~] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | |
 | [ ] | M6-06 | UI drip: GV đặt Full Release / `release_at` / bài tiên quyết. HV thấy trạng thái khóa, trình phát audio, nút "Đã học xong" | |
 
 ## Phase 3 (M7) — Khảo thí 4 kỹ năng & khóa AI phía server
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [ ] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | |
-| [ ] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | |
+| [~] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | |
+| [~] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | |
 | [ ] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | |
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
 | [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
