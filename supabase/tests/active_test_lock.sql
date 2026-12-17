@@ -1,4 +1,4 @@
--- Rule 12 interim: active_test_lock() is true only between begin_test and submit for the caller. Rolled back.
+-- Rule 12: active_test_lock() is true only between start_exam and submit for the caller. Rolled back.
 begin;
 
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -20,9 +20,9 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000006ab","r
 do $$
 begin
   if public.active_test_lock() then raise exception 'FAIL locked before starting'; end if;
-  perform public.begin_test('00000000-0000-4000-8000-0000000006b1');
+  perform public.start_exam('00000000-0000-4000-8000-0000000006b1', 'web');
   if not public.active_test_lock() then raise exception 'FAIL not locked during the test'; end if;
-  raise notice 'ok   locked between begin_test and submit';
+  raise notice 'ok   locked between start_exam and submit';
 end $$;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000006ac","role":"authenticated"}';
 do $$
@@ -39,7 +39,7 @@ begin
 end $$;
 reset role;
 
--- An untimed start older than 3 hours no longer locks.
+-- A legacy untimed start (retired begin_test) older than 3 hours no longer locks.
 insert into learning_private.test_starts (test_id, student_id, started_at, deadline) values
   ('00000000-0000-4000-8000-0000000006b1', '00000000-0000-4000-8000-0000000006ac', now() - interval '4 hours', null);
 set local role authenticated;

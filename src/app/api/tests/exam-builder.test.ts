@@ -77,6 +77,12 @@ describe("POST /api/tests exam builder (M7-03)", () => {
     expect((args.p_questions as { section?: number }[]).map((q) => q.section)).toEqual([1, 2, undefined]);
   });
 
+  it("no longer starts a test for a student: the old begin action is gone (M8-04 audit, one timer per test)", async () => {
+    state.role = "student";
+    expect((await post({ action: "begin", test_id: GROUP })).status).toBe(403);
+    expect(state.rpcs).toEqual([]);
+  });
+
   it("rejects a gap_fill key that is not a JSON array of answers, and a listening key outside its options", async () => {
     for (const bad of [{ correct_answer: "has lived" }, { correct_answer: "[]" }, { correct_answer: JSON.stringify(["ok", " "]) }]) {
       const questions = [{ ...exam.questions[1], ...bad }];

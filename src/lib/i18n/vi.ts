@@ -814,6 +814,19 @@ export const vi = {
     declined: "Bạn chưa đồng ý nên chưa thể vào bài thi có giám sát. Hãy liên hệ giáo viên nếu cần hình thức thi khác.",
     required: "Bài thi có giám sát cần bạn đồng ý trước khi bắt đầu.",
   },
+  /** M8-02: web lockdown of a proctored exam. Best-effort: strict mode needs Safe Exam Browser (M8-08). */
+  lockdown: {
+    notice:
+      "Bài thi có giám sát: trang chặn sao chép, dán, chuột phải và phím mở công cụ nhà phát triển, ghi lại khi bạn rời trang, thoát toàn màn hình hoặc khi một đoạn văn bản dài được chèn một lần vào ô trả lời. Trình duyệt web không ngăn được mọi cách gian lận (ví dụ chụp màn hình bằng thiết bị khác); chế độ nghiêm ngặt cần Safe Exam Browser.",
+    fullscreenNeeded: "Hãy làm bài ở chế độ toàn màn hình. Mỗi lần thoát toàn màn hình được tính là một lần vi phạm.",
+    enterFullscreen: "Vào toàn màn hình",
+    warning: (count: number, max: number) =>
+      `Cảnh báo: đã ghi nhận ${count}/${max} lần vi phạm quy chế thi (rời trang, thoát toàn màn hình, sao chép, dán…).`,
+    lockAt: " Đủ số lần này, bài thi sẽ bị khóa.",
+    submitAt: " Đủ số lần này, bài thi sẽ tự nộp.",
+    locked: "Bài thi đã bị khóa do vi phạm quy chế thi. Hãy liên hệ giáo viên để được mở lại.",
+    submitted: "Bài thi đã được tự động nộp do vi phạm quy chế thi.",
+  },
   materialRelease: {
     prerequisiteInvalid: "Bài tiên quyết phải là một tài liệu khác của cùng lớp.",
     prerequisiteCycle: "Không thể đặt bài tiên quyết này vì sẽ tạo vòng lặp: các tài liệu sẽ khóa nhau mãi.",

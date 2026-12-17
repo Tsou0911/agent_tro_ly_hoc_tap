@@ -74,7 +74,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000061ac","r
 do $$
 begin
   begin
-    perform public.begin_test('00000000-0000-4000-8000-0000000061c1');
+    perform public.start_exam('00000000-0000-4000-8000-0000000061c1', 'web');
     raise exception 'FAIL pending student starts a test';
   exception when insufficient_privilege then null;
   end;

@@ -76,6 +76,15 @@ type ExamSession = Entity & {
   recording_uploads: number
 }
 type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
+/** M8-04: telemetry. Client events have seq > 0; the server signals ip_change, device_change, parallel_session use seq -1..-3. */
+export type ExamEventType = 'heartbeat' | 'visibility_hidden' | 'blur' | 'fullscreen_exit' | 'copy' | 'paste' | 'cut' | 'contextmenu'
+  | 'devtools_key' | 'print_key' | 'text_injection' | 'ip_change' | 'device_change' | 'parallel_session'
+type ExamEvent = {
+  id: number; session_id: string; seq: number; type: ExamEventType; client_at: string | null; server_at: string
+  ip: string | null; user_agent: string | null; meta: Json
+}
+/** What record_exam_events returns after applying tests.violation_policy. */
+export type ExamTelemetryResult = { violations: number; max: number; action: 'none' | 'warn' | 'locked' | 'submitted' }
 /** A question as exam_questions returns it: seeded order, no correct_answer or rubric. */
 export type ExamQuestion = {
   id: string; section_id: string | null; display_order: number; question_type: QuestionType; prompt: string; options: Json; points: number
@@ -137,6 +146,7 @@ type Tables = {
   test_questions: Table<Question,'test_id'|'order_index'|'question_type'|'prompt',[ForeignKey<'test_questions_test_id_fkey','test_id','tests'>]>
   exam_sessions: Table<ExamSession,'test_id'|'student_id'|'client_kind'|'order_seed'|'started_at',[ForeignKey<'exam_sessions_test_id_fkey','test_id','tests'>,PersonFK<'exam_sessions','student_id'>]>
   exam_audio_plays: Table<ExamAudioPlay,'session_id'|'section_id',[ForeignKey<'exam_audio_plays_session_id_fkey','session_id','exam_sessions'>,ForeignKey<'exam_audio_plays_section_id_fkey','section_id','test_sections'>]>
+  exam_events: Table<ExamEvent,'session_id'|'seq'|'type',[ForeignKey<'exam_events_session_id_fkey','session_id','exam_sessions'>]>
   test_attempts: Table<Attempt,'test_id'|'student_id'|'answers'|'auto_score'|'status',[ForeignKey<'test_attempts_test_id_fkey','test_id','tests'>,PersonFK<'test_attempts','student_id'>]>
   escalations: Table<Escalation,keyof Learner|'question',[GroupFK<'escalations'>,PersonFK<'escalations','student_id'>]>
   practice_sessions: Table<Practice,keyof Learner|'mode'|'topic'|'input_summary',[GroupFK<'practice_sessions'>,PersonFK<'practice_sessions','student_id'>]>
@@ -175,6 +185,7 @@ export type Database = {
       save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json },string>
       use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string },number>
       save_exam_recording: Rpc<{ p_session_id: string; p_question_id: string; p_ext: string; p_transcript?: string | null },string>
+      record_exam_events: Rpc<{ p_student_id: string; p_session_id: string; p_events: Json; p_ip: string | null; p_user_agent: string | null },ExamTelemetryResult>
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>

@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { PageIntro, dateLabel } from "@/components/learning/common"
 import { ExamAttempt } from "@/components/learning/tests/exam-attempt"
+import { ExamLockdown } from "@/components/learning/tests/exam-lockdown"
 import { ConsentGate } from "@/components/learning/consent"
 import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
 import { clientIp, studentCode } from "@/lib/exam/watermark"
@@ -23,7 +24,7 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
   } = await db.auth.getUser()
   if (!user) notFound()
   const [test, attempt] = await Promise.all([
-    db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins,lockdown").eq("id", id).eq("is_published", true).maybeSingle(),
+    db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins,lockdown,violation_policy").eq("id", id).eq("is_published", true).maybeSingle(),
     db.from("test_attempts").select("id").eq("test_id", id).eq("student_id", user.id).maybeSingle(),
   ])
   if (test.error || attempt.error) throw new Error(t.loadError)
@@ -42,11 +43,13 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
         <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
       ) : needsConsent ? (
         <ConsentGate kind="exam_telemetry" />
+      ) : test.data.lockdown === "off" ? (
+        <ExamAttempt testId={test.data.id} />
       ) : (
-        <>
-          {test.data.lockdown !== "off" && <ExamWatermark code={studentCode(user.id)} ip={clientIp(await headers())} />}
+        <ExamLockdown policy={test.data.violation_policy}>
+          <ExamWatermark code={studentCode(user.id)} ip={clientIp(await headers())} />
           <ExamAttempt testId={test.data.id} />
-        </>
+        </ExamLockdown>
       )}
       <Link className="learn-link" href={`/student/tests?group=${test.data.group_id}`}>
         {vi.tests.taking.back}

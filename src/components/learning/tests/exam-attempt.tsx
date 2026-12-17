@@ -1,11 +1,12 @@
 "use client"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useContext, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { countBlanks, isAnswered, packBlanks, unpackBlanks, type ExamQuestionView, type ExamSectionView } from "@/lib/exam/answers"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, RequestError, request, useAction } from "../client"
 import { SpeakingAnswer } from "./speaking-answer"
+import { ExamStartedContext } from "./exam-lockdown"
 
 const t = vi.tests
 const x = vi.tests.taking
@@ -38,6 +39,7 @@ function Answer({ q, sessionId, value, onChange }: { q: ExamQuestionView; sessio
 export function ExamAttempt({ testId }: { testId: string }) {
   const router = useRouter()
   const op = useAction()
+  const lockdown = useContext(ExamStartedContext) // M8-02: set only for proctored exams
   const [exam, setExam] = useState<Exam | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [step, setStep] = useState<Step>({ index: 0, startedAt: 0 })
@@ -130,6 +132,7 @@ export function ExamAttempt({ testId }: { testId: string }) {
       } catch { /* Start from the first section. */ }
       goTo(saved)
       setExam({ session: result.session, sections: result.sections, questions: result.questions })
+      lockdown?.(result.session)
     }, "", false)}>{op.pending ? t.opening : x.start}</Button></div><Notice notice={op.notice} /></div>
   }
 
