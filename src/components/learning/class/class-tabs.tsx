@@ -6,6 +6,7 @@ import { AimsPanel } from "./aims-panel";
 import { MaterialsPanel } from "./materials-panel";
 import { MembersPanel } from "./members-panel";
 import { QuestionsPanel } from "./questions-panel";
+import { ReportPanel } from "./report-panel";
 import { TestsPanel } from "./tests-panel";
 import {
   GROUP_TAB_KEYS,
@@ -76,6 +77,7 @@ export function ClassTabs(props: ClassTabsProps) {
         {props.progressPanel}
       </section>
     ),
+    report: <ReportPanel groupId={groupId} />,
   };
 
   return (
