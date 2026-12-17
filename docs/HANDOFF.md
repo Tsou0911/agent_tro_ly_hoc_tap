@@ -50,7 +50,7 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-M7-04, M7-06 (agent đang chạy) → M7-05 → M8-01 … M8-11, M8-13, M8-14 … M8-14.
+M7-04, M7-06 (agent đang chạy) → M7-05 → M8-01 … M8-11, M8-13, M8-14.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 
