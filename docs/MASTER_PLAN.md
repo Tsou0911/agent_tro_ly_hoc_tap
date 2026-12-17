@@ -105,6 +105,6 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [ ] | M8-09 | Native wrapper: `apps/exam-desktop` (Tauri, `setContentProtected(true)`, kiosk) + cấu hình Android `FLAG_SECURE`, header ký phiên bản | |
 | [ ] | M8-10 | Trung tâm hậu kiểm cho GV: danh sách theo mức rủi ro, dòng thời gian bằng chứng, quyết định `cleared/warned/invalidated` | |
 | [ ] | M8-11 | `study_plan_items` + Planner (code thuần) chia lịch 4 kỹ năng theo ngày từ Weekly Aim + UI | |
-| [ ] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | |
+| [x] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | GET /api/insights: top 10 đoạn tài liệu tutor trích dẫn 7 ngày (số lần + số HV, số câu chuyển GV) từ tutor_messages.citations, code thuần contentInsights, ẩn khi lớp < 5 HV; panel trong tab Báo cáo. Không đổi DB. 416 test (2026-12-17 23:28) |
 | [ ] | M8-13 | Cảnh báo sớm (gộp C-33/C-34): đánh dấu HV có nguy cơ trễ hạn, thông báo, cron hằng ngày | |
 | [ ] | M8-14 | Load test k6 1.000 HV thi đồng thời + cron retention (`exam_events` 180 ngày, ghi âm 1 năm) | |
