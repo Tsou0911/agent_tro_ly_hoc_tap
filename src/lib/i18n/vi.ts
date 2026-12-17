@@ -135,6 +135,8 @@ export const vi = {
     errors: {
       unauthorizedJoin: "Chỉ sinh viên mới tham gia lớp bằng mã.",
       invalidJoinCode: "Mã lớp không tồn tại.",
+      classLocked: "Lớp đã khóa, không nhận thêm thành viên. Hãy liên hệ giáo viên.",
+      inviteExpired: "Liên kết mời đã hết hạn. Hãy xin giáo viên mã hoặc liên kết mới.",
       invalidJoinRequest: "Yêu cầu tham gia lớp không hợp lệ.",
       teacherOnlyCreate: "Chỉ giáo viên mới tạo được lớp.",
       createFailed: "Chưa tạo được mã lớp. Vui lòng thử lại.",

@@ -99,11 +99,13 @@ function setupSecurityDb(opts: SecurityMockOpts = {}) {
         select: () => ({
           eq: () => ({
             eq: () => ({
-              maybeSingle: () =>
-                Promise.resolve({
-                  data: isStudentMember ? { group_id: GROUP_ID } : null,
-                  error: null,
-                }),
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: isStudentMember ? { group_id: GROUP_ID } : null,
+                    error: null,
+                  }),
+              }),
             }),
           }),
         }),

@@ -55,6 +55,7 @@ export default async function GroupPage({
       .from("memberships")
       .select("student_id,joined_at")
       .eq("group_id", id)
+      .eq("status", "active")
       .order("joined_at", { ascending: false }),
     db
       .from("tests")
