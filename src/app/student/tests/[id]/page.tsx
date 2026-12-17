@@ -1,8 +1,11 @@
 import Link from "next/link"
+import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { PageIntro, dateLabel } from "@/components/learning/common"
 import { ExamAttempt } from "@/components/learning/tests/exam-attempt"
 import { ConsentGate } from "@/components/learning/consent"
+import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
+import { clientIp, studentCode } from "@/lib/exam/watermark"
 import { hasConsent } from "@/lib/consent"
 import { vi } from "@/lib/i18n/vi"
 import { createClient } from "@/lib/supabase/server"
@@ -40,7 +43,10 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       ) : needsConsent ? (
         <ConsentGate kind="exam_telemetry" />
       ) : (
-        <ExamAttempt testId={test.data.id} />
+        <>
+          {test.data.lockdown !== "off" && <ExamWatermark code={studentCode(user.id)} ip={clientIp(await headers())} />}
+          <ExamAttempt testId={test.data.id} />
+        </>
       )}
       <Link className="learn-link" href={`/student/tests?group=${test.data.group_id}`}>
         {vi.tests.taking.back}
