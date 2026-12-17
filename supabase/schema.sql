@@ -196,6 +196,8 @@ create table public.exam_sessions (
   violations integer not null default 0 check (violations >= 0),
   -- M7-04: autosaved answers (save_exam_answers), merged into the attempt by submit_test.
   draft_answers jsonb not null default '{}',
+  -- M7-05: question id → object path in exam-recordings, written only by save_exam_recording.
+  recordings jsonb not null default '{}',
   unique (test_id, student_id)
 );
 
@@ -1368,6 +1370,45 @@ begin
 end;
 $$;
 
+-- Records where the recording of a speaking question of the caller's active session lives
+-- (<group_id>/<session_id>/<question_id>.<ext>) and returns that path. With a transcript, it also becomes the question's
+-- draft answer (merged, checked like save_exam_answers), so submit_test grades it with the other drafts.
+create function public.save_exam_recording(p_session_id uuid, p_question_id uuid, p_ext text, p_transcript text default null)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam_session public.exam_sessions%rowtype;
+  exam_group uuid;
+  recording_path text;
+begin
+  select * into exam_session from public.exam_sessions s
+  where s.id = p_session_id and s.student_id = (select auth.uid()) for update;
+  if found then
+    select t.group_id into exam_group from public.tests t
+    where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id);
+  end if;
+  if exam_group is null or p_ext is null or p_ext not in ('webm', 'ogg', 'm4a', 'mp3') or not exists (
+    select 1 from public.test_questions q
+    where q.id = p_question_id and q.test_id = exam_session.test_id and q.question_type = 'speaking'
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  recording_path := exam_group::text || '/' || p_session_id::text || '/' || p_question_id::text || '.' || p_ext;
+  update public.exam_sessions s set
+    recordings = s.recordings || jsonb_build_object(p_question_id::text, recording_path),
+    draft_answers = case when p_transcript is null then s.draft_answers else s.draft_answers
+      || learning_private.checked_answers(exam_session.test_id, jsonb_build_object(p_question_id::text, p_transcript)) end
+  where s.id = p_session_id;
+  return recording_path;
+end;
+$$;
+
 -- Rule 12: a started test or an active/locked exam session locks the AI routes (423).
 -- shortcut: an untimed test or exam locks for 3 hours from its start; M7-07 moves the routes to exam_sessions.status.
 create function public.active_test_lock() returns boolean
@@ -1600,10 +1641,12 @@ grant select, insert, update on public.exam_audio_plays to service_role;
 -- /api/exam/audio reads the section's audio_path with the server client after use_exam_audio_play succeeds.
 grant select on public.test_sections to service_role;
 revoke all on function public.start_exam(uuid, text), public.exam_questions(uuid),
-  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid)
+  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text)
 from public, anon, authenticated, service_role;
 grant execute on function public.start_exam(uuid, text), public.exam_questions(uuid),
-  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid)
+  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text)
 to authenticated;
 
 -- Students read no section directly (passage and audio come through exam_questions and the exam routes).
@@ -1690,6 +1733,11 @@ create policy exam_audio_teacher_upload on storage.objects for insert to authent
 with check (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy exam_audio_teacher_remove on storage.objects for delete to authenticated
 using (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+-- M7-05: spoken exam answers. Only the server (service role, after save_exam_recording) writes; the group teacher reads.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('exam-recordings', 'exam-recordings', false, 10 * 1024 * 1024, array['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg']);
+create policy exam_recordings_teacher_read on storage.objects for select to authenticated
+using (bucket_id = 'exam-recordings' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_upload on storage.objects for insert to authenticated
 with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_remove on storage.objects for delete to authenticated
