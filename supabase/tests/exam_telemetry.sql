@@ -1,0 +1,201 @@
+-- M8-04 + M8-02: record_exam_events (idempotent seq, foreign session, server signals, violation policy lock/submit/warn)
+-- and proctored tests only through an exam session (begin_test / submit_test bypass closed). Rolled back.
+begin;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000016aa', 'tm-teacher@example.test', '{"role":"teacher"}'),
+  ('00000000-0000-4000-8000-0000000016ab', 'tm-student-a@example.test', '{"role":"student"}'),
+  ('00000000-0000-4000-8000-0000000016ac', 'tm-student-b@example.test', '{"role":"student"}');
+insert into public.groups (id, teacher_id, name) values
+  ('00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'TM');
+insert into public.memberships (group_id, student_id) values
+  ('00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016ab'),
+  ('00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016ac');
+insert into public.tests (id, group_id, creator_id, title, due_date, time_limit_mins, is_published, lockdown, violation_policy, max_violations) values
+  ('00000000-0000-4000-8000-0000000016b1', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Lock', now() + interval '1 day', 30, true, 'web', 'lock', 2),
+  ('00000000-0000-4000-8000-0000000016b2', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Submit', now() + interval '1 day', 30, true, 'web', 'submit', 1),
+  ('00000000-0000-4000-8000-0000000016b3', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Warn', now() + interval '1 day', 30, true, 'web', 'warn', 3),
+  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Open', now() + interval '1 day', 30, true, 'off', 'lock', 1),
+  ('00000000-0000-4000-8000-0000000016b5', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Warn 2', now() + interval '1 day', 30, true, 'strict', 'warn', 3);
+insert into public.test_questions (id, test_id, order_index, question_type, prompt, options, correct_answer, points) values
+  ('00000000-0000-4000-8000-0000000016c1', '00000000-0000-4000-8000-0000000016b1', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
+  ('00000000-0000-4000-8000-0000000016c2', '00000000-0000-4000-8000-0000000016b2', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
+  ('00000000-0000-4000-8000-0000000016c3', '00000000-0000-4000-8000-0000000016b3', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
+  ('00000000-0000-4000-8000-0000000016c4', '00000000-0000-4000-8000-0000000016b4', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
+  ('00000000-0000-4000-8000-0000000016c5', '00000000-0000-4000-8000-0000000016b5', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1);
+
+-- Student A opens Lock, Submit and Open; student B opens Warn and Warn 2. The old flow is closed for proctored tests.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
+do $$
+begin
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web');
+  perform public.save_exam_answers((public.start_exam('00000000-0000-4000-8000-0000000016b2', 'web')).id,
+    '{"00000000-0000-4000-8000-0000000016c2":"right"}');
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b4', 'web');
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ac","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform public.begin_test('00000000-0000-4000-8000-0000000016b1');
+    raise exception 'FAIL begin_test opened a proctored test';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   begin_test refused for lockdown <> off';
+  end;
+  begin
+    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{"00000000-0000-4000-8000-0000000016c1":"right"}');
+    raise exception 'FAIL submit_test without an exam session on a proctored test';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   submit_test needs the exam session for lockdown <> off';
+  end;
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b3', 'web');
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b5', 'seb');
+end $$;
+reset role;
+
+do $$
+begin
+  if has_function_privilege('authenticated', 'public.record_exam_events(uuid, uuid, jsonb, text, text)', 'execute')
+    or not has_function_privilege('service_role', 'public.record_exam_events(uuid, uuid, jsonb, text, text)', 'execute')
+    or has_table_privilege('authenticated', 'public.exam_events', 'select')
+    or has_table_privilege('authenticated', 'public.exam_events', 'insert') then
+    raise exception 'FAIL telemetry must be written by the service role only and never read by students';
+  end if;
+  raise notice 'ok   record_exam_events is service role only; students neither read nor write exam_events';
+end $$;
+
+create temp table tm_ids on commit drop as
+select s.test_id, s.student_id, s.id from public.exam_sessions s where s.test_id::text like '00000000-0000-4000-8000-0000000016b_';
+grant select on tm_ids to authenticated;
+
+-- As the owner, like the route's service-role call (record_exam_events checks the student itself).
+do $$
+declare
+  a uuid := '00000000-0000-4000-8000-0000000016ab';
+  b uuid := '00000000-0000-4000-8000-0000000016ac';
+  sid uuid := (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b1');
+  r jsonb;
+begin
+  r := public.record_exam_events(a, sid, '[{"seq":1,"type":"heartbeat"},{"seq":2,"type":"copy","client_at":"2026-12-17T09:00:00Z"}]', '203.0.113.7', 'UA-1');
+  if r <> '{"violations":1,"max":2,"action":"warn"}'::jsonb then
+    raise exception 'FAIL first batch: %', r;
+  end if;
+  r := public.record_exam_events(a, sid, '[{"seq":1,"type":"heartbeat"},{"seq":2,"type":"copy"}]', '203.0.113.7', 'UA-1');
+  if r ->> 'action' <> 'none' or (r ->> 'violations')::integer <> 1
+    or (select count(*) from public.exam_events where session_id = sid) <> 2
+    or (select last_seq from public.exam_sessions where id = sid) <> 2 then
+    raise exception 'FAIL retried batch stored or counted twice: %', r;
+  end if;
+  raise notice 'ok   a retried batch is stored and counted once (unique session_id, seq)';
+
+  begin
+    perform public.record_exam_events(b, sid, '[{"seq":3,"type":"heartbeat"}]', null, null);
+    raise exception 'FAIL student B wrote telemetry into A''s session';
+  exception when insufficient_privilege then
+    raise notice 'ok   another student''s session refused';
+  end;
+
+  perform public.record_exam_events(a, sid, '[{"seq":3,"type":"heartbeat"}]', '203.0.113.99', 'UA-1');
+  if exists (select 1 from public.exam_events where session_id = sid and seq < 0) then
+    raise exception 'FAIL same /24 network flagged as an IP change';
+  end if;
+  perform public.record_exam_events(a, sid, '[{"seq":4,"type":"heartbeat"}]', '198.51.100.9', 'UA-2');
+  perform public.record_exam_events(a, sid, '[{"seq":5,"type":"heartbeat"}]', '2001:db8::1', 'UA-3');
+  if (select array_agg(type order by seq desc) from public.exam_events where session_id = sid and seq < 0) <> array['ip_change', 'device_change']
+    or (select host(ip) from public.exam_sessions where id = sid) <> '203.0.113.7' then
+    raise exception 'FAIL ip_change/device_change not recorded once against the first IP/UA';
+  end if;
+  raise notice 'ok   ip_change and device_change recorded once each, against the first IP and user agent';
+
+  r := public.record_exam_events(a, sid, '[{"seq":6,"type":"paste"}]', '203.0.113.7', 'UA-1');
+  if r ->> 'action' <> 'locked' or (select status from public.exam_sessions where id = sid) <> 'locked' then
+    raise exception 'FAIL lock policy at max_violations: %', r;
+  end if;
+  r := public.record_exam_events(a, sid, '[{"seq":7,"type":"blur"}]', '203.0.113.7', 'UA-1');
+  if r ->> 'action' <> 'locked' or exists (select 1 from public.exam_events where session_id = sid and seq = 7) then
+    raise exception 'FAIL a locked session took more telemetry: %', r;
+  end if;
+  raise notice 'ok   policy lock: session locked at max_violations, later batches stored nothing';
+
+  sid := (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b2');
+  r := public.record_exam_events(a, sid, '[{"seq":1,"type":"fullscreen_exit"}]', '203.0.113.7', 'UA-1');
+  if r ->> 'action' <> 'submitted' or (select status from public.exam_sessions where id = sid) <> 'submitted'
+    or (select auto_score from public.test_attempts where test_id = '00000000-0000-4000-8000-0000000016b2' and student_id = a) <> 100
+    or not exists (select 1 from public.activity_events where student_id = a and event_type = 'test_completed') then
+    raise exception 'FAIL submit policy did not grade the drafts: %', r;
+  end if;
+  raise notice 'ok   policy submit: auto-submitted with the autosaved drafts graded';
+
+  begin
+    perform public.record_exam_events(a, (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b4'), '[{"seq":1,"type":"copy"}]', null, null);
+    raise exception 'FAIL telemetry stored for a test without lockdown';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   no telemetry for lockdown = off';
+  end;
+
+  -- Student B: warn never locks; two active sessions sending at once are flagged.
+  sid := (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b3');
+  r := public.record_exam_events(b, sid, '[{"seq":1,"type":"copy"},{"seq":2,"type":"cut"},{"seq":3,"type":"blur"},{"seq":4,"type":"paste"}]', null, null);
+  if r <> '{"violations":4,"max":3,"action":"warn"}'::jsonb or (select status from public.exam_sessions where id = sid) <> 'active' then
+    raise exception 'FAIL warn policy: %', r;
+  end if;
+  raise notice 'ok   policy warn: warns past max_violations, session stays active';
+  perform public.record_exam_events(b, (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b5'), '[{"seq":1,"type":"heartbeat"}]', null, null);
+  if not exists (
+    select 1 from public.exam_events e where e.type = 'parallel_session' and e.meta ->> 'other_session_id' = sid::text
+      and e.session_id = (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b5')
+  ) then
+    raise exception 'FAIL parallel session not flagged';
+  end if;
+  raise notice 'ok   parallel_session when another active session of the student sent telemetry in the last minute';
+
+  begin
+    perform public.record_exam_events(b, sid, '[{"seq":9,"type":"ip_change"}]', null, null);
+    raise exception 'FAIL a client sent a server-only event type';
+  exception when check_violation then
+    raise notice 'ok   server-only types refused from the client';
+  end;
+  begin
+    perform public.record_exam_events(b, sid, (select jsonb_agg(jsonb_build_object('seq', n, 'type', 'heartbeat')) from generate_series(10, 60) n), null, null);
+    raise exception 'FAIL a batch of 51 events was accepted';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   batch capped at 50 events';
+  end;
+end $$;
+
+-- A locked session neither resumes nor autosaves nor submits; the teacher unlocks it (M8-10).
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web');
+    raise exception 'FAIL start_exam resumed a locked session';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   start_exam refuses a locked session';
+  end;
+  begin
+    perform public.save_exam_answers((select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b1'), '{}');
+    raise exception 'FAIL autosave into a locked session';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   save_exam_answers refuses a locked session';
+  end;
+  begin
+    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{}');
+    raise exception 'FAIL submitted a locked session';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   submit_test refuses a locked session';
+  end;
+end $$;
+reset role;
+
+rollback;

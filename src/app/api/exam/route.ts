@@ -44,7 +44,8 @@ export function POST(req: Request) {
       points: q.points,
     }));
     return {
-      session: { id: exam.id, deadline: exam.deadline },
+      // last_seq: M8-04 telemetry continues its seq numbers after a reload.
+      session: { id: exam.id, deadline: exam.deadline, last_seq: exam.last_seq },
       sections: examSections(rows.data ?? [], plays.data ?? []),
       questions,
       answers: exam.draft_answers ?? {},
