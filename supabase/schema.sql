@@ -198,6 +198,7 @@ create table public.exam_sessions (
   draft_answers jsonb not null default '{}',
   -- M7-05: question id → object path in exam-recordings, written only by save_exam_recording.
   recordings jsonb not null default '{}',
+  recording_uploads integer not null default 0 constraint exam_sessions_recording_uploads_check check (recording_uploads >= 0),
   unique (test_id, student_id)
 );
 
@@ -463,6 +464,23 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Rule 14: the group teacher sees every material; an active student only released ones whose prerequisite they completed.
+-- Rule 12: a started test or an active/locked exam session locks the AI routes (423).
+-- shortcut: an untimed test or exam locks for 3 hours from its start; M7-07 moves the routes to exam_sessions.status.
+create function public.active_test_lock() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from learning_private.test_starts s
+    join public.tests t on t.id = s.test_id
+    where s.student_id = (select auth.uid())
+      and not exists (select 1 from public.test_attempts a where a.test_id = s.test_id and a.student_id = s.student_id)
+      and now() < least(coalesce(s.deadline, s.started_at + interval '3 hours'), coalesce(t.due_date, 'infinity'::timestamptz))
+  ) or exists (
+    select 1 from public.exam_sessions e
+    where e.student_id = (select auth.uid()) and e.status in ('active', 'locked')
+      and now() < coalesce(e.deadline, e.started_at + interval '3 hours')
+  );
+$$;
+
 create function public.material_visible(p_material uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -470,6 +488,7 @@ language sql stable security definer set search_path = '' as $$
     where m.id = p_material and (
       learning_private.is_group_teacher(m.group_id)
       or (learning_private.is_group_student(m.group_id)
+        and not public.active_test_lock() -- rule 12: no course material while an exam is open
         and (m.release_at is null or m.release_at <= now())
         and (m.prerequisite_id is null or exists (
           select 1 from public.material_completions c
@@ -479,7 +498,6 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- M6-06: a student's material list with lock state. Locked materials show only title and reason, never content or file.
 create function public.record_consent(p_kind text, p_granted boolean, p_version text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -488,9 +506,14 @@ begin
   end if;
   insert into public.consents (student_id, kind, granted, policy_version)
   values ((select auth.uid()), p_kind, p_granted, p_version);
+  -- Withdrawing the writing consent deletes the style samples kept under it (M8-06), however it is called.
+  if p_kind = 'writing_baseline' and not p_granted then
+    delete from public.writing_baselines w where w.student_id = (select auth.uid()); -- destructive: ok (runtime only: the student withdrew consent, rule 13; running this migration deletes nothing)
+  end if;
 end;
 $$;
 
+-- M6-06: a student's material list with lock state. Locked materials show only title and reason, never content or file.
 create function public.my_materials(p_group_id uuid)
 returns table (
   id uuid, title text, kind text, duration_seconds integer, release_at timestamptz,
@@ -731,7 +754,7 @@ begin
   loop
     if jsonb_typeof(item.value -> 'title') is distinct from 'string'
       or (item.value ->> 'audio_path' is not null
-        and (split_part(item.value ->> 'audio_path', '/', 1) <> p_group_id::text or split_part(item.value ->> 'audio_path', '/', 2) = '')) then
+        and item.value ->> 'audio_path' !~ ('^' || p_group_id::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav)$')) then
       raise exception 'Phần thi không hợp lệ.';
     end if;
     insert into public.test_sections (test_id, order_index, title, time_limit_mins, passage, audio_path, max_plays)
@@ -1412,8 +1435,15 @@ begin
   if clock_timestamp() >= exam_session.deadline then
     raise exception 'Bài kiểm tra đã hết hạn.';
   end if;
+  -- Each upload costs one platform STT call: at most 3 recordings per speaking question per session.
+  if p_transcript is null and exam_session.recording_uploads >= 3 * (
+    select count(*) from public.test_questions q where q.test_id = exam_session.test_id and q.question_type = 'speaking'
+  ) then
+    raise sqlstate 'PT429' using message = 'Bạn đã ghi âm quá số lần cho phép trong bài này.';
+  end if;
   recording_path := exam_group::text || '/' || p_session_id::text || '/' || p_question_id::text || '.' || p_ext;
   update public.exam_sessions s set
+    recording_uploads = s.recording_uploads + case when p_transcript is null then 1 else 0 end,
     recordings = s.recordings || jsonb_build_object(p_question_id::text, recording_path),
     draft_answers = case when p_transcript is null then s.draft_answers else s.draft_answers
       || learning_private.checked_answers(exam_session.test_id, jsonb_build_object(p_question_id::text, p_transcript)) end
@@ -1422,22 +1452,6 @@ begin
 end;
 $$;
 
--- Rule 12: a started test or an active/locked exam session locks the AI routes (423).
--- shortcut: an untimed test or exam locks for 3 hours from its start; M7-07 moves the routes to exam_sessions.status.
-create function public.active_test_lock() returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (
-    select 1 from learning_private.test_starts s
-    join public.tests t on t.id = s.test_id
-    where s.student_id = (select auth.uid())
-      and not exists (select 1 from public.test_attempts a where a.test_id = s.test_id and a.student_id = s.student_id)
-      and now() < least(coalesce(s.deadline, s.started_at + interval '3 hours'), coalesce(t.due_date, 'infinity'::timestamptz))
-  ) or exists (
-    select 1 from public.exam_sessions e
-    where e.student_id = (select auth.uid()) and e.status in ('active', 'locked')
-      and now() < coalesce(e.deadline, e.started_at + interval '3 hours')
-  );
-$$;
 
 -- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
 -- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of

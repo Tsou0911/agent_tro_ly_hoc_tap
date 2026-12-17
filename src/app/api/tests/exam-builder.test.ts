@@ -52,7 +52,7 @@ const audio = await import("./audio/route");
 const post = (body: unknown) => POST(new Request("http://x/api/tests", { method: "POST", body: JSON.stringify(body) }));
 const exam = {
   group_id: GROUP, title: "Thi giữa kỳ",
-  sections: [{ title: "Listening", time_limit_mins: 20, audio_path: `${GROUP}/a.mp3`, max_plays: 2 }, { title: "Reading", passage: "Once upon a time." }],
+  sections: [{ title: "Listening", time_limit_mins: 20, audio_path: `${GROUP}/0f0e0d0c-0b0a-4908-8706-050403020100.mp3`, max_plays: 2 }, { title: "Reading", passage: "Once upon a time." }],
   shuffle_questions: true, lockdown: "web", violation_policy: "lock", max_violations: 2,
   questions: [
     { question_type: "listening", prompt: "Who calls?", options: ["Anna", "Ben"], correct_answer: "Anna", points: 1, section: 1 },
@@ -88,7 +88,9 @@ describe("POST /api/tests exam builder (M7-03)", () => {
 
   it("rejects a question in a missing section and audio from another group's folder", async () => {
     expect((await post({ ...exam, questions: [{ ...exam.questions[0], section: 3 }] })).status).toBe(400);
-    expect((await post({ ...exam, sections: [{ title: "L", audio_path: "other-group/a.mp3" }], questions: [exam.questions[2]] })).status).toBe(400);
+    for (const audio_path of ["other-group/a.mp3", `${GROUP}/../55555555-5555-4555-8555-555555555555/0f0e0d0c-0b0a-4908-8706-050403020100.mp3`, `${GROUP}/a.mp3`]) {
+      expect((await post({ ...exam, sections: [{ title: "L", audio_path }], questions: [exam.questions[2]] })).status).toBe(400);
+    }
     expect(state.rpcs).toEqual([]);
   });
 });

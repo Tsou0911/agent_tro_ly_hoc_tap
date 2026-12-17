@@ -104,6 +104,15 @@ describe("POST /api/exam/recording", () => {
     expect(state.transcribed).toEqual([]);
   });
 
+  it("answers 429 without uploading or transcribing once the session used its recordings (audit fix)", async () => {
+    state.rpc = [{ data: null, error: { code: "PT429", message: "limit" } }];
+    const res = await send();
+    expect(res.status).toBe(429);
+    expect((await res.json()).code).toBe("RECORDING_LIMIT");
+    expect(state.uploads).toEqual([]);
+    expect(state.transcribed).toEqual([]);
+  });
+
   it("keeps the recording and asks for a typed answer when speech-to-text is off (422) or fails (502)", async () => {
     state.stt = null;
     const off = await send();

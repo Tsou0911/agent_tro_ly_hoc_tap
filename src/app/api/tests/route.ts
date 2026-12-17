@@ -34,7 +34,8 @@ const section = z.object({
   title: z.string().trim().min(1).max(200),
   time_limit_mins: z.number().int().min(1).max(1440).optional(),
   passage: z.string().trim().max(20000).optional(),
-  audio_path: z.string().max(500).optional(),
+  // <group>/<uuid>.(mp3|wav), as POST /api/tests/audio returns it: no "..", no other group's folder.
+  audio_path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav)$/).optional(),
   max_plays: z.number().int().min(1).max(5).optional(),
 }).strict();
 const exam = z.object({

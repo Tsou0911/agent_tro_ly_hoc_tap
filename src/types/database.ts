@@ -72,6 +72,8 @@ type ExamSession = Entity & {
   draft_answers: Json
   /** M7-05: question id → object path in the exam-recordings bucket (save_exam_recording). */
   recordings: Json
+  /** Audit fix: recordings uploaded in this session (each costs one STT call; capped in save_exam_recording). */
+  recording_uploads: number
 }
 type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
 /** A question as exam_questions returns it: seeded order, no correct_answer or rubric. */

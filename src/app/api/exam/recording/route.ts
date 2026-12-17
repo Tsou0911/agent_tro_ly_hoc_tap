@@ -40,6 +40,7 @@ export function POST(req: Request) {
     // Own active session before its deadline, a speaking question of its test; returns the object path.
     const args = { p_session_id: input.session_id, p_question_id: input.question_id, p_ext: ext };
     const target = await db.rpc("save_exam_recording", args);
+    if (target.error?.code === "PT429") throw new HttpError(429, target.error.message, "RECORDING_LIMIT");
     checkDb(target.error);
     if (!target.data) throw new HttpError(404, vi.api.notFound);
     const stored = await createAdminClient().storage.from("exam-recordings")
