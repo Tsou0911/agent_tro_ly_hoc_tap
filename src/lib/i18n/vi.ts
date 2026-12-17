@@ -730,6 +730,23 @@ export const vi = {
     page: (page: number) => `trang ${page}`,
     counts: (asks: number, students: number) => `${asks} lần · ${students} học viên`,
   },
+  /** M8-11: the student's week plan on the home page. */
+  studyPlan: {
+    heading: "Kế hoạch tuần này",
+    intro: "Mỗi ngày một kỹ năng, ưu tiên kỹ năng bạn còn yếu. Việc nào làm xong sẽ tự được đánh dấu.",
+    minutes: "Số phút học mỗi ngày",
+    create: "Lập kế hoạch",
+    recreate: "Lập lại từ hôm nay",
+    created: "Đã lập kế hoạch cho những ngày còn lại của tuần.",
+    empty: "Bạn chưa có kế hoạch cho tuần này.",
+    item: (skill: string, minutes: number) => `${skill} · ${minutes} phút`,
+    skills: { listening: "Nghe", speaking: "Nói", reading: "Đọc", writing: "Viết" } as Record<string, string>,
+    done: "Đã xong",
+    todo: "Chưa làm",
+    today: "Hôm nay",
+    openMaterials: "Mở tài liệu",
+    practice: "Luyện tập",
+  },
   materialRelease: {
     prerequisiteInvalid: "Bài tiên quyết phải là một tài liệu khác của cùng lớp.",
     prerequisiteCycle: "Không thể đặt bài tiên quyết này vì sẽ tạo vòng lặp: các tài liệu sẽ khóa nhau mãi.",

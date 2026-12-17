@@ -89,6 +89,9 @@ type Event = Created & Learner & { event_type: EventType; numeric_value: number;
 type Mastery = Entity & Learner & {
   skill: 'listening' | 'speaking' | 'reading' | 'writing' | 'grammar_vocab'; mastery_prob: number; updated_at: string
 }
+type StudyPlanItem = Created & Learner & {
+  week_start: string; day: string; skill: 'listening' | 'speaking' | 'reading' | 'writing'; material_id: string | null; minutes: number
+}
 type Reflection = Created & Learner & {
   week_start: string; plan_goals: Json; reflection_chat: Json; strengths: string; weaknesses: string; next_week_action: string
 }
@@ -132,6 +135,7 @@ type Tables = {
   activity_events: Table<Event,keyof Learner|'event_type',[GroupFK<'activity_events'>,PersonFK<'activity_events','student_id'>]>
   skill_mastery: Table<Mastery,keyof Learner|'skill',[GroupFK<'skill_mastery'>,PersonFK<'skill_mastery','student_id'>]>
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
+  study_plan_items: Table<StudyPlanItem,keyof Learner|'week_start'|'day'|'skill'|'minutes',[GroupFK<'study_plan_items'>,PersonFK<'study_plan_items','student_id'>]>
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
