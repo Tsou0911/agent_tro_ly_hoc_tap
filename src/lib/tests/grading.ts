@@ -8,6 +8,8 @@ export interface GradableQuestion {
   id: string
   question_type: QuestionType
   correct_answer?: string | null
+  /** reading/listening with options are graded like mcq, without options like short_answer. */
+  options?: unknown
   points: number
 }
 
@@ -15,6 +17,7 @@ export interface QuestionGradeResult {
   questionId: string
   questionType: QuestionType
   submittedAnswer: string
+  /** null = teacher grades it (essay, speaking). gap_fill is true only when every blank is right. */
   isCorrect: boolean | null
   earnedPoints: number
   maxPoints: number
@@ -24,6 +27,7 @@ export interface AttemptGradeResult {
   earnedPoints: number
   totalPoints: number
   autoScore: number
+  /** Has an essay or speaking question, so the teacher must finish grading. */
   hasEssay: boolean
   status: 'graded' | 'submitted'
   perQuestion: QuestionGradeResult[]
@@ -91,6 +95,24 @@ export function matchesShortAnswer(submitted: string, expected: string): boolean
   return accepted.includes(normalizedSubmitted)
 }
 
+/** A JSON array of strings, one per blank: the gap_fill key and the student's gap_fill answer. */
+function parseBlanks(value: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.map((v) => (typeof v === 'string' ? v : '')) : []
+  } catch {
+    return []
+  }
+}
+
+/** Share (0..1) of gap_fill blanks answered right; each blank matches like a short answer. */
+export function gradeGapFill(submitted: string, expected: string): number {
+  const keys = parseBlanks(expected)
+  if (keys.length === 0) return 0
+  const answers = parseBlanks(submitted)
+  return keys.filter((key, i) => matchesShortAnswer(answers[i] ?? '', key)).length / keys.length
+}
+
 function resolveAnswer(
   questionId: string,
   answers: Readonly<Record<string, string | null | undefined>>,
@@ -102,10 +124,12 @@ function resolveAnswer(
 }
 
 /**
- * Mirrors `public.submit_test` deterministic grading:
- * - MCQ compares the exact option string
+ * Deterministic objective grading (mcq/short_answer as `public.submit_test`, plus the M7 exam types):
+ * - MCQ compares the exact option string (shuffled options do not matter)
  * - Short answer uses trimmed case-insensitive matching
- * - Essay earns 0 auto points and leaves status as `'submitted'`
+ * - gap_fill: per-blank short-answer match, partial credit = points × blanks right / blanks
+ * - reading/listening: exact option match when the question has options, else short answer
+ * - Essay and speaking earn 0 auto points and leave status as `'submitted'`
  * - Auto score is `(earnedPoints / totalPoints) * 100` rounded to 2 decimals
  */
 export function gradeObjectiveAttempt(
@@ -131,7 +155,7 @@ export function gradeObjectiveAttempt(
     const submittedAnswer = resolveAnswer(question.id, answers ?? {}, lowerAnswers)
     const expected = typeof question.correct_answer === 'string' ? question.correct_answer : ''
 
-    if (question.question_type === 'essay') {
+    if (question.question_type === 'essay' || question.question_type === 'speaking') {
       hasEssay = true
       return {
         questionId: question.id,
@@ -143,19 +167,25 @@ export function gradeObjectiveAttempt(
       }
     }
 
-    const isCorrect =
-      question.question_type === 'mcq'
-        ? expected.length > 0 && submittedAnswer === expected
-        : expected.length > 0 && matchesShortAnswer(submittedAnswer, expected)
+    const type = question.question_type
+    const byOption =
+      type === 'mcq' ||
+      ((type === 'reading' || type === 'listening') && Array.isArray(question.options) && question.options.length > 0)
+    const share =
+      type === 'gap_fill'
+        ? gradeGapFill(submittedAnswer, expected)
+        : expected.length > 0 && (byOption ? submittedAnswer === expected : matchesShortAnswer(submittedAnswer, expected))
+          ? 1
+          : 0
 
-    const earnedPoints = isCorrect ? maxPoints : 0
+    const earnedPoints = roundPoints(maxPoints * share)
     rawEarned += earnedPoints
 
     return {
       questionId: question.id,
       questionType: question.question_type,
       submittedAnswer,
-      isCorrect,
+      isCorrect: share === 1,
       earnedPoints,
       maxPoints,
     }
