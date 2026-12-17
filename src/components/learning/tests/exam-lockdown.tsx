@@ -1,5 +1,5 @@
 "use client"
-import { createContext, useCallback, useEffect, useState, type ReactNode } from "react"
+import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { blockedKey, EventBuffer, INJECTION_MIN_CHARS, type ClientEventType } from "@/lib/exam/lockdown"
@@ -36,11 +36,14 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
   const [result, setResult] = useState<ExamTelemetryResult | null>(null)
   const [fullscreen, setFullscreen] = useState(true)
   const start = useCallback((s: Session) => setSession(s), [])
+  // One numbering per session, also when the effect below runs again (React StrictMode): reused seqs look like a second tab.
+  const buffer = useMemo(() => session && new EventBuffer(session.last_seq ?? 0), [session])
+  // Only on leaving the page (submitted, navigated away), not on an effect re-run.
+  useEffect(() => () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* Already left. */ }) }, [])
 
   useEffect(() => {
-    if (!session) return
+    if (!session || !buffer) return
     const id = session.id
-    const buffer = new EventBuffer(session.last_seq ?? 0)
     let stopped = false
     let sending = false
     let away: { type: ClientEventType; since: Date; counted?: boolean } | null = null
@@ -125,14 +128,15 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
     const flushTimer = setInterval(() => { countAway(); void flush() }, FLUSH_MS)
     const heartbeatTimer = setInterval(() => buffer.push("heartbeat"), HEARTBEAT_MS)
     return () => {
+      countAway()
+      void flush(true) // A client-side navigation away fires no pagehide.
       stopped = true
       clearInterval(flushTimer)
       clearInterval(heartbeatTimer)
       for (const [name, handler] of onDocument) document.removeEventListener(name, handler)
       for (const [name, handler] of onWindow) window.removeEventListener(name, handler)
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* Already left. */ })
     }
-  }, [session, router])
+  }, [session, buffer, router])
 
   if (result?.action === "locked") return <p className="learn-msg" data-error="true" role="alert">{L.locked}</p>
   if (result?.action === "submitted") return <p className="learn-feedback" role="alert">{L.submitted}</p>
