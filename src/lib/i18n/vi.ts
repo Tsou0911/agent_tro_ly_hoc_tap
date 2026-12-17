@@ -776,6 +776,21 @@ export const vi = {
     inactive: (days: number) => `Không có hoạt động ${days} ngày`,
     lateTests: (n: number) => `${n} bài quá hạn chưa nộp`,
   },
+  /** M8-01: consent screens (rule 13). Changing a text here needs a new CONSENT_VERSION in src/lib/consent.ts. */
+  consent: {
+    exam_telemetry: {
+      title: "Đồng ý giám sát khi làm bài thi",
+      body: [
+        "Bài thi này có giám sát. Trong lúc làm bài, hệ thống ghi lại: thời điểm rời tab hoặc thoát toàn màn hình, thao tác sao chép/dán, nhịp gõ phím (không ghi nội dung phím), địa chỉ IP và loại thiết bị.",
+        "Dữ liệu chỉ dùng để giáo viên kiểm tra tính trung thực của bài thi, được giữ 180 ngày rồi xóa. AI không tự hủy kết quả: chỉ giáo viên quyết định.",
+        "Bạn có thể rút lại đồng ý bất cứ lúc nào trước khi bắt đầu; khi đó hãy liên hệ giáo viên để được sắp xếp hình thức thi khác.",
+      ],
+    },
+    accept: "Tôi đồng ý",
+    decline: "Không đồng ý",
+    declined: "Bạn chưa đồng ý nên chưa thể vào bài thi có giám sát. Hãy liên hệ giáo viên nếu cần hình thức thi khác.",
+    required: "Bài thi có giám sát cần bạn đồng ý trước khi bắt đầu.",
+  },
   materialRelease: {
     prerequisiteInvalid: "Bài tiên quyết phải là một tài liệu khác của cùng lớp.",
     prerequisiteCycle: "Không thể đặt bài tiên quyết này vì sẽ tạo vòng lặp: các tài liệu sẽ khóa nhau mãi.",

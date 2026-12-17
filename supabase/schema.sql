@@ -286,6 +286,17 @@ create table public.study_plan_items (
   unique (group_id, student_id, day)
 );
 
+-- M8-01: consent records (rule 13). Insert-only: the latest row per (student, kind) is the current answer and the
+-- history stays as evidence. Written only through record_consent; students read their own rows.
+create table public.consents (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('exam_telemetry', 'voice_baseline', 'writing_baseline')),
+  granted boolean not null,
+  policy_version text not null check (char_length(policy_version) between 1 and 40),
+  created_at timestamptz not null default now()
+);
+
 -- Teacher-supplied LLM keys (C-13). Only the server (service_role) reads or writes; no grant to authenticated.
 create table public.teacher_llm_settings (
   teacher_id uuid primary key references public.profiles(id) on delete cascade,
@@ -366,6 +377,7 @@ create index exam_sessions_student_idx on public.exam_sessions (student_id, stat
 create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
 create index llm_usage_day_idx on public.llm_usage (day, source);
+create index consents_student_idx on public.consents (student_id, kind, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
@@ -388,6 +400,7 @@ alter table public.activity_events enable row level security;
 alter table public.skill_mastery enable row level security;
 alter table public.weekly_reflections enable row level security;
 alter table public.study_plan_items enable row level security;
+alter table public.consents enable row level security;
 alter table public.teacher_llm_settings enable row level security;
 alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
@@ -443,6 +456,17 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- M6-06: a student's material list with lock state. Locked materials show only title and reason, never content or file.
+create function public.record_consent(p_kind text, p_granted boolean, p_version text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student') then
+    raise insufficient_privilege;
+  end if;
+  insert into public.consents (student_id, kind, granted, policy_version)
+  values ((select auth.uid()), p_kind, p_granted, p_version);
+end;
+$$;
+
 create function public.my_materials(p_group_id uuid)
 returns table (
   id uuid, title text, kind text, duration_seconds integer, release_at timestamptz,
@@ -1454,6 +1478,8 @@ grant select, insert on public.material_completions to service_role;
 revoke all on public.study_plan_items from public, anon, authenticated, service_role;
 grant select on public.study_plan_items to authenticated;
 grant select, insert, delete on public.study_plan_items to service_role;
+revoke all on public.consents from public, anon, authenticated, service_role;
+grant select on public.consents to authenticated, service_role;
 revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.material_visible(uuid) to authenticated;
 
@@ -1470,7 +1496,7 @@ revoke all on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 from public, anon, authenticated, service_role;
 grant execute on function
@@ -1479,7 +1505,7 @@ grant execute on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 to authenticated;
 
@@ -1621,6 +1647,8 @@ using (student_id = (select auth.uid()) and learning_private.is_group_student(gr
 with check (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
 create policy study_plan_items_read on public.study_plan_items for select to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy consents_own on public.consents for select to authenticated
+using (student_id = (select auth.uid()));
 
 create function learning_private.material_path_group(p_name text) returns uuid
 language sql immutable strict set search_path = '' as $$

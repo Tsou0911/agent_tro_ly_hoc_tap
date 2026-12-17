@@ -2,6 +2,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PageIntro, dateLabel } from "@/components/learning/common"
 import { ExamAttempt } from "@/components/learning/tests/exam-attempt"
+import { ConsentGate } from "@/components/learning/consent"
+import { hasConsent } from "@/lib/consent"
 import { vi } from "@/lib/i18n/vi"
 import { createClient } from "@/lib/supabase/server"
 
@@ -18,11 +20,13 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
   } = await db.auth.getUser()
   if (!user) notFound()
   const [test, attempt] = await Promise.all([
-    db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins").eq("id", id).eq("is_published", true).maybeSingle(),
+    db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins,lockdown").eq("id", id).eq("is_published", true).maybeSingle(),
     db.from("test_attempts").select("id").eq("test_id", id).eq("student_id", user.id).maybeSingle(),
   ])
   if (test.error || attempt.error) throw new Error(t.loadError)
   if (!test.data) notFound()
+  // M8-01 (rule 13): a proctored exam opens only after the student agreed to the current telemetry text.
+  const needsConsent = !attempt.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))
 
   return (
     <main className="learn-page">
@@ -33,6 +37,8 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       </p>
       {attempt.data ? (
         <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
+      ) : needsConsent ? (
+        <ConsentGate kind="exam_telemetry" />
       ) : (
         <ExamAttempt testId={test.data.id} />
       )}

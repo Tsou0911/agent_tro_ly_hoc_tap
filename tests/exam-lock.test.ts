@@ -3,8 +3,8 @@ import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Rule 12 / M7-07: every student handler of a learning or AI route must call requireNoActiveTest (→ 423 during an exam).
-// Allowed without it: the test/exam routes themselves and joining a class.
-const EXEMPT = [/^tests\//, /^exam\//, /^groups\/route\.ts$/];
+// Allowed without it: the test/exam routes themselves, consent (it opens the exam) and joining a class.
+const EXEMPT = [/^tests\//, /^exam\//, /^consents\//, /^groups\/route\.ts$/];
 const API = join(process.cwd(), "src", "app", "api");
 
 function routes(dir: string): string[] {

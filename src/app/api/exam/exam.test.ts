@@ -19,6 +19,8 @@ const state = {
   rpc: {} as Record<string, Result>,
   calls: [] as { name: string; args: Record<string, unknown> }[],
   signed: [] as { bucket: string; path: string; expires: number }[],
+  lockdown: "off",
+  consent: [] as { granted: boolean; policy_version: string }[],
 };
 
 vi.mock("server-only", () => ({}));
@@ -39,7 +41,10 @@ function chain(rows: () => unknown[]) {
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: STUDENT } }, error: null }) },
-    from: (table: string) => chain(() => (table === "profiles" ? [{ role: state.role }] : [{ section_id: LISTEN, plays_used: 1 }])),
+    from: (table: string) => chain(() => (table === "profiles" ? [{ role: state.role }]
+      : table === "tests" ? [{ lockdown: state.lockdown }]
+      : table === "consents" ? state.consent
+      : [{ section_id: LISTEN, plays_used: 1 }])),
     rpc: async (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
       return state.rpc[name] ?? ok(null);
@@ -77,6 +82,8 @@ beforeEach(() => {
   state.rpc = {};
   state.calls = [];
   state.signed = [];
+  state.lockdown = "off";
+  state.consent = [];
 });
 
 describe("POST /api/exam (start)", () => {
@@ -86,6 +93,19 @@ describe("POST /api/exam (start)", () => {
     expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: {} })).status).toBe(403);
     expect((await call(audio.POST, "POST", { session_id: SESSION, section_id: LISTEN })).status).toBe(403);
     expect(state.calls).toEqual([]);
+  });
+
+  it("refuses a proctored exam until the current telemetry consent is recorded (M8-01)", async () => {
+    state.lockdown = "web";
+    const res = await call(exam.POST, "POST", { test_id: TEST });
+    expect(res.status).toBe(403);
+    expect((await res.json()).code).toBe("CONSENT_REQUIRED");
+    expect(state.calls).toEqual([]);
+    const { CONSENT_VERSION } = await import("@/lib/consent");
+    state.consent = [{ granted: true, policy_version: CONSENT_VERSION }];
+    state.rpc.start_exam = { data: null, error: null };
+    expect((await call(exam.POST, "POST", { test_id: TEST })).status).toBe(404); // past the consent check: start_exam ran
+    expect(state.calls.map((c) => c.name)).toEqual(["start_exam"]);
   });
 
   it("returns the session, sections in order with plays left, questions and the autosaved answers", async () => {

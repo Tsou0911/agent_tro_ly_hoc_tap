@@ -91,6 +91,8 @@ type Event = Created & Learner & { event_type: EventType; numeric_value: number;
 type Mastery = Entity & Learner & {
   skill: 'listening' | 'speaking' | 'reading' | 'writing' | 'grammar_vocab'; mastery_prob: number; updated_at: string
 }
+export type ConsentKind = 'exam_telemetry' | 'voice_baseline' | 'writing_baseline'
+type Consent = Created & { student_id: string; kind: ConsentKind; granted: boolean; policy_version: string }
 type StudyPlanItem = Created & Learner & {
   week_start: string; day: string; skill: 'listening' | 'speaking' | 'reading' | 'writing'; material_id: string | null; minutes: number
 }
@@ -137,6 +139,7 @@ type Tables = {
   activity_events: Table<Event,keyof Learner|'event_type',[GroupFK<'activity_events'>,PersonFK<'activity_events','student_id'>]>
   skill_mastery: Table<Mastery,keyof Learner|'skill',[GroupFK<'skill_mastery'>,PersonFK<'skill_mastery','student_id'>]>
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
+  consents: Table<Consent,'student_id'|'kind'|'granted'|'policy_version',[PersonFK<'consents','student_id'>]>
   study_plan_items: Table<StudyPlanItem,keyof Learner|'week_start'|'day'|'skill'|'minutes',[GroupFK<'study_plan_items'>,PersonFK<'study_plan_items','student_id'>]>
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
@@ -157,6 +160,7 @@ export type Database = {
         p_group_id: string; p_title: string; p_description: string; p_due_date: string | null; p_time_limit_mins: number | null
         p_is_published: boolean; p_questions: Json; p_sections?: Json; p_settings?: Json
       },string>
+      record_consent: Rpc<{ p_kind: ConsentKind; p_granted: boolean; p_version: string },null>
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>
       list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'|'section_id'>[]>

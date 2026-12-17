@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
+import { hasConsent } from "@/lib/consent";
 import { examSections, type ExamQuestionView } from "@/lib/exam/answers";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -18,6 +19,12 @@ export function POST(req: Request) {
     const { db, user } = await session("student");
     const input = start.parse(await jsonBody(req));
     enforceRateLimit(`exam-start:${user.id}`, { limit: 10 });
+    // M8-01: proctored exams need the current telemetry consent (M8-04 also refuses to store events without it).
+    const test = await db.from("tests").select("lockdown").eq("id", input.test_id).maybeSingle();
+    checkDb(test.error);
+    if (test.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))) {
+      throw new HttpError(403, vi.consent.required, "CONSENT_REQUIRED");
+    }
     const started = await db.rpc("start_exam", { p_test_id: input.test_id, p_client_kind: "web" });
     checkDb(started.error);
     if (!started.data) throw new HttpError(404, vi.api.notFound);
