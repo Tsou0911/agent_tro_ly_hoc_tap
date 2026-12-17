@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **362 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **369 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -22,12 +22,13 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M6-03 | SQL học liệu nhỏ giọt: `material_visible()` trên RLS materials/chunks/Storage/`match_chunks` |
 | [x] M6-05 | Retriever chỉ thấy tài liệu đã mở, trích dẫn có trang/mốc giờ, `/api/materials/complete` |
 | [x] M7-01 | SQL đề 4 kỹ năng, `exam_sessions`, RPC `start_exam`/`exam_questions` (đảo theo seed, không lộ đáp án) |
+| [x] M7-02 | Đảo câu theo seed khớp SQL (`lib/exam/shuffle.ts`), chấm `gap_fill`/`reading`/`listening` bằng code |
 
 Đã sửa theo review (commit `35d2506`): lọc số theo giá trị số (không lấy số trong ngày/tiêu đề), lượt phản tư cuối bắt buộc `done`, `reflection_done` 1 lần/tuần, báo cáo đọc theo trang vượt 1000 dòng + cache nhận xét, migration ràng buộc `NOT VALID` rồi `VALIDATE`.
 
 ## 3. ĐANG DỞ — làm tiếp từ đây
 
-Hai agent dừng giữa chừng vì hết hạn mức 5 giờ. Công việc đã được lưu thành commit WIP trên nhánh riêng (chưa merge, **chưa chạy cổng**).
+Agent M6-02 dừng giữa chừng vì hết hạn mức 5 giờ. Công việc đã được lưu thành commit WIP trên nhánh riêng (chưa merge, **chưa chạy cổng**). (M7-02 đã được Claude hoàn tất và merge.)
 
 ### M6-02 — API + UI cài đặt lớp ([~])
 - Nhánh: `worktree-agent-a0b7696858f0d83cb`, commit WIP `c2e308c` (nằm trên M6-01 `d598d47`, M6-01 đã merge vào `feat/P1-core`).
@@ -35,12 +36,6 @@ Hai agent dừng giữa chừng vì hết hạn mức 5 giờ. Công việc đã
 - Còn lại: hoàn thiện `members-panel.tsx` (danh sách chờ duyệt + nút duyệt/từ chối), trang `src/app/join/[code]` hiện "đang chờ duyệt"/lớp khóa/link hết hạn, viết `.agents/tasks/M6-02.md`, chạy 4 cổng, commit "M6-02: …", merge vào `feat/P1-core`.
 - Cách lấy về: `git switch -c feat/M6-02 feat/P1-core && git merge worktree-agent-a0b7696858f0d83cb` (chỉ còn phần WIP vì M6-01 đã có), sửa xung đột `vi.ts` nếu có.
 - Phù hợp cho **Antigravity** (phần UI) theo `.agents/rules/antigravity-role.md`.
-
-### M7-02 — Chấm khách quan + đảo câu theo seed bằng TS ([~])
-- Nhánh: `worktree-agent-a1874490d58106d91`, commit WIP `a158164` (nằm trên M7-01 `104901b`, đã merge).
-- Đã có: `src/lib/exam/shuffle.ts` (+ test), `src/lib/tests/grading.ts` mở rộng (+ test, agent dừng lúc đang viết test chấm cho loại câu mới), `.agents/tasks/M7-02.md`.
-- Còn lại: test chấm `gap_fill` (điểm từng ô) và `reading`; bộ vector cố định giống hệt trong `supabase/tests/exams.sql` để kiểm TS khớp SQL; chạy 4 cổng; commit "M7-02: …"; merge.
-- Cách lấy về: `git switch -c feat/M7-02 feat/P1-core && git merge worktree-agent-a1874490d58106d91`.
 
 ## 4. Cần kiểm tra khi bật Docker (chưa làm được)
 
@@ -56,7 +51,7 @@ Hai agent dừng giữa chừng vì hết hạn mức 5 giờ. Công việc đã
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-M6-02 (dở) → M7-02 (dở) → M6-04 (upload audio/STT) → M6-06 (UI nhỏ giọt; cần RPC liệt kê tài liệu bị khóa cho HV và chặn vòng lặp bài tiên quyết) → M7-03 … M7-07 → M8-01 … M8-14.
+M6-02 (dở) → M6-04 (upload audio/STT) → M6-06 (UI nhỏ giọt; cần RPC liệt kê tài liệu bị khóa cho HV và chặn vòng lặp bài tiên quyết) → M7-03 … M7-07 → M8-01 … M8-14.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 

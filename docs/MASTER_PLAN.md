@@ -83,7 +83,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | | ID | Việc | Kết quả |
 |---|---|---|---|
 | [x] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | tests.shuffle_*/lockdown/violation_policy/max_violations, test_sections, loại câu gap_fill/reading/listening/speaking/essay, exam_sessions (order_seed), exam_audio_plays; RPC start_exam + exam_questions đảo theo seed, không lộ đáp án; active_test_lock tính phiên thi active (migration 202612170801, supabase/tests/exams.sql). SQL test chưa chạy, chưa audit (2026-12-17 22:14) |
-| [~] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | Dở: commit WIP a158164 trên nhánh worktree-agent-a1874490d58106d91, xem HANDOFF.md §3 |
+| [x] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | src/lib/exam/shuffle.ts: đảo theo md5(seed:id) khớp SQL exam_questions (cùng vector seed 42/7 trong shuffle.test.ts và supabase/tests/exams.sql); gradeObjectiveAttempt chấm gap_fill (điểm từng ô), reading, listening; speaking/essay chấm rubric; code thi không import lib/ai (2026-12-17 22:18) |
 | [ ] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | |
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
 | [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
