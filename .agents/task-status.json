@@ -69,7 +69,7 @@
     "M7-01": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":[],"passed_at":"2026-12-17T22:14:40+07:00","commit":"1417893"},
     "M7-02": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-01"],"passed_at":"2026-12-17T22:18:46+07:00","commit":"4e9a4c2"},
     "M7-03": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-02"],"passed_at":"2026-12-17T23:22:27+07:00","commit":"dfa729a"},
-    "M7-04": {"status":"pending","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-03"],"passed_at":null,"commit":null},
+    "M7-04": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-03"],"passed_at":"2026-12-17T23:40:51+07:00","commit":"00b8f51"},
     "M7-05": {"status":"pending","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-04"],"passed_at":null,"commit":null},
     "M7-06": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-05"],"passed_at":"2026-12-17T23:31:06+07:00","commit":"102e970"},
     "M7-07": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-06"],"passed_at":"2026-12-17T23:25:22+07:00","commit":"d324850"},
