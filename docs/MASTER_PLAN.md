@@ -1,6 +1,7 @@
 # MASTER PLAN — bảng theo dõi tiến độ duy nhất
 
 Cập nhật bởi Claude (Full-stack Lead, **Human Override** của chủ dự án từ 17/12/2026). File này là nguồn sự thật duy nhất về trạng thái task. `.agents/task-status.json` được đồng bộ bằng `node scripts/task-status.mjs <ID> <status>` (cập nhật cả hai file).
+**Làm tiếp từ đâu:** đọc [HANDOFF.md](HANDOFF.md) (việc đang dở, cách lấy nhánh WIP, việc cần Docker).
 Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AGENT_DESIGN.md](AGENT_DESIGN.md) (M5), [ROADMAP.md](ROADMAP.md) (thiết kế key giáo viên M1–M4).
 
 **Ký hiệu:** `[ ]` pending · `[~]` in_progress · `[x]` passed (ngày, file chính) · `[!]` blocked (lý do)
@@ -71,7 +72,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | | ID | Việc | Kết quả |
 |---|---|---|---|
 | [x] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | groups.join_mode/invite_expires_at/locked, memberships.status; join_group kiểm khóa/hết hạn/duyệt; is_group_student, is_teacher_of_student và mọi RPC/policy chỉ tính membership active; requireGroup + báo cáo tuần lọc active (migration 202612170601, supabase/tests/class_join_modes.sql). 4 cổng đạt; SQL test chưa chạy (Docker tắt), chưa audit (2026-12-17 22:14) |
-| [~] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | |
+| [~] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | Dở: commit WIP c2e308c trên nhánh worktree-agent-a0b7696858f0d83cb, xem HANDOFF.md §3 |
 | [x] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | materials.kind/release_at/prerequisite_id/duration_seconds, material_chunks.page/start_ms/end_ms, material_completions (chỉ server ghi), material_visible() áp vào RLS materials, material_chunks, Storage và match_chunks (migration 202612170701, supabase/tests/material_drip.sql). SQL test chưa chạy (Docker tắt), chưa audit (2026-12-17 22:14) |
 | [ ] | M6-04 | Upload Audio (MP3/WAV), Video/Transcript: STT một lần khi upload (`/audio/transcriptions`), chunk theo timestamp. PDF ghi số trang vào chunk | |
 | [x] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | Retriever chỉ dùng client của người dùng nên RLS lọc tài liệu chưa mở (có test chặn admin client); trích dẫn có trang/mốc thời gian (lib/rag/citation.ts); POST /api/materials/complete (HV, 403 tài liệu không thấy, 423 khi đang thi) (2026-12-17 22:14) |
@@ -82,7 +83,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | | ID | Việc | Kết quả |
 |---|---|---|---|
 | [x] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | tests.shuffle_*/lockdown/violation_policy/max_violations, test_sections, loại câu gap_fill/reading/listening/speaking/essay, exam_sessions (order_seed), exam_audio_plays; RPC start_exam + exam_questions đảo theo seed, không lộ đáp án; active_test_lock tính phiên thi active (migration 202612170801, supabase/tests/exams.sql). SQL test chưa chạy, chưa audit (2026-12-17 22:14) |
-| [~] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | |
+| [~] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | Dở: commit WIP a158164 trên nhánh worktree-agent-a1874490d58106d91, xem HANDOFF.md §3 |
 | [ ] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | |
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
 | [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
