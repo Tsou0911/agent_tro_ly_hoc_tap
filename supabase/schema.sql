@@ -60,8 +60,16 @@ create table public.materials (
   file_url text not null unique,
   file_type text not null check (btrim(file_type) <> ''),
   created_at timestamptz not null default now(),
+  -- M6-03 drip release: release_at null = released now; prerequisite = a material of the same group to complete first.
+  kind text not null default 'document' constraint materials_kind_check check (kind in ('document', 'audio', 'video', 'transcript')),
+  release_at timestamptz,
+  prerequisite_id uuid,
+  duration_seconds integer constraint materials_duration_check check (duration_seconds >= 0),
   unique (id, group_id),
-  check (split_part(file_url, '/', 1) = group_id::text and split_part(file_url, '/', 2) <> '')
+  check (split_part(file_url, '/', 1) = group_id::text and split_part(file_url, '/', 2) <> ''),
+  constraint materials_prerequisite_not_self check (prerequisite_id <> id),
+  constraint materials_prerequisite_fkey foreign key (prerequisite_id, group_id)
+    references public.materials(id, group_id) on delete set null (prerequisite_id)
 );
 
 create table public.material_chunks (
@@ -74,8 +82,24 @@ create table public.material_chunks (
   -- P1-01: null when no embeddings endpoint is configured; only rows of the current embedding_model are searched.
   embedding extensions.vector(768),
   embedding_model text,
+  -- M6-03: where the chunk sits in the source, for citations (PDF page / audio-video timestamps).
+  page integer,
+  start_ms integer,
+  end_ms integer,
   foreign key (material_id, group_id) references public.materials(id, group_id) on delete cascade,
-  unique (material_id, chunk_index)
+  unique (material_id, chunk_index),
+  constraint material_chunks_place_check check (page > 0 and start_ms >= 0 and end_ms >= start_ms)
+);
+
+-- M6-03: written only by POST /api/materials/complete (service_role); unlocks materials that list this one as prerequisite.
+create table public.material_completions (
+  material_id uuid not null,
+  group_id uuid not null,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (material_id, student_id),
+  constraint material_completions_material_fkey foreign key (material_id, group_id)
+    references public.materials(id, group_id) on delete cascade
 );
 
 create table public.tests (
@@ -272,6 +296,7 @@ alter table public.memberships enable row level security;
 alter table public.aims enable row level security;
 alter table public.materials enable row level security;
 alter table public.material_chunks enable row level security;
+alter table public.material_completions enable row level security;
 alter table public.tests enable row level security;
 alter table public.test_questions enable row level security;
 alter table public.test_attempts enable row level security;
@@ -313,6 +338,23 @@ language sql stable security definer set search_path = '' as $$
     join public.profiles s on s.id = m.student_id
     where s.id = p_student_id and s.role = 'student'
       and t.id = (select auth.uid()) and t.role = 'teacher'
+  );
+$$;
+
+-- Rule 14: the group teacher sees every material; an active student only released ones whose prerequisite they completed.
+create function public.material_visible(p_material uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.materials m
+    where m.id = p_material and (
+      learning_private.is_group_teacher(m.group_id)
+      or (learning_private.is_group_student(m.group_id)
+        and (m.release_at is null or m.release_at <= now())
+        and (m.prerequisite_id is null or exists (
+          select 1 from public.material_completions c
+          where c.material_id = m.prerequisite_id and c.student_id = (select auth.uid())
+        )))
+    )
   );
 $$;
 
@@ -894,14 +936,16 @@ begin
 end;
 $$;
 
--- Nearest chunks by cosine similarity (P1-01). security invoker: material_chunks RLS still decides what the caller sees.
+-- Nearest chunks by cosine similarity (P1-01). security invoker: material_chunks RLS still decides what the caller sees;
+-- material_visible is repeated so a service_role caller (no auth.uid()) gets nothing instead of every chunk (M6-03).
 create function public.match_chunks(p_group_id uuid, p_embedding text, p_model text, p_limit integer default 8)
-returns table (id uuid, material_id uuid, chunk_index integer, content text, similarity double precision)
+returns table (id uuid, material_id uuid, chunk_index integer, content text, page integer, start_ms integer, similarity double precision)
 language sql stable security invoker set search_path = '' as $$
-  select c.id, c.material_id, c.chunk_index, c.content,
+  select c.id, c.material_id, c.chunk_index, c.content, c.page, c.start_ms,
     1 - (c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768))
   from public.material_chunks c
   where c.group_id = p_group_id and c.embedding_model = p_model and c.embedding is not null
+    and public.material_visible(c.material_id)
   order by c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768)
   limit least(greatest(coalesce(p_limit, 8), 1), 20);
 $$;
@@ -1027,6 +1071,11 @@ grant select on public.tutor_messages to authenticated;
 revoke all on function public.save_chunk_embeddings(uuid, text, text[]) from public, anon, authenticated, service_role;
 grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to service_role;
 grant select, insert, delete on public.tutor_messages to service_role;
+revoke all on public.material_completions from public, anon, authenticated, service_role;
+grant select on public.material_completions to authenticated;
+grant select, insert on public.material_completions to service_role;
+revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
+grant execute on function public.material_visible(uuid) to authenticated;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
@@ -1095,9 +1144,14 @@ create policy aims_create on public.aims for insert to authenticated
 with check (learning_private.is_group_teacher(group_id));
 
 create policy materials_read on public.materials for select to authenticated
-using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+using (public.material_visible(id));
 create policy material_chunks_read on public.material_chunks for select to authenticated
-using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+using (public.material_visible(material_id));
+create policy material_completions_read on public.material_completions for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
 
 create policy tests_read on public.tests for select to authenticated
 using (learning_private.is_group_teacher(group_id) or (is_published and learning_private.is_group_student(group_id)));
@@ -1166,10 +1220,11 @@ grant execute on function learning_private.material_path_group(text) to authenti
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('materials', 'materials', false, 4 * 1024 * 1024);
 
+-- Teachers keep reading their whole group folder; a student only objects of a material visible to them (M6-03).
 create policy learning_materials_read on storage.objects for select to authenticated
 using (bucket_id = 'materials' and (
   learning_private.is_group_teacher(learning_private.material_path_group(name))
-  or learning_private.is_group_student(learning_private.material_path_group(name))
+  or exists (select 1 from public.materials m where m.file_url = objects.name and public.material_visible(m.id))
 ));
 create policy learning_materials_upload on storage.objects for insert to authenticated
 with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));

@@ -6,6 +6,7 @@ export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image'
 export type AimCadence = 'once' | 'daily' | 'weekly'
 export type LlmKeyStatus = 'unverified' | 'ok' | 'invalid' | 'quota_exhausted'
 export type LlmUsageSource = 'teacher' | 'trial'
+export type MaterialKind = 'document' | 'audio' | 'video' | 'transcript'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
@@ -34,8 +35,15 @@ type Aim = Created & InGroup & {
   target_tests: number; target_min_score: number; target_listening: number; target_writing: number; target_speaking_mins: number
   cadence: AimCadence
 }
-type Material = Created & InGroup & { uploader_id: string; title: string; file_url: string; file_type: string }
-type Chunk = Entity & InGroup & { material_id: string; chunk_index: number; content: string; fts: string; embedding: string | null; embedding_model: string | null }
+type Material = Created & InGroup & {
+  uploader_id: string; title: string; file_url: string; file_type: string
+  kind: MaterialKind; release_at: string | null; prerequisite_id: string | null; duration_seconds: number | null
+}
+type Chunk = Entity & InGroup & {
+  material_id: string; chunk_index: number; content: string; fts: string; embedding: string | null; embedding_model: string | null
+  page: number | null; start_ms: number | null; end_ms: number | null
+}
+type MaterialCompletion = InGroup & { material_id: string; student_id: string; completed_at: string }
 type Test = Created & InGroup & {
   creator_id: string; title: string; description: string; due_date: string | null; time_limit_mins: number | null; is_published: boolean
 }
@@ -85,6 +93,10 @@ type Tables = {
     foreignKeyName: 'material_chunks_material_id_group_id_fkey'
     columns: ['material_id','group_id']; isOneToOne: false; referencedRelation: 'materials'; referencedColumns: ['id','group_id']
   }]> & { Insert: { fts?: never }; Update: { fts?: never } }
+  material_completions: Table<MaterialCompletion,'material_id'|'group_id'|'student_id',[PersonFK<'material_completions','student_id'>, {
+    foreignKeyName: 'material_completions_material_fkey'
+    columns: ['material_id','group_id']; isOneToOne: false; referencedRelation: 'materials'; referencedColumns: ['id','group_id']
+  }]>
   tests: Table<Test,'group_id'|'creator_id'|'title',[GroupFK<'tests'>,PersonFK<'tests','creator_id'>]>
   test_questions: Table<Question,'test_id'|'order_index'|'question_type'|'prompt',[ForeignKey<'test_questions_test_id_fkey','test_id','tests'>]>
   test_attempts: Table<Attempt,'test_id'|'student_id'|'answers'|'auto_score'|'status',[ForeignKey<'test_attempts_test_id_fkey','test_id','tests'>,PersonFK<'test_attempts','student_id'>]>
@@ -124,8 +136,9 @@ export type Database = {
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
       active_test_lock: Rpc<Record<string, never>,boolean>
       match_chunks: Rpc<{ p_group_id: string; p_embedding: string; p_model: string; p_limit?: number },{
-        id: string; material_id: string; chunk_index: number; content: string; similarity: number
+        id: string; material_id: string; chunk_index: number; content: string; page: number | null; start_ms: number | null; similarity: number
       }[]>
+      material_visible: Rpc<{ p_material: string },boolean>
       save_chunk_embeddings: Rpc<{ p_material_id: string; p_model: string; p_embeddings: string[] },number>
       my_test_review: Rpc<{ p_attempt_id: string },{
         question_id: string; order_index: number; question_type: 'mcq' | 'short_answer' | 'essay'; prompt: string

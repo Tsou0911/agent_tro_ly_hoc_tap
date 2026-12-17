@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
 import type { ReplyDraft } from "@/lib/ai/teacher/escalation-assist"
+import { citationPlace, type Citation } from "@/lib/rag/citation"
 import { Notice, RequestError, Submit, request, useAction, val } from "./client"
 
 const T = vi.tutor
@@ -27,24 +28,23 @@ async function readImage(file:File) {
 }
 
 type TurnType = "answer" | "escalated" | "refused" | "offtopic" | "no_ai"
-interface CitationChip { title: string; chunkIndex: number }
 type Card =
   | { kind: "practice"; mode: "listening" | "speaking" | "writing"; topic: string; href: string }
   | { kind: "progress"; aims: { title: string; percent: number; periods_done: number; periods_elapsed: number; streak: number }[] }
 interface ChatApiResult {
   type?: TurnType
   answer: string
-  citations?: CitationChip[]
+  citations?: Citation[]
   escalation_id?: string
   trace?: { action: string; detail: string }[]
   cards?: Card[]
 }
-interface StoredMessage { role: "user" | "assistant"; content: string; response_type: TurnType | null; citations: CitationChip[] }
+interface StoredMessage { role: "user" | "assistant"; content: string; response_type: TurnType | null; citations: Citation[] }
 interface Exchange {
   question: string
   type: TurnType
   answer: string
-  citations: CitationChip[]
+  citations: Citation[]
   escalationId?: string
   imageName?: string
   searches?: string[]
@@ -129,7 +129,7 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
           {(turn.type==="answer"||turn.type==="no_ai")&&turn.citations.map((c,idx)=>c.chunkIndex===-1
             ?<span key={`data-${idx}`} className="learn-badge border-violet-300 bg-violet-50 text-violet-900 text-xs">{A.yourData}</span>
             :<span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
-            {T.citation(c.title,c.chunkIndex)}
+            {T.citation(c.title,c.chunkIndex,citationPlace(c))}
           </span>)}
         </div>
         <p className={meta.boxClass}>{turn.answer}</p>
@@ -201,7 +201,7 @@ export function ReplyForm({id}:{id:string}) {
     void op.run(async()=>{await request("escalations",{id,teacher_reply:val(data,"reply")},"PATCH");setReply("");setDraft(null)},T.replySent)
   }}><label>{T.teacherReply}<textarea name="reply" required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)}/></label>
     {draft&&<div className="flex flex-wrap items-center gap-2" role="status"><span className="learn-subtle">{TA.draftNotes[draft.mode]}</span>
-      {draft.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">{T.citation(c.title,c.chunkIndex)}</span>)}</div>}
+      {draft.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">{T.citation(c.title,c.chunkIndex,citationPlace(c))}</span>)}</div>}
     <div><Button type="button" variant="outline" disabled={assist.pending} onClick={()=>void assist.run(async()=>{
       const res=await request<ReplyDraft>("escalations/assist",{action:"draft",escalation_id:id})
       // Appended, so a reply the teacher already typed is never lost; nothing is sent until the teacher presses send.

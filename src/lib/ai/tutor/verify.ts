@@ -2,11 +2,12 @@ import { checkDb, HttpError, type Session } from "../../api";
 import { vi } from "../../i18n/vi";
 import { DATA_SOURCE_ID, type SourceAnswer } from "../../llm/schemas";
 import type { Chunk } from "../../rag/retriever";
+import { citationPlace, toCitation, type Citation } from "../../rag/citation";
 
-export type Citation = { title: string; chunkIndex: number };
+export type { Citation };
 type Retrieved = Pick<Chunk, "id" | "content">;
 type Part = { text: string; source_ids: string[] };
-type ChunkMeta = { title: string; chunkIndex: number; label: string };
+type ChunkMeta = { citation: Citation; label: string };
 /** A row of my_test_review: enough to spot an answer that reveals the key of a wrong item. */
 export type ReviewItem = { options: unknown; my_answer: string | null; is_correct: boolean | null };
 
@@ -20,7 +21,7 @@ async function chunkMeta(ctx: Session, groupId: string, ids: string[], retrieved
   if (ids.length === 0) return meta;
   const chunks = await ctx.db
     .from("material_chunks")
-    .select("id,material_id,chunk_index,content")
+    .select("id,material_id,chunk_index,content,page,start_ms")
     .eq("group_id", groupId)
     .in("id", ids);
   checkDb(chunks.error);
@@ -40,7 +41,8 @@ async function chunkMeta(ctx: Session, groupId: string, ids: string[], retrieved
   for (const c of rows) {
     const title = materials.data?.find((m) => m.id === c.material_id)?.title;
     if (!title) throw new HttpError(409, vi.ai.chunkMaterialMissing);
-    meta.set(c.id, { title, chunkIndex: c.chunk_index, label: vi.ai.sourceLabel(title, c.chunk_index) });
+    const citation = toCitation(title, c);
+    meta.set(c.id, { citation, label: vi.ai.sourceLabel(title, c.chunk_index, citationPlace(citation)) });
   }
   return meta;
 }
@@ -54,12 +56,12 @@ function assemble(parts: Part[], meta: Map<string, ChunkMeta>) {
   const seen = new Set<string>();
   const citations: Citation[] = [];
   for (const id of new Set(parts.flatMap((part) => part.source_ids))) {
-    const citation = DATA_SOURCE_ID.test(id) ? { title: vi.ai.yourData, chunkIndex: -1 } : meta.get(id);
+    const citation = DATA_SOURCE_ID.test(id) ? { title: vi.ai.yourData, chunkIndex: -1 } : meta.get(id)?.citation;
     if (!citation) continue;
     const key = `${citation.title}::${citation.chunkIndex}`;
     if (!seen.has(key)) {
       seen.add(key);
-      citations.push({ title: citation.title, chunkIndex: citation.chunkIndex });
+      citations.push(citation);
     }
   }
   return { answer, citations };
