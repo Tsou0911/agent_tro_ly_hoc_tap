@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **466 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **478 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -25,6 +25,8 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M6-05 | Retriever chỉ thấy tài liệu đã mở, trích dẫn có trang/mốc giờ, `/api/materials/complete` |
 | [x] M6-06 | GV đặt lịch mở/bài tiên quyết (chặn vòng lặp), trang HV `/student/materials` (khóa + lý do, audio, Đã học xong) |
 | [x] M7-01 | SQL đề 4 kỹ năng, `exam_sessions`, RPC `start_exam`/`exam_questions` (đảo theo seed, không lộ đáp án) |
+| [x] M7-05 | Ghi âm câu nói trong bài thi → STT điền câu trả lời; GV nghe lại khi chấm. **M7 hoàn tất** |
+| [x] M8-03 | Dấu mờ truy vết (mã HV + IP + giờ) đổi vị trí trên bài có giám sát |
 | [x] M8-08 | Safe Exam Browser: kiểm Config Key hash cho bài strict (key chỉ server đọc) |
 | [x] M8-01 | Đồng ý giám sát (bảng consents chỉ thêm, màn hình trước bài thi có giám sát, 403 nếu chưa đồng ý) |
 | [x] M7-04 | Trang làm bài thi: phần thi, đoạn đọc, audio đếm lượt, tự lưu, nộp gộp bản nháp |
@@ -56,7 +58,7 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-ĐANG CHẠY: agent M7-05 (ghi âm câu nói) và agent M8-04 + M8-02 (telemetry, khóa web). Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry` và `/api/exam/recording`. Sau đó: M8-03, M8-05, M8-06, M8-07, M8-09, M8-10, M8-14. C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
+ĐANG CHẠY: agent M8-04 + M8-02 (telemetry, khóa web). Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry`. Sau đó: M8-05, M8-06, M8-07, M8-09, M8-10, M8-14. C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 
