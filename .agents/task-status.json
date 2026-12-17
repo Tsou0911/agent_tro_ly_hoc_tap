@@ -80,7 +80,7 @@
     "M8-05": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-04"],"passed_at":null,"commit":null},
     "M8-06": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-05"],"passed_at":null,"commit":null},
     "M8-07": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-06"],"passed_at":null,"commit":null},
-    "M8-08": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-07"],"passed_at":null,"commit":null},
+    "M8-08": {"status":"in_progress","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-07"],"passed_at":null,"commit":null},
     "M8-09": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-08"],"passed_at":null,"commit":null},
     "M8-10": {"status":"pending","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-09"],"passed_at":null,"commit":null},
     "M8-11": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-10"],"passed_at":"2026-12-17T23:35:33+07:00","commit":"15a5796"},

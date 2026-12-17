@@ -101,7 +101,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [ ] | M8-05 | Integrity score (code thuần) + `integrity_reports` + cron tính sau khi nộp + LLM viết giải thích từ tín hiệu (kiểm tra số liệu) | |
 | [ ] | M8-06 | Baseline văn phong + keystroke: `writing_baselines`, tín hiệu `STYLE_SHIFT`, `TEXT_INJECTION` | |
 | [ ] | M8-07 | Giọng nói: `READ_ALOUD` (nhịp ngừng, wpm so baseline). Interface `VOICE_MISMATCH` cho service speaker verification bên ngoài | |
-| [ ] | M8-08 | SEB: `lockdown='strict'` bắt buộc header `X-SafeExamBrowser-ConfigKeyHash` hợp lệ ở mọi `/api/exam/*`, GV nhập config key | |
+| [~] | M8-08 | SEB: `lockdown='strict'` bắt buộc header `X-SafeExamBrowser-ConfigKeyHash` hợp lệ ở mọi `/api/exam/*`, GV nhập config key | |
 | [ ] | M8-09 | Native wrapper: `apps/exam-desktop` (Tauri, `setContentProtected(true)`, kiosk) + cấu hình Android `FLAG_SECURE`, header ký phiên bản | |
 | [ ] | M8-10 | Trung tâm hậu kiểm cho GV: danh sách theo mức rủi ro, dòng thời gian bằng chứng, quyết định `cleared/warned/invalidated` | |
 | [x] | M8-11 | `study_plan_items` + Planner (code thuần) chia lịch 4 kỹ năng theo ngày từ Weekly Aim + UI | study_plan_items (migration 202612171301), planWeek code thuần (mỗi ngày một kỹ năng, yếu nhất trước, gắn tài liệu đã mở chưa học), POST /api/plan, khung Kế hoạch tuần ở trang chủ HV; Đã xong tính từ activity_events/material_completions lúc đọc (không lưu done_at). 436 test (2026-12-17 23:35) |
