@@ -70,6 +70,8 @@ type ExamSession = Entity & {
   last_seq: number; last_heartbeat_at: string | null; violations: number
   /** M7-04: autosaved answers, question id → answer (same shape as test_attempts.answers). */
   draft_answers: Json
+  /** M7-05: question id → object path in the exam-recordings bucket (save_exam_recording). */
+  recordings: Json
 }
 type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
 /** A question as exam_questions returns it: seeded order, no correct_answer or rubric. */
@@ -164,6 +166,7 @@ export type Database = {
       exam_questions: Rpc<{ p_session_id: string },ExamQuestion[]>
       save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json },string>
       use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string },number>
+      save_exam_recording: Rpc<{ p_session_id: string; p_question_id: string; p_ext: string; p_transcript?: string | null },string>
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>

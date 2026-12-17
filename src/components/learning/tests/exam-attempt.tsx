@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { countBlanks, isAnswered, packBlanks, unpackBlanks, type ExamQuestionView, type ExamSectionView } from "@/lib/exam/answers"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, RequestError, request, useAction } from "../client"
+import { SpeakingAnswer } from "./speaking-answer"
 
 const t = vi.tests
 const x = vi.tests.taking
@@ -14,7 +15,7 @@ type Exam = { session: { id: string; deadline: string | null }; sections: ExamSe
 type Step = { index: number; startedAt: number }
 const secondsLeft = (endMs: number, now: number) => Math.max(0, Math.ceil((endMs - now) / 1000))
 
-function Answer({ q, value, onChange }: { q: ExamQuestionView; value: string | undefined; onChange: (v: string) => void }) {
+function Answer({ q, sessionId, value, onChange }: { q: ExamQuestionView; sessionId: string; value: string | undefined; onChange: (v: string) => void }) {
   if (q.options.length > 0 && (q.question_type === "mcq" || q.question_type === "reading" || q.question_type === "listening")) {
     return <>{q.options.map(opt => <label className="learn-choice" key={opt}><input type="radio" name={q.id} value={opt} checked={value === opt} onChange={() => onChange(opt)} /> {opt}</label>)}</>
   }
@@ -22,9 +23,9 @@ function Answer({ q, value, onChange }: { q: ExamQuestionView; value: string | u
     const blanks = unpackBlanks(value, countBlanks(q.prompt))
     return <>{blanks.map((blank, i) => <label key={i}>{x.blank(i + 1)}<input value={blank} maxLength={500} onChange={e => onChange(packBlanks(blanks.map((old, j) => (j === i ? e.target.value : old))))} /></label>)}</>
   }
-  if (q.question_type === "essay" || q.question_type === "speaking") {
-    // Rule 9: speaking keeps a typed answer until recording lands (M7-05).
-    return <label>{q.question_type === "speaking" ? x.speakingTyped : t.answer}<textarea value={value ?? ""} onChange={e => onChange(e.target.value)} maxLength={10000} rows={6} /></label>
+  if (q.question_type === "speaking") return <SpeakingAnswer sessionId={sessionId} questionId={q.id} value={value} onChange={onChange} />
+  if (q.question_type === "essay") {
+    return <label>{t.answer}<textarea value={value ?? ""} onChange={e => onChange(e.target.value)} maxLength={10000} rows={6} /></label>
   }
   return <label>{t.answer}<input value={value ?? ""} onChange={e => onChange(e.target.value)} maxLength={2000} /></label>
 }
@@ -173,7 +174,7 @@ export function ExamAttempt({ testId }: { testId: string }) {
         <span className="learn-subtle">{isAnswered(q.question_type, answers[q.id]) ? t.answered : t.unanswered}</span>
       </div>
       <p className="learn-wrap">{q.prompt}</p>
-      <Answer q={q} value={answers[q.id]} onChange={v => change(q.id, v)} />
+      <Answer q={q} sessionId={exam.session.id} value={answers[q.id]} onChange={v => change(q.id, v)} />
     </fieldset>)}
     {!last && <div className="learn-actions">
       <p className="learn-subtle">{x.noGoingBack}</p>

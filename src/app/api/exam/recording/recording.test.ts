@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimits } from "@/lib/rate-limit";
+
+const STUDENT = "22222222-2222-4222-8222-222222222222";
+const GROUP = "11111111-1111-4111-8111-111111111111";
+const SESSION = "66666666-6666-4666-8666-666666666666";
+const SPEAK = "99999999-9999-4999-8999-999999999994";
+const PATH = `${GROUP}/${SESSION}/${SPEAK}.webm`;
+
+type Result = { data: unknown; error: { code: string; message: string } | null };
+const state = {
+  role: "student",
+  rpc: [] as Result[],
+  calls: [] as { name: string; args: Record<string, unknown> }[],
+  uploads: [] as { bucket: string; path: string; type: string; upsert: boolean; size: number }[],
+  stt: "whisper-1" as string | null,
+  transcript: null as { segments: { start_ms: number; end_ms: number; text: string }[]; durationSeconds: number | null } | null,
+  transcribed: [] as string[],
+};
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: { id: STUDENT } }, error: null }) },
+    from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: state.role }, error: null }) }) }) }),
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      state.calls.push({ name, args });
+      return state.rpc.shift() ?? { data: PATH, error: null };
+    },
+  }),
+}));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({
+    storage: {
+      from: (bucket: string) => ({
+        upload: async (path: string, file: Blob, opts: { contentType: string; upsert: boolean }) => {
+          state.uploads.push({ bucket, path, type: opts.contentType, upsert: opts.upsert, size: file.size });
+          return { data: { path }, error: null };
+        },
+      }),
+    },
+  }),
+}));
+vi.mock("@/lib/llm/client", () => ({
+  sttModel: () => state.stt,
+  transcribe: async (_audio: Blob, filename: string) => {
+    state.transcribed.push(filename);
+    return state.transcript;
+  },
+}));
+
+const { POST } = await import("./route");
+function send(file: Blob | null = new File([new Uint8Array(2048)], "a.webm", { type: "audio/webm;codecs=opus" }), questionId = SPEAK) {
+  const form = new FormData();
+  form.set("session_id", SESSION);
+  form.set("question_id", questionId);
+  if (file) form.set("file", file, "answer");
+  return POST(new Request("http://x/api/exam/recording", { method: "POST", body: form }));
+}
+const denied: Result = { data: null, error: { code: "42501", message: "permission denied" } };
+
+beforeEach(() => {
+  resetRateLimits();
+  state.role = "student";
+  state.rpc = [];
+  state.calls = [];
+  state.uploads = [];
+  state.stt = "whisper-1";
+  state.transcript = { segments: [{ start_ms: 0, end_ms: 900, text: "I live in Hue." }, { start_ms: 900, end_ms: 2000, text: "It is old." }], durationSeconds: 2 };
+  state.transcribed = [];
+});
+
+describe("POST /api/exam/recording", () => {
+  it("is for students only", async () => {
+    state.role = "teacher";
+    expect((await send()).status).toBe(403);
+    expect(state.calls).toEqual([]);
+    expect(state.uploads).toEqual([]);
+  });
+
+  it("stores the recording, then saves the transcript as the draft answer through save_exam_recording", async () => {
+    const res = await send();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ transcript: "I live in Hue. It is old." });
+    const args = { p_session_id: SESSION, p_question_id: SPEAK, p_ext: "webm" };
+    expect(state.calls).toEqual([
+      { name: "save_exam_recording", args },
+      { name: "save_exam_recording", args: { ...args, p_transcript: "I live in Hue. It is old." } },
+    ]);
+    expect(state.uploads).toEqual([{ bucket: "exam-recordings", path: PATH, type: "audio/webm", upsert: true, size: 2048 }]);
+    expect(state.transcribed).toEqual(["answer.webm"]);
+  });
+
+  it("refuses another student's session and a non-speaking question (SQL 42501 → 403) before any upload", async () => {
+    state.rpc = [denied];
+    expect((await send()).status).toBe(403);
+    state.rpc = [denied];
+    expect((await send(undefined, "99999999-9999-4999-8999-999999999991")).status).toBe(403);
+    expect(state.uploads).toEqual([]);
+    expect(state.transcribed).toEqual([]);
+  });
+
+  it("keeps the recording and asks for a typed answer when speech-to-text is off (422) or fails (502)", async () => {
+    state.stt = null;
+    const off = await send();
+    expect(off.status).toBe(422);
+    expect((await off.json()).code).toBe("STT_OFF");
+    state.stt = "whisper-1";
+    state.transcript = null;
+    const failed = await send();
+    expect(failed.status).toBe(502);
+    expect((await failed.json()).code).toBe("STT_FAILED");
+    expect(state.uploads).toHaveLength(2);
+    expect(state.calls.every((c) => !("p_transcript" in c.args))).toBe(true);
+  });
+
+  it("refuses a wrong type (415), a too large file (413) and a missing file (400) before the RPC", async () => {
+    expect((await send(new File(["hi"], "a.txt", { type: "text/plain" }))).status).toBe(415);
+    expect((await send(new File([new Uint8Array(4 * 1024 * 1024 + 1)], "a.webm", { type: "audio/webm" }))).status).toBe(413);
+    expect((await send(null)).status).toBe(400);
+    expect((await send(undefined, "not-a-uuid")).status).toBe(400);
+    expect(state.calls).toEqual([]);
+    expect(state.uploads).toEqual([]);
+  });
+
+  it("answers 400 when the session closed or ran out of time", async () => {
+    state.rpc = [{ data: null, error: { code: "P0001", message: "Bài kiểm tra đã hết hạn." } }];
+    const late = await send();
+    expect(late.status).toBe(400);
+    expect((await late.json()).error).toBe("Bài kiểm tra đã hết hạn.");
+    expect(state.uploads).toEqual([]);
+  });
+});
