@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **373 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **390 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -21,6 +21,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M6-01 | SQL lớp: join_mode/hạn link/khóa, `memberships.status`, mọi policy chỉ tính `active` |
 | [x] M6-02 | Cài đặt lớp (duyệt tay, hạn link, khóa, đổi mã) + duyệt/từ chối/xóa thành viên |
 | [x] M6-03 | SQL học liệu nhỏ giọt: `material_visible()` trên RLS materials/chunks/Storage/`match_chunks` |
+| [x] M6-04 | Audio MP3/WAV (STT 1 lần, `LLM_MODEL_STT`), phụ đề `.vtt/.srt` theo mốc giờ, PDF theo trang |
 | [x] M6-05 | Retriever chỉ thấy tài liệu đã mở, trích dẫn có trang/mốc giờ, `/api/materials/complete` |
 | [x] M7-01 | SQL đề 4 kỹ năng, `exam_sessions`, RPC `start_exam`/`exam_questions` (đảo theo seed, không lộ đáp án) |
 | [x] M7-02 | Đảo câu theo seed khớp SQL (`lib/exam/shuffle.ts`), chấm `gap_fill`/`reading`/`listening` bằng code |
@@ -29,11 +30,11 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 3. ĐANG DỞ — làm tiếp từ đây
 
-Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-02) đã được Claude kiểm tra, chạy 4 cổng và merge. Lượt sau bắt đầu từ hàng đợi ở mục 6.
+Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-02) đã được Claude kiểm tra, chạy 4 cổng và merge. Lượt sau bắt đầu từ hàng đợi ở mục 6. M6-04 cũng đã xong (Claude tự làm khi agent bị giới hạn).
 
 ## 4. Cần kiểm tra khi bật Docker (chưa làm được)
 
-1. `bash scripts/db-verify.sh` cho `supabase/tests/{class_join_modes,material_drip,exams}.sql` và các test cũ (M6-01 đổi mọi policy membership).
+1. `bash scripts/db-verify.sh` cho `supabase/tests/{class_join_modes,material_drip,exams}.sql`, thử upload PDF/`.vtt`/`.mp3` (M6-04, `save_material` đổi chữ ký) và các test cũ (M6-01 đổi mọi policy membership).
 2. Audit bảo mật (`lc-security-auditor`) trên `3a3b65a..HEAD`: RLS của M6-01 (HV `pending`/`removed` không thấy gì), M6-03 (không lộ tài liệu chưa mở qua Storage/`match_chunks`), M7-01 (không lộ đáp án qua `exam_questions`).
 3. QA trình duyệt cho C-31, C-32, C-35, P1-02, M6-02 (Antigravity; kịch bản trong `.agents/tasks/<ID>.md`).
 
@@ -45,7 +46,7 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-M6-04 (upload audio/STT) → M6-06 (UI nhỏ giọt; cần RPC liệt kê tài liệu bị khóa cho HV và chặn vòng lặp bài tiên quyết) → M7-03 … M7-07 → M8-01 … M8-14.
+M6-06 (UI nhỏ giọt; cần RPC liệt kê tài liệu bị khóa cho HV và chặn vòng lặp bài tiên quyết) → M7-03 … M7-07 → M8-01 … M8-14.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 
