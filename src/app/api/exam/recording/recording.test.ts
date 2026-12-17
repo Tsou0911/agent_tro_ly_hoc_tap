@@ -22,7 +22,11 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: STUDENT } }, error: null }) },
-    from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: state.role }, error: null }) }) }) }),
+    // profiles → role; exam_sessions/tests → a non-strict test, so the SEB check (M8-08) lets the request through.
+    from: (table: string) => ({ select: () => ({ eq: () => ({
+      single: async () => ({ data: { role: state.role }, error: null }),
+      maybeSingle: async () => ({ data: table === "exam_sessions" ? { test_id: "t" } : { lockdown: "off" }, error: null }),
+    }) }) }),
     rpc: async (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
       return state.rpc.shift() ?? { data: PATH, error: null };

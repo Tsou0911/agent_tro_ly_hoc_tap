@@ -4,6 +4,7 @@ import { vi } from "@/lib/i18n/vi";
 import { sttModel, transcribe } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireSeb } from "@/lib/exam/seb";
 
 export const runtime = "nodejs";
 // Upload plus speech-to-text (up to 45 s) can outlast the default function limit.
@@ -22,7 +23,8 @@ const e = vi.serverErrors.examRecording;
  */
 export function POST(req: Request) {
   return respond(async () => {
-    const { db, user } = await session("student");
+    const ctx = await session("student");
+    const { db, user } = ctx;
     if (Number(req.headers.get("content-length")) > MAX_RECORDING_BYTES + 64000) throw new HttpError(413, e.tooLarge);
     const form = await req.formData().catch(() => { throw new HttpError(400, vi.serverErrors.uploadBadForm); });
     const input = fields.parse({ session_id: form.get("session_id"), question_id: form.get("question_id") });
@@ -33,6 +35,7 @@ export function POST(req: Request) {
     if (!ext) throw new HttpError(415, e.type);
     if (file.size > MAX_RECORDING_BYTES) throw new HttpError(413, e.tooLarge);
     enforceRateLimit(`exam-recording:${user.id}`, { limit: 10 });
+    await requireSeb(req, ctx, { sessionId: input.session_id });
 
     // Own active session before its deadline, a speaking question of its test; returns the object path.
     const args = { p_session_id: input.session_id, p_question_id: input.question_id, p_ext: ext };
