@@ -77,7 +77,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
     const leave = (type: ClientEventType) => { away ??= { type, since: new Date() } }
     const countAway = () => {
       if (!away || away.counted || Date.now() - away.since.getTime() < AWAY_MIN_MS) return
-      buffer.push(away.type, undefined, away.since)
+      buffer.push(away.type, { away_ms: String(Date.now() - away.since.getTime()) }, away.since) // FOCUS_TIME (M8-05)
       away.counted = true
     }
     const back = () => {
