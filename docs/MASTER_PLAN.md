@@ -96,7 +96,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 |---|---|---|---|
 | [x] | M8-01 | Consent: bảng `consents` (telemetry thi, baseline giọng/văn phong), màn hình đồng ý trước khi vào thi/luyện có thu âm | Bảng consents chỉ thêm (kind, granted, policy_version) + RPC record_consent, POST /api/consents, hasConsent (lần mới nhất, đúng CONSENT_VERSION); bài lockdown≠off: màn hình đồng ý + POST /api/exam 403 CONSENT_REQUIRED (migration 202612171501). 459 test (2026-12-17 23:45) |
 | [ ] | M8-02 | Web lockdown client: chặn copy/cut/paste/contextmenu/select/drag, phím DevTools/PrintScreen, ép fullscreen, bắt `visibilitychange`/`blur`/thoát fullscreen. Server áp `violation_policy` (warn/lock/submit) | |
-| [ ] | M8-03 | Dynamic forensic watermark (mã HV + IP + timestamp, đổi vị trí ngẫu nhiên) | |
+| [x] | M8-03 | Dynamic forensic watermark (mã HV + IP + timestamp, đổi vị trí ngẫu nhiên) | Dấu mờ mã HV + IP + giờ VN, 3 bản, đổi vị trí mỗi 20 giây trên bài lockdown≠off (aria-hidden, không cản thao tác). 468 test (2026-12-17 23:52) |
 | [ ] | M8-04 | `/api/exam/telemetry` theo lô + `exam_events` (seq, heartbeat, đổi IP/thiết bị, phiên song song) | |
 | [ ] | M8-05 | Integrity score (code thuần) + `integrity_reports` + cron tính sau khi nộp + LLM viết giải thích từ tín hiệu (kiểm tra số liệu) | |
 | [ ] | M8-06 | Baseline văn phong + keystroke: `writing_baselines`, tín hiệu `STYLE_SHIFT`, `TEXT_INJECTION` | |
