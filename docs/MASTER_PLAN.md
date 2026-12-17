@@ -70,18 +70,18 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [~] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | |
+| [x] | M6-01 | SQL lớp: `groups.join_mode/invite_expires_at/locked`, `memberships.status`, sửa `join_group`, **mọi policy** chỉ tính membership `active`, test RLS cho HV `pending`/`removed` | groups.join_mode/invite_expires_at/locked, memberships.status; join_group kiểm khóa/hết hạn/duyệt; is_group_student, is_teacher_of_student và mọi RPC/policy chỉ tính membership active; requireGroup + báo cáo tuần lọc active (migration 202612170601, supabase/tests/class_join_modes.sql). 4 cổng đạt; SQL test chưa chạy (Docker tắt), chưa audit (2026-12-17 22:14) |
 | [~] | M6-02 | API + UI cài đặt lớp: hạn link, duyệt/tự động, khóa lớp, đổi mã (thu hồi link), duyệt danh sách chờ. QR dùng `qrcode.react` có sẵn | |
-| [~] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | |
+| [x] | M6-03 | SQL học liệu: `materials.kind/release_at/prerequisite_id/duration_seconds`, `material_chunks.page/start_ms/end_ms`, `material_completions`, hàm `material_visible()` áp vào RLS `materials`, `material_chunks` và Storage | materials.kind/release_at/prerequisite_id/duration_seconds, material_chunks.page/start_ms/end_ms, material_completions (chỉ server ghi), material_visible() áp vào RLS materials, material_chunks, Storage và match_chunks (migration 202612170701, supabase/tests/material_drip.sql). SQL test chưa chạy (Docker tắt), chưa audit (2026-12-17 22:14) |
 | [ ] | M6-04 | Upload Audio (MP3/WAV), Video/Transcript: STT một lần khi upload (`/audio/transcriptions`), chunk theo timestamp. PDF ghi số trang vào chunk | |
-| [~] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | |
+| [x] | M6-05 | Retriever chỉ lấy chunk có `material_visible`. Trích dẫn ghi trang/đoạn/mốc thời gian. Test: không bao giờ trích tài liệu chưa mở | Retriever chỉ dùng client của người dùng nên RLS lọc tài liệu chưa mở (có test chặn admin client); trích dẫn có trang/mốc thời gian (lib/rag/citation.ts); POST /api/materials/complete (HV, 403 tài liệu không thấy, 423 khi đang thi) (2026-12-17 22:14) |
 | [ ] | M6-06 | UI drip: GV đặt Full Release / `release_at` / bài tiên quyết. HV thấy trạng thái khóa, trình phát audio, nút "Đã học xong" | |
 
 ## Phase 3 (M7) — Khảo thí 4 kỹ năng & khóa AI phía server
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [~] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | |
+| [x] | M7-01 | SQL đề: `tests.shuffle_*/lockdown/violation_policy/max_violations`, `test_sections`, loại câu `gap_fill/reading/listening/speaking`, `exam_sessions` (`order_seed`), `exam_audio_plays`, RPC bắt đầu thi + lấy câu hỏi đã đảo, không lộ đáp án | tests.shuffle_*/lockdown/violation_policy/max_violations, test_sections, loại câu gap_fill/reading/listening/speaking/essay, exam_sessions (order_seed), exam_audio_plays; RPC start_exam + exam_questions đảo theo seed, không lộ đáp án; active_test_lock tính phiên thi active (migration 202612170801, supabase/tests/exams.sql). SQL test chưa chạy, chưa audit (2026-12-17 22:14) |
 | [~] | M7-02 | Chấm khách quan bằng code cho `gap_fill`/`reading`, đảo câu/đáp án theo seed (khớp SQL), test | |
 | [ ] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | |
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
