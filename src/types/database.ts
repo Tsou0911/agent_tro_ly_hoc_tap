@@ -1,7 +1,8 @@
 /** Phản ánh schema.sql. UUID, ngày và timestamptz đi qua PostgREST dưới dạng chuỗi. */
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json | undefined }
 export type Role = 'teacher' | 'student'
-export type QuestionType = 'mcq' | 'short_answer' | 'essay'
+export type QuestionType = 'mcq' | 'short_answer' | 'gap_fill' | 'reading' | 'listening' | 'speaking' | 'essay'
+export type ExamSessionStatus = 'active' | 'locked' | 'submitted' | 'expired'
 export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image'
 export type AimCadence = 'once' | 'daily' | 'weekly'
 export type LlmKeyStatus = 'unverified' | 'ok' | 'invalid' | 'quota_exhausted'
@@ -51,10 +52,28 @@ type Chunk = Entity & InGroup & {
 type MaterialCompletion = InGroup & { material_id: string; student_id: string; completed_at: string }
 type Test = Created & InGroup & {
   creator_id: string; title: string; description: string; due_date: string | null; time_limit_mins: number | null; is_published: boolean
+  shuffle_questions: boolean; shuffle_options: boolean; lockdown: 'off' | 'web' | 'strict'
+  violation_policy: 'log' | 'warn' | 'lock' | 'submit'; max_violations: number
+}
+type TestSection = Entity & {
+  test_id: string; order_index: number; title: string; time_limit_mins: number | null
+  passage: string | null; audio_path: string | null; max_plays: number | null
 }
 type Question = Entity & {
   test_id: string; order_index: number; question_type: QuestionType; prompt: string; options: Json; correct_answer: string | null
-  rubric: string | null; points: number
+  rubric: string | null; points: number; section_id: string | null
+}
+/** order_seed stays below 2^53, so it is exact as a JSON number. */
+type ExamSession = Entity & {
+  test_id: string; student_id: string; status: ExamSessionStatus; client_kind: 'web' | 'seb' | 'native'; order_seed: number
+  started_at: string; deadline: string | null; ip: string | null; user_agent: string | null; device_hash: string | null
+  last_seq: number; last_heartbeat_at: string | null; violations: number
+}
+type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
+/** A question as exam_questions returns it: seeded order, no correct_answer or rubric. */
+export type ExamQuestion = {
+  id: string; section_id: string | null; display_order: number; question_type: QuestionType; prompt: string; options: Json; points: number
+  section_title: string | null; section_time_limit_mins: number | null; passage: string | null; max_plays: number | null
 }
 type Attempt = Entity & {
   test_id: string; student_id: string; answers: Json; auto_score: number; ai_feedback: Json
@@ -103,7 +122,10 @@ type Tables = {
     columns: ['material_id','group_id']; isOneToOne: false; referencedRelation: 'materials'; referencedColumns: ['id','group_id']
   }]>
   tests: Table<Test,'group_id'|'creator_id'|'title',[GroupFK<'tests'>,PersonFK<'tests','creator_id'>]>
+  test_sections: Table<TestSection,'test_id'|'order_index'|'title',[ForeignKey<'test_sections_test_id_fkey','test_id','tests'>]>
   test_questions: Table<Question,'test_id'|'order_index'|'question_type'|'prompt',[ForeignKey<'test_questions_test_id_fkey','test_id','tests'>]>
+  exam_sessions: Table<ExamSession,'test_id'|'student_id'|'client_kind'|'order_seed'|'started_at',[ForeignKey<'exam_sessions_test_id_fkey','test_id','tests'>,PersonFK<'exam_sessions','student_id'>]>
+  exam_audio_plays: Table<ExamAudioPlay,'session_id'|'section_id',[ForeignKey<'exam_audio_plays_session_id_fkey','session_id','exam_sessions'>,ForeignKey<'exam_audio_plays_section_id_fkey','section_id','test_sections'>]>
   test_attempts: Table<Attempt,'test_id'|'student_id'|'answers'|'auto_score'|'status',[ForeignKey<'test_attempts_test_id_fkey','test_id','tests'>,PersonFK<'test_attempts','student_id'>]>
   escalations: Table<Escalation,keyof Learner|'question',[GroupFK<'escalations'>,PersonFK<'escalations','student_id'>]>
   practice_sessions: Table<Practice,keyof Learner|'mode'|'topic'|'input_summary',[GroupFK<'practice_sessions'>,PersonFK<'practice_sessions','student_id'>]>
@@ -131,7 +153,9 @@ export type Database = {
       },string>
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>
-      list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'>[]>
+      list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'|'section_id'>[]>
+      start_exam: Rpc<{ p_test_id: string; p_client_kind: ExamSession['client_kind'] },ExamSession>
+      exam_questions: Rpc<{ p_session_id: string },ExamQuestion[]>
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
@@ -146,7 +170,7 @@ export type Database = {
       material_visible: Rpc<{ p_material: string },boolean>
       save_chunk_embeddings: Rpc<{ p_material_id: string; p_model: string; p_embeddings: string[] },number>
       my_test_review: Rpc<{ p_attempt_id: string },{
-        question_id: string; order_index: number; question_type: 'mcq' | 'short_answer' | 'essay'; prompt: string
+        question_id: string; order_index: number; question_type: QuestionType; prompt: string
         options: Json; my_answer: string | null; is_correct: boolean | null
       }[]>
     }
