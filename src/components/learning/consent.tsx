@@ -25,3 +25,19 @@ export function ConsentGate({ kind }: { kind: "exam_telemetry" }) {
     <Notice notice={op.notice} />
   </section>
 }
+
+/** M8-06: opt-in (and withdrawal) for a baseline consent, shown where the samples are made. */
+export function ConsentToggle({ kind, granted }: { kind: "writing_baseline"; granted: boolean }) {
+  const op = useAction()
+  return <details className="learn-box learn-details">
+    <summary>{C[kind].title}{granted ? ` · ${C.allowedNow}` : ""}</summary>
+    {C[kind].body.map((line) => <p key={line}>{line}</p>)}
+    <div className="learn-actions">
+      <Button type="button" variant={granted ? "outline" : "default"} disabled={op.pending}
+        onClick={() => void op.run(async () => { await request("consents", { kind, granted: !granted }) })}>
+        {granted ? C.withdraw : C.allow}
+      </Button>
+    </div>
+    <Notice notice={op.notice} />
+  </details>
+}

@@ -798,6 +798,17 @@ export const vi = {
         "Bạn có thể rút lại đồng ý bất cứ lúc nào trước khi bắt đầu; khi đó hãy liên hệ giáo viên để được sắp xếp hình thức thi khác.",
       ],
     },
+    writing_baseline: {
+      title: "Mẫu văn phong từ bài luyện viết (tùy chọn)",
+      body: [
+        "Nếu bạn cho phép, mỗi bài luyện viết từ 50 từ sẽ được đo vài con số về văn phong (độ dài câu, độ đa dạng từ, mệnh đề phụ). Hệ thống chỉ lưu các con số này, không lưu bài viết.",
+        "Khi bạn làm bài thi có giám sát, các con số của bài tự luận được so với mẫu của chính bạn. Nếu khác biệt lớn, giáo viên được báo để xem lại; AI không tự kết luận.",
+        "Rút lại đồng ý sẽ xóa toàn bộ mẫu đã lưu.",
+      ],
+    },
+    allow: "Cho phép",
+    withdraw: "Rút lại và xóa mẫu",
+    allowedNow: "Đang cho phép.",
     accept: "Tôi đồng ý",
     decline: "Không đồng ý",
     declined: "Bạn chưa đồng ý nên chưa thể vào bài thi có giám sát. Hãy liên hệ giáo viên nếu cần hình thức thi khác.",

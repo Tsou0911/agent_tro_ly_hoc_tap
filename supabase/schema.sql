@@ -307,6 +307,17 @@ create table public.test_seb_keys (
   created_at timestamptz not null default now()
 );
 
+-- M8-06: writing-style features (src/lib/integrity/style.ts) of a student's writing practice, kept only with their
+-- writing_baseline consent and deleted when it is withdrawn. Never the text itself. Only the server reads it.
+create table public.writing_baselines (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  source_id uuid not null unique references public.practice_sessions(id) on delete cascade,
+  features jsonb not null check (jsonb_typeof(features) = 'object'),
+  created_at timestamptz not null default now()
+);
+
 -- Teacher-supplied LLM keys (C-13). Only the server (service_role) reads or writes; no grant to authenticated.
 create table public.teacher_llm_settings (
   teacher_id uuid primary key references public.profiles(id) on delete cascade,
@@ -388,6 +399,7 @@ create index escalations_group_id_idx on public.escalations (group_id, student_i
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
 create index llm_usage_day_idx on public.llm_usage (day, source);
 create index consents_student_idx on public.consents (student_id, kind, created_at desc);
+create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
@@ -412,6 +424,7 @@ alter table public.weekly_reflections enable row level security;
 alter table public.study_plan_items enable row level security;
 alter table public.consents enable row level security;
 alter table public.test_seb_keys enable row level security;
+alter table public.writing_baselines enable row level security;
 alter table public.teacher_llm_settings enable row level security;
 alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
@@ -1532,6 +1545,8 @@ revoke all on public.consents from public, anon, authenticated, service_role;
 grant select on public.consents to authenticated, service_role;
 revoke all on public.test_seb_keys from public, anon, authenticated, service_role;
 grant select, insert, update, delete on public.test_seb_keys to service_role;
+revoke all on public.writing_baselines from public, anon, authenticated, service_role;
+grant select, insert, delete on public.writing_baselines to service_role;
 revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.material_visible(uuid) to authenticated;
 

@@ -18,6 +18,11 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
+const deleted: unknown[][] = [];
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({ from: (table: string) => ({ delete: () => ({ eq: async (...args: unknown[]) => { deleted.push([table, ...args]); return { error: null }; } }) }) }),
+}));
+
 const { POST } = await import("./route");
 const { CONSENT_VERSION, hasConsent } = await import("@/lib/consent");
 const { createClient } = await import("@/lib/supabase/server");
@@ -37,6 +42,16 @@ describe("POST /api/consents (M8-01)", () => {
     state.role = "teacher";
     expect((await post({ kind: "exam_telemetry", granted: true })).status).toBe(403);
     expect(state.rpcs).toHaveLength(2);
+  });
+});
+
+describe("withdrawing the writing baseline consent (M8-06)", () => {
+  it("deletes every style sample of the student, and granting deletes nothing", async () => {
+    deleted.length = 0;
+    expect((await post({ kind: "writing_baseline", granted: true })).status).toBe(200);
+    expect(deleted).toEqual([]);
+    expect((await post({ kind: "writing_baseline", granted: false })).status).toBe(200);
+    expect(deleted).toEqual([["writing_baselines", "student_id", STUDENT]]);
   });
 });
 

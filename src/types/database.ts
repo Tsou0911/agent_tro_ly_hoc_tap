@@ -141,6 +141,7 @@ type Tables = {
   activity_events: Table<Event,keyof Learner|'event_type',[GroupFK<'activity_events'>,PersonFK<'activity_events','student_id'>]>
   skill_mastery: Table<Mastery,keyof Learner|'skill',[GroupFK<'skill_mastery'>,PersonFK<'skill_mastery','student_id'>]>
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
+  writing_baselines: Table<Created & Learner & { source_id: string; features: Json },keyof Learner|'source_id'|'features',[GroupFK<'writing_baselines'>,PersonFK<'writing_baselines','student_id'>]>
   test_seb_keys: Table<{ test_id: string; config_key: string; created_at: string },'test_id'|'config_key',[ForeignKey<'test_seb_keys_test_id_fkey','test_id','tests'>]>
   consents: Table<Consent,'student_id'|'kind'|'granted'|'policy_version',[PersonFK<'consents','student_id'>]>
   study_plan_items: Table<StudyPlanItem,keyof Learner|'week_start'|'day'|'skill'|'minutes',[GroupFK<'study_plan_items'>,PersonFK<'study_plan_items','student_id'>]>

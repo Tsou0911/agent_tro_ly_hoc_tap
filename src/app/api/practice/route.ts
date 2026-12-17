@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { hasConsent } from "@/lib/consent";
+import { styleFeatures } from "@/lib/integrity/style";
 import { checkDb, HttpError, jsonBody, respond, requireGroup, requireNoActiveTest, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { vi } from "@/lib/i18n/vi";
@@ -95,6 +97,12 @@ export function POST(req: Request) {
       if (winner) return winner;
     }
     checkDb(result.error);
+    // M8-06: with writing_baseline consent, keep the style numbers (never the text) as a STYLE_SHIFT baseline sample.
+    if (input.mode === "writing" && await hasConsent(ctx.db, ctx.user.id, "writing_baseline")) {
+      const features = styleFeatures(input.input_summary);
+      // Best effort: the practice result is saved already; a missing sample only means less baseline data.
+      if (features) await admin.from("writing_baselines").insert({ group_id: input.group_id, student_id: ctx.user.id, source_id: input.session_id, features: { ...features } });
+    }
     const skill = practiceModeToSkill(input.mode);
     const masteryResult = await admin
       .from("skill_mastery")
