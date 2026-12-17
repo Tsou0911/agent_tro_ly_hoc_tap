@@ -58,7 +58,7 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-ĐANG CHẠY: agent M8-04 + M8-02 (telemetry, khóa web). Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry`. Sau đó: M8-05, M8-06, M8-07, M8-09, M8-10, M8-14. C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
+ĐANG CHẠY: agent M8-04 + M8-02 (telemetry, khóa web). Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry`. Sau đó: M8-05, M8-06, M8-07, M8-10, M8-14. M8-09 (Tauri/Android) [!] chờ chủ dự án quyết: chỉ làm nếu SEB không đáp ứng. Đang chạy song song: agent audit bảo mật (35d2506..a65307c). C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 
