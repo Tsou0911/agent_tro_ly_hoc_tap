@@ -358,6 +358,17 @@ export const vi = {
       noSource: "Không tìm thấy đoạn tài liệu phù hợp. Hãy chọn tài liệu khác hoặc đổi chủ đề.",
       noneValid: "AI chưa soạn được câu hỏi hợp lệ từ tài liệu này. Hãy thử lại hoặc đổi chủ đề.",
     },
+    /** M7-06: AI score suggestion for essay/speaking answers. Never saved; the teacher enters the score. */
+    evaluate: {
+      button: "Gợi ý chấm bằng AI",
+      teacherDecides: "Gợi ý của AI, chỉ để tham khảo. Giáo viên quyết định và tự nhập điểm cuối cùng.",
+      score: (score: number, max: number) => `Điểm gợi ý: ${score}/${max}`,
+      criteria: "Nhận xét theo tiêu chí",
+      feedback: "Nhận xét chung",
+      noAi: "Gợi ý chấm cần kết nối AI. Hãy cấu hình Kết nối AI hoặc thử lại khi lớp còn lượt AI.",
+      notSubjective: "Chỉ gợi ý chấm cho câu tự luận hoặc câu nói.",
+      noAnswer: "Học viên chưa trả lời câu này.",
+    },
     student: {
       heading: "Bài kiểm tra",
       intro: "Xem thời hạn, làm bài và theo dõi điểm của bạn.",
