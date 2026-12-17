@@ -34,7 +34,7 @@ export async function session(role?: "teacher" | "student") {
 
 export type Session = Awaited<ReturnType<typeof session>>;
 
-/** Rule 12: learning/AI routes answer 423 while the student is taking a test (interim lock until M7-07 exam_sessions). */
+/** Rule 12: student learning/AI routes answer 423 during a started test or an active/locked exam session (SQL active_test_lock). tests/exam-lock.test.ts checks every route calls it. */
 export async function requireNoActiveTest(ctx: Session) {
   if (ctx.role !== "student") return;
   const lock = await ctx.db.rpc("active_test_lock");

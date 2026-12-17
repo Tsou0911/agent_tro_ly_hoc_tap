@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, HttpError, jsonBody, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, HttpError, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 
 const uuid = z.string().uuid();
@@ -37,6 +37,7 @@ export function GET(req: Request) {
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    await requireNoActiveTest(ctx);
     const input = question.parse(await jsonBody(req));
     await requireGroup(ctx, input.group_id);
     const result = await ctx.db

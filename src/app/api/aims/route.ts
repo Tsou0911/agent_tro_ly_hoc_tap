@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
 import { isValidAimSpan } from "@/lib/progress/aims";
 
 const date = z.string().date();
@@ -56,6 +56,7 @@ export function POST(req: Request) {
 export function PUT(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    await requireNoActiveTest(ctx);
     const input = reflection.parse(await jsonBody(req));
     await requireGroup(ctx, input.group_id);
     const result = await ctx.db
