@@ -87,7 +87,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | Form tạo đề: phần thi (giờ riêng, đoạn đọc hiểu, audio MP3/WAV + số lần nghe), câu gap_fill/reading/listening/speaking (rubric), cài đặt đảo câu/lựa chọn, lockdown, xử lý vi phạm; create_test_with_questions nhận p_sections/p_settings; POST /api/tests/audio vào bucket riêng tư exam-audio (migration 202612171101). 409 test (2026-12-17 23:22) |
 | [ ] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | |
 | [ ] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | |
-| [ ] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | |
+| [x] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | AI gợi ý điểm + nhận xét theo rubric cho câu tự luận/nói (evaluator.ts, 1 lần SMART, điểm kẹp [0, điểm câu] làm tròn 0.5, bài làm/rubric đưa vào như dữ liệu); POST /api/tests/evaluate chỉ GV sở hữu lớp, không ghi DB, 422 khi không có AI; nút Gợi ý chấm ở trang chấm GV. Không có nút Dùng điểm này (thang điểm câu ≠ thang 0–100 của bài). 427 test (2026-12-17 23:31) |
 | [x] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | active_test_lock (exam_sessions active/locked) → 423 ở mọi route học tập/AI của HV; thêm khóa cho PUT /api/aims, POST /api/escalations; tests/exam-lock.test.ts quét tĩnh mọi route (route mới quên khóa → test đỏ). 411 test (2026-12-17 23:25) |
 
 ## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
@@ -104,7 +104,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [ ] | M8-08 | SEB: `lockdown='strict'` bắt buộc header `X-SafeExamBrowser-ConfigKeyHash` hợp lệ ở mọi `/api/exam/*`, GV nhập config key | |
 | [ ] | M8-09 | Native wrapper: `apps/exam-desktop` (Tauri, `setContentProtected(true)`, kiosk) + cấu hình Android `FLAG_SECURE`, header ký phiên bản | |
 | [ ] | M8-10 | Trung tâm hậu kiểm cho GV: danh sách theo mức rủi ro, dòng thời gian bằng chứng, quyết định `cleared/warned/invalidated` | |
-| [ ] | M8-11 | `study_plan_items` + Planner (code thuần) chia lịch 4 kỹ năng theo ngày từ Weekly Aim + UI | |
+| [~] | M8-11 | `study_plan_items` + Planner (code thuần) chia lịch 4 kỹ năng theo ngày từ Weekly Aim + UI | |
 | [x] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | GET /api/insights: top 10 đoạn tài liệu tutor trích dẫn 7 ngày (số lần + số HV, số câu chuyển GV) từ tutor_messages.citations, code thuần contentInsights, ẩn khi lớp < 5 HV; panel trong tab Báo cáo. Không đổi DB. 416 test (2026-12-17 23:28) |
 | [ ] | M8-13 | Cảnh báo sớm (gộp C-33/C-34): đánh dấu HV có nguy cơ trễ hạn, thông báo, cron hằng ngày | |
 | [ ] | M8-14 | Load test k6 1.000 HV thi đồng thời + cron retention (`exam_events` 180 ngày, ghi âm 1 năm) | |
