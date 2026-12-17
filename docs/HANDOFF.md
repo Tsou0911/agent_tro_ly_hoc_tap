@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **491 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **509 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -25,6 +25,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M6-05 | Retriever chỉ thấy tài liệu đã mở, trích dẫn có trang/mốc giờ, `/api/materials/complete` |
 | [x] M6-06 | GV đặt lịch mở/bài tiên quyết (chặn vòng lặp), trang HV `/student/materials` (khóa + lý do, audio, Đã học xong) |
 | [x] M7-01 | SQL đề 4 kỹ năng, `exam_sessions`, RPC `start_exam`/`exam_questions` (đảo theo seed, không lộ đáp án) |
+| [x] M8-04 + M8-02 | Telemetry exam_events (chỉ service_role ghi, cần consent + SEB) + khóa web, áp violation_policy (cảnh báo/khóa/tự nộp) |
 | [x] M7-05 | Ghi âm câu nói trong bài thi → STT điền câu trả lời; GV nghe lại khi chấm. **M7 hoàn tất** |
 | [x] M8-03 | Dấu mờ truy vết (mã HV + IP + giờ) đổi vị trí trên bài có giám sát |
 | [x] M8-08 | Safe Exam Browser: kiểm Config Key hash cho bài strict (key chỉ server đọc) |
@@ -58,15 +59,15 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-ĐANG CHẠY: agent M8-04 + M8-02 làm tiếp từ commit WIP `8778201` (nhánh `worktree-agent-a1dcd9a8583d6d45c`; agent đầu bị ngắt do lỗi kết nối API "SSL certificate has expired" ngày 18/12) và agent audit bảo mật 35d2506..e078398. M8-07 [~]: đã có `src/lib/integrity/speech.ts` (speechFeatures/readAloud), còn lưu mẫu giọng (consent voice_baseline) + nối vào M8-05. Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry`. Sau đó: M8-05, M8-06 [~] (đã có: `src/lib/integrity/style.ts` styleFeatures/styleShift, bảng writing_baselines migration 202612171801, thu mẫu ở luyện viết khi HV cho phép, rút lại → xóa mẫu; còn: TEXT_INJECTION từ client khóa của M8-02 + nối vào điểm M8-05), M8-07, M8-10, M8-14 [~] (đã có `scripts/load/exam.k6.js`; còn cron dọn dữ liệu `exam_events` 180 ngày, ghi âm 1 năm + chốt bài bỏ dở quá hạn — làm sau khi gộp M8-04). M8-09 (Tauri/Android) [!] chờ chủ dự án quyết: chỉ làm nếu SEB không đáp ứng. Đang chạy song song: agent audit bảo mật (35d2506..a65307c). C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
+ĐANG CHẠY: agent SEC-01 (audit HIGH-1: 6 RPC thi chỉ service_role cho bài lockdown≠off, route gọi bằng admin + p_student_id sau requireSeb/hasConsent; migration dự kiến 202612181101). Khi xong: gộp, cập nhật §6b, rồi M8-05 (điểm liêm chính, nối STYLE_SHIFT/READ_ALOUD/TEXT_INJECTION) → M8-06/M8-07 phần 2 → M8-10 → M8-14 phần 2. Dọn worktree cũ `.claude/worktrees/agent-a1dcd9a8583d6d45c` (đã gộp, chỉ còn là thư mục làm việc của shell). M8-07 [~]: đã có `src/lib/integrity/speech.ts`, còn lưu mẫu giọng (consent voice_baseline) + nối vào M8-05.
 
 ## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đang sửa
 
 | Mức | Vấn đề | Trạng thái |
 |---|---|---|
-| HIGH-1 | SEB + consent chỉ kiểm ở route; HV gọi thẳng RPC `start_exam`/`exam_questions`/`save_exam_answers`/`submit_test`/`save_exam_recording` (+ RPC telemetry) bằng anon key để làm bài strict ngoài SEB, không consent | **Chưa sửa.** Làm ngay sau khi gộp M8-04: bài `lockdown <> 'off'` → các RPC này chỉ cho service_role, nhận `p_student_id`; route gọi bằng admin sau `session()` + `requireSeb` + `hasConsent` |
-| HIGH-2 | Đường cũ `begin_test`/`list_test_questions` + POST `{action:"begin"}` còn sống → nhân đôi thời gian, lộ đề | Giao agent M8-04 (cùng vùng SQL) |
-| MEDIUM | Bài không giới hạn giờ/hạn: khóa AI hết sau 3 giờ nhưng phiên vẫn nhận lưu/nộp | Giao agent M8-04 (`start_exam` đặt deadline tối đa 3 giờ) |
+| HIGH-1 | SEB + consent chỉ kiểm ở route; HV gọi thẳng RPC `start_exam`/`exam_questions`/`save_exam_answers`/`submit_test`/`save_exam_recording` (+ RPC telemetry) bằng anon key để làm bài strict ngoài SEB, không consent | **Đang sửa (agent SEC-01).** bài `lockdown <> 'off'` → các RPC này chỉ cho service_role, nhận `p_student_id`; route gọi bằng admin sau `session()` + `requireSeb` + `hasConsent` |
+| HIGH-2 | Đường cũ `begin_test`/`list_test_questions` + POST `{action:"begin"}` còn sống → nhân đôi thời gian, lộ đề | ✅ (gộp cùng M8-04, 2378e13) |
+| MEDIUM | Bài không giới hạn giờ/hạn: khóa AI hết sau 3 giờ nhưng phiên vẫn nhận lưu/nộp | ✅ phiên mới kết thúc sau 3 giờ (phiên cũ không đổi) |
 | MEDIUM | STT không giới hạn chi phí khi ghi âm lại liên tục | ✅ tối đa 3 lần ghi/câu nói/phiên (429) — migration 202612181001 |
 | MEDIUM | Giờ từng phần chỉ kiểm ở trình duyệt | Chấp nhận tạm (rủi ro §7), làm khi có yêu cầu |
 | LOW | `audio_path` có thể chứa `..` | ✅ regex `<group>/<uuid>.(mp3|wav)` ở zod + SQL |
