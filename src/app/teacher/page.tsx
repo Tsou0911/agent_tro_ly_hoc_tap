@@ -22,7 +22,7 @@ export default async function TeacherPage() {
   const has = ids.length > 0;
 
   const [members, tests, attempts, profiles, escalations, aims, aiKey] = await Promise.all([
-    has ? db.from("memberships").select("group_id,student_id,joined_at").in("group_id", ids) : none,
+    has ? db.from("memberships").select("group_id,student_id,joined_at").eq("status", "active").in("group_id", ids) : none,
     has
       ? db
           .from("tests")

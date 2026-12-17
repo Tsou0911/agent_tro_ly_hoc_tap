@@ -17,6 +17,12 @@ const removeMember = z.object({
   student_id: z.string().uuid(),
 }).strict();
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+// join_group raises these (P0001); each maps to a status and a code the join UI can show.
+const joinErrors = new Map<string, [number, string, string]>([
+  ["invalid join code", [404, vi.groups.errors.invalidJoinCode, "INVALID_CODE"]],
+  ["class locked", [403, vi.groups.errors.classLocked, "CLASS_LOCKED"]],
+  ["invite expired", [410, vi.groups.errors.inviteExpired, "INVITE_EXPIRED"]],
+]);
 
 function generateJoinCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
@@ -60,12 +66,11 @@ export function POST(req: Request) {
     const input = z.union([join, create]).parse(await jsonBody(req));
     if ("join_code" in input) {
       if (ctx.role !== "student") throw new HttpError(403, vi.groups.errors.unauthorizedJoin);
-      const result = await ctx.db.rpc("join_group", { p_code: input.join_code });
-      if (result.error?.code === "P0001" && result.error.message === "invalid join code") {
-        throw new HttpError(404, vi.groups.errors.invalidJoinCode);
-      }
+      const result = await ctx.db.rpc("join_group", { p_code: input.join_code }).single();
+      const known = result.error?.code === "P0001" ? joinErrors.get(result.error.message) : undefined;
+      if (known) throw new HttpError(...known);
       checkDb(result.error);
-      return { id: result.data };
+      return { id: result.data!.group_id, status: result.data!.status };
     }
     if (ctx.role !== "teacher") throw new HttpError(403, vi.groups.errors.teacherOnlyCreate);
     for (let attempt = 0; attempt < 5; attempt++) {

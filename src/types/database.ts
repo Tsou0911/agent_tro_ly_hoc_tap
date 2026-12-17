@@ -7,6 +7,8 @@ export type AimCadence = 'once' | 'daily' | 'weekly'
 export type LlmKeyStatus = 'unverified' | 'ok' | 'invalid' | 'quota_exhausted'
 export type LlmUsageSource = 'teacher' | 'trial'
 export type MaterialKind = 'document' | 'audio' | 'video' | 'transcript'
+export type JoinMode = 'auto' | 'approval'
+export type MembershipStatus = 'pending' | 'active' | 'removed'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
@@ -29,7 +31,10 @@ type Table<R, Required extends keyof R, Relationships extends unknown[] = []> = 
 }
 
 type Profile = Created & { full_name: string | null; role: Role }
-type Group = Created & { teacher_id: string; name: string; language: string; join_code: string }
+type Group = Created & {
+  teacher_id: string; name: string; language: string; join_code: string
+  join_mode: JoinMode; invite_expires_at: string | null; locked: boolean
+}
 type Aim = Created & InGroup & {
   title: string; description: string; start_date: string; end_date: string
   target_tests: number; target_min_score: number; target_listening: number; target_writing: number; target_speaking_mins: number
@@ -86,7 +91,7 @@ export type AimPeriodSummary = {
 type Tables = {
   profiles: Table<Profile,'id'|'role'>
   groups: Table<Group,'teacher_id'|'name'|'language',[PersonFK<'groups','teacher_id'>]>
-  memberships: Table<Learner & { joined_at: string }, keyof Learner,[GroupFK<'memberships'>,PersonFK<'memberships','student_id'>]>
+  memberships: Table<Learner & { joined_at: string; status: MembershipStatus }, keyof Learner,[GroupFK<'memberships'>,PersonFK<'memberships','student_id'>]>
   aims: Table<Aim,'group_id'|'title'|'start_date'|'end_date',[GroupFK<'aims'>]>
   materials: Table<Material,'group_id'|'uploader_id'|'title'|'file_url'|'file_type',[GroupFK<'materials'>,PersonFK<'materials','uploader_id'>]>
   material_chunks: Table<Chunk,'group_id'|'material_id'|'chunk_index'|'content',[GroupFK<'material_chunks'>, {
@@ -117,7 +122,7 @@ export type Database = {
     Tables: Tables
     Views: Record<never, never>
     Functions: {
-      join_group: Rpc<{ p_code: string },string>
+      join_group: Rpc<{ p_code: string },{ group_id: string; status: MembershipStatus }[]>
       preview_group_invite: Rpc<{ p_code: string },Pick<Group, 'name' | 'language'>[]>
       save_material: Rpc<{ p_group_id: string; p_title: string; p_file_url: string; p_file_type: string; p_chunks: string[] },string>
       create_test_with_questions: Rpc<{

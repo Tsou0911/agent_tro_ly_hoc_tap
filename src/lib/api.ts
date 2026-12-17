@@ -58,6 +58,7 @@ export async function requireGroup(ctx: Session, id: string) {
       .select("group_id")
       .eq("group_id", id)
       .eq("student_id", ctx.user.id)
+      .eq("status", "active")
       .maybeSingle();
     checkDb(membership.error);
     if (!membership.data) throw new HttpError(403, vi.api.forbidden);

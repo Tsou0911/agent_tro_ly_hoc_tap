@@ -46,7 +46,7 @@ export function GET(req: Request) {
     const db = ctx.db;
 
     const [members, aims, tests, escalations, events, mastery] = await Promise.all([
-      db.from("memberships").select("student_id,joined_at").eq("group_id", group.id),
+      db.from("memberships").select("student_id,joined_at").eq("group_id", group.id).eq("status", "active"),
       db.from("aims").select("*").eq("group_id", group.id).lte("start_date", week.end).gte("end_date", week.start),
       db.from("tests").select("id").eq("group_id", group.id),
       db.from("escalations").select("created_at,answered_at").eq("group_id", group.id)

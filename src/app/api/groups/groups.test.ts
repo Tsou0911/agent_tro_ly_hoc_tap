@@ -49,7 +49,7 @@ function setupSupabase(opts: MockSessionOpts = {}) {
     materialRow = { id: MATERIAL_ID, file_url: `${GROUP_ID}/doc.pdf`, group_id: GROUP_ID },
     storageRemoveError = null,
     adminDeleteError = null,
-    rpcResult = { data: GROUP_ID, error: null },
+    rpcResult = { data: { group_id: GROUP_ID, status: "active" }, error: null },
     insertResult = { data: { id: GROUP_ID, join_code: "AB12CD" }, error: null },
   } = opts;
 
@@ -74,7 +74,7 @@ function setupSupabase(opts: MockSessionOpts = {}) {
         error: null,
       }),
     },
-    rpc: vi.fn().mockResolvedValue(rpcResult),
+    rpc: vi.fn(() => ({ single: () => Promise.resolve(rpcResult) })),
     storage: {
       from: vi.fn(() => ({ remove: storageRemove })),
     },
@@ -231,7 +231,7 @@ describe("DELETE /api/groups (member removal)", () => {
 
 describe("POST /api/groups", () => {
   it("normalizes student join codes and rejects teachers joining", async () => {
-    setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: GROUP_ID, error: null } });
+    const mocks = setupSupabase({ userId: STUDENT_ID, role: "student" });
     const res = await postGroup(
       new Request("http://localhost/api/groups", {
         method: "POST",
@@ -239,7 +239,8 @@ describe("POST /api/groups", () => {
       }),
     );
     expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ id: GROUP_ID });
+    await expect(res.json()).resolves.toEqual({ id: GROUP_ID, status: "active" });
+    expect(mocks.db.rpc).toHaveBeenCalledWith("join_group", { p_code: "AB12CD" });
 
     setupSupabase({ userId: TEACHER_ID, role: "teacher" });
     const teacherJoin = await postGroup(
@@ -249,6 +250,25 @@ describe("POST /api/groups", () => {
       }),
     );
     expect(teacherJoin.status).toBe(403);
+  });
+
+  it("reports approval mode as pending and maps lock / expiry / unknown code to distinct errors", async () => {
+    const join = () => postGroup(new Request("http://localhost/api/groups", {
+      method: "POST", body: JSON.stringify({ join_code: "AB12CD" }),
+    }));
+    setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: { group_id: GROUP_ID, status: "pending" }, error: null } });
+    await expect((await join()).json()).resolves.toEqual({ id: GROUP_ID, status: "pending" });
+
+    for (const [message, status, code] of [
+      ["class locked", 403, "CLASS_LOCKED"],
+      ["invite expired", 410, "INVITE_EXPIRED"],
+      ["invalid join code", 404, "INVALID_CODE"],
+    ] as const) {
+      setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: null, error: { code: "P0001", message } } });
+      const res = await join();
+      expect(res.status).toBe(status);
+      expect(((await res.json()) as { code: string }).code).toBe(code);
+    }
   });
 });
 

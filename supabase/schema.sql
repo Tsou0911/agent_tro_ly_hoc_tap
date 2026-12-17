@@ -19,6 +19,10 @@ create table public.groups (
   language text not null default 'English' check (char_length(btrim(language)) between 1 and 80),
   join_code text collate "C" not null unique default left(gen_random_uuid()::text, 8)
     check (join_code ~ '^([A-Z0-9]{6}|[a-z0-9]{8})$'),
+  -- M6-01: 'approval' makes new joiners pending; null expiry = link never expires; locked = no new members.
+  join_mode text not null default 'auto' constraint groups_join_mode_check check (join_mode in ('auto', 'approval')),
+  invite_expires_at timestamptz,
+  locked boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -26,6 +30,8 @@ create table public.memberships (
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   joined_at timestamptz not null default now(),
+  -- Only 'active' grants access. Removing keeps the row, so a removed student rejoins as 'pending'.
+  status text not null default 'active' constraint memberships_status_check check (status in ('pending', 'active', 'removed')),
   primary key (group_id, student_id)
 );
 
@@ -324,10 +330,11 @@ create function learning_private.is_group_student(p_group_id uuid) returns boole
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.memberships m join public.profiles p on p.id = m.student_id
-    where m.group_id = p_group_id and p.id = (select auth.uid()) and p.role = 'student'
+    where m.group_id = p_group_id and m.status = 'active' and p.id = (select auth.uid()) and p.role = 'student'
   );
 $$;
 
+-- Pending students count too: the teacher needs the applicant's name to approve. Removed students do not.
 create function learning_private.is_teacher_of_student(p_student_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -336,7 +343,7 @@ language sql stable security definer set search_path = '' as $$
     join public.groups g on g.id = m.group_id
     join public.profiles t on t.id = g.teacher_id
     join public.profiles s on s.id = m.student_id
-    where s.id = p_student_id and s.role = 'student'
+    where s.id = p_student_id and s.role = 'student' and m.status in ('active', 'pending')
       and t.id = (select auth.uid()) and t.role = 'teacher'
   );
 $$;
@@ -392,25 +399,44 @@ language sql immutable strict set search_path = '' as $$
   from (select learning_private.trim_outer(p_code) as code) trimmed;
 $$;
 
-create function public.join_group(p_code text) returns uuid
+create function public.join_group(p_code text)
+returns table (group_id uuid, status text)
 language plpgsql security definer set search_path = '' as $$
 declare
   caller_id uuid := auth.uid();
-  group_id_found uuid;
+  target public.groups%rowtype;
+  member_status text;
 begin
   if not exists (select 1 from public.profiles p where p.id = caller_id and p.role = 'student') then
     raise insufficient_privilege;
   end if;
 
-  select g.id into group_id_found
-  from public.groups g where g.join_code = learning_private.normalize_join_code(p_code);
+  select * into target from public.groups g where g.join_code = learning_private.normalize_join_code(p_code);
   if not found then
     raise exception 'invalid join code';
   end if;
 
-  insert into public.memberships (group_id, student_id) values (group_id_found, caller_id)
-  on conflict (group_id, student_id) do nothing;
-  return group_id_found;
+  -- Members and open requests keep their state; a lock or an expired link only stops new requests.
+  select m.status into member_status from public.memberships m
+  where m.group_id = target.id and m.student_id = caller_id;
+  if member_status in ('active', 'pending') then
+    return query select target.id, member_status;
+    return;
+  end if;
+  if target.locked then
+    raise exception 'class locked';
+  end if;
+  if target.invite_expires_at is not null and target.invite_expires_at <= now() then
+    raise exception 'invite expired';
+  end if;
+
+  -- A removed student never gets back in silently: the teacher approves again, whatever the join mode.
+  member_status := case when target.join_mode = 'approval' or member_status = 'removed' then 'pending' else 'active' end;
+  insert into public.memberships as m (group_id, student_id, status, joined_at)
+  values (target.id, caller_id, member_status, now())
+  on conflict on constraint memberships_pkey do update set status = excluded.status, joined_at = excluded.joined_at
+  where m.status = 'removed';
+  return query select target.id, member_status;
 end;
 $$;
 
@@ -847,7 +873,7 @@ begin
   select a.group_id into group_id_found from public.aims a where a.id = p_aim_id;
   if not found or not exists (
     select 1 from public.memberships m join public.profiles p on p.id = m.student_id
-    where m.group_id = group_id_found and p.id = p_student_id and p.role = 'student'
+    where m.group_id = group_id_found and m.status = 'active' and p.id = p_student_id and p.role = 'student'
   ) then
     raise insufficient_privilege;
   end if;
@@ -882,7 +908,7 @@ begin
     hist.done_count, hist.elapsed_count, span.total_count,
     greatest(0, run.start_index - coalesce(hist.last_miss, -1))::integer
   from public.aims a
-  join public.memberships m on m.group_id = a.group_id
+  join public.memberships m on m.group_id = a.group_id and m.status = 'active'
   join public.profiles p on p.id = m.student_id and p.role = 'student'
   cross join lateral learning_private.aim_current_period(a.id) cp
   cross join lateral learning_private.calculate_window_progress(a.id, m.student_id, cp.period_start, cp.period_end) cur
@@ -1053,6 +1079,7 @@ grant select on table
   public.activity_events, public.skill_mastery, public.weekly_reflections
 to authenticated;
 grant insert (id, teacher_id, name, language, join_code) on public.groups to authenticated;
+grant update (join_mode, invite_expires_at, locked, join_code) on public.groups to authenticated;
 grant insert (id, group_id, title, description, start_date, end_date,
   target_tests, target_min_score, target_listening, target_writing, target_speaking_mins, cadence) on public.aims to authenticated;
 grant update (is_published) on public.tests to authenticated;
@@ -1065,6 +1092,7 @@ grant insert on public.practice_sessions, public.activity_events to service_role
 grant select (id) on public.practice_sessions to service_role;
 grant select, insert, update on public.skill_mastery to service_role;
 grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
+grant update (status) on public.memberships to service_role;
 grant select on public.llm_usage to authenticated;
 grant select, insert, update, delete on public.teacher_llm_settings to service_role;
 grant select on public.tutor_messages to authenticated;
@@ -1124,6 +1152,9 @@ with check (
   teacher_id = (select auth.uid())
   and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher')
 );
+create policy groups_settings on public.groups for update to authenticated
+using (learning_private.is_group_teacher(id))
+with check (learning_private.is_group_teacher(id));
 
 create policy memberships_read on public.memberships for select to authenticated
 using (
