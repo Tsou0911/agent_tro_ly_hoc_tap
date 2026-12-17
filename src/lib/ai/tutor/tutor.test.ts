@@ -221,6 +221,8 @@ describe("orchestrator — tutor pipeline", () => {
       id: CHUNK_ID,
       material_id: MATERIAL_ID,
       chunk_index: 2,
+      page: null,
+      start_ms: null,
       content: "Use 'Would you like...' or 'How about...' to make polite offers in English.",
       score: 2,
     };
@@ -279,6 +281,8 @@ describe("orchestrator — tutor pipeline", () => {
       id: CHUNK_ID,
       material_id: MATERIAL_ID,
       chunk_index: 2,
+      page: null,
+      start_ms: null,
       content: "Use 'Would you like...' or 'How about...' to make polite offers in English.",
       score: 1,
     };
@@ -358,6 +362,8 @@ describe("orchestrator — tutor pipeline", () => {
       id: CHUNK_ID,
       material_id: MATERIAL_ID,
       chunk_index: 2,
+      page: null,
+      start_ms: null,
       content: "Use 'Would you like...' or 'How about...' to make polite offers in English.",
       score: 2,
     };

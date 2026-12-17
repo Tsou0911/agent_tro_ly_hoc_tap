@@ -2,6 +2,7 @@ import { checkDb, type Session } from "../../api";
 import { vi } from "../../i18n/vi";
 import { refuseDoMyWork, requestsFinishedWork } from "../guardrails";
 import { retrieve } from "../../rag/retriever";
+import { citationPlace, toCitation } from "../../rag/citation";
 import { escalateToTeacher } from "./escalate";
 import type { Question, TutorResponse } from "./orchestrator";
 
@@ -25,10 +26,10 @@ export async function noAiTutor(ctx: Session, input: Question): Promise<TutorRes
     for (const m of materials.data ?? []) titles.set(m.id, m.title);
   }
   const cited = chunks.filter((c) => titles.has(c.material_id));
-  const citations = cited.map((c) => ({ title: titles.get(c.material_id)!, chunkIndex: c.chunk_index }));
-  const excerpts = cited.map((c) => {
+  const citations = cited.map((c) => toCitation(titles.get(c.material_id)!, c));
+  const excerpts = cited.map((c, i) => {
     const text = c.content.length > EXCERPT_CHARS ? `${c.content.slice(0, EXCERPT_CHARS).trimEnd()}…` : c.content;
-    return `${text} ${vi.ai.sourceLabel(titles.get(c.material_id)!, c.chunk_index)}`;
+    return `${text} ${vi.ai.sourceLabel(citations[i]!.title, c.chunk_index, citationPlace(citations[i]!))}`;
   });
 
   // One open escalation per 30 minutes is enough for the teacher; repeated messages reuse it instead of piling up.

@@ -64,6 +64,17 @@ describe("noAiTutor", () => {
     expect(escalations[0]).toMatchObject({ group_id: GROUP, student_id: "student-1", ai_context: copy.ai.noAiContext(2) });
   });
 
+  it("M6-05: cites the page or timestamp when the chunk has one", async () => {
+    retrieveMock.mockResolvedValue([
+      { id: "c1", material_id: "m1", chunk_index: 2, content: "Page text.", page: 3, start_ms: null },
+      { id: "c2", material_id: "m1", chunk_index: 5, content: "Audio text.", page: null, start_ms: 135_000 },
+    ]);
+    const res = await noAiTutor(ctx(), { group_id: GROUP, question: "present perfect" });
+    expect(res.citations).toEqual([{ title: "Unit 1", chunkIndex: 2, page: 3 }, { title: "Unit 1", chunkIndex: 5, startMs: 135_000 }]);
+    expect(res.answer).toContain("Page text. [Nguồn: Unit 1 - Đoạn 2 - trang 3]");
+    expect(res.answer).toContain("Audio text. [Nguồn: Unit 1 - Đoạn 5 - 02:15]");
+  });
+
   it("still escalates when nothing matches", async () => {
     retrieveMock.mockResolvedValue([]);
     const res = await noAiTutor(ctx(), { group_id: GROUP, question: "Anything?" });

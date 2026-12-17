@@ -312,7 +312,11 @@ async function vectorSearch(ctx: Session, groupId: string, query: string) {
   return (result.data ?? []).filter((row) => row.similarity >= MIN_SIMILARITY);
 }
 
-/** Top 5 chunks: BM25 over FTS candidates, fused with vector neighbours by RRF when embeddings are configured. */
+/**
+ * Top 5 chunks: BM25 over FTS candidates, fused with vector neighbours by RRF when embeddings are configured.
+ * Rule 14: ctx.db must be the caller's own client. material_chunks RLS and match_chunks hide unreleased or locked
+ * materials (material_visible, M6-03); an admin client here would let FTS return them.
+ */
 export async function retrieve(ctx: Session, groupId: string, query: string) {
   const tokens = extractSearchTokens(query);
   const vectorHits = await vectorSearch(ctx, groupId, query);
@@ -329,7 +333,7 @@ async function lexicalSearch(ctx: Session, groupId: string, query: string, token
 
   const result = await ctx.db
     .from("material_chunks")
-    .select("id,material_id,chunk_index,content")
+    .select("id,material_id,chunk_index,content,page,start_ms")
     .eq("group_id", groupId)
     .textSearch("fts", tokens.join(" | "), { config: "simple" })
     .limit(40);
@@ -341,7 +345,7 @@ async function lexicalSearch(ctx: Session, groupId: string, query: string, token
   if (rows.length < 2) {
     const fallback = await ctx.db
       .from("material_chunks")
-      .select("id,material_id,chunk_index,content")
+      .select("id,material_id,chunk_index,content,page,start_ms")
       .eq("group_id", groupId)
       .order("chunk_index", { ascending: true })
       .limit(60);
