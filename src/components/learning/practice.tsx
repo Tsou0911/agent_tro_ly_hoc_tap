@@ -1,11 +1,12 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { AudioLines, Headphones, Mic, PencilLine, Volume2 } from "lucide-react"
+import { AudioLines, Headphones, Mic, PencilLine, Sparkles, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
 import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from "@/lib/speech/recognize"
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 import { vi } from "@/lib/i18n/vi"
+import type { PracticePick } from "@/lib/progress/adaptive"
 
 const P = vi.practice
 
@@ -29,11 +30,20 @@ const prompts:Record<Mode,string>=P.prompts
 
 export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];initialMode?:Mode;initialTopic?:string}) {
   const [mode,setMode]=useState<Mode>(initialMode)
+  const [pick,setPick]=useState<PracticePick|null>(null)
+  const suggestOp=useAction()
+  // C-35: the suggestion (level + topic) applies only while its mode is selected.
+  const picked=pick?.mode===mode?pick:null
   return <section className="learn-box"><h2>{P.chooseSkill}</h2><div className="learn-actions">
     {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/>{label}</Button>)}
-  </div><Exercise key={groupId+mode} groupId={groupId} language={language} excerpts={excerpts} mode={mode} initialTopic={mode===initialMode?initialTopic:undefined}/></section>
+    <Button type="button" variant="outline" disabled={suggestOp.pending} onClick={()=>void suggestOp.run(async()=>{
+      const next=await request<PracticePick>(`practice?group_id=${encodeURIComponent(groupId)}`,undefined,"GET")
+      setPick(next);setMode(next.mode)
+    },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
+  </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
+  <Exercise key={groupId+mode+(picked?"pick":"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined}/></section>
 }
-function Exercise({groupId,language,excerpts,mode,initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode;initialTopic?:string}) {
+function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode;level?:PracticePick["level"];initialTopic?:string}) {
   const op=useAction()
   const sample=voices.find(v=>v.pattern.test(language))
   const [lang,setLang]=useState(sample?.code??"en-US")
@@ -149,12 +159,12 @@ function Exercise({groupId,language,excerpts,mode,initialTopic}:{groupId:string;
       {mode==="speaking"&&<><div className="learn-actions"><Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?P.stopRecording:P.useMic}</Button>
         <Button type="button" variant="outline" disabled={op.pending||recognizing||!input.trim()||!topic.trim()||turns.length>=16} onClick={()=>void op.run(async()=>{
           const content=input.trim()
-          const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,input_summary:content,history:turns.slice(-8)})
+          const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,level,input_summary:content,history:turns.slice(-8)})
           setTurns(list=>[...list,{role:"user",content},{role:"assistant",content:reply}]);setInput("")
         },"",false)}>{P.sendLine}</Button></div>
         <p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p></>}
       <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
-        const result=await request<{feedback:string;no_ai?:boolean}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
+        const result=await request<{feedback:string;no_ai?:boolean}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
         if(!result.feedback)throw new RequestError(P.noFeedback)
         setNoAi(Boolean(result.no_ai))
         setFeedback(result.feedback)

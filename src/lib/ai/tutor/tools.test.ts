@@ -47,7 +47,7 @@ function makeCtx(opts: { reviewError?: boolean } = {}) {
   const calls: string[] = [];
   const chain = (table: string) => {
     const c: Record<string, unknown> = {};
-    for (const name of ["select", "eq", "lte", "in", "order", "limit"]) c[name] = () => c;
+    for (const name of ["select", "eq", "lte", "gte", "in", "order", "limit"]) c[name] = () => c;
     c.maybeSingle = async () => ({ data: { tests: { title: "Quiz thì" } }, error: null });
     c.then = (resolve: (v: unknown) => void) => resolve({ data: TABLES[table] ?? [], error: null });
     return c;
@@ -85,6 +85,7 @@ describe("student data tools (C-25)", () => {
     expect(progress.source_id).toBe("data:progress");
     expect(progress.aims).toEqual([expect.objectContaining({ title: "Tuần 3", percent: 50, missing: { listening: 2, speaking_mins: 6 } })]);
     expect(progress.weakest_skill).toBe("listening");
+    expect(progress.suggested_practice).toEqual({ mode: "listening", level: "starting", topic: "Tuần 3", reason_code: "weakest" });
     expect(progress.graded_attempts).toEqual([{ id: ATTEMPT, test_title: "Quiz thì", submitted_at: "2026-12-10T08:00:00Z" }]);
   });
 

@@ -366,6 +366,13 @@ export const vi = {
     },
     processing: "Đang xử lý…",
     finish: "Hoàn thành và xem phản hồi",
+    suggest: "Gợi ý cho bạn",
+    suggestReasons: {
+      start: "bắt đầu từ kỹ năng này",
+      weakest: "kỹ năng bạn đang yếu nhất",
+      least_practiced: "kỹ năng bạn ít luyện gần đây nhất",
+    },
+    suggestLine: (mode: string, level: string, reason: string) => `Gợi ý: ${mode} · mức ${level} (${reason}).`,
   },
   tutor: {
     imageType: "Vui lòng chọn ảnh JPEG, PNG hoặc WebP.",
