@@ -100,7 +100,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [ ] | M8-04 | `/api/exam/telemetry` theo lô + `exam_events` (seq, heartbeat, đổi IP/thiết bị, phiên song song) | |
 | [ ] | M8-05 | Integrity score (code thuần) + `integrity_reports` + cron tính sau khi nộp + LLM viết giải thích từ tín hiệu (kiểm tra số liệu) | |
 | [~] | M8-06 | Baseline văn phong + keystroke: `writing_baselines`, tín hiệu `STYLE_SHIFT`, `TEXT_INJECTION` | |
-| [ ] | M8-07 | Giọng nói: `READ_ALOUD` (nhịp ngừng, wpm so baseline). Interface `VOICE_MISMATCH` cho service speaker verification bên ngoài | |
+| [~] | M8-07 | Giọng nói: `READ_ALOUD` (nhịp ngừng, wpm so baseline). Interface `VOICE_MISMATCH` cho service speaker verification bên ngoài | |
 | [x] | M8-08 | SEB: `lockdown='strict'` bắt buộc header `X-SafeExamBrowser-ConfigKeyHash` hợp lệ ở mọi `/api/exam/*`, GV nhập config key | Bài lockdown=strict: header X-SafeExamBrowser-ConfigKeyHash = sha256(URL + Config Key) kiểm timing-safe ở bắt đầu/tự lưu/nghe/nộp, sai → 403 SEB_REQUIRED; key trong test_seb_keys chỉ service_role đọc (migration 202612171701); GV nhập key ở form tạo đề. 466 test. Telemetry/recording thêm khi gộp (2026-12-17 23:50) |
 | [!] | M8-09 | Native wrapper: `apps/exam-desktop` (Tauri, `setContentProtected(true)`, kiosk) + cấu hình Android `FLAG_SECURE`, header ký phiên bản | Chờ chủ dự án: thiết kế ghi Tauri chỉ làm khi SEB (M8-08) không đáp ứng; cần Rust/Tauri + Android toolchain để build và kiểm, máy hiện tại không có. SEB đã phủ chế độ strict (2026-12-17 23:55) |
 | [ ] | M8-10 | Trung tâm hậu kiểm cho GV: danh sách theo mức rủi ro, dòng thời gian bằng chứng, quyết định `cleared/warned/invalidated` | |
