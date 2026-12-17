@@ -63,7 +63,7 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 | `LLM_ALLOWED_HOSTS` | Host thêm cho preset "Tùy chỉnh", phân tách bằng dấu phẩy (các preset trong `src/lib/llm/presets.ts` đã được phép sẵn). Để trống nếu không cần. |
 | `LLM_TRIAL_DAILY_CAP`, `LLM_TRIAL_TEACHER_DAILY_CAP`, `LLM_TRIAL_GLOBAL_DAILY_CAP` | Lượt dùng thử bằng key nền tảng mỗi ngày: theo lớp (mặc định 50), theo giáo viên (150), toàn hệ thống (2000). `LLM_TRIAL_DAILY_CAP=0` tắt dùng thử. |
 | `LLM_STUDENT_DAILY_CAP` | Lượt AI mỗi học viên mỗi lớp mỗi ngày (mặc định 40). |
-| `CRON_SECRET` | Chuỗi ngẫu nhiên dài. Vercel Cron gửi kèm khi gọi `/api/health?deep=1` (lịch trong `vercel.json`, 6 giờ một lần). |
+| `CRON_SECRET` | Chuỗi ngẫu nhiên dài. Vercel Cron gửi kèm khi gọi `/api/health?deep=1` (6 giờ một lần) và `/api/cron/retention` (02:00 giờ VN hằng ngày: chốt bài thi bỏ dở quá hạn từ bản tự lưu, xóa `exam_events` > 180 ngày, xóa ghi âm bài nói > 1 năm). Thiếu biến này thì cả hai route trả 401. |
 
 Chỉ dùng `SEED_TEACHER_EMAIL` và `SEED_TEACHER_PASSWORD` trong môi trường thử cục bộ với giáo viên đã xác nhận. Kiểm tra URL Supabase trước khi chạy `npm.cmd run seed` hai lần. Không commit tệp môi trường, lưu khóa trong biên bản hay seed Production.
 

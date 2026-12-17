@@ -1,8 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
+import { isCronRequest } from "@/lib/cron";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const sameSecret = (given: string, expected: string) =>
-  given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 
 /**
  * Public liveness: `{status:"ok"}`. `?deep=1` also queries the database and needs
@@ -10,9 +7,7 @@ const sameSecret = (given: string, expected: string) =>
  */
 export async function GET(req: Request) {
   if (new URL(req.url).searchParams.get("deep") !== "1") return Response.json({ status: "ok", service: "LinguaCompanion" });
-  const secret = process.env.CRON_SECRET;
-  const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!secret || !sameSecret(given, secret)) return Response.json({ status: "unauthorized" }, { status: 401 });
+  if (!isCronRequest(req)) return Response.json({ status: "unauthorized" }, { status: 401 });
   try {
     const { error } = await createAdminClient().from("groups").select("id", { head: true, count: "exact" }).limit(1);
     if (error) throw error;

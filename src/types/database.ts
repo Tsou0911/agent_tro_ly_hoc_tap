@@ -176,6 +176,7 @@ export type Database = {
         p_group_id: string; p_title: string; p_description: string; p_due_date: string | null; p_time_limit_mins: number | null
         p_is_published: boolean; p_questions: Json; p_sections?: Json; p_settings?: Json
       },string>
+      run_retention: Rpc<Record<string, never>,{ finalized: number; events_deleted: number; old_recordings: string[] }>
       record_consent: Rpc<{ p_kind: ConsentKind; p_granted: boolean; p_version: string },null>
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>
