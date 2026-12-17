@@ -94,7 +94,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [ ] | M8-01 | Consent: bảng `consents` (telemetry thi, baseline giọng/văn phong), màn hình đồng ý trước khi vào thi/luyện có thu âm | |
+| [x] | M8-01 | Consent: bảng `consents` (telemetry thi, baseline giọng/văn phong), màn hình đồng ý trước khi vào thi/luyện có thu âm | Bảng consents chỉ thêm (kind, granted, policy_version) + RPC record_consent, POST /api/consents, hasConsent (lần mới nhất, đúng CONSENT_VERSION); bài lockdown≠off: màn hình đồng ý + POST /api/exam 403 CONSENT_REQUIRED (migration 202612171501). 459 test (2026-12-17 23:45) |
 | [ ] | M8-02 | Web lockdown client: chặn copy/cut/paste/contextmenu/select/drag, phím DevTools/PrintScreen, ép fullscreen, bắt `visibilitychange`/`blur`/thoát fullscreen. Server áp `violation_policy` (warn/lock/submit) | |
 | [ ] | M8-03 | Dynamic forensic watermark (mã HV + IP + timestamp, đổi vị trí ngẫu nhiên) | |
 | [ ] | M8-04 | `/api/exam/telemetry` theo lô + `exam_events` (seq, heartbeat, đổi IP/thiết bị, phiên song song) | |
