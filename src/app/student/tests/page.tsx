@@ -92,7 +92,7 @@ export default async function StudentTests({
             </Empty>
           ) : (
             ordered.map(({ test, attempt, status }) => (
-              <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} userId={user?.id} />
+              <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} />
             ))
           )}
         </>

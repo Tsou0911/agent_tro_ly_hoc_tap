@@ -2,7 +2,6 @@ import Link from "next/link"
 import { vi } from "@/lib/i18n/vi"
 import type { StudentTestStatus } from "@/lib/tests/grading"
 import { dateLabel } from "../common"
-import { TestAttempt } from "./test-attempt"
 
 const t = vi.tests.student
 
@@ -72,7 +71,7 @@ export function TestFilterNav({ groupId, active, summary, todoCount }: { groupId
 interface CardTest { id: string; title: string; description: string; due_date: string | null; time_limit_mins: number | null }
 interface CardAttempt { status: string; auto_score: number; teacher_score: number | null; submitted_at: string }
 
-export function StudentTestCard({ test, attempt, status, userId }: { test: CardTest; attempt?: CardAttempt; status: StudentTestStatus; userId?: string }) {
+export function StudentTestCard({ test, attempt, status }: { test: CardTest; attempt?: CardAttempt; status: StudentTestStatus }) {
   const finalScore = attempt ? attempt.teacher_score ?? attempt.auto_score : null
   return (
     <section className="learn-box">
@@ -95,7 +94,8 @@ export function StudentTestCard({ test, attempt, status, userId }: { test: CardT
           </p>
         </div>
       ) : (
-        userId && <TestAttempt id={test.id} userId={userId} due={test.due_date} />
+        // M7-04: every test is taken on the exam page (sections, autosave, all question types).
+        status === "open" && <div><Link className="learn-link" href={`/student/tests/${test.id}`}>{vi.tests.taking.open}</Link></div>
       )}
     </section>
   )
