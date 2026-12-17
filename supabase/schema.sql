@@ -194,6 +194,8 @@ create table public.exam_sessions (
   last_seq integer not null default 0 check (last_seq >= 0),
   last_heartbeat_at timestamptz,
   violations integer not null default 0 check (violations >= 0),
+  -- M7-04: autosaved answers (save_exam_answers), merged into the attempt by submit_test.
+  draft_answers jsonb not null default '{}',
   unique (test_id, student_id)
 );
 
@@ -464,6 +466,62 @@ create function learning_private.trim_outer(p_value text) returns text
 language sql immutable strict set search_path = '' as $$
   -- Whitespace recognized by JavaScript String.trim().
   select btrim(p_value, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF');
+$$;
+
+-- A gap_fill key or answer as a JSON array; anything malformed counts as no blanks instead of failing the submit.
+create function learning_private.blank_list(p_value text) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+begin
+  return case when jsonb_typeof(p_value::jsonb) = 'array' then p_value::jsonb else '[]'::jsonb end;
+exception when others then
+  return '[]'::jsonb;
+end;
+$$;
+
+-- Share (0..1) of a question's points an answer earns, null for rubric-graded essay/speaking. Same rules as
+-- gradeObjectiveAttempt (src/lib/tests/grading.ts): mcq, and reading/listening with options, by exact option text;
+-- short_answer and option-less reading/listening by lower + trim_outer; gap_fill per blank, partial credit.
+create function learning_private.answer_share(p_type text, p_options jsonb, p_key text, p_answer text) returns numeric
+language sql immutable set search_path = '' as $$
+  select case
+    when p_type in ('essay', 'speaking') then null
+    when p_type = 'gap_fill' then (
+      select coalesce(avg(case when jsonb_typeof(a.value) = 'string'
+        and lower(learning_private.trim_outer(a.value #>> '{}')) = lower(learning_private.trim_outer(k.value #>> '{}')) then 1 else 0 end), 0)
+      from jsonb_array_elements(learning_private.blank_list(p_key)) with ordinality k(value, n)
+      left join jsonb_array_elements(learning_private.blank_list(p_answer)) with ordinality a(value, n) on a.n = k.n
+    )
+    when p_type = 'mcq' or (p_type in ('reading', 'listening') and jsonb_array_length(p_options) > 0) then
+      case when p_key = p_answer then 1 else 0 end
+    else case when lower(p_key) = lower(learning_private.trim_outer(p_answer)) then 1 else 0 end
+  end::numeric;
+$$;
+
+-- Answers keyed by lowercase question id of p_test_id, each a string of at most 10000 characters.
+create function learning_private.checked_answers(p_test_id uuid, p_answers jsonb) returns jsonb
+language plpgsql stable set search_path = '' as $$
+begin
+  if jsonb_typeof(p_answers) is distinct from 'object' then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  if (select count(*) from jsonb_each(p_answers)) > 80 or exists (
+    select 1 from jsonb_each(p_answers) a(question_id, answer)
+    where jsonb_typeof(a.answer) <> 'string' or char_length(a.answer #>> '{}') > 10000
+      or not exists (
+        select 1 from public.test_questions q where q.test_id = p_test_id and q.id::text = lower(a.question_id collate "C")
+      )
+  ) then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  if exists (
+    select 1 from jsonb_object_keys(p_answers) as k(question_id)
+    group by lower(k.question_id collate "C") having count(*) > 1
+  ) then
+    raise exception 'Câu trả lời không hợp lệ.';
+  end if;
+  return (select coalesce(jsonb_object_agg(lower(a.question_id collate "C"), a.answer), '{}'::jsonb)
+    from jsonb_each(p_answers) a(question_id, answer));
+end;
 $$;
 
 create function learning_private.normalize_join_code(p_code text) returns text
@@ -740,6 +798,8 @@ language plpgsql security definer set search_path = '' as $$
 declare
   caller_id uuid := auth.uid();
   exam public.tests%rowtype;
+  exam_session public.exam_sessions%rowtype;
+  in_exam boolean;
   deadline_at timestamptz;
   submitted timestamptz;
   answers_by_id jsonb;
@@ -755,46 +815,45 @@ begin
   end if;
 
   -- Serialize attempts for this student/test pair before checking submission and time.
-  select s.deadline into deadline_at from learning_private.test_starts s
+  select * into exam_session from public.exam_sessions s
   where s.test_id = p_test_id and s.student_id = caller_id for update;
-  if not found then
-    raise exception 'Hãy bắt đầu bài kiểm tra trước khi nộp.';
+  in_exam := found;
+  if in_exam then
+    if exam_session.status = 'submitted' then
+      raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+    end if;
+    if exam_session.status <> 'active' then
+      raise exception 'Phiên thi không còn mở.';
+    end if;
+    deadline_at := exam_session.deadline;
+  else
+    select s.deadline into deadline_at from learning_private.test_starts s
+    where s.test_id = p_test_id and s.student_id = caller_id for update;
+    if not found then
+      raise exception 'Hãy bắt đầu bài kiểm tra trước khi nộp.';
+    end if;
   end if;
   if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
     raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
   end if;
   submitted := clock_timestamp();
   if submitted >= least(deadline_at, exam.due_date) then
-    raise exception 'Bài kiểm tra đã hết hạn.';
+    if not in_exam then
+      raise exception 'Bài kiểm tra đã hết hạn.';
+    end if;
+    -- The exam page submits itself at the deadline: only answers autosaved in time count.
+    p_answers := '{}';
+    submitted := least(deadline_at, exam.due_date);
   end if;
 
-  if jsonb_typeof(p_answers) is distinct from 'object' then
-    raise exception 'Câu trả lời không hợp lệ.';
+  answers_by_id := learning_private.checked_answers(p_test_id, p_answers);
+  if in_exam then
+    answers_by_id := exam_session.draft_answers || answers_by_id;
+    update public.exam_sessions s set status = 'submitted' where s.id = exam_session.id;
   end if;
-  if (select count(*) from jsonb_each(p_answers)) > 80 or exists (
-    select 1 from jsonb_each(p_answers) a(question_id, answer)
-    where jsonb_typeof(a.answer) <> 'string' or char_length(a.answer #>> '{}') > 10000
-      or not exists (
-        select 1 from public.test_questions q where q.test_id = p_test_id and q.id::text = lower(a.question_id collate "C")
-      )
-  ) then
-    raise exception 'Câu trả lời không hợp lệ.';
-  end if;
-  if exists (
-    select 1 from jsonb_object_keys(p_answers) as k(question_id)
-    group by lower(k.question_id collate "C") having count(*) > 1
-  ) then
-    raise exception 'Câu trả lời không hợp lệ.';
-  end if;
-  select coalesce(jsonb_object_agg(lower(a.question_id collate "C"), a.answer), '{}'::jsonb)
-  into answers_by_id from jsonb_each(p_answers) a(question_id, answer);
 
-  select sum(q.points), bool_or(q.question_type = 'essay'),
-    coalesce(sum(q.points) filter (where
-      (q.question_type = 'mcq' and q.correct_answer = answers_by_id ->> q.id::text)
-      or (q.question_type = 'short_answer' and
-        lower(q.correct_answer) = lower(learning_private.trim_outer(answers_by_id ->> q.id::text)))
-    ), 0)
+  select sum(q.points), bool_or(q.question_type in ('essay', 'speaking')),
+    coalesce(sum(q.points * learning_private.answer_share(q.question_type, q.options, q.correct_answer, answers_by_id ->> q.id::text)), 0)
   into total_points, has_essay, earned_points
   from public.test_questions q where q.test_id = p_test_id;
   if total_points is null then
@@ -1070,14 +1129,10 @@ begin
   if not found then
     raise insufficient_privilege;
   end if;
-  -- Same rules as submit_test: exact mcq match, short_answer by lower + trim_outer, essays ungraded (null).
+  -- Same rules as submit_test (answer_share); essay/speaking stay null.
   return query
   select q.id, q.order_index, q.question_type, q.prompt, q.options, attempt_answers ->> q.id::text,
-    case q.question_type
-      when 'mcq' then coalesce(q.correct_answer = attempt_answers ->> q.id::text, false)
-      when 'short_answer' then coalesce(
-        lower(q.correct_answer) = lower(learning_private.trim_outer(attempt_answers ->> q.id::text)), false)
-    end
+    learning_private.answer_share(q.question_type, q.options, q.correct_answer, attempt_answers ->> q.id::text) = 1
   from public.test_questions q
   where q.test_id = attempt_test
   order by q.order_index;
@@ -1198,6 +1253,68 @@ begin
     (case when exam.shuffle_questions then md5(exam_session.order_seed::text || ':' || q.id::text) end) collate "C",
     q.order_index)
   order by 3;
+end;
+$$;
+
+-- Autosave: replaces the caller's draft answers while the session is active and before its deadline.
+create function public.save_exam_answers(p_session_id uuid, p_answers jsonb) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam_session public.exam_sessions%rowtype;
+begin
+  select * into exam_session from public.exam_sessions s
+  where s.id = p_session_id and s.student_id = (select auth.uid()) for update;
+  if not found or not exists (
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  update public.exam_sessions s set draft_answers = learning_private.checked_answers(exam_session.test_id, p_answers)
+  where s.id = p_session_id;
+  return clock_timestamp();
+end;
+$$;
+
+-- Counts one listening play for a section of the caller's active session and returns plays used.
+-- PT409 (HTTP 409) when no play is left; the route signs the audio URL only after this succeeds.
+create function public.use_exam_audio_play(p_session_id uuid, p_section_id uuid) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam_session public.exam_sessions%rowtype;
+  allowed integer;
+  used integer;
+begin
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = (select auth.uid());
+  if not found or not exists (
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+  select coalesce(s.max_plays, 1) into allowed from public.test_sections s
+  where s.id = p_section_id and s.test_id = exam_session.test_id and s.audio_path is not null;
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  -- One statement: two concurrent requests cannot both take the last play.
+  insert into public.exam_audio_plays as p (session_id, section_id, plays_used) values (p_session_id, p_section_id, 1)
+  on conflict (session_id, section_id) do update set plays_used = p.plays_used + 1 where p.plays_used < allowed
+  returning p.plays_used into used;
+  if used is null then
+    raise sqlstate 'PT409' using message = 'Bạn đã dùng hết lượt nghe của phần này.';
+  end if;
+  return used;
 end;
 $$;
 
@@ -1423,9 +1540,13 @@ from public, anon, authenticated, service_role;
 grant select on table public.test_sections, public.exam_sessions, public.exam_audio_plays to authenticated;
 grant select, update on public.exam_sessions to service_role;
 grant select, insert, update on public.exam_audio_plays to service_role;
-revoke all on function public.start_exam(uuid, text), public.exam_questions(uuid)
+-- /api/exam/audio reads the section's audio_path with the server client after use_exam_audio_play succeeds.
+grant select on public.test_sections to service_role;
+revoke all on function public.start_exam(uuid, text), public.exam_questions(uuid),
+  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid)
 from public, anon, authenticated, service_role;
-grant execute on function public.start_exam(uuid, text), public.exam_questions(uuid)
+grant execute on function public.start_exam(uuid, text), public.exam_questions(uuid),
+  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid)
 to authenticated;
 
 -- Students read no section directly (passage and audio come through exam_questions and the exam routes).

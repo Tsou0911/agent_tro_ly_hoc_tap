@@ -68,6 +68,8 @@ type ExamSession = Entity & {
   test_id: string; student_id: string; status: ExamSessionStatus; client_kind: 'web' | 'seb' | 'native'; order_seed: number
   started_at: string; deadline: string | null; ip: string | null; user_agent: string | null; device_hash: string | null
   last_seq: number; last_heartbeat_at: string | null; violations: number
+  /** M7-04: autosaved answers, question id → answer (same shape as test_attempts.answers). */
+  draft_answers: Json
 }
 type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
 /** A question as exam_questions returns it: seeded order, no correct_answer or rubric. */
@@ -156,6 +158,8 @@ export type Database = {
       list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'|'section_id'>[]>
       start_exam: Rpc<{ p_test_id: string; p_client_kind: ExamSession['client_kind'] },ExamSession>
       exam_questions: Rpc<{ p_session_id: string },ExamQuestion[]>
+      save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json },string>
+      use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string },number>
       submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
