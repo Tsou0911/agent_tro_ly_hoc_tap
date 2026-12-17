@@ -9,7 +9,7 @@ import { vi } from "@/lib/i18n/vi"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
 import { isValidAimSpan } from "@/lib/progress/aims"
-import type { AimCadence } from "@/types/database"
+import type { AimCadence, MembershipStatus } from "@/types/database"
 
 export function CreateClass() {
   const op = useAction()
@@ -107,6 +107,8 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
   const stopping = useRef<Promise<void> | null>(null)
   const panel = useRef<HTMLDetailsElement>(null)
   const mounted = useRef(false)
+  const waiting = useRef(false)
+  const joinedText = () => waiting.current ? vi.groups.pendingApproval : vi.groups.joined
   const id = "qr-" + useId().replace(/[^a-z0-9-]/gi, "")
 
   useEffect(() => {
@@ -136,7 +138,10 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
 
   async function joinClass(joinCode: string) {
     await stopCamera()
-    const { id } = await request<{ id: string }>("groups", { join_code: joinCode })
+    const { id, status } = await request<{ id: string; status: MembershipStatus }>("groups", { join_code: joinCode })
+    // Approval mode: stay here and say the request is waiting; the class opens once the teacher approves.
+    waiting.current = status === "pending"
+    if (waiting.current) return
     router.replace("/student?group=" + id)
     router.refresh()
   }
@@ -167,7 +172,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
           if (!mounted.current || !panel.current?.open) return
           setCameraMessage("")
           setCode(match)
-          void op.run(() => joinClass(match), vi.groups.joined, false)
+          void op.run(() => joinClass(match), joinedText, false)
         }).catch(() => undefined)
       }, () => undefined)
       await started
@@ -182,7 +187,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
   }
 
   return <div className="learn-list">
-    {invitationCode ? <div><Button disabled={op.pending} onClick={() => void op.run(() => joinClass(invitationCode), vi.groups.joined, false)}>
+    {invitationCode ? <div><Button disabled={op.pending} onClick={() => void op.run(() => joinClass(invitationCode), joinedText, false)}>
       {op.pending ? vi.groups.joining : vi.groups.join}
     </Button></div> : <details ref={panel} className="learn-details" onToggle={e => {
       if (!e.currentTarget.open && camera === "on") void stopCamera().catch(() => setCameraMessage(vi.groups.cameraStopFailed))
@@ -195,7 +200,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
             const match = normalizeJoinCode(code)
             if (!match) throw new Error(vi.groups.invalidCode)
             await joinClass(match)
-          }, vi.groups.joined, false)
+          }, joinedText, false)
         }}>
           <label>{vi.groups.classCode}<input value={code} onChange={e => setCode(e.target.value.toUpperCase())}
             required maxLength={8} pattern="(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{8})" autoCapitalize="characters" autoComplete="off" placeholder={vi.groups.codePlaceholder}/></label>
@@ -223,7 +228,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
               if (!match) throw new Error(vi.groups.noInviteInImage)
               setCode(match)
               await joinClass(match)
-            }, vi.groups.joined, false)
+            }, joinedText, false)
           }}/></label>
       </div>
     </details>}

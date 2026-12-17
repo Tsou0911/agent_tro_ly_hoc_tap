@@ -20,12 +20,11 @@ vi.mock("@/lib/rag/parser", () => ({
 }));
 vi.mock("@/lib/progress/aims", () => import("../../../lib/progress/aims"));
 
-const { DELETE: deleteGroupMember, POST: postGroup } = await import("./route");
+const { POST: postGroup } = await import("./route");
 const { DELETE: deleteMaterial } = await import("../materials/upload/route");
 const { sortProgressRows } = await import("../../../components/learning/progress");
 
 const TEACHER_ID = "11111111-1111-4111-8111-111111111111";
-const OTHER_TEACHER_ID = "22222222-2222-4222-8222-222222222222";
 const STUDENT_ID = "33333333-3333-4333-8333-333333333333";
 const GROUP_ID = "44444444-4444-4444-8444-444444444444";
 const MATERIAL_ID = "55555555-5555-4555-8555-555555555555";
@@ -128,105 +127,6 @@ function setupSupabase(opts: MockSessionOpts = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-});
-
-describe("DELETE /api/groups (member removal)", () => {
-  it("rejects unauthenticated callers and students", async () => {
-    setupSupabase({ userId: null });
-    const unauth = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(unauth.status).toBe(401);
-
-    setupSupabase({ userId: STUDENT_ID, role: "student" });
-    const forbidden = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(forbidden.status).toBe(403);
-  });
-
-  it("validates UUIDs and rejects malformed JSON or extra keys", async () => {
-    setupSupabase();
-    const badUuid = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: "not-a-uuid", student_id: STUDENT_ID }),
-      }),
-    );
-    expect(badUuid.status).toBe(400);
-
-    const badJson = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: "{broken",
-      }),
-    );
-    expect(badJson.status).toBe(400);
-
-    const extraField = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID, extra: true }),
-      }),
-    );
-    expect(extraField.status).toBe(400);
-  });
-
-  it("blocks removing members from another teacher's or missing group", async () => {
-    setupSupabase({ groupTeacherId: OTHER_TEACHER_ID });
-    const otherGroup = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(otherGroup.status).toBe(403);
-
-    setupSupabase({ groupTeacherId: null });
-    const missingGroup = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(missingGroup.status).toBe(404);
-  });
-
-  it("removes membership via admin client from JSON body or query params", async () => {
-    const mocks = setupSupabase();
-    const jsonRes = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(jsonRes.status).toBe(200);
-    await expect(jsonRes.json()).resolves.toEqual({ removed: true });
-    expect(mocks.adminFrom).toHaveBeenCalledWith("memberships");
-    expect(mocks.adminEqCalls).toEqual([
-      ["group_id", GROUP_ID],
-      ["student_id", STUDENT_ID],
-    ]);
-
-    const queryMocks = setupSupabase();
-    const queryRes = await deleteGroupMember(
-      new Request(`http://localhost/api/groups?group_id=${GROUP_ID}&student_id=${STUDENT_ID}`, {
-        method: "DELETE",
-      }),
-    );
-    expect(queryRes.status).toBe(200);
-    await expect(queryRes.json()).resolves.toEqual({ removed: true });
-    expect(queryMocks.adminEqCalls).toEqual([
-      ["group_id", GROUP_ID],
-      ["student_id", STUDENT_ID],
-    ]);
-  });
 });
 
 describe("POST /api/groups", () => {

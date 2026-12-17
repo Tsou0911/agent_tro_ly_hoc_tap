@@ -14,6 +14,7 @@ import {
   type GroupEscalationItem,
   type GroupMaterialItem,
   type GroupMemberItem,
+  type GroupSettingsItem,
   type GroupTabKey,
   type GroupTestItem,
 } from "./types";
@@ -24,6 +25,7 @@ interface ClassTabsProps {
   initialTab: GroupTabKey;
   nowIso: string;
   members: GroupMemberItem[];
+  settings: GroupSettingsItem;
   aims: GroupAimItem[];
   materials: GroupMaterialItem[];
   tests: GroupTestItem[];
@@ -66,7 +68,9 @@ export function ClassTabs(props: ClassTabsProps) {
   }
 
   const panels: Record<GroupTabKey, ReactNode> = {
-    members: <MembersPanel groupId={groupId} joinCode={props.joinCode} members={props.members} />,
+    members: (
+      <MembersPanel groupId={groupId} joinCode={props.joinCode} members={props.members} settings={props.settings} nowIso={props.nowIso} />
+    ),
     aims: <AimsPanel groupId={groupId} aims={props.aims} nowIso={props.nowIso} />,
     materials: <MaterialsPanel groupId={groupId} materials={props.materials} />,
     tests: <TestsPanel groupId={groupId} tests={props.tests} />,
