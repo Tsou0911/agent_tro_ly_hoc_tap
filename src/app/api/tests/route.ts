@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
+import { requireSeb, SEB_KEY_RE } from "@/lib/exam/seb";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const uuid = z.string().uuid();
 /** gap_fill key: a JSON array with one non-empty answer per blank (graded per blank, M7-02). */
@@ -49,7 +51,9 @@ const exam = z.object({
   lockdown: z.enum(["off", "web", "strict"]).default("off"),
   violation_policy: z.enum(["log", "warn", "lock", "submit"]).default("warn"),
   max_violations: z.number().int().min(1).max(100).default(3),
+  seb_config_key: z.string().trim().toLowerCase().regex(SEB_KEY_RE).optional(),
 }).strict()
+  .refine(e => e.lockdown !== "strict" || !!e.seb_config_key, { path: ["seb_config_key"], message: vi.tests.exam.sebKeyInvalid })
   .refine(e => e.questions.every(q => !q.section || q.section <= e.sections.length), { path: ["questions"] })
   .refine(e => e.sections.every(s => !s.audio_path || s.audio_path.startsWith(`${e.group_id}/`)), { path: ["sections"] });
 const begin = z.object({ action: z.literal("begin"), test_id: uuid }).strict();
@@ -133,15 +137,21 @@ export function POST(req: Request) {
       },
     });
     checkDb(result.error);
+    if (input.lockdown === "strict" && input.seb_config_key && result.data) {
+      // shortcut: two writes; if this one fails the strict test exists without a key and refuses every student until a teacher re-creates it.
+      const key = await createAdminClient().from("test_seb_keys").insert({ test_id: result.data, config_key: input.seb_config_key });
+      checkDb(key.error);
+    }
     return { id: result.data };
   });
 }
 
 export function PUT(req: Request) {
   return respond(async () => {
-    const { db } = await session("student");
+    const ctx = await session("student");
     const input = submission.parse(await jsonBody(req));
-    const result = await db.rpc("submit_test", { p_test_id: input.test_id, p_answers: input.answers });
+    await requireSeb(req, ctx, { testId: input.test_id });
+    const result = await ctx.db.rpc("submit_test", { p_test_id: input.test_id, p_answers: input.answers });
     checkDb(result.error);
     return { id: result.data };
   });

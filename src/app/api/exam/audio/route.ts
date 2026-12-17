@@ -3,15 +3,18 @@ import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireSeb } from "@/lib/exam/seb";
 
 const play = z.object({ session_id: z.string().uuid(), section_id: z.string().uuid() }).strict();
 
 /** Counts one listening play, then returns a 60-second signed URL. audio_path itself never reaches the client. */
 export function POST(req: Request) {
   return respond(async () => {
-    const { db, user } = await session("student");
+    const ctx = await session("student");
+    const { db, user } = ctx;
     const input = play.parse(await jsonBody(req));
     enforceRateLimit(`exam-audio:${user.id}`, { limit: 10 });
+    await requireSeb(req, ctx, { sessionId: input.session_id });
     const used = await db.rpc("use_exam_audio_play", { p_session_id: input.session_id, p_section_id: input.section_id });
     if (used.error?.code === "PT409") throw new HttpError(409, used.error.message, "NO_PLAYS_LEFT");
     checkDb(used.error);

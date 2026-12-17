@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
 import { hasConsent } from "@/lib/consent";
 import { examSections, type ExamQuestionView } from "@/lib/exam/answers";
+import { requireSeb } from "@/lib/exam/seb";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -16,9 +17,11 @@ const save = z.object({
 /** Starts or resumes the caller's exam: session, sections in order, seeded questions (no answer keys) and autosaved answers. */
 export function POST(req: Request) {
   return respond(async () => {
-    const { db, user } = await session("student");
+    const ctx = await session("student");
+    const { db, user } = ctx;
     const input = start.parse(await jsonBody(req));
     enforceRateLimit(`exam-start:${user.id}`, { limit: 10 });
+    await requireSeb(req, ctx, { testId: input.test_id });
     // M8-01: proctored exams need the current telemetry consent (M8-04 also refuses to store events without it).
     const test = await db.from("tests").select("lockdown").eq("id", input.test_id).maybeSingle();
     checkDb(test.error);
@@ -55,9 +58,11 @@ export function POST(req: Request) {
 /** Autosave: replaces the session's draft answers (save_exam_answers refuses other students, closed sessions, late saves). */
 export function PUT(req: Request) {
   return respond(async () => {
-    const { db, user } = await session("student");
+    const ctx = await session("student");
+    const { db, user } = ctx;
     const input = save.parse(await jsonBody(req));
     enforceRateLimit(`exam-save:${user.id}`, { limit: 60 });
+    await requireSeb(req, ctx, { sessionId: input.session_id });
     const saved = await db.rpc("save_exam_answers", { p_session_id: input.session_id, p_answers: input.answers });
     checkDb(saved.error);
     return { saved_at: saved.data };

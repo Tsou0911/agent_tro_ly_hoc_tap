@@ -139,6 +139,7 @@ type Tables = {
   activity_events: Table<Event,keyof Learner|'event_type',[GroupFK<'activity_events'>,PersonFK<'activity_events','student_id'>]>
   skill_mastery: Table<Mastery,keyof Learner|'skill',[GroupFK<'skill_mastery'>,PersonFK<'skill_mastery','student_id'>]>
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
+  test_seb_keys: Table<{ test_id: string; config_key: string; created_at: string },'test_id'|'config_key',[ForeignKey<'test_seb_keys_test_id_fkey','test_id','tests'>]>
   consents: Table<Consent,'student_id'|'kind'|'granted'|'policy_version',[PersonFK<'consents','student_id'>]>
   study_plan_items: Table<StudyPlanItem,keyof Learner|'week_start'|'day'|'skill'|'minutes',[GroupFK<'study_plan_items'>,PersonFK<'study_plan_items','student_id'>]>
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>

@@ -297,6 +297,14 @@ create table public.consents (
   created_at timestamptz not null default now()
 );
 
+-- M8-08: Safe Exam Browser Config Key of a lockdown='strict' test. Only service_role reads it (src/lib/exam/seb.ts):
+-- whoever knows the key can forge SEB's request header, so no student, and no browser, ever gets it.
+create table public.test_seb_keys (
+  test_id uuid primary key references public.tests(id) on delete cascade,
+  config_key text not null check (config_key ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now()
+);
+
 -- Teacher-supplied LLM keys (C-13). Only the server (service_role) reads or writes; no grant to authenticated.
 create table public.teacher_llm_settings (
   teacher_id uuid primary key references public.profiles(id) on delete cascade,
@@ -401,6 +409,7 @@ alter table public.skill_mastery enable row level security;
 alter table public.weekly_reflections enable row level security;
 alter table public.study_plan_items enable row level security;
 alter table public.consents enable row level security;
+alter table public.test_seb_keys enable row level security;
 alter table public.teacher_llm_settings enable row level security;
 alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
@@ -1480,6 +1489,8 @@ grant select on public.study_plan_items to authenticated;
 grant select, insert, delete on public.study_plan_items to service_role;
 revoke all on public.consents from public, anon, authenticated, service_role;
 grant select on public.consents to authenticated, service_role;
+revoke all on public.test_seb_keys from public, anon, authenticated, service_role;
+grant select, insert, update, delete on public.test_seb_keys to service_role;
 revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.material_visible(uuid) to authenticated;
 

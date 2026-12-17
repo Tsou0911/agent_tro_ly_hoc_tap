@@ -22,6 +22,7 @@ export function TestBuilder({ groupId }: { groupId: string }) {
   const [drafts, setDrafts] = useState<Draft[]>(FIRST)
   // Stable ids, so removing a section never re-points a question's "Thuộc phần" choice (M7-03).
   const [sections, setSections] = useState<number[]>([])
+  const [lockdown, setLockdown] = useState("off")
   const formRef = useRef<HTMLFormElement>(null)
   // New ids remount the fields so their defaultValues show the draft; a lone empty question is replaced, never typed work.
   const addDraft = (questions: DraftQuestion[]) => setDrafts(prev => {
@@ -64,8 +65,9 @@ export function TestBuilder({ groupId }: { groupId: string }) {
         group_id: groupId, title: val(data, "title"), description: val(data, "description"), due_date: due ? new Date(due).toISOString() : undefined, time_limit_mins: limit ? Number(limit) : undefined, is_published: data.has("publish"), questions,
         sections: sectionData, shuffle_questions: data.has("shuffle_questions"), shuffle_options: data.has("shuffle_options"),
         lockdown: val(data, "lockdown"), violation_policy: val(data, "violation_policy"), max_violations: Number(val(data, "max_violations")),
+        seb_config_key: val(data, "seb_config_key") || undefined,
       })
-      form.reset(); setDrafts(FIRST); setSections([])
+      form.reset(); setDrafts(FIRST); setSections([]); setLockdown("off")
     }, t.saved)
   }}>
     <label>{t.title}<input name="title" required maxLength={180} /></label>
@@ -75,9 +77,10 @@ export function TestBuilder({ groupId }: { groupId: string }) {
     <fieldset className="learn-question"><legend className="px-1 font-semibold">{ex.settings}</legend>
       <label className="learn-choice"><input type="checkbox" name="shuffle_questions" /> {ex.shuffleQuestions}</label>
       <label className="learn-choice"><input type="checkbox" name="shuffle_options" /> {ex.shuffleOptions}</label>
-      <div className="learn-columns"><label>{ex.lockdown}<select name="lockdown" defaultValue="off">{Object.entries(ex.lockdownModes).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>
+      <div className="learn-columns"><label>{ex.lockdown}<select name="lockdown" value={lockdown} onChange={ev => setLockdown(ev.target.value)}>{Object.entries(ex.lockdownModes).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label>
         <label>{ex.violationPolicy}<select name="violation_policy" defaultValue="warn">{Object.entries(ex.violationPolicies).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select></label></div>
       <label>{ex.maxViolations}<input name="max_violations" type="number" min={1} max={100} defaultValue={3} required /></label>
+      {lockdown === "strict" && <label>{ex.sebKey}<input name="seb_config_key" required pattern="[0-9a-fA-F]{64}" maxLength={64} autoComplete="off" spellCheck={false} title={ex.sebKeyInvalid} /></label>}
     </fieldset>
     <fieldset className="learn-question"><legend className="px-1 font-semibold">{ex.sections}</legend>
       {sections.map((sid, i) => <div className="learn-form" key={sid}><strong>{ex.sectionN(i + 1)}</strong>

@@ -42,6 +42,11 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
+const sebKeys: unknown[] = [];
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => ({ from: (table: string) => ({ insert: async (row: unknown) => { sebKeys.push([table, row]); return { error: null }; } }) }),
+}));
+
 const { POST } = await import("./route");
 const audio = await import("./audio/route");
 const post = (body: unknown) => POST(new Request("http://x/api/tests", { method: "POST", body: JSON.stringify(body) }));
@@ -85,6 +90,19 @@ describe("POST /api/tests exam builder (M7-03)", () => {
     expect((await post({ ...exam, questions: [{ ...exam.questions[0], section: 3 }] })).status).toBe(400);
     expect((await post({ ...exam, sections: [{ title: "L", audio_path: "other-group/a.mp3" }], questions: [exam.questions[2]] })).status).toBe(400);
     expect(state.rpcs).toEqual([]);
+  });
+});
+
+describe("POST /api/tests with Safe Exam Browser (M8-08)", () => {
+  it("needs a 64-hex Config Key for strict tests and stores it apart from the test, never in the RPC", async () => {
+    sebKeys.length = 0;
+    expect((await post({ ...exam, lockdown: "strict" })).status).toBe(400);
+    expect((await post({ ...exam, lockdown: "strict", seb_config_key: "xyz" })).status).toBe(400);
+    expect(state.rpcs).toEqual([]);
+    const key = "AB".repeat(32);
+    expect((await post({ ...exam, lockdown: "strict", seb_config_key: key })).status).toBe(200);
+    expect(JSON.stringify(state.rpcs[0].args)).not.toContain(key.toLowerCase());
+    expect(sebKeys).toEqual([["test_seb_keys", { test_id: "test-id", config_key: key.toLowerCase() }]]);
   });
 });
 
