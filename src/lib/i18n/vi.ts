@@ -284,7 +284,7 @@ export const vi = {
       materials: "Tài liệu dùng để soạn",
       noMaterials: "Lớp chưa có tài liệu nào.",
       topic: "Chủ đề (không bắt buộc nếu đã chọn tài liệu)",
-      count: "Số câu (1–10)",
+      count: "Số câu (1–5)",
       submit: "Soạn nháp",
       loaded: "Đã thêm câu nháp vào form bên dưới. Hãy kiểm tra kỹ trước khi lưu.",
       needSource: "Hãy chọn ít nhất một tài liệu hoặc nhập chủ đề.",

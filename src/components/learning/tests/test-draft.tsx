@@ -40,7 +40,7 @@ export function TestDraftPanel({ groupId, onDraft }: { groupId: string; onDraft:
           : materials.map(m => <label className="learn-choice" key={m.id}><input type="checkbox" name="material_ids" value={m.id} /> {m.title}</label>)}
       </fieldset>
       <div className="learn-columns"><label>{t.draft.topic}<input name="topic" minLength={2} maxLength={200} /></label>
-        <label>{t.draft.count}<input name="count" type="number" min={1} max={10} defaultValue={5} required /></label></div>
+        <label>{t.draft.count}<input name="count" type="number" min={1} max={5} defaultValue={5} required /></label></div>
       <fieldset><legend>{t.questionType}</legend>
         {(Object.keys(t.types) as QuestionKind[]).map(k => <label className="learn-choice" key={k}><input type="checkbox" name="types" value={k} defaultChecked={k !== "essay"} /> {t.types[k]}</label>)}
       </fieldset>

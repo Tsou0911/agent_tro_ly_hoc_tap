@@ -61,8 +61,8 @@ describe("/api/tests/draft (C-28)", () => {
     expect(completeJsonMock).not.toHaveBeenCalled();
   });
 
-  it("400 on bad input: count over 10, no material and no topic, unknown field", async () => {
-    for (const body of [{ ...valid, count: 11 }, { group_id: GROUP, count: 3 }, { ...valid, extra: 1 }]) {
+  it("400 on bad input: count over 5, no material and no topic, unknown field", async () => {
+    for (const body of [{ ...valid, count: 6 }, { group_id: GROUP, count: 3 }, { ...valid, extra: 1 }]) {
       expect((await post(body)).status).toBe(400);
     }
   });

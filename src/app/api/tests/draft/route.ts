@@ -14,7 +14,7 @@ const input = z.object({
   group_id: uuid,
   material_ids: z.array(uuid).min(1).max(20).optional(),
   topic: z.string().trim().min(2).max(200).optional(),
-  count: z.number().int().min(1).max(10),
+  count: z.number().int().min(1).max(5), // 5 MCQs fit the 1100-token reply cap in client.ts
   types: z.array(z.enum(QUESTION_TYPES)).min(1).max(3).optional(),
 }).strict().refine((d) => d.material_ids || d.topic, { path: ["topic"] });
 
