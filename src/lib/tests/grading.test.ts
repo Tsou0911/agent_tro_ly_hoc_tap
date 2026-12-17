@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   getStudentTestStatus,
+  gradeGapFill,
   gradeObjectiveAttempt,
   matchesShortAnswer,
   normalizeShortAnswer,
@@ -192,6 +193,47 @@ describe('gradeObjectiveAttempt', () => {
       status: 'graded',
       perQuestion: [],
     })
+  })
+})
+
+describe('exam question types (M7-02)', () => {
+  it('gives gap_fill partial credit per blank with short-answer matching', () => {
+    expect(gradeGapFill('[" WENT ","goes"]', '["went","gone"]')).toBe(0.5)
+    expect(gradeGapFill('["went","Gone"]', '["went","gone | been"]')).toBe(1)
+    expect(gradeGapFill('["went"]', '["went","gone","seen"]')).toBeCloseTo(1 / 3)
+    expect(gradeGapFill('went', '["went"]')).toBe(0)
+    expect(gradeGapFill('["went"]', 'not json')).toBe(0)
+  })
+
+  it('grades gap_fill, reading, listening and speaking in one attempt', () => {
+    const questions: GradableQuestion[] = [
+      { id: 'g', question_type: 'gap_fill', correct_answer: '["went","gone","seen"]', points: 3 },
+      { id: 'r1', question_type: 'reading', correct_answer: 'Hue', options: ['Hue', 'Hanoi'], points: 1 },
+      { id: 'r2', question_type: 'reading', correct_answer: 'old', options: [], points: 1 },
+      { id: 'l', question_type: 'listening', correct_answer: 'B', options: ['A', 'B'], points: 1 },
+      { id: 's', question_type: 'speaking', correct_answer: null, points: 4 },
+    ]
+
+    const result = gradeObjectiveAttempt(questions, {
+      g: '["went","went","seen"]',
+      r1: 'Hue',
+      r2: ' OLD ',
+      l: 'b',
+      s: 'recording.webm',
+    })
+
+    expect(result.perQuestion.map((q) => [q.questionId, q.isCorrect, q.earnedPoints])).toEqual([
+      ['g', false, 2],
+      ['r1', true, 1],
+      ['r2', true, 1],
+      ['l', false, 0],
+      ['s', null, 0],
+    ])
+    expect(result.earnedPoints).toBe(4)
+    expect(result.totalPoints).toBe(10)
+    expect(result.autoScore).toBe(40)
+    expect(result.hasEssay).toBe(true)
+    expect(result.status).toBe('submitted')
   })
 })
 
