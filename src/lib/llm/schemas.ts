@@ -93,6 +93,12 @@ export const providerErrorBody = z.object({
 });
 
 /** Minimal shape of an OpenAI-compatible /embeddings response. */
+/** OpenAI-compatible POST /audio/transcriptions with response_format=verbose_json (M6-04). Seconds. */
+export const transcriptionResponse = z.object({
+  duration: z.number().nonnegative().optional(),
+  segments: z.array(z.object({ start: z.number().nonnegative(), end: z.number().nonnegative(), text: z.string() })),
+});
+
 export const embeddingResponse = z.object({
   data: z.array(z.object({ index: z.number().int().nonnegative(), embedding: z.array(z.number()) })),
 });

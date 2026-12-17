@@ -2,10 +2,24 @@ import "server-only";
 import mammoth from "mammoth";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
+import { sttModel, transcribe, type TimedText } from "../llm/client";
+import type { MaterialKind } from "../../types/database";
 
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 
-export type SupportedMaterialExt = "pdf" | "docx" | "txt" | "md";
+export type SupportedMaterialExt = "pdf" | "docx" | "txt" | "md" | "mp3" | "wav" | "vtt" | "srt";
+const SUPPORTED_EXTS: readonly SupportedMaterialExt[] = ["pdf", "docx", "txt", "md", "mp3", "wav", "vtt", "srt"];
+
+/** Where a chunk sits in its source, for citations (M6-04): PDF page or audio/transcript time span. */
+export type ChunkPlace = { page?: number; start_ms?: number; end_ms?: number };
+export type ParsedMaterial = {
+  chunks: string[];
+  /** meta[i] describes chunks[i]; {} when the format has no page or time. */
+  meta: ChunkPlace[];
+  ext: SupportedMaterialExt;
+  kind: MaterialKind;
+  durationSeconds: number | null;
+};
 
 export type ChunkOptions = {
   targetChars?: number;
@@ -164,40 +178,147 @@ export function chunkText(rawText: string, opts?: ChunkOptions): string[] {
   return chunks;
 }
 
-export async function parseDocument(file: File): Promise<{ chunks: string[]; ext: SupportedMaterialExt }> {
+/** PDF pages → chunks that each carry their 1-based page number (M6-04). */
+export function chunkPages(pages: readonly string[]): Pick<ParsedMaterial, "chunks" | "meta"> {
+  const chunks: string[] = [];
+  const meta: ChunkPlace[] = [];
+  pages.forEach((text, i) => chunkText(text ?? "").forEach((chunk) => {
+    chunks.push(chunk);
+    meta.push({ page: i + 1 });
+  }));
+  return { chunks, meta };
+}
+
+/** Consecutive timed segments merged into ~targetChars chunks keeping the first start and the last end (M6-04). */
+export function chunkTimed(segments: readonly TimedText[], targetChars = 900): Pick<ParsedMaterial, "chunks" | "meta"> {
+  const chunks: string[] = [];
+  const meta: ChunkPlace[] = [];
+  let text = "";
+  let start = 0;
+  let end = 0;
+  const flush = () => {
+    if (text) {
+      chunks.push(text);
+      meta.push({ start_ms: start, end_ms: end });
+    }
+    text = "";
+  };
+  for (const segment of segments) {
+    const line = segment.text.normalize("NFC").replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    if (text && text.length + 1 + line.length > targetChars) flush();
+    if (!text) {
+      start = segment.start_ms;
+      end = segment.start_ms;
+    }
+    text = text ? `${text} ${line}` : line;
+    end = Math.max(end, segment.end_ms);
+  }
+  flush();
+  return { chunks, meta };
+}
+
+const CUE_TIME = /(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{3})/;
+function cueMs(value: string): number | null {
+  const match = value.match(CUE_TIME);
+  if (!match) return null;
+  const [, hours = "0", minutes, seconds, millis] = match;
+  return ((Number(hours) * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000 + Number(millis);
+}
+
+/** WebVTT / SRT cues → timed text (M6-04). Headers, cue numbers, NOTE blocks and styling tags are dropped. */
+export function parseCues(raw: string): TimedText[] {
+  const cues: TimedText[] = [];
+  for (const block of raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split(/\n{2,}/)) {
+    const lines = block.split("\n");
+    const at = lines.findIndex((line) => line.includes("-->"));
+    if (at < 0) continue;
+    const [from, to] = lines[at].split("-->").map(cueMs);
+    if (from === null || to === null || from === undefined || to === undefined) continue;
+    const text = lines.slice(at + 1).join(" ").replace(/<[^>]*>|\{[^}]*\}/g, "").trim();
+    if (text) cues.push({ start_ms: from, end_ms: Math.max(from, to), text });
+  }
+  return cues;
+}
+
+/** pdf-parse's default page text (a newline when the baseline moves), kept per page for citations. */
+async function pdfPages(buffer: Buffer): Promise<string[]> {
+  const pages: string[] = [];
+  // Import the parser entry directly to avoid pdf-parse v1's CLI sample-file branch.
+  const parse = (await import("pdf-parse/lib/pdf-parse.js")).default;
+  await parse(buffer, {
+    pagerender: async (page) => {
+      let text = "";
+      let lastY: number | undefined;
+      for (const item of (await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false })).items) {
+        text += lastY === undefined || lastY === item.transform[5] ? item.str : "\n" + item.str;
+        lastY = item.transform[5];
+      }
+      pages[page.pageNumber - 1] = text;
+      return text;
+    },
+  });
+  return Array.from(pages, (text) => text ?? "");
+}
+
+function checkLength(text: string) {
+  if (text.length > 1_000_000) throw new HttpError(413, vi.serverErrors.parseTooLong);
+}
+
+export async function parseDocument(file: File): Promise<ParsedMaterial> {
   if (!file.size || file.size > MAX_DOCUMENT_BYTES) {
     throw new HttpError(413, vi.serverErrors.parseTooLarge);
   }
   const rawExt = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : undefined;
-  if (rawExt !== "pdf" && rawExt !== "docx" && rawExt !== "txt" && rawExt !== "md") {
-    throw new HttpError(415, vi.serverErrors.parseUnsupported);
+  const ext = SUPPORTED_EXTS.find((supported) => supported === rawExt);
+  if (!ext) throw new HttpError(415, vi.serverErrors.parseUnsupported);
+
+  if (ext === "mp3" || ext === "wav") {
+    // Transcribed once here; students get the text chunks with timestamps, never a new STT call.
+    if (!sttModel()) throw new HttpError(422, vi.serverErrors.sttOff);
+    const result = await transcribe(file, file.name);
+    if (!result) throw new HttpError(502, vi.serverErrors.sttFailed);
+    const { chunks, meta } = chunkTimed(result.segments);
+    if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);
+    const lastEnd = meta.at(-1)?.end_ms ?? 0;
+    return { chunks, meta, ext, kind: "audio", durationSeconds: result.durationSeconds ?? Math.round(lastEnd / 1000) };
   }
-  const ext: SupportedMaterialExt = rawExt;
+
   const buffer = Buffer.from(await file.arrayBuffer());
+  const clean = (text: string) => text.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
+
+  if (ext === "vtt" || ext === "srt") {
+    const raw = clean(buffer.toString("utf8"));
+    checkLength(raw);
+    const { chunks, meta } = chunkTimed(parseCues(raw));
+    if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);
+    return { chunks, meta, ext, kind: "transcript", durationSeconds: Math.round((meta.at(-1)?.end_ms ?? 0) / 1000) };
+  }
+
+  if (ext === "pdf") {
+    let pages: string[];
+    try {
+      pages = (await pdfPages(buffer)).map(clean);
+    } catch {
+      throw new HttpError(422, vi.serverErrors.parseUnreadable);
+    }
+    checkLength(pages.join("\n\n"));
+    const { chunks, meta } = chunkPages(pages);
+    if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);
+    return { chunks, meta, ext, kind: "document", durationSeconds: null };
+  }
+
   let content: string;
   try {
-    if (ext === "pdf") {
-      // Import the parser entry directly to avoid pdf-parse v1's CLI sample-file branch.
-      const parse = (await import("pdf-parse/lib/pdf-parse.js")).default;
-      content = (await parse(buffer)).text;
-    } else if (ext === "docx") {
-      content = (await mammoth.extractRawText({ buffer })).value;
-    } else {
-      content = buffer.toString("utf8").replace(/^\uFEFF/, "").replace(/\u0000/g, "");
-    }
+    content = ext === "docx" ? (await mammoth.extractRawText({ buffer })).value : buffer.toString("utf8");
   } catch {
     throw new HttpError(422, vi.serverErrors.parseUnreadable);
   }
-
-  const sanitized = content.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
-  if (sanitized.length > 1_000_000) {
-    throw new HttpError(413, vi.serverErrors.parseTooLong);
-  }
-
+  const sanitized = clean(content);
+  checkLength(sanitized);
   const chunks = chunkText(sanitized);
   if (!chunks.length) {
     throw new HttpError(422, vi.serverErrors.parseNoText);
   }
-
-  return { chunks, ext };
+  return { chunks, meta: chunks.map(() => ({})), ext, kind: "document", durationSeconds: null };
 }

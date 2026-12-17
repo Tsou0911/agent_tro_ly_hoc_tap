@@ -2,7 +2,7 @@ import "server-only";
 import type { ZodType } from "zod";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
-import { chatCompletionResponse, embeddingResponse, providerErrorBody } from "./schemas";
+import { chatCompletionResponse, embeddingResponse, providerErrorBody, transcriptionResponse } from "./schemas";
 
 export type Tier = "FAST" | "SMART" | "VISION";
 export type ContentPart =
@@ -200,6 +200,51 @@ export async function embed(texts: string[]): Promise<number[][] | null> {
     if (!parsed.success || parsed.data.data.length !== texts.length) return null;
     const vectors = [...parsed.data.data].sort((a, b) => a.index - b.index).map((row) => row.embedding);
     return vectors.every((v) => v.length === EMBEDDING_DIMENSIONS) ? vectors : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Platform speech-to-text model (M6-04), or null: audio materials then need a .vtt/.srt transcript instead. */
+export const sttModel = () => process.env.LLM_MODEL_STT?.trim() || null;
+const STT_TIMEOUT_MS = 45_000;
+export type TimedText = { start_ms: number; end_ms: number; text: string };
+
+/**
+ * One transcription per uploaded audio material, with the platform key (like embed: one cost per upload, not per student).
+ * shortcut: not counted in llm_usage; count it if audio uploads become a real cost.
+ * Returns null on any provider failure; the upload then fails with a friendly message and nothing is stored.
+ */
+export async function transcribe(audio: Blob, filename: string): Promise<{ segments: TimedText[]; durationSeconds: number | null } | null> {
+  const model = sttModel();
+  if (!model) return null;
+  const config = envLlmConfig();
+  const form = new FormData();
+  form.append("file", audio, filename);
+  form.append("model", model);
+  form.append("response_format", "verbose_json");
+  form.append("timestamp_granularities[]", "segment");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), STT_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${config.baseUrl.replace(/\/+$/, "")}/audio/transcriptions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}` },
+      body: form,
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const parsed = transcriptionResponse.safeParse(await res.json().catch(() => null));
+    if (!parsed.success) return null;
+    const segments = parsed.data.segments.map((seg) => {
+      const start_ms = Math.round(seg.start * 1000);
+      return { start_ms, end_ms: Math.max(start_ms, Math.round(seg.end * 1000)), text: seg.text.trim() };
+    }).filter((seg) => seg.text);
+    const duration = parsed.data.duration;
+    return { segments, durationSeconds: duration === undefined ? null : Math.round(duration) };
   } catch {
     return null;
   } finally {

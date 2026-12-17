@@ -10,7 +10,7 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson, embed, envLlmConfig, LlmProviderError } = await import("./client");
+const { complete, completeJson, embed, envLlmConfig, LlmProviderError, transcribe } = await import("./client");
 type LlmConfig = ReturnType<typeof envLlmConfig>;
 
 const ok = (content: string, usage?: object) =>
@@ -241,5 +241,38 @@ describe("deadlineAt (audit M3)", () => {
   it("starts no provider call once the route deadline has passed", async () => {
     await expect(complete({ ...envLlmConfig(), deadlineAt: Date.now() - 1 }, "SMART", msgs)).rejects.toMatchObject({ status: 503 });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("transcribe (M6-04)", () => {
+  afterEach(() => { delete process.env.LLM_MODEL_STT; });
+  const audio = new Blob([new Uint8Array([1, 2])], { type: "audio/mpeg" });
+
+  it("does nothing without LLM_MODEL_STT", async () => {
+    expect(await transcribe(audio, "a.mp3")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("posts multipart verbose_json to /audio/transcriptions with the platform key and maps segments to ms", async () => {
+    process.env.LLM_MODEL_STT = "whisper-1";
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({
+      duration: 6.6, segments: [{ start: 0, end: 2.5, text: " Hello. " }, { start: 2.5, end: 2.4, text: "World" }, { start: 3, end: 4, text: " " }],
+    })));
+    expect(await transcribe(audio, "a.mp3")).toEqual({
+      segments: [{ start_ms: 0, end_ms: 2500, text: "Hello." }, { start_ms: 2500, end_ms: 2500, text: "World" }],
+      durationSeconds: 7,
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://llm.test/v1/audio/transcriptions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer k");
+    const form = init.body as FormData;
+    expect([form.get("model"), form.get("response_format")]).toEqual(["whisper-1", "verbose_json"]);
+  });
+
+  it("returns null on an HTTP error or a wrong shape", async () => {
+    process.env.LLM_MODEL_STT = "whisper-1";
+    fetchMock.mockResolvedValueOnce(status(500)).mockResolvedValueOnce(new Response(JSON.stringify({ text: "no segments" })));
+    expect(await transcribe(audio, "a.mp3")).toBeNull();
+    expect(await transcribe(audio, "a.mp3")).toBeNull();
   });
 });

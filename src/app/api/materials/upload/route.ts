@@ -5,6 +5,7 @@ import { parseDocument, MAX_DOCUMENT_BYTES, type SupportedMaterialExt } from "@/
 import { createAdminClient } from "@/lib/supabase/admin";
 import { embed, embeddingModel } from "@/lib/llm/client";
 import { vectorLiteral } from "@/lib/rag/hybrid";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 // Parsing plus embedding batches (P1-01) can outlast the default function limit.
@@ -34,6 +35,10 @@ const MATERIAL_CONTENT_TYPES: Record<SupportedMaterialExt, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   txt: "text/plain; charset=utf-8",
   md: "text/markdown; charset=utf-8",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  vtt: "text/vtt; charset=utf-8",
+  srt: "application/x-subrip; charset=utf-8",
 };
 
 const removeMaterial = z.object({
@@ -74,12 +79,16 @@ export function POST(req: Request) {
     const file = form.get("file");
     if (!(file instanceof File)) throw new HttpError(400, vi.serverErrors.uploadNoFile);
     const title = z.string().trim().min(1).max(255).regex(/^[^\[\]\r\n]+$/u).parse(file.name);
-    const { chunks, ext } = await parseDocument(file);
+    // Audio costs one platform STT call per upload (M6-04).
+    // shortcut: audio is capped at the 4 MiB upload limit (~4 min MP3); longer files need a direct Storage upload + queued STT.
+    if (/\.(mp3|wav)$/i.test(file.name)) enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
+    const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file);
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
     const bucket = ctx.db.storage.from("materials");
     const upload = await bucket.upload(key, file, { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });
     if (upload.error) throw new HttpError(502, vi.serverErrors.uploadStoreFailed);
-    const result = await ctx.db.rpc("save_material", { p_group_id: groupId, p_title: title, p_file_url: key, p_file_type: ext, p_chunks: chunks });
+    const result = await ctx.db.rpc("save_material", { p_group_id: groupId, p_title: title, p_file_url: key, p_file_type: ext, p_chunks: chunks,
+      p_chunk_meta: meta, p_kind: kind, p_duration_seconds: durationSeconds });
     if (result.error) {
       // A transport failure can occur after commit. Only compensate an explicit database rejection.
       if (/^[0-9A-Z]{5}$/.test(result.error.code) && !result.error.code.startsWith("08")) await bucket.remove([key]);

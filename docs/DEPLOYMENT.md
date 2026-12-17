@@ -57,6 +57,7 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 | `LLM_BASE_URL`, `LLM_API_KEY` | URL dạng `https://<host>/v1` và khóa riêng của ứng dụng, chỉ máy chủ. |
 | `LLM_MODEL`, `LLM_MODEL_FAST` | ID model mà khóa trên có quyền dùng trong gói miễn phí. |
 | `LLM_MODEL_EMBED` | Tùy chọn. Model embeddings của khóa nền tảng, hỗ trợ `dimensions: 768` (ví dụ `text-embedding-3-small`). Bật tìm kiếm lai vector + FTS. Nội dung tài liệu của **mọi** lớp được gửi tới nhà cung cấp này, kể cả lớp có key riêng, để mọi vector cùng một không gian. Đổi model thì tài liệu cũ chỉ còn tìm bằng FTS cho tới khi tải lại. Để trống thì chỉ dùng FTS. |
+| `LLM_MODEL_STT` | Tùy chọn (M6-04). Model chuyển giọng nói thành văn bản của khóa nền tảng, endpoint `/audio/transcriptions` có `verbose_json` + segments (ví dụ `whisper-1`). Mỗi file audio MP3/WAV (≤ 4 MiB) chỉ được chuyển **một lần** khi GV tải lên, chưa tính vào `llm_usage`. Để trống thì GV tải phụ đề `.vtt`/`.srt` thay cho audio. |
 | `LLM_KEY_SECRET` | 32 byte ngẫu nhiên dạng base64 (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). Mã hóa key AI của giáo viên. Mỗi môi trường một giá trị, lưu trong trình quản lý bí mật. Mất hoặc đổi biến này thì giáo viên phải nhập lại key. |
 | `LLM_KEY_VERSION` | Số nguyên ≥ 1, mặc định 1. Chỉ tăng khi đổi `LLM_KEY_SECRET`. |
 | `LLM_ALLOWED_HOSTS` | Host thêm cho preset "Tùy chỉnh", phân tách bằng dấu phẩy (các preset trong `src/lib/llm/presets.ts` đã được phép sẵn). Để trống nếu không cần. |

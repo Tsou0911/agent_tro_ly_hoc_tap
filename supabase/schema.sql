@@ -508,7 +508,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 create function public.save_material(
-  p_group_id uuid, p_title text, p_file_url text, p_file_type text, p_chunks text[]
+  p_group_id uuid, p_title text, p_file_url text, p_file_type text, p_chunks text[],
+  p_chunk_meta jsonb default '[]', p_kind text default 'document', p_duration_seconds integer default null
 ) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -526,14 +527,20 @@ begin
     or exists (select 1 from unnest(p_chunks) as chunk(content) where nullif(btrim(chunk.content), '') is null) then
     raise exception 'Tài liệu cần có nội dung.';
   end if;
+  if jsonb_typeof(coalesce(p_chunk_meta, '[]')) <> 'array' then
+    raise exception 'Vị trí đoạn không hợp lệ.';
+  end if;
 
-  insert into public.materials (group_id, uploader_id, title, file_url, file_type)
-  values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type)
+  insert into public.materials (group_id, uploader_id, title, file_url, file_type, kind, duration_seconds)
+  values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type, coalesce(p_kind, 'document'), p_duration_seconds)
   returning id into material_id_saved;
 
-  insert into public.material_chunks (material_id, group_id, chunk_index, content)
-  select material_id_saved, p_group_id, chunk.position::integer, chunk.content
-  from unnest(p_chunks) with ordinality as chunk(content, position);
+  -- M6-04: element i of p_chunk_meta ({page?, start_ms?, end_ms?}) describes chunk i; missing elements leave the place null.
+  insert into public.material_chunks (material_id, group_id, chunk_index, content, page, start_ms, end_ms)
+  select material_id_saved, p_group_id, chunk.position::integer, chunk.content,
+    (place.meta ->> 'page')::integer, (place.meta ->> 'start_ms')::integer, (place.meta ->> 'end_ms')::integer
+  from unnest(p_chunks) with ordinality as chunk(content, position)
+  cross join lateral (select coalesce(p_chunk_meta, '[]') -> (chunk.position::integer - 1) as meta) as place;
 
   return material_id_saved;
 end;
@@ -1265,7 +1272,7 @@ grant execute on function learning_private.log_practice_completion() to service_
 
 revoke all on function
   public.join_group(text), public.preview_group_invite(text),
-  public.save_material(uuid, text, text, text, text[]),
+  public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
@@ -1274,7 +1281,7 @@ revoke all on function
 from public, anon, authenticated, service_role;
 grant execute on function
   public.join_group(text), public.preview_group_invite(text),
-  public.save_material(uuid, text, text, text, text[]),
+  public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),

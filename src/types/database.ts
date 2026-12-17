@@ -146,7 +146,7 @@ export type Database = {
     Functions: {
       join_group: Rpc<{ p_code: string },{ group_id: string; status: MembershipStatus }[]>
       preview_group_invite: Rpc<{ p_code: string },Pick<Group, 'name' | 'language'>[]>
-      save_material: Rpc<{ p_group_id: string; p_title: string; p_file_url: string; p_file_type: string; p_chunks: string[] },string>
+      save_material: Rpc<{ p_group_id: string; p_title: string; p_file_url: string; p_file_type: string; p_chunks: string[]; p_chunk_meta?: { page?: number; start_ms?: number; end_ms?: number }[]; p_kind?: MaterialKind; p_duration_seconds?: number | null },string>
       create_test_with_questions: Rpc<{
         p_group_id: string; p_title: string; p_description: string; p_due_date: string | null; p_time_limit_mins: number | null
         p_is_published: boolean; p_questions: Json
