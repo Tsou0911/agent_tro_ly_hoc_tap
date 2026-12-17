@@ -3,7 +3,7 @@ import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireSeb } from "@/lib/exam/seb";
+import { requireExamAccess } from "@/lib/exam/seb";
 
 const play = z.object({ session_id: z.string().uuid(), section_id: z.string().uuid() }).strict();
 
@@ -11,15 +11,18 @@ const play = z.object({ session_id: z.string().uuid(), section_id: z.string().uu
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
-    const { db, user } = ctx;
+    const { user } = ctx;
     const input = play.parse(await jsonBody(req));
     enforceRateLimit(`exam-audio:${user.id}`, { limit: 10 });
-    await requireSeb(req, ctx, { sessionId: input.session_id });
-    const used = await db.rpc("use_exam_audio_play", { p_session_id: input.session_id, p_section_id: input.section_id });
+    await requireExamAccess(req, ctx, { sessionId: input.session_id });
+    // SEC-01: service role for user.id, after the SEB and consent checks above.
+    const admin = createAdminClient();
+    const used = await admin.rpc("use_exam_audio_play", {
+      p_session_id: input.session_id, p_section_id: input.section_id, p_student_id: user.id,
+    });
     if (used.error?.code === "PT409") throw new HttpError(409, used.error.message, "NO_PLAYS_LEFT");
     checkDb(used.error);
     // use_exam_audio_play checked: own active session, before deadline, section of the session's test with audio.
-    const admin = createAdminClient();
     const section = await admin.from("test_sections").select("audio_path").eq("id", input.section_id).single();
     checkDb(section.error);
     const path = section.data?.audio_path;

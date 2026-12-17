@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
-import { hasConsent } from "@/lib/consent";
 import { examSections, type ExamQuestionView } from "@/lib/exam/answers";
-import { requireSeb } from "@/lib/exam/seb";
+import { requireExamAccess } from "@/lib/exam/seb";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Rule 12: exam routes never import the AI tutor. Submitting goes through PUT /api/tests (submit_test closes the session).
+// SEC-01: the exam RPCs run with the service role for user.id, only after requireExamAccess (SEB + consent).
 const uuid = z.string().uuid();
 const start = z.object({ test_id: uuid }).strict();
 const save = z.object({
@@ -21,19 +22,14 @@ export function POST(req: Request) {
     const { db, user } = ctx;
     const input = start.parse(await jsonBody(req));
     enforceRateLimit(`exam-start:${user.id}`, { limit: 10 });
-    await requireSeb(req, ctx, { testId: input.test_id });
-    // M8-01: proctored exams need the current telemetry consent (M8-04 also refuses to store events without it).
-    const test = await db.from("tests").select("lockdown").eq("id", input.test_id).maybeSingle();
-    checkDb(test.error);
-    if (test.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))) {
-      throw new HttpError(403, vi.consent.required, "CONSENT_REQUIRED");
-    }
-    const started = await db.rpc("start_exam", { p_test_id: input.test_id, p_client_kind: "web" });
+    await requireExamAccess(req, ctx, { testId: input.test_id });
+    const admin = createAdminClient();
+    const started = await admin.rpc("start_exam", { p_test_id: input.test_id, p_client_kind: "web", p_student_id: user.id });
     checkDb(started.error);
     if (!started.data) throw new HttpError(404, vi.api.notFound);
     const exam = started.data;
     const [rows, plays] = await Promise.all([
-      db.rpc("exam_questions", { p_session_id: exam.id }),
+      admin.rpc("exam_questions", { p_session_id: exam.id, p_student_id: user.id }),
       db.from("exam_audio_plays").select("section_id,plays_used").eq("session_id", exam.id),
     ]);
     checkDb(rows.error);
@@ -60,11 +56,13 @@ export function POST(req: Request) {
 export function PUT(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
-    const { db, user } = ctx;
+    const { user } = ctx;
     const input = save.parse(await jsonBody(req));
     enforceRateLimit(`exam-save:${user.id}`, { limit: 60 });
-    await requireSeb(req, ctx, { sessionId: input.session_id });
-    const saved = await db.rpc("save_exam_answers", { p_session_id: input.session_id, p_answers: input.answers });
+    await requireExamAccess(req, ctx, { sessionId: input.session_id });
+    const saved = await createAdminClient().rpc("save_exam_answers", {
+      p_session_id: input.session_id, p_answers: input.answers, p_student_id: user.id,
+    });
     checkDb(saved.error);
     return { saved_at: saved.data };
   });
