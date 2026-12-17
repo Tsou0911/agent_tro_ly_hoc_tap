@@ -3,18 +3,38 @@ import { checkDb, HttpError, jsonBody, requireGroup, respond, session, type Sess
 import { vi } from "@/lib/i18n/vi";
 
 const uuid = z.string().uuid();
+/** gap_fill key: a JSON array with one non-empty answer per blank (graded per blank, M7-02). */
+const isBlankKey = (value: string) => {
+  try {
+    const blanks: unknown = JSON.parse(value);
+    return Array.isArray(blanks) && blanks.length > 0 && blanks.every((b) => typeof b === "string" && b.trim() !== "");
+  } catch {
+    return false;
+  }
+};
 const question = z.object({
-  question_type: z.enum(["mcq", "short_answer", "essay"]),
+  question_type: z.enum(["mcq", "short_answer", "essay", "gap_fill", "reading", "listening", "speaking"]),
   prompt: z.string().trim().min(1).max(4000),
   options: z.array(z.string().trim().min(1).max(1000)).max(12).default([]),
   correct_answer: z.string().trim().max(2000).default(""),
   rubric: z.string().trim().max(4000).default(""),
   points: z.number().positive().max(1000),
+  /** 1-based position in `sections` (M7-03). */
+  section: z.number().int().min(1).max(20).optional(),
 }).strict().refine(q => {
-  if (q.question_type === "essay") return true;
+  if (q.question_type === "essay" || q.question_type === "speaking") return true;
   if (!q.correct_answer) return false;
-  return q.question_type !== "mcq" || (q.options.length >= 2 && new Set(q.options).size === q.options.length && q.options.includes(q.correct_answer));
+  if (q.question_type === "gap_fill") return isBlankKey(q.correct_answer);
+  const byOption = q.question_type === "mcq" || ((q.question_type === "reading" || q.question_type === "listening") && q.options.length > 0);
+  return !byOption || (q.options.length >= 2 && new Set(q.options).size === q.options.length && q.options.includes(q.correct_answer));
 });
+const section = z.object({
+  title: z.string().trim().min(1).max(200),
+  time_limit_mins: z.number().int().min(1).max(1440).optional(),
+  passage: z.string().trim().max(20000).optional(),
+  audio_path: z.string().max(500).optional(),
+  max_plays: z.number().int().min(1).max(5).optional(),
+}).strict();
 const exam = z.object({
   group_id: uuid,
   title: z.string().trim().min(1).max(200),
@@ -23,7 +43,15 @@ const exam = z.object({
   time_limit_mins: z.number().int().min(1).max(1440).nullish(),
   is_published: z.boolean().default(true),
   questions: z.array(question).min(1).max(80),
-}).strict();
+  sections: z.array(section).max(20).default([]),
+  shuffle_questions: z.boolean().default(false),
+  shuffle_options: z.boolean().default(false),
+  lockdown: z.enum(["off", "web", "strict"]).default("off"),
+  violation_policy: z.enum(["log", "warn", "lock", "submit"]).default("warn"),
+  max_violations: z.number().int().min(1).max(100).default(3),
+}).strict()
+  .refine(e => e.questions.every(q => !q.section || q.section <= e.sections.length), { path: ["questions"] })
+  .refine(e => e.sections.every(s => !s.audio_path || s.audio_path.startsWith(`${e.group_id}/`)), { path: ["sections"] });
 const begin = z.object({ action: z.literal("begin"), test_id: uuid }).strict();
 const submission = z.object({
   test_id: uuid,
@@ -98,6 +126,11 @@ export function POST(req: Request) {
       p_time_limit_mins: input.time_limit_mins ?? null,
       p_is_published: input.is_published,
       p_questions: input.questions,
+      p_sections: input.sections,
+      p_settings: {
+        shuffle_questions: input.shuffle_questions, shuffle_options: input.shuffle_options,
+        lockdown: input.lockdown, violation_policy: input.violation_policy, max_violations: input.max_violations,
+      },
     });
     checkDb(result.error);
     return { id: result.data };

@@ -149,7 +149,7 @@ export type Database = {
       save_material: Rpc<{ p_group_id: string; p_title: string; p_file_url: string; p_file_type: string; p_chunks: string[]; p_chunk_meta?: { page?: number; start_ms?: number; end_ms?: number }[]; p_kind?: MaterialKind; p_duration_seconds?: number | null },string>
       create_test_with_questions: Rpc<{
         p_group_id: string; p_title: string; p_description: string; p_due_date: string | null; p_time_limit_mins: number | null
-        p_is_published: boolean; p_questions: Json
+        p_is_published: boolean; p_questions: Json; p_sections?: Json; p_settings?: Json
       },string>
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>
