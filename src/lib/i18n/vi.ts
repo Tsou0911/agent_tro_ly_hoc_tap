@@ -472,6 +472,23 @@ export const vi = {
     weaknesses: "Điều còn khó",
     next: "Hành động cho tuần tới",
     save: "Lưu nhật ký",
+    chatTab: "Phản tư cùng AI",
+    chat: {
+      intro: "Trò chuyện 3–5 phút. Số liệu tuần này do hệ thống tính, trợ lý chỉ hỏi gợi mở rồi ghi vào nhật ký.",
+      questions: [
+        "Tuần này bạn thấy mình làm tốt điều gì nhất?",
+        "Điều gì còn khó, hoặc lỗi nào bạn hay lặp lại?",
+        "Tuần tới bạn sẽ làm một việc cụ thể nào để tiến bộ?",
+      ],
+      more: "Bạn kể thêm một chút được không?",
+      done: "Cảm ơn bạn. Mình đã ghi lại vào nhật ký tuần.",
+      you: "Bạn",
+      coach: "Trợ lý",
+      answer: "Câu trả lời của bạn",
+      send: "Gửi",
+      saved: "Đã lưu kết quả phản tư vào nhật ký tuần.",
+      noAi: "Chế độ không AI: dùng bộ câu hỏi cố định.",
+    },
   },
   pages: {
     teacherTests: {

@@ -3,6 +3,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { vi } from "@/lib/i18n/vi";
 import { Notice, Submit, request, useAction } from "./client";
+import { ReflectionChat } from "./reflection-chat";
 
 const R = vi.reflection;
 
@@ -13,7 +14,8 @@ interface Reflection {
   next_week_action: string | null;
 }
 
-type Stage = "plan" | "reflect";
+type Stage = "plan" | "reflect" | "chat";
+const STAGES: Stage[] = ["plan", "reflect", "chat"];
 
 function extractGoals(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
@@ -54,18 +56,15 @@ export function ReflectionForm({
     nextWeekAction.trim() !== (row?.next_week_action ?? "").trim();
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") {
-      return;
-    }
+    const at = STAGES.indexOf(stage);
+    const nextStage = ({
+      ArrowLeft: STAGES[(at + STAGES.length - 1) % STAGES.length],
+      ArrowRight: STAGES[(at + 1) % STAGES.length],
+      Home: STAGES[0],
+      End: STAGES[STAGES.length - 1],
+    } as Record<string, Stage | undefined>)[event.key];
+    if (!nextStage) return;
     event.preventDefault();
-    const nextStage: Stage =
-      event.key === "Home"
-        ? "plan"
-        : event.key === "End"
-          ? "reflect"
-          : stage === "plan"
-            ? "reflect"
-            : "plan";
     setStage(nextStage);
     document.getElementById(`${baseId}-tab-${nextStage}`)?.focus();
   }
@@ -92,6 +91,7 @@ export function ReflectionForm({
           [
             { id: "plan" as const, label: R.plan },
             { id: "reflect" as const, label: R.reflect },
+            { id: "chat" as const, label: R.chatTab },
           ] as const
         ).map((tab) => {
           const selected = stage === tab.id;
@@ -121,6 +121,7 @@ export function ReflectionForm({
 
       <form
         className="learn-form"
+        hidden={stage === "chat"}
         onSubmit={(e) => {
           e.preventDefault();
           void op.run(async () => {
@@ -198,6 +199,22 @@ export function ReflectionForm({
         <Submit pending={op.pending}>{R.save}</Submit>
         <Notice notice={op.notice} />
       </form>
+
+      <div
+        id={`${baseId}-panel-chat`}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-chat`}
+        hidden={stage !== "chat"}
+      >
+        <ReflectionChat
+          groupId={groupId}
+          onDone={(fields) => {
+            if (fields.strengths) setStrengths(fields.strengths);
+            if (fields.weaknesses) setWeaknesses(fields.weaknesses);
+            if (fields.next_week_action) setNextWeekAction(fields.next_week_action);
+          }}
+        />
+      </div>
     </section>
   );
 }
