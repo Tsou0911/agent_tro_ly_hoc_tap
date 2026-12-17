@@ -59,8 +59,8 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-27 | Trợ lý GV cho câu hỏi được chuyển (soạn nháp, gom nhóm) | POST /api/escalations/assist: soạn nháp trả lời có trích dẫn (không tự gửi, GV bấm gửi qua PATCH), gom nhóm ≤50 câu open (code lọc id lạ/trùng); không AI trả đoạn trích. Chưa QA trình duyệt (2026-12-17 13:14) |
 | [x] | C-28 | Soạn nháp đề từ tài liệu | GET/POST /api/tests/draft: soạn nháp ≤5 câu từ chunk tài liệu, code bỏ câu sai nguồn/sai dạng (mcq 2–6 lựa chọn, đáp án nằm trong lựa chọn), không ghi DB, đổ vào form tạo đề; không AI trả 422 NO_AI (2026-12-17 13:14) |
 | [x] | C-30 | Báo cáo tuần của lớp | GET /api/reports: số liệu tuần của lớp do code tính (giờ VN, đọc theo trang vượt trần 1000 dòng) + 3–5 câu nhận xét LLM, câu có số lạ bị bỏ; cache nhận xét theo số liệu; không gửi tên HV cho LLM (2026-12-17 13:14) |
-| [ ] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | |
-| [ ] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | |
+| [x] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | Nút Soạn nháp/Gom nhóm câu hỏi, tab Báo cáo tuần, panel "Soạn nháp từ tài liệu" trong test-builder. Chưa QA trình duyệt (Docker tắt) (2026-12-17, 35d2506) |
+| [~] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | C-35 xong: pickPractice (code thuần), GET /api/practice, level vào prompt, nút "Gợi ý cho bạn" (2026-12-17, 35d2506). C-36 chờ M8-13 |
 | [!] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | Phần code xong: vercel.json (sin1, cron 6h gọi /api/health?deep=1), health deep có CRON_SECRET + test, DEPLOYMENT.md liệt kê biến mới. Chờ chủ dự án: tạo Vercel Pro + 2 project Supabase Pro + SMTP, đặt biến, chạy migration, thêm biến vào .env.example (2026-12-17 01:25) |
 | [ ] | REL-01 | Chạy thử thật rồi mở đăng ký (chủ dự án) | |
 
