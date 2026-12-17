@@ -2,7 +2,7 @@ import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
 import { TestBuilder } from "@/components/learning/tests/test-builder"
-import { Grade, Publish } from "@/components/learning/tests/teacher-actions"
+import { EvaluateAnswer, Grade, Publish } from "@/components/learning/tests/teacher-actions"
 
 export default async function TeacherTests({searchParams}:{searchParams:Promise<{group?:string}>}) {
   const {db,groups,group}=await classContext((await searchParams).group)
@@ -28,7 +28,7 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
         {submissions.map(a=>{
           const answers=a.answers&&typeof a.answers==="object"&&!Array.isArray(a.answers)?a.answers:{}
           return <details key={a.id} className="learn-item learn-details"><summary>{names.get(a.student_id)||vi.teacherGroups.unnamedStudent} · {a.teacher_score??a.auto_score}/100 · {a.status==="graded"?vi.pages.teacherTests.graded:vi.pages.teacherTests.awaiting}</summary>
-            <div className="learn-list"><p className="learn-subtle">{vi.pages.teacherTests.submittedAt(dateLabel(a.submitted_at,true))}</p>{qs.map((q,i)=><div className="learn-quote" key={q.id}><strong>{i+1}. {q.prompt}</strong><p className="learn-wrap">{String(answers[q.id]??vi.pages.teacherTests.unanswered)}</p>{q.rubric&&<p className="learn-subtle">{vi.pages.teacherTests.rubric(q.rubric)}</p>}</div>)}
+            <div className="learn-list"><p className="learn-subtle">{vi.pages.teacherTests.submittedAt(dateLabel(a.submitted_at,true))}</p>{qs.map((q,i)=><div className="learn-quote" key={q.id}><strong>{i+1}. {q.prompt}</strong><p className="learn-wrap">{String(answers[q.id]??vi.pages.teacherTests.unanswered)}</p>{q.rubric&&<p className="learn-subtle">{vi.pages.teacherTests.rubric(q.rubric)}</p>}{(q.question_type==="essay"||q.question_type==="speaking")&&String(answers[q.id]??"").trim()&&<EvaluateAnswer attemptId={a.id} questionId={q.id}/>}</div>)}
             <Grade id={a.id} score={a.teacher_score}/></div></details>
         })}</section>
     })}</>}</main>
