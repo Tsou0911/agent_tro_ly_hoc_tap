@@ -52,7 +52,6 @@ const exam = z.object({
 }).strict()
   .refine(e => e.questions.every(q => !q.section || q.section <= e.sections.length), { path: ["questions"] })
   .refine(e => e.sections.every(s => !s.audio_path || s.audio_path.startsWith(`${e.group_id}/`)), { path: ["sections"] });
-const begin = z.object({ action: z.literal("begin"), test_id: uuid }).strict();
 const submission = z.object({
   test_id: uuid,
   answers: z.record(uuid, z.string().max(10000)).refine(obj => Object.keys(obj).length <= 80),
@@ -100,21 +99,9 @@ export function GET(req: Request) {
 
 export function POST(req: Request) {
   return respond(async () => {
+    // M8-04 audit: the old student "begin" action is gone; tests are taken through /api/exam (one timer per test).
     const ctx = await session();
     const payload = await jsonBody(req);
-    const isBegin =
-      typeof payload === "object" &&
-      payload !== null &&
-      "action" in payload &&
-      (payload as { action?: unknown }).action === "begin";
-    if (isBegin) {
-      if (ctx.role !== "student") throw new HttpError(403, vi.api.roleForbidden);
-      const start = begin.parse(payload);
-      const id = start.test_id;
-      const result = await ctx.db.rpc("begin_test", { p_test_id: id });
-      checkDb(result.error);
-      return { deadline: result.data, questions: await questions(ctx, id) };
-    }
     if (ctx.role !== "teacher") throw new HttpError(403, vi.api.roleForbidden);
     const input = exam.parse(payload);
     await requireGroup(ctx, input.group_id);

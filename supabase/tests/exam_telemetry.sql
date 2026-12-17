@@ -1,5 +1,6 @@
 -- M8-04 + M8-02: record_exam_events (idempotent seq, foreign session, server signals, violation policy lock/submit/warn)
--- and proctored tests only through an exam session (begin_test / submit_test bypass closed). Rolled back.
+-- and tests only through an exam session (begin_test retired, list_test_questions teacher-only, one timer per test,
+-- 3-hour end for an exam without time limit or due date). Rolled back.
 begin;
 
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -15,14 +16,19 @@ insert into public.tests (id, group_id, creator_id, title, due_date, time_limit_
   ('00000000-0000-4000-8000-0000000016b1', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Lock', now() + interval '1 day', 30, true, 'web', 'lock', 2),
   ('00000000-0000-4000-8000-0000000016b2', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Submit', now() + interval '1 day', 30, true, 'web', 'submit', 1),
   ('00000000-0000-4000-8000-0000000016b3', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Warn', now() + interval '1 day', 30, true, 'web', 'warn', 3),
-  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Open', now() + interval '1 day', 30, true, 'off', 'lock', 1);
+  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Open', now() + interval '1 day', 30, true, 'off', 'lock', 1),
+  ('00000000-0000-4000-8000-0000000016b6', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Untimed', null, null, true, 'off', 'warn', 3);
 insert into public.test_questions (id, test_id, order_index, question_type, prompt, options, correct_answer, points) values
   ('00000000-0000-4000-8000-0000000016c1', '00000000-0000-4000-8000-0000000016b1', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
   ('00000000-0000-4000-8000-0000000016c2', '00000000-0000-4000-8000-0000000016b2', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
   ('00000000-0000-4000-8000-0000000016c3', '00000000-0000-4000-8000-0000000016b3', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
-  ('00000000-0000-4000-8000-0000000016c4', '00000000-0000-4000-8000-0000000016b4', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1);
+  ('00000000-0000-4000-8000-0000000016c4', '00000000-0000-4000-8000-0000000016b4', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
+  ('00000000-0000-4000-8000-0000000016c6', '00000000-0000-4000-8000-0000000016b6', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1);
+-- Student B began Open with the retired begin_test before this release.
+insert into learning_private.test_starts (test_id, student_id, started_at, deadline) values
+  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016ac', now(), now() + interval '30 minutes');
 
--- Student A opens Lock, Submit and Open; student B opens Warn. The old flow is closed for proctored tests.
+-- Student A opens Lock, Submit, Open and Untimed; student B opens Warn. The old flow is closed.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
 do $$
@@ -31,17 +37,33 @@ begin
   perform public.save_exam_answers((public.start_exam('00000000-0000-4000-8000-0000000016b2', 'web')).id,
     '{"00000000-0000-4000-8000-0000000016c2":"right"}');
   perform public.start_exam('00000000-0000-4000-8000-0000000016b4', 'web');
+  if (select deadline - started_at from public.start_exam('00000000-0000-4000-8000-0000000016b6', 'web')) <> interval '3 hours' then
+    raise exception 'FAIL an exam without time limit or due date has no 3-hour end';
+  end if;
+  raise notice 'ok   exam without time limit or due date ends after 3 hours, with its AI lock';
 end $$;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ac","role":"authenticated"}';
 do $$
 begin
   begin
-    perform public.begin_test('00000000-0000-4000-8000-0000000016b1');
-    raise exception 'FAIL begin_test opened a proctored test';
+    perform public.begin_test('00000000-0000-4000-8000-0000000016b4');
+    raise exception 'FAIL begin_test opened a test';
+  exception when insufficient_privilege then
+    raise notice 'ok   begin_test retired, also for lockdown = off';
+  end;
+  begin
+    perform public.list_test_questions('00000000-0000-4000-8000-0000000016b4');
+    raise exception 'FAIL a student listed questions outside an exam session';
+  exception when insufficient_privilege then
+    raise notice 'ok   list_test_questions refused to students';
+  end;
+  begin
+    perform public.start_exam('00000000-0000-4000-8000-0000000016b4', 'web');
+    raise exception 'FAIL start_exam gave a second timer after begin_test';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;
-    raise notice 'ok   begin_test refused for lockdown <> off';
+    raise notice 'ok   start_exam refuses a test begun with begin_test';
   end;
   begin
     perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{"00000000-0000-4000-8000-0000000016c1":"right"}');
@@ -51,6 +73,15 @@ begin
     raise notice 'ok   submit_test needs the exam session for lockdown <> off';
   end;
   perform public.start_exam('00000000-0000-4000-8000-0000000016b3', 'web');
+end $$;
+
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016aa","role":"authenticated"}';
+do $$
+begin
+  if (select count(*) from public.list_test_questions('00000000-0000-4000-8000-0000000016b1')) <> 1 then
+    raise exception 'FAIL the teacher lost list_test_questions';
+  end if;
+  raise notice 'ok   list_test_questions still serves the teacher';
 end $$;
 reset role;
 

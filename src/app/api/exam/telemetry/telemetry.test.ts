@@ -76,7 +76,7 @@ describe("POST /api/exam/telemetry", () => {
   });
 
   it("passes the student, the events and the IP/user agent from the request headers to record_exam_events", async () => {
-    const events = [event(4), event(5, "paste", { meta: { key: "v" } })];
+    const events = [event(4), event(5, "paste", { meta: { key: "v" } }), event(6, "text_injection", { meta: { added: "57" } })];
     const res = await send({ session_id: SESSION, events }, {
       "x-forwarded-for": "203.0.113.7, 10.0.0.1", "x-real-ip": "198.51.100.1", "user-agent": "Mozilla/5.0 Test",
     });

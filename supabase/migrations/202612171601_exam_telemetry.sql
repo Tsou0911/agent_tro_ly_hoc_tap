@@ -1,5 +1,7 @@
 -- M8-04 + M8-02: exam telemetry (exam_events), the test's violation_policy applied on the server, and proctored tests
--- only through an exam session (closes the begin_test/submit_test bypass noted in M7-04). Idempotent.
+-- only through an exam session (closes the begin_test/submit_test bypass noted in M7-04). Security audit: begin_test
+-- retired and list_test_questions teacher-only (one timer per test), start_exam refuses a test begun the old way, and
+-- an exam without time limit or due date ends after 3 hours like its AI lock (rule 12). Idempotent.
 begin;
 
 -- M8-04: telemetry of an exam session. Only record_exam_events writes (called by /api/exam/telemetry with the service
@@ -124,45 +126,30 @@ begin
 end;
 $$;
 
--- The old test_starts flow stays for tests without lockdown; a proctored test starts only with start_exam.
+-- M8-04 audit: retired. A test runs only through start_exam (/api/exam), so a student has one timer per test; a
+-- test_starts row made before this still submits until its deadline (submit_attempt).
 create or replace function public.begin_test(p_test_id uuid) returns timestamptz
 language plpgsql security definer set search_path = '' as $$
-declare
-  caller_id uuid := auth.uid();
-  exam public.tests%rowtype;
-  started timestamptz;
-  deadline_at timestamptz;
 begin
-  select * into exam from public.tests t where t.id = p_test_id;
-  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+  raise insufficient_privilege;
+end;
+$$;
+
+-- The teacher's view of a test's questions (no keys). M8-04 audit: students get questions only from exam_questions,
+-- inside their exam session.
+create or replace function public.list_test_questions(p_test_id uuid)
+returns table (id uuid, test_id uuid, order_index integer, question_type text, prompt text, options jsonb, points numeric)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (
+    select 1 from public.tests t where t.id = p_test_id and learning_private.is_group_teacher(t.group_id)
+  ) then
     raise insufficient_privilege;
   end if;
-  if exam.lockdown <> 'off' then
-    raise exception 'Bài thi có giám sát chỉ làm và nộp được ở trang làm bài.';
-  end if;
-  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
-    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
-  end if;
 
-  select s.deadline into deadline_at from learning_private.test_starts s
-  where s.test_id = p_test_id and s.student_id = caller_id;
-  if found then
-    return deadline_at;
-  end if;
-
-  started := clock_timestamp();
-  if started >= exam.due_date then
-    raise exception 'Bài kiểm tra đã hết hạn.';
-  end if;
-  deadline_at := least(exam.due_date, started + make_interval(mins => exam.time_limit_mins));
-
-  insert into learning_private.test_starts (test_id, student_id, started_at, deadline)
-  values (p_test_id, caller_id, started, deadline_at)
-  on conflict (test_id, student_id) do nothing;
-
-  select s.deadline into deadline_at from learning_private.test_starts s
-  where s.test_id = p_test_id and s.student_id = caller_id;
-  return deadline_at;
+  return query
+  select q.id, q.test_id, q.order_index, q.question_type, q.prompt, q.options, q.points
+  from public.test_questions q where q.test_id = p_test_id order by q.order_index;
 end;
 $$;
 
@@ -184,6 +171,11 @@ begin
     raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
   end if;
 
+  -- M8-04 audit: one timer per student and test, so a test begun with the retired begin_test does not start again.
+  if exists (select 1 from learning_private.test_starts s where s.test_id = p_test_id and s.student_id = caller_id) then
+    raise exception 'Bài kiểm tra này đã được bắt đầu theo cách cũ. Hãy liên hệ giáo viên.';
+  end if;
+
   select * into exam_session from public.exam_sessions s where s.test_id = p_test_id and s.student_id = caller_id;
   if not found then
     started := clock_timestamp();
@@ -193,7 +185,8 @@ begin
     insert into public.exam_sessions (test_id, student_id, client_kind, order_seed, started_at, deadline)
     values (
       p_test_id, caller_id, p_client_kind, floor(random() * 9007199254740991)::bigint, started,
-      least(exam.due_date, started + make_interval(mins => exam.time_limit_mins))
+      -- Rule 12: without time limit or due date the session ends with its 3-hour AI lock (active_test_lock).
+      coalesce(least(exam.due_date, started + make_interval(mins => exam.time_limit_mins)), started + interval '3 hours')
     )
     on conflict (test_id, student_id) do nothing;
     select * into exam_session from public.exam_sessions s where s.test_id = p_test_id and s.student_id = caller_id;

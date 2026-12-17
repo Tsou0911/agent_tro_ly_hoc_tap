@@ -174,17 +174,30 @@ begin
   raise notice 'ok   late submit grades the autosaved answers at the deadline';
 end $$;
 
--- The plain test flow (begin_test, no exam session) still works and grades reading by text.
+-- M8-04 audit: the old begin_test / list_test_questions flow is closed to students; a test without a time limit runs
+-- through its exam session and grades reading by text.
 do $$
 declare attempt public.test_attempts;
 begin
-  perform public.begin_test('00000000-0000-4000-8000-0000000008b2');
+  begin
+    perform public.begin_test('00000000-0000-4000-8000-0000000008b2');
+    raise exception 'FAIL begin_test still starts a second timer';
+  exception when insufficient_privilege then
+    raise notice 'ok   begin_test retired';
+  end;
+  begin
+    perform public.list_test_questions('00000000-0000-4000-8000-0000000008b2');
+    raise exception 'FAIL a student listed questions outside an exam session';
+  exception when insufficient_privilege then
+    raise notice 'ok   list_test_questions refused to students';
+  end;
+  perform public.start_exam('00000000-0000-4000-8000-0000000008b2', 'web');
   select * into attempt from public.test_attempts where id = public.submit_test(
     '00000000-0000-4000-8000-0000000008b2', '{"00000000-0000-4000-8000-0000000008c5":" hue "}');
   if attempt.auto_score <> 100 or attempt.status <> 'graded' then
     raise exception 'FAIL plain submit: score %, status %', attempt.auto_score, attempt.status;
   end if;
-  raise notice 'ok   test_starts path unchanged';
+  raise notice 'ok   untimed test submitted through its exam session';
 end $$;
 reset role;
 

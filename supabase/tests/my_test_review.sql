@@ -22,13 +22,13 @@ insert into public.test_questions (id, test_id, order_index, question_type, prom
 -- Both students take the quiz through the real RPCs; A also submits the essay test (stays 'submitted').
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000004ab","role":"authenticated"}';
-select public.begin_test('00000000-0000-4000-8000-0000000004b1');
+select public.start_exam('00000000-0000-4000-8000-0000000004b1', 'web');
 select public.submit_test('00000000-0000-4000-8000-0000000004b1',
   '{"00000000-0000-4000-8000-0000000004c1":"has lived","00000000-0000-4000-8000-0000000004c2":"  Went ","00000000-0000-4000-8000-0000000004c3":"have seen"}');
-select public.begin_test('00000000-0000-4000-8000-0000000004b2');
+select public.start_exam('00000000-0000-4000-8000-0000000004b2', 'web');
 select public.submit_test('00000000-0000-4000-8000-0000000004b2', '{"00000000-0000-4000-8000-0000000004c4":"Hue is old."}');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000004ac","role":"authenticated"}';
-select public.begin_test('00000000-0000-4000-8000-0000000004b1');
+select public.start_exam('00000000-0000-4000-8000-0000000004b1', 'web');
 select public.submit_test('00000000-0000-4000-8000-0000000004b1', '{"00000000-0000-4000-8000-0000000004c1":"lived"}');
 reset role;
 
