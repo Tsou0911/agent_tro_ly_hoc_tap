@@ -39,6 +39,17 @@ export const agentStep = z.discriminatedUnion("action", [
 ]);
 export type AgentStep = z.infer<typeof agentStep>;
 
+/** One reflector chat step (P1-02): a reply, and on done the three weekly_reflections fields. */
+const reflectionField = z.string().trim().max(1000).optional();
+export const reflectorStep = z.object({
+  reply: z.string().trim().min(1).max(1500),
+  done: z.boolean(),
+  strengths: reflectionField,
+  weaknesses: reflectionField,
+  next_week_action: reflectionField,
+}).refine((step) => !step.done || Boolean(step.next_week_action), { path: ["next_week_action"] });
+export type ReflectorStep = z.infer<typeof reflectorStep>;
+
 /** Intent classification for student questions in the AI tutor pipeline. */
 export const intentSchema = z.object({
   intent: z.enum([

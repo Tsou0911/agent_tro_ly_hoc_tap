@@ -153,7 +153,8 @@ create table public.activity_events (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
-  event_type text not null check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question')),
+  event_type text not null constraint activity_events_event_type_check
+    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done')),
   numeric_value numeric not null default 1,
   metadata jsonb not null default '{}',
   created_at timestamptz not null default now()
