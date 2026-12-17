@@ -3,11 +3,14 @@ import type { ExamEventType } from '@/types/database'
 /** M8-02/M8-04: events the exam page may report. ip_change, device_change and parallel_session come only from the server. */
 export const CLIENT_EVENT_TYPES = [
   'heartbeat', 'visibility_hidden', 'blur', 'fullscreen_exit', 'copy', 'paste', 'cut', 'contextmenu', 'devtools_key', 'print_key',
+  'text_injection',
 ] as const satisfies readonly ExamEventType[]
 export type ClientEventType = (typeof CLIENT_EVENT_TYPES)[number]
 export type ClientEvent = { seq: number; type: ClientEventType; client_at: string; meta?: Record<string, string> }
 /** Most events per POST /api/exam/telemetry (record_exam_events refuses more). */
 export const MAX_BATCH = 50
+/** TEXT_INJECTION (PLATFORM_DESIGN §3.3): a textarea grows by this many characters in one input event while paste is blocked. */
+export const INJECTION_MIN_CHARS = 40
 
 /**
  * Numbers events after the session's last stored seq (the start response's last_seq), so a reload continues the series

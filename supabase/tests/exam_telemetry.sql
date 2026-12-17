@@ -15,16 +15,14 @@ insert into public.tests (id, group_id, creator_id, title, due_date, time_limit_
   ('00000000-0000-4000-8000-0000000016b1', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Lock', now() + interval '1 day', 30, true, 'web', 'lock', 2),
   ('00000000-0000-4000-8000-0000000016b2', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Submit', now() + interval '1 day', 30, true, 'web', 'submit', 1),
   ('00000000-0000-4000-8000-0000000016b3', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Warn', now() + interval '1 day', 30, true, 'web', 'warn', 3),
-  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Open', now() + interval '1 day', 30, true, 'off', 'lock', 1),
-  ('00000000-0000-4000-8000-0000000016b5', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Warn 2', now() + interval '1 day', 30, true, 'strict', 'warn', 3);
+  ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016a1', '00000000-0000-4000-8000-0000000016aa', 'Open', now() + interval '1 day', 30, true, 'off', 'lock', 1);
 insert into public.test_questions (id, test_id, order_index, question_type, prompt, options, correct_answer, points) values
   ('00000000-0000-4000-8000-0000000016c1', '00000000-0000-4000-8000-0000000016b1', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
   ('00000000-0000-4000-8000-0000000016c2', '00000000-0000-4000-8000-0000000016b2', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
   ('00000000-0000-4000-8000-0000000016c3', '00000000-0000-4000-8000-0000000016b3', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
-  ('00000000-0000-4000-8000-0000000016c4', '00000000-0000-4000-8000-0000000016b4', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1),
-  ('00000000-0000-4000-8000-0000000016c5', '00000000-0000-4000-8000-0000000016b5', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1);
+  ('00000000-0000-4000-8000-0000000016c4', '00000000-0000-4000-8000-0000000016b4', 1, 'mcq', 'Pick', '["right","wrong"]', 'right', 1);
 
--- Student A opens Lock, Submit and Open; student B opens Warn and Warn 2. The old flow is closed for proctored tests.
+-- Student A opens Lock, Submit and Open; student B opens Warn. The old flow is closed for proctored tests.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
 do $$
@@ -53,7 +51,6 @@ begin
     raise notice 'ok   submit_test needs the exam session for lockdown <> off';
   end;
   perform public.start_exam('00000000-0000-4000-8000-0000000016b3', 'web');
-  perform public.start_exam('00000000-0000-4000-8000-0000000016b5', 'seb');
 end $$;
 reset role;
 
@@ -84,7 +81,7 @@ begin
   if r <> '{"violations":1,"max":2,"action":"warn"}'::jsonb then
     raise exception 'FAIL first batch: %', r;
   end if;
-  r := public.record_exam_events(a, sid, '[{"seq":1,"type":"heartbeat"},{"seq":2,"type":"copy"}]', '203.0.113.7', 'UA-1');
+  r := public.record_exam_events(a, sid, '[{"seq":1,"type":"heartbeat"},{"seq":2,"type":"copy","client_at":"2026-12-17T09:00:00Z"}]', '203.0.113.7', 'UA-1');
   if r ->> 'action' <> 'none' or (r ->> 'violations')::integer <> 1
     or (select count(*) from public.exam_events where session_id = sid) <> 2
     or (select last_seq from public.exam_sessions where id = sid) <> 2 then
@@ -129,6 +126,13 @@ begin
     raise exception 'FAIL submit policy did not grade the drafts: %', r;
   end if;
   raise notice 'ok   policy submit: auto-submitted with the autosaved drafts graded';
+  begin
+    perform public.record_exam_events(a, sid, '[{"seq":2,"type":"heartbeat"}]', '203.0.113.7', 'UA-1');
+    raise exception 'FAIL telemetry stored after the session was submitted';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   a submitted session takes no more telemetry';
+  end;
 
   begin
     perform public.record_exam_events(a, (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b4'), '[{"seq":1,"type":"copy"}]', null, null);
@@ -138,21 +142,22 @@ begin
     raise notice 'ok   no telemetry for lockdown = off';
   end;
 
-  -- Student B: warn never locks; two active sessions sending at once are flagged.
+  -- Student B: warn never locks; text_injection counts; a second tab numbering the same seqs is flagged.
   sid := (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b3');
-  r := public.record_exam_events(b, sid, '[{"seq":1,"type":"copy"},{"seq":2,"type":"cut"},{"seq":3,"type":"blur"},{"seq":4,"type":"paste"}]', null, null);
+  r := public.record_exam_events(b, sid, '[{"seq":1,"type":"copy"},{"seq":2,"type":"cut"},{"seq":3,"type":"text_injection","meta":{"added":"57"}},{"seq":4,"type":"paste"}]', null, null);
   if r <> '{"violations":4,"max":3,"action":"warn"}'::jsonb or (select status from public.exam_sessions where id = sid) <> 'active' then
     raise exception 'FAIL warn policy: %', r;
   end if;
   raise notice 'ok   policy warn: warns past max_violations, session stays active';
-  perform public.record_exam_events(b, (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b5'), '[{"seq":1,"type":"heartbeat"}]', null, null);
-  if not exists (
-    select 1 from public.exam_events e where e.type = 'parallel_session' and e.meta ->> 'other_session_id' = sid::text
-      and e.session_id = (select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b5')
-  ) then
-    raise exception 'FAIL parallel session not flagged';
+  if exists (select 1 from public.exam_events e where e.session_id = sid and e.type = 'parallel_session') then
+    raise exception 'FAIL parallel_session without any seq collision';
   end if;
-  raise notice 'ok   parallel_session when another active session of the student sent telemetry in the last minute';
+  r := public.record_exam_events(b, sid, '[{"seq":4,"type":"heartbeat"},{"seq":5,"type":"heartbeat"}]', null, null);
+  if (r ->> 'violations')::integer <> 4
+    or (select e.meta ->> 'seq' from public.exam_events e where e.session_id = sid and e.type = 'parallel_session') <> '4' then
+    raise exception 'FAIL parallel session not flagged on a seq collision: %', r;
+  end if;
+  raise notice 'ok   parallel_session when a stored seq comes again as another event';
 
   begin
     perform public.record_exam_events(b, sid, '[{"seq":9,"type":"ip_change"}]', null, null);

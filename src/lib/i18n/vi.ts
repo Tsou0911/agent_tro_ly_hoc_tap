@@ -794,7 +794,7 @@ export const vi = {
   /** M8-02: web lockdown of a proctored exam. Best-effort: strict mode needs Safe Exam Browser (M8-08). */
   lockdown: {
     notice:
-      "Bài thi có giám sát: trang chặn sao chép, dán, chuột phải và phím mở công cụ nhà phát triển, ghi lại khi bạn rời trang hoặc thoát toàn màn hình. Trình duyệt web không ngăn được mọi cách gian lận (ví dụ chụp màn hình bằng thiết bị khác); chế độ nghiêm ngặt cần Safe Exam Browser.",
+      "Bài thi có giám sát: trang chặn sao chép, dán, chuột phải và phím mở công cụ nhà phát triển, ghi lại khi bạn rời trang, thoát toàn màn hình hoặc khi một đoạn văn bản dài được chèn một lần vào ô trả lời. Trình duyệt web không ngăn được mọi cách gian lận (ví dụ chụp màn hình bằng thiết bị khác); chế độ nghiêm ngặt cần Safe Exam Browser.",
     fullscreenNeeded: "Hãy làm bài ở chế độ toàn màn hình. Mỗi lần thoát toàn màn hình được tính là một lần vi phạm.",
     enterFullscreen: "Vào toàn màn hình",
     warning: (count: number, max: number) =>

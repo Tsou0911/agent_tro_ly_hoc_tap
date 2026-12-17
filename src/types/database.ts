@@ -74,7 +74,7 @@ type ExamSession = Entity & {
 type ExamAudioPlay = { session_id: string; section_id: string; plays_used: number }
 /** M8-04: telemetry. Client events have seq > 0; the server signals ip_change, device_change, parallel_session use seq -1..-3. */
 export type ExamEventType = 'heartbeat' | 'visibility_hidden' | 'blur' | 'fullscreen_exit' | 'copy' | 'paste' | 'cut' | 'contextmenu'
-  | 'devtools_key' | 'print_key' | 'ip_change' | 'device_change' | 'parallel_session'
+  | 'devtools_key' | 'print_key' | 'text_injection' | 'ip_change' | 'device_change' | 'parallel_session'
 type ExamEvent = {
   id: number; session_id: string; seq: number; type: ExamEventType; client_at: string | null; server_at: string
   ip: string | null; user_agent: string | null; meta: Json

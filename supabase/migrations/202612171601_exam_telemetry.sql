@@ -11,7 +11,7 @@ create table if not exists public.exam_events (
   seq integer not null,
   type text not null check (type in (
     'heartbeat', 'visibility_hidden', 'blur', 'fullscreen_exit', 'copy', 'paste', 'cut', 'contextmenu',
-    'devtools_key', 'print_key', 'ip_change', 'device_change', 'parallel_session'
+    'devtools_key', 'print_key', 'text_injection', 'ip_change', 'device_change', 'parallel_session'
   )),
   client_at timestamptz,
   server_at timestamptz not null default now(),
@@ -216,6 +216,7 @@ $$;
 -- server-observed signals, then applies tests.violation_policy in the same transaction. Service role only: the route
 -- checked the student and the current consent and took IP/user agent from the request, so a client cannot spoof them.
 -- Violations = stored client events other than heartbeat; server signals feed the risk score (M8-05), not the policy.
+-- action: 'none' | 'warn' | 'locked' (now or earlier) | 'submitted' (by this batch; a submitted session refuses more).
 drop function if exists public.record_exam_events(uuid, uuid, jsonb, text, text);
 create function public.record_exam_events(p_student_id uuid, p_session_id uuid, p_events jsonb, p_ip text, p_user_agent text)
 returns jsonb
@@ -224,6 +225,7 @@ declare
   exam_session public.exam_sessions%rowtype;
   exam public.tests%rowtype;
   client_ip inet := p_ip::inet;
+  overlap_seq integer;
   top_seq integer;
   added integer;
   total integer;
@@ -242,16 +244,26 @@ begin
   if exam.lockdown = 'off' then
     raise exception 'Bài thi này không có giám sát.';
   end if;
-  if exam_session.status in ('locked', 'submitted') then
-    return jsonb_build_object('violations', exam_session.violations, 'max', exam.max_violations,
-      'action', case exam_session.status when 'locked' then 'locked' else 'submitted' end);
+  -- A late batch or another tab still learns that the session is locked.
+  if exam_session.status = 'locked' then
+    return jsonb_build_object('violations', exam_session.violations, 'max', exam.max_violations, 'action', 'locked');
   end if;
-  if exam_session.status <> 'active' or clock_timestamp() >= exam_session.deadline then
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
     raise exception 'Bài kiểm tra đã hết hạn.';
   end if;
   if jsonb_typeof(p_events) is distinct from 'array' or jsonb_array_length(p_events) not between 1 and 50 then
     raise exception 'Dữ liệu giám sát không hợp lệ.';
   end if;
+
+  -- PARALLEL_SESSION: a stored seq comes again with another type or time. A retry resends identical events, but a
+  -- second tab or device numbers from the same last_seq, so its events collide with the first one's.
+  select min(e.seq) into overlap_seq
+  from jsonb_to_recordset(p_events) as e(seq integer, type text, client_at timestamptz)
+  join public.exam_events x on x.session_id = p_session_id and x.seq = e.seq
+  where x.type <> e.type or x.client_at is distinct from e.client_at;
 
   -- A retried batch resends the same seq numbers: each is stored once.
   with stored as (
@@ -276,14 +288,11 @@ begin
     values (p_session_id, -2, 'device_change', client_ip, p_user_agent)
     on conflict (session_id, seq) do nothing;
   end if;
-  -- Another active session of this student that sent telemetry in the last minute.
-  insert into public.exam_events (session_id, seq, type, ip, user_agent, meta)
-  select p_session_id, -3, 'parallel_session', client_ip, p_user_agent, jsonb_build_object('other_session_id', s.id)
-  from public.exam_sessions s
-  where s.student_id = p_student_id and s.id <> p_session_id and s.status = 'active'
-    and s.last_heartbeat_at > clock_timestamp() - interval '1 minute'
-  limit 1
-  on conflict (session_id, seq) do nothing;
+  if overlap_seq is not null then
+    insert into public.exam_events (session_id, seq, type, ip, user_agent, meta)
+    values (p_session_id, -3, 'parallel_session', client_ip, p_user_agent, jsonb_build_object('seq', overlap_seq))
+    on conflict (session_id, seq) do nothing;
+  end if;
 
   update public.exam_sessions s set
     last_seq = greatest(s.last_seq, coalesce(top_seq, 0)),

@@ -2,7 +2,7 @@
 import { createContext, useCallback, useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { blockedKey, EventBuffer, type ClientEventType } from "@/lib/exam/lockdown"
+import { blockedKey, EventBuffer, INJECTION_MIN_CHARS, type ClientEventType } from "@/lib/exam/lockdown"
 import { vi } from "@/lib/i18n/vi"
 import type { ExamTelemetryResult } from "@/types/database"
 
@@ -26,15 +26,16 @@ function enterFullscreen() {
 /**
  * M8-02: web lockdown around a proctored exam (tests.lockdown <> 'off'). Best-effort only: blocks clipboard, context menu,
  * selection outside answer fields, drag and drop, DevTools/print keys; reports them, leaving the page for ≥ 2 s (a reload
- * hides it for less, so it is not a violation) and fullscreen exits to /api/exam/telemetry (M8-04) every 5 s, with a
- * heartbeat every 30 s and a keepalive send on pagehide. Shows what the server's violation policy decided.
+ * hides it for less, so it is not a violation), fullscreen exits and text injected into a textarea (≥ 40 characters in
+ * one input event, though paste is blocked) to /api/exam/telemetry (M8-04) every 5 s, with a heartbeat every 30 s and a
+ * keepalive send on pagehide. Shows what the server's violation policy decided.
  */
 export function ExamLockdown({ policy, children }: { policy: Policy; children: ReactNode }) {
   const router = useRouter()
   const [session, setSession] = useState<Session | null>(null)
   const [result, setResult] = useState<ExamTelemetryResult | null>(null)
   const [fullscreen, setFullscreen] = useState(true)
-  const start = useCallback((s: Session) => { setSession(s); enterFullscreen() }, [])
+  const start = useCallback((s: Session) => setSession(s), [])
 
   useEffect(() => {
     if (!session) return
@@ -43,6 +44,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
     let stopped = false
     let sending = false
     let away: { type: ClientEventType; since: Date; counted?: boolean } | null = null
+    const lengths = new WeakMap<HTMLTextAreaElement, number>()
     let wasFullscreen = Boolean(document.fullscreenElement)
     setFullscreen(!document.fullscreenEnabled || wasFullscreen)
 
@@ -94,6 +96,17 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
       }],
       // Windows hands PrintScreen to the OS on keydown; only keyup reaches the page.
       ["keyup", e => { if ((e as KeyboardEvent).key === "PrintScreen") buffer.push("print_key", { key: "PrintScreen" }) }],
+      ["focusin", e => { if (e.target instanceof HTMLTextAreaElement) lengths.set(e.target, e.target.value.length) }],
+      ["input", e => {
+        const area = e.target
+        if (!(area instanceof HTMLTextAreaElement)) return
+        const grew = area.value.length - (lengths.get(area) ?? area.value.length)
+        lengths.set(area, area.value.length)
+        // Undo/redo may restore a long passage the student typed; an extension's synthetic event has no inputType.
+        if (grew >= INJECTION_MIN_CHARS && !(e as InputEvent).inputType?.startsWith("history")) {
+          buffer.push("text_injection", { added: String(grew) })
+        }
+      }],
       ["visibilitychange", () => (document.hidden ? leave("visibility_hidden") : back())],
       ["fullscreenchange", () => {
         const now = Boolean(document.fullscreenElement)
@@ -102,7 +115,9 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
         setFullscreen(now)
       }],
     ]
-    const onWindow: [string, (e: Event) => void][] = [["blur", () => leave("blur")], ["focus", back], ["pagehide", () => void flush(true)]]
+    const onWindow: [string, (e: Event) => void][] = [
+      ["blur", () => leave("blur")], ["focus", back], ["pagehide", () => { countAway(); void flush(true) }],
+    ]
     for (const [name, handler] of onDocument) document.addEventListener(name, handler)
     for (const [name, handler] of onWindow) window.addEventListener(name, handler)
     buffer.push("heartbeat")
@@ -115,6 +130,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
       clearInterval(heartbeatTimer)
       for (const [name, handler] of onDocument) document.removeEventListener(name, handler)
       for (const [name, handler] of onWindow) window.removeEventListener(name, handler)
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* Already left. */ })
     }
   }, [session, router])
 
@@ -129,6 +145,9 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
     {result?.action === "warn" && <p className="learn-msg" data-error="true" role="alert">
       {L.warning(result.violations, result.max)}{policy === "lock" ? L.lockAt : policy === "submit" ? L.submitAt : ""}
     </p>}
-    {children}
+    {/* The start button's click is the user gesture fullscreen needs; it may have expired once the start request returns. */}
+    <div onClickCapture={e => { if (!session && e.target instanceof Element && e.target.closest("button")) enterFullscreen() }}>
+      {children}
+    </div>
   </ExamStartedContext.Provider>
 }
