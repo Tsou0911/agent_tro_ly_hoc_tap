@@ -15,16 +15,16 @@ export function numbersIn(text: string): number[] {
   return (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(",", ".")));
 }
 
-function collectNumbers(value: unknown, into: Set<number>): Set<number> {
+/** Number-typed fact values only: digits inside strings (dates, titles) are not facts the LLM may state. */
+export function knownNumbers(value: unknown, into = new Set<number>()): Set<number> {
   if (typeof value === "number") into.add(value);
-  else if (typeof value === "string") numbersIn(value).forEach((n) => into.add(n));
-  else if (value && typeof value === "object") Object.values(value).forEach((v) => collectNumbers(v, into));
+  else if (value && typeof value === "object") Object.values(value).forEach((v) => knownNumbers(v, into));
   return into;
 }
 
 /** Drops every sentence that states a number the facts do not contain (AGENT_DESIGN §4, C-30). */
 export function groundedSentences(sentences: string[], facts: unknown): string[] {
-  const allowed = collectNumbers(facts, new Set());
+  const allowed = knownNumbers(facts);
   return sentences.filter((sentence) => numbersIn(sentence).every((n) => allowed.has(n)));
 }
 

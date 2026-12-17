@@ -8,6 +8,7 @@ const state = {
   user: STUDENT as string | null,
   locked: false,
   ai: true,
+  reflected: false,
   writes: [] as { table: string; values: unknown; options?: unknown }[],
 };
 const reflectMock = vi.fn();
@@ -29,7 +30,11 @@ function chain(table: string) {
   const c: Record<string, unknown> = {};
   for (const name of ["select", "eq"]) c[name] = () => c;
   c.single = async () => ({ data: { role: "student" }, error: null });
-  c.maybeSingle = async () => ({ data: table === "groups" ? { id: GROUP, teacher_id: "t", language: "English" } : { group_id: GROUP }, error: null });
+  c.maybeSingle = async () => ({
+    data: table === "groups" ? { id: GROUP, teacher_id: "t", language: "English" }
+      : table === "weekly_reflections" ? (state.reflected ? { next_week_action: "Đã có" } : null) : { group_id: GROUP },
+    error: null,
+  });
   c.upsert = async (values: unknown, options: unknown) => {
     state.writes.push({ table, values, options });
     return { error: null };
@@ -63,6 +68,7 @@ beforeEach(() => {
   state.user = STUDENT;
   state.locked = false;
   state.ai = true;
+  state.reflected = false;
   state.writes = [];
   reflectMock.mockReset();
   factsMock.mockReset().mockResolvedValue({ week_start: WEEK, aims: [], weakest_skill: null, practice: [], tests: [] });
@@ -106,6 +112,13 @@ describe("POST /api/reflection (P1-02)", () => {
         values: { group_id: GROUP, student_id: STUDENT, event_type: "reflection_done", numeric_value: 1, metadata: { week_start: WEEK, turns: 1, no_ai: false } },
       },
     ]);
+  });
+
+  it("finishing again in the same week updates the row but logs no second reflection_done", async () => {
+    state.reflected = true;
+    reflectMock.mockResolvedValue({ reply: "Cảm ơn bạn.", done: true, noAi: false, next_week_action: "Nghe mỗi tối" });
+    await post({ group_id: GROUP, history: [opening], message: "Xong" });
+    expect(state.writes.map((w) => w.table)).toEqual(["weekly_reflections"]);
   });
 
   it("no-AI mode asks the fixed questions and saves on the third answer", async () => {

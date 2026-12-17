@@ -34,10 +34,15 @@ export function POST(req: Request) {
     if (!result.done) return { reply: result.reply, done: false, no_ai: result.noAi };
     const fields: Partial<Record<"strengths" | "weaknesses" | "next_week_action", string>> = {};
     for (const key of ["strengths", "weaknesses", "next_week_action"] as const) if (result[key]) fields[key] = result[key];
+    const before = await ctx.db.from("weekly_reflections").select("next_week_action")
+      .eq("group_id", data.group_id).eq("student_id", ctx.user.id).eq("week_start", week).maybeSingle();
+    checkDb(before.error);
     // Same RLS write as PUT /api/aims; plan_goals and fields the chat left empty keep their saved values.
     const saved = await ctx.db.from("weekly_reflections")
       .upsert({ group_id: data.group_id, student_id: ctx.user.id, week_start: week, ...fields }, { onConflict: "group_id,student_id,week_start" });
     checkDb(saved.error);
+    // One event per week: finishing again (e.g. a replayed no-AI history) updates the row but logs nothing.
+    if (before.data?.next_week_action) return { reply: result.reply, done: true, no_ai: result.noAi, ...fields };
     const log = await createAdminClient().from("activity_events").insert({
       group_id: data.group_id, student_id: ctx.user.id, event_type: "reflection_done", numeric_value: 1,
       metadata: { week_start: week, turns: data.history.filter((turn) => turn.role === "user").length + 1, no_ai: result.noAi },

@@ -25,13 +25,15 @@ describe("numbersIn", () => {
 describe("groundedSentences", () => {
   it("keeps sentences whose numbers all appear in the facts and drops the rest", () => {
     const kept = groundedSentences([
-      "8/10 sinh viên đã hoạt động trong tuần 14/12.",
+      "8/10 sinh viên đã hoạt động.",
+      "Tuần 14/12 có 8 sinh viên hoạt động.",
       "Điểm trung bình đạt 72,5.",
       "80% sinh viên đã hoạt động.",
       "Điểm trung bình khoảng 73.",
       "Kỹ năng viết cần được chú ý thêm.",
     ], facts);
-    expect(kept).toEqual(["8/10 sinh viên đã hoạt động trong tuần 14/12.", "Điểm trung bình đạt 72,5.", "Kỹ năng viết cần được chú ý thêm."]);
+    // 14 only appears inside the week_start date string, which is not a fact the LLM may state.
+    expect(kept).toEqual(["8/10 sinh viên đã hoạt động.", "Điểm trung bình đạt 72,5.", "Kỹ năng viết cần được chú ý thêm."]);
   });
 });
 

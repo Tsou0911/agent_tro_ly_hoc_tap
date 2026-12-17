@@ -65,16 +65,20 @@ describe("GET /api/reports", () => {
     expect(body.inactive).toEqual([{ id: "s1", name: "An" }]);
     expect(body.commentary).toEqual(["1 câu hỏi mới chờ trả lời."]);
     expect(withLlmMock.mock.calls[0][1]).toBeNull(); // teacher AI: no per-student share
+
+    const again = await (await get(`group_id=${GROUP}&week=2026-12-15`)).json(); // same week, same facts
+    expect(again.commentary).toEqual(["1 câu hỏi mới chờ trả lời."]);
+    expect(withLlmMock).toHaveBeenCalledTimes(1); // a reload does not spend the trial cap again
   });
 
   it("still returns the facts in no-AI mode or when the model fails", async () => {
     setup("teacher");
     withLlmMock.mockImplementationOnce((_g, _s, _run, noAi) => noAi());
-    const noAi = await (await get(`group_id=${GROUP}`)).json();
+    const noAi = await (await get(`group_id=${GROUP}&week=2026-12-07`)).json(); // a week not cached above
     expect(noAi).toMatchObject({ commentary: null, no_ai: true, ai_error: null });
 
     withLlmMock.mockRejectedValueOnce(new HttpError(503, "busy"));
-    const failed = await (await get(`group_id=${GROUP}`)).json();
+    const failed = await (await get(`group_id=${GROUP}&week=2026-12-07`)).json();
     expect(failed).toMatchObject({ commentary: null, no_ai: false, ai_error: "busy" });
     expect(failed.facts.students).toBe(1);
   });

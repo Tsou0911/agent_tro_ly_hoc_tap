@@ -4,6 +4,7 @@ import { completeJson, type LlmConfig } from "../llm/client";
 import { reflectorStep } from "../llm/schemas";
 import { practiceModeToSkill } from "../progress/mastery";
 import { getMyProgress } from "./tutor/tools";
+import { knownNumbers, numbersIn } from "./weekly-report";
 
 /** The student's 5th message always ends the session (about 3–5 minutes). */
 export const MAX_USER_TURNS = 5;
@@ -59,12 +60,14 @@ export async function reflectionFacts(ctx: Session, groupId: string, weekStart: 
   };
 }
 
-const NUMBER = /\d+(?:[.,]\d+)?/g;
-const numbersIn = (text: string) => (text.match(NUMBER) ?? []).map((n) => Number(n.replace(",", ".")));
 
-/** Drops every sentence holding a number that is not in the facts: the LLM never states numbers of its own (rule 6, as C-30). */
-export function dropUnknownNumbers(text: string, facts: ReflectionFacts): string {
-  const known = new Set(numbersIn(JSON.stringify(facts)));
+/**
+ * Drops every sentence holding a number that is neither in the facts nor written by the student:
+ * the LLM never states numbers of its own (rule 6, as C-30), but may restate the student's plan ("15 phút mỗi tối").
+ */
+export function dropUnknownNumbers(text: string, facts: ReflectionFacts, said: string[] = []): string {
+  const known = knownNumbers(facts);
+  said.forEach((line) => numbersIn(line).forEach((n) => known.add(n)));
   return text
     .split(/(?<=[.!?…])\s+|\n+/)
     .filter((sentence) => numbersIn(sentence).every((n) => known.has(n)))
@@ -86,8 +89,9 @@ export async function reflect(llm: LlmConfig, facts: ReflectionFacts, history: T
   const step = await completeJson(llm, "FAST", [
     { role: "system", content: PROMPT },
     { role: "user", content: JSON.stringify({ facts, history, message, final }) },
-  ], reflectorStep);
-  const clean = (text?: string) => (text ? dropUnknownNumbers(text, facts) : "");
+  ], final ? reflectorStep.refine((s) => s.done) : reflectorStep); // last turn: the retry enforces done + the saved fields
+  const said = [...history.filter((turn) => turn.role === "user").map((turn) => turn.content), message];
+  const clean = (text?: string) => (text ? dropUnknownNumbers(text, facts, said) : "");
   const done = step.done || final;
   return {
     reply: clean(step.reply) || (done ? C.done : C.more),

@@ -31,6 +31,7 @@ const prompts:Record<Mode,string>=P.prompts
 export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];initialMode?:Mode;initialTopic?:string}) {
   const [mode,setMode]=useState<Mode>(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
+  const [picks,setPicks]=useState(0)
   const suggestOp=useAction()
   // C-35: the suggestion (level + topic) applies only while its mode is selected.
   const picked=pick?.mode===mode?pick:null
@@ -38,10 +39,10 @@ export function Practice({groupId,language,excerpts,initialMode="listening",init
     {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/>{label}</Button>)}
     <Button type="button" variant="outline" disabled={suggestOp.pending} onClick={()=>void suggestOp.run(async()=>{
       const next=await request<PracticePick>(`practice?group_id=${encodeURIComponent(groupId)}`,undefined,"GET")
-      setPick(next);setMode(next.mode)
+      setPick(next);setPicks(n=>n+1);setMode(next.mode)
     },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
   </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
-  <Exercise key={groupId+mode+(picked?"pick":"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined}/></section>
+  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined}/></section>
 }
 function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode;level?:PracticePick["level"];initialTopic?:string}) {
   const op=useAction()

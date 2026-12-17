@@ -44,6 +44,10 @@ describe("dropUnknownNumbers (rule 6)", () => {
     expect(dropUnknownNumbers(text, facts)).toBe("Bạn đạt 67% mục tiêu. Còn 1,5 bài nghe nữa.");
   });
 
+  it("does not accept digits that only appear in strings (week_start date, titles)", () => {
+    expect(dropUnknownNumbers("Bạn đã luyện 14 phút. Bạn sai 4 câu.", facts)).toBe("Bạn sai 4 câu.");
+  });
+
   it("leaves text without numbers untouched", () => {
     expect(dropUnknownNumbers("Bạn thấy điều gì khó nhất?", facts)).toBe("Bạn thấy điều gì khó nhất?");
   });
@@ -73,14 +77,22 @@ describe("reflect (fake LLM)", () => {
     expect(JSON.parse(messages[1].content)).toEqual({ facts, history: [opening], message: "Mình nghe tốt hơn", final: false });
   });
 
-  it("ends the session on the last allowed turn even if the LLM does not", async () => {
-    completeJsonMock.mockResolvedValue({ reply: "Kể thêm nhé?", done: false });
+  it("on the last allowed turn the schema demands done with a next_week_action, so the retry fixes a model that ignores final", async () => {
+    completeJsonMock.mockResolvedValue({ reply: "Cảm ơn.", done: true, strengths: "Nghe đều", weaknesses: "Thì quá khứ", next_week_action: "Nghe mỗi tối" });
     const history = Array.from({ length: MAX_USER_TURNS - 1 }, () => [
       { role: "assistant" as const, content: "Hỏi" }, { role: "user" as const, content: "Đáp" },
     ]).flat();
     const result = await reflect(llm, facts, history, "Hết rồi");
-    expect(JSON.parse(completeJsonMock.mock.calls[0][2][1].content).final).toBe(true);
-    expect(result).toMatchObject({ done: true, strengths: "", weaknesses: "", next_week_action: "" });
+    const [, , messages, schema] = completeJsonMock.mock.calls[0];
+    expect(JSON.parse(messages[1].content).final).toBe(true);
+    expect(schema.safeParse({ reply: "Kể thêm nhé?", done: false }).success).toBe(false);
+    expect(result).toMatchObject({ done: true, next_week_action: "Nghe mỗi tối" });
+  });
+
+  it("keeps numbers the student wrote in the saved plan", async () => {
+    completeJsonMock.mockResolvedValue({ reply: "Cảm ơn.", done: true, next_week_action: "Luyện nghe 15 phút mỗi tối." });
+    const result = await reflect(llm, facts, [opening], "Tuần tới em luyện nghe 15 phút mỗi tối");
+    expect(result.next_week_action).toBe("Luyện nghe 15 phút mỗi tối.");
   });
 
   it("falls back to fixed copy when every sentence is dropped", async () => {
