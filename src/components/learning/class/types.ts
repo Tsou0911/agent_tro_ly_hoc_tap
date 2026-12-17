@@ -37,6 +37,8 @@ export interface GroupMaterialItem {
   created_at: string;
   signedUrl: string | null;
   chunkCount: number;
+  release_at: string | null;
+  prerequisite_id: string | null;
 }
 
 export interface GroupTestItem {

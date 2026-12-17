@@ -173,6 +173,11 @@ export type Database = {
         question_id: string; order_index: number; question_type: QuestionType; prompt: string
         options: Json; my_answer: string | null; is_correct: boolean | null
       }[]>
+      my_materials: Rpc<{ p_group_id: string },{
+        id: string; title: string; kind: MaterialKind; duration_seconds: number | null; release_at: string | null
+        prerequisite_id: string | null; prerequisite_title: string | null; unlocked: boolean; completed: boolean
+        file_url: string | null; created_at: string
+      }[]>
     }
     Enums: Record<never, never>
     CompositeTypes: Record<never, never>

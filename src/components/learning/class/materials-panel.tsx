@@ -40,6 +40,7 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
                     {material.file_type.toUpperCase()} · {t.chunkCount(material.chunkCount)} ·{" "}
                     {dateLabel(material.created_at)}
                   </p>
+                  <p className="learn-subtle">{releaseLabel(material, materials)}</p>
                 </div>
                 <Button
                   type="button"
@@ -61,6 +62,7 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
                   {op.pending && removingId === material.id ? vi.common.processing : t.remove}
                 </Button>
               </div>
+              <ReleaseForm groupId={groupId} material={material} materials={materials} />
             </article>
           ))
         )}
@@ -70,5 +72,50 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
         <MaterialUpload groupId={groupId} />
       </section>
     </div>
+  );
+}
+
+const r = t.release;
+
+function releaseLabel(material: GroupMaterialItem, materials: GroupMaterialItem[]) {
+  const parts = [material.release_at && new Date(material.release_at) > new Date() ? r.opensAt(dateLabel(material.release_at, true)) : r.openNow];
+  const before = materials.find((m) => m.id === material.prerequisite_id);
+  if (before) parts.push(r.after(before.title));
+  return parts.join(" · ");
+}
+
+/** datetime-local wants local "YYYY-MM-DDTHH:mm"; the server stores an ISO instant (M6-06). */
+function localInput(iso: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function ReleaseForm({ groupId, material, materials }: { groupId: string; material: GroupMaterialItem; materials: GroupMaterialItem[] }) {
+  const op = useAction();
+  return (
+    <details className="learn-details">
+      <summary>{r.heading}</summary>
+      <form className="learn-form" onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const at = String(data.get("release_at") ?? "");
+        const before = String(data.get("prerequisite_id") ?? "");
+        void op.run(() => request("materials", {
+          group_id: groupId, material_id: material.id,
+          release_at: at ? new Date(at).toISOString() : null, prerequisite_id: before || null,
+        }, "PATCH"), r.saved);
+      }}>
+        <label>{r.releaseAt}<input name="release_at" type="datetime-local" defaultValue={localInput(material.release_at)} /></label>
+        <label>{r.prerequisite}
+          <select name="prerequisite_id" defaultValue={material.prerequisite_id ?? ""}>
+            <option value="">{r.none}</option>
+            {materials.filter((m) => m.id !== material.id).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </select>
+        </label>
+        <div><Button type="submit" size="sm" disabled={op.pending}>{op.pending ? vi.common.processing : r.save}</Button></div>
+        <Notice notice={op.notice} />
+      </form>
+    </details>
   );
 }

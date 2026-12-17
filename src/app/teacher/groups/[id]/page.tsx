@@ -48,7 +48,7 @@ export default async function GroupPage({
     db.from("aims").select("*").eq("group_id", id).order("end_date", { ascending: false }),
     db
       .from("materials")
-      .select("id,title,file_url,file_type,created_at")
+      .select("id,title,file_url,file_type,created_at,release_at,prerequisite_id")
       .eq("group_id", id)
       .order("created_at", { ascending: false }),
     db
@@ -144,6 +144,8 @@ export default async function GroupPage({
     created_at: f.created_at,
     signedUrl: signedByPath.get(f.file_url) ?? signedUrlsRes.data?.[index]?.signedUrl ?? null,
     chunkCount: chunkCounts[index]?.count ?? 0,
+    release_at: f.release_at,
+    prerequisite_id: f.prerequisite_id,
   }));
 
   const questionCounts = new Map<string, number>();

@@ -423,6 +423,24 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- M6-06: a student's material list with lock state. Locked materials show only title and reason, never content or file.
+create function public.my_materials(p_group_id uuid)
+returns table (
+  id uuid, title text, kind text, duration_seconds integer, release_at timestamptz,
+  prerequisite_id uuid, prerequisite_title text, unlocked boolean, completed boolean, file_url text, created_at timestamptz
+)
+language sql stable security definer set search_path = '' as $$
+  select m.id, m.title, m.kind, m.duration_seconds, m.release_at, m.prerequisite_id, p.title,
+    v.unlocked, c.material_id is not null,
+    case when v.unlocked then m.file_url end, m.created_at
+  from public.materials m
+  left join public.materials p on p.id = m.prerequisite_id
+  left join public.material_completions c on c.material_id = m.id and c.student_id = (select auth.uid())
+  cross join lateral (select public.material_visible(m.id) as unlocked) v
+  where m.group_id = p_group_id and learning_private.is_group_student(p_group_id)
+  order by m.created_at;
+$$;
+
 create function learning_private.create_profile() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -1276,7 +1294,7 @@ revoke all on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 from public, anon, authenticated, service_role;
 grant execute on function
@@ -1285,7 +1303,7 @@ grant execute on function
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
   public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid),
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 to authenticated;
 
