@@ -39,6 +39,14 @@ export const agentStep = z.discriminatedUnion("action", [
 ]);
 export type AgentStep = z.infer<typeof agentStep>;
 
+/** Teacher assistant (C-27): open questions grouped by topic. refs are 1-based positions in the input list, not UUIDs, so 50 questions fit the output budget. */
+export const questionGroups = z.object({
+  groups: z
+    .array(z.object({ label: z.string().trim().min(1).max(120), refs: z.array(z.number().int()).min(1).max(50) }))
+    .max(50),
+});
+export type QuestionGroupsOutput = z.infer<typeof questionGroups>;
+
 /** Intent classification for student questions in the AI tutor pipeline. */
 export const intentSchema = z.object({
   intent: z.enum([

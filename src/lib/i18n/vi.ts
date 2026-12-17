@@ -676,6 +676,19 @@ export const vi = {
     retry: "Thử lại",
     home: "Trang chủ",
   },
+  teacherAssist: {
+    draft: "Soạn nháp",
+    draftNotes: {
+      ai: "Đã điền nháp từ tài liệu lớp. Hãy đọc, sửa rồi bấm Gửi phản hồi.",
+      excerpts: "AI của lớp đã hết lượt hôm nay: nháp là các đoạn tài liệu gần nhất. Hãy sửa trước khi gửi.",
+      no_source: "Không tìm thấy đoạn tài liệu phù hợp. Hãy tự soạn câu trả lời.",
+    },
+    draftFailed: "Chưa soạn được nháp có trích dẫn hợp lệ. Hãy thử lại hoặc tự soạn.",
+    group: "Gom nhóm câu hỏi",
+    groupCount: (n: number) => `${n} câu`,
+    groupsEmpty: "AI chưa gom được nhóm nào. Hãy thử lại sau.",
+    groupsNoAi: "AI của lớp đã hết lượt hôm nay. Hãy thử gom nhóm lại sau.",
+  },
   llm: {
     ocrRequired: "Hãy nhận dạng chữ trong ảnh bằng OCR.",
     noModelConfigured: "Chưa cấu hình model AI.",

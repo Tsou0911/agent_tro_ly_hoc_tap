@@ -3,10 +3,12 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
+import type { ReplyDraft } from "@/lib/ai/teacher/escalation-assist"
 import { Notice, RequestError, Submit, request, useAction, val } from "./client"
 
 const T = vi.tutor
 const A = vi.tutorAgent
+const TA = vi.teacherAssist
 
 async function readImage(file:File) {
   if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error(T.imageType)
@@ -191,8 +193,21 @@ export function EscalationForm({groupId}:{groupId:string}) {
 }
 export function ReplyForm({id}:{id:string}) {
   const op=useAction()
+  const assist=useAction()
+  const [reply,setReply]=useState("")
+  const [draft,setDraft]=useState<ReplyDraft|null>(null)
   return <form className="learn-form" onSubmit={e=>{
-    e.preventDefault();const form=e.currentTarget;const data=new FormData(form)
-    void op.run(async()=>{await request("escalations",{id,teacher_reply:val(data,"reply")},"PATCH");form.reset()},T.replySent)
-  }}><label>{T.teacherReply}<textarea name="reply" required maxLength={4000}/></label><Submit pending={op.pending}>{T.sendReply}</Submit><Notice notice={op.notice}/></form>
+    e.preventDefault();const data=new FormData(e.currentTarget)
+    void op.run(async()=>{await request("escalations",{id,teacher_reply:val(data,"reply")},"PATCH");setReply("");setDraft(null)},T.replySent)
+  }}><label>{T.teacherReply}<textarea name="reply" required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)}/></label>
+    {draft&&<div className="flex flex-wrap items-center gap-2" role="status"><span className="learn-subtle">{TA.draftNotes[draft.mode]}</span>
+      {draft.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">{T.citation(c.title,c.chunkIndex)}</span>)}</div>}
+    <div><Button type="button" variant="outline" disabled={assist.pending} onClick={()=>void assist.run(async()=>{
+      const res=await request<ReplyDraft>("escalations/assist",{action:"draft",escalation_id:id})
+      // Appended, so a reply the teacher already typed is never lost; nothing is sent until the teacher presses send.
+      if(res.draft)setReply(r=>r.trim()?`${r}\n\n${res.draft}`:res.draft)
+      setDraft(res)
+    },"",false)}>{assist.pending?vi.common.processing:TA.draft}</Button></div>
+    <Notice notice={assist.notice}/>
+    <Submit pending={op.pending}>{T.sendReply}</Submit><Notice notice={op.notice}/></form>
 }
