@@ -4,7 +4,7 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **478 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **491 test** (1 skip), build (env giả như CI).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
 - Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
 
@@ -60,8 +60,23 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ĐANG CHẠY: agent M8-04 + M8-02 làm tiếp từ commit WIP `8778201` (nhánh `worktree-agent-a1dcd9a8583d6d45c`; agent đầu bị ngắt do lỗi kết nối API "SSL certificate has expired" ngày 18/12) và agent audit bảo mật 35d2506..e078398. M8-07 [~]: đã có `src/lib/integrity/speech.ts` (speechFeatures/readAloud), còn lưu mẫu giọng (consent voice_baseline) + nối vào M8-05. Khi gộp: thêm `requireSeb` vào `/api/exam/telemetry`. Sau đó: M8-05, M8-06 [~] (đã có: `src/lib/integrity/style.ts` styleFeatures/styleShift, bảng writing_baselines migration 202612171801, thu mẫu ở luyện viết khi HV cho phép, rút lại → xóa mẫu; còn: TEXT_INJECTION từ client khóa của M8-02 + nối vào điểm M8-05), M8-07, M8-10, M8-14 [~] (đã có `scripts/load/exam.k6.js`; còn cron dọn dữ liệu `exam_events` 180 ngày, ghi âm 1 năm + chốt bài bỏ dở quá hạn — làm sau khi gộp M8-04). M8-09 (Tauri/Android) [!] chờ chủ dự án quyết: chỉ làm nếu SEB không đáp ứng. Đang chạy song song: agent audit bảo mật (35d2506..a65307c). C-36 (UI luyện tập thích ứng): phần lớn đã có qua nút Gợi ý cho bạn (C-35) và Kế hoạch tuần (M8-11), còn QA trình duyệt của Antigravity.
 
+## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đang sửa
+
+| Mức | Vấn đề | Trạng thái |
+|---|---|---|
+| HIGH-1 | SEB + consent chỉ kiểm ở route; HV gọi thẳng RPC `start_exam`/`exam_questions`/`save_exam_answers`/`submit_test`/`save_exam_recording` (+ RPC telemetry) bằng anon key để làm bài strict ngoài SEB, không consent | **Chưa sửa.** Làm ngay sau khi gộp M8-04: bài `lockdown <> 'off'` → các RPC này chỉ cho service_role, nhận `p_student_id`; route gọi bằng admin sau `session()` + `requireSeb` + `hasConsent` |
+| HIGH-2 | Đường cũ `begin_test`/`list_test_questions` + POST `{action:"begin"}` còn sống → nhân đôi thời gian, lộ đề | Giao agent M8-04 (cùng vùng SQL) |
+| MEDIUM | Bài không giới hạn giờ/hạn: khóa AI hết sau 3 giờ nhưng phiên vẫn nhận lưu/nộp | Giao agent M8-04 (`start_exam` đặt deadline tối đa 3 giờ) |
+| MEDIUM | STT không giới hạn chi phí khi ghi âm lại liên tục | ✅ tối đa 3 lần ghi/câu nói/phiên (429) — migration 202612181001 |
+| MEDIUM | Giờ từng phần chỉ kiểm ở trình duyệt | Chấp nhận tạm (rủi ro §7), làm khi có yêu cầu |
+| LOW | `audio_path` có thể chứa `..` | ✅ regex `<group>/<uuid>.(mp3|wav)` ở zod + SQL |
+| LOW | Rút consent qua RPC không xóa mẫu văn phong | ✅ xóa trong `record_consent` |
+| LOW | Tài liệu vẫn đọc được khi đang thi | ✅ `material_visible` thêm `not active_test_lock()` |
+| LOW | URL ký 60 giây tải cả file → lượt nghe đếm theo URL, không theo lần nghe | Chấp nhận tạm (rủi ro §7) |
+
 ## 7. Ghi chú rủi ro đã chấp nhận
 
+- Audit 18/12: giờ từng phần chỉ ở client; URL audio 60 giây cho tải cả file (nghe lại không giới hạn nếu HV lưu file).
 - M7-04: giờ từng phần chỉ kiểm ở trình duyệt (server chỉ kiểm hạn cả bài). Đóng trình duyệt trước hạn → bản nháp chưa nộp, chưa có attempt (cần job chốt bài, gộp vào M8-14). Tạo URL ký lỗi vẫn tính 1 lượt nghe. HV vẫn gọi trực tiếp `begin_test`/`submit_test` được, bỏ qua phiên thi: M8-02 phải chặn với bài có `lockdown <> 'off'`.
 
 - `retrieve()` gọi `embed()` bằng khóa nền tảng ngoài `withLlm` (giống P1-01), không tính vào quota.
