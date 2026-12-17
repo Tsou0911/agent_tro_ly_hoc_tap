@@ -69,7 +69,7 @@ export function ClassTabs(props: ClassTabsProps) {
     aims: <AimsPanel groupId={groupId} aims={props.aims} nowIso={props.nowIso} />,
     materials: <MaterialsPanel groupId={groupId} materials={props.materials} />,
     tests: <TestsPanel groupId={groupId} tests={props.tests} />,
-    questions: <QuestionsPanel escalations={props.escalations} openCount={openEscalationCount} />,
+    questions: <QuestionsPanel groupId={groupId} escalations={props.escalations} openCount={openEscalationCount} />,
     progress: (
       <section className="learn-box">
         <h2>{t.progressHeading}</h2>
