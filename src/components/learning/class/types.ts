@@ -1,4 +1,4 @@
-import type { AimCadence } from "@/types/database";
+import type { AimCadence, JoinMode } from "@/types/database";
 export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "progress", "report"] as const;
 
 export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
@@ -7,6 +7,13 @@ export interface GroupMemberItem {
   id: string;
   name: string;
   joined_at: string;
+  status: "active" | "pending";
+}
+
+export interface GroupSettingsItem {
+  join_mode: JoinMode;
+  invite_expires_at: string | null;
+  locked: boolean;
 }
 
 export interface GroupAimItem {

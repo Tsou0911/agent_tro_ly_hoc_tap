@@ -37,7 +37,7 @@ export default async function GroupPage({
 
   const { data: group, error } = await db
     .from("groups")
-    .select("id,name,language,join_code,created_at,teacher_id")
+    .select("id,name,language,join_code,created_at,teacher_id,join_mode,invite_expires_at,locked")
     .eq("id", id)
     .maybeSingle();
 
@@ -53,9 +53,9 @@ export default async function GroupPage({
       .order("created_at", { ascending: false }),
     db
       .from("memberships")
-      .select("student_id,joined_at")
+      .select("student_id,joined_at,status")
       .eq("group_id", id)
-      .eq("status", "active")
+      .neq("status", "removed")
       .order("joined_at", { ascending: false }),
     db
       .from("tests")
@@ -127,7 +127,9 @@ export default async function GroupPage({
     id: m.student_id,
     name: profileNames.get(m.student_id) || vi.teacherGroups.unnamedStudent,
     joined_at: m.joined_at,
+    status: m.status === "pending" ? ("pending" as const) : ("active" as const),
   }));
+  const activeMembers = memberItems.filter((m) => m.status === "active");
 
   const signedByPath = new Map(
     (signedUrlsRes.data ?? [])
@@ -182,7 +184,7 @@ export default async function GroupPage({
     }));
 
   const openEscalationCount = sortedEscalations.filter((e) => e.status === "open").length;
-  const studentList = memberItems.map((m) => ({ id: m.id, name: m.name }));
+  const studentList = activeMembers.map((m) => ({ id: m.id, name: m.name }));
 
   return (
     <main className="learn-page">
@@ -190,7 +192,7 @@ export default async function GroupPage({
         {vi.teacherGroups.classesLink}
       </Link>
       <PageIntro title={group.name}>
-        {group.language} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(memberItems.length)}
+        {group.language} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(activeMembers.length)}
       </PageIntro>
 
       <ClassTabs
@@ -199,6 +201,7 @@ export default async function GroupPage({
         initialTab={resolveTab(tab)}
         nowIso={new Date().toISOString()}
         members={memberItems}
+        settings={{ join_mode: group.join_mode, invite_expires_at: group.invite_expires_at, locked: group.locked }}
         aims={aims}
         materials={materialItems}
         tests={testItems}
