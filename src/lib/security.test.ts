@@ -99,11 +99,13 @@ function setupSecurityDb(opts: SecurityMockOpts = {}) {
         select: () => ({
           eq: () => ({
             eq: () => ({
-              maybeSingle: () =>
-                Promise.resolve({
-                  data: isStudentMember ? { group_id: GROUP_ID } : null,
-                  error: null,
-                }),
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: isStudentMember ? { group_id: GROUP_ID } : null,
+                    error: null,
+                  }),
+              }),
             }),
           }),
         }),
@@ -408,6 +410,18 @@ describe("Security Audit — Aims API & requireGroup membership (Hard Rules 1, 2
       }),
     );
     expect(extraAim.status).toBe(400);
+
+    // C-20 AC5: a daily aim longer than CHECK aims_cadence_span allows is rejected before any DB write.
+    const longDaily = await postAim(
+      new Request("http://localhost/api/aims", {
+        method: "POST",
+        body: JSON.stringify({
+          group_id: GROUP_ID, title: "Daily", start_date: "2026-01-01", end_date: "2027-02-05",
+          target_listening: 1, cadence: "daily",
+        }),
+      }),
+    );
+    expect(longDaily.status).toBe(400);
 
     setupSecurityDb({ userId: STUDENT_ID, role: "student" });
     const extraReflection = await putReflection(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeAimProgress, daysLeft, type AimTarget } from './aims'
+import { aimPeriods, computeAimProgress, currentAimPeriod, daysLeft, isValidAimSpan, type AimTarget } from './aims'
 
 function makeAim(overrides: Partial<AimTarget> = {}): AimTarget {
   return {
@@ -249,5 +249,76 @@ describe('daysLeft', () => {
     // At Nov 11 00:00:00+07:00 (17:00Z on Nov 10) and later -> 0
     expect(daysLeft(aim, '2026-11-10T17:00:00.000Z')).toBe(0)
     expect(daysLeft(aim, '2026-11-15T12:00:00+07:00')).toBe(0)
+  })
+})
+
+describe('recurring aims (C-20, mirrors C-19 SQL)', () => {
+  const listen = (created_at: string) => ({ mode: 'listening', duration_seconds: 60, created_at })
+
+  it('splits periods: once, daily, weekly (Monday weeks clipped to the aim), single day (AC2)', () => {
+    expect(aimPeriods(makeAim())).toEqual([{ index: 0, start_date: '2026-11-01', end_date: '2026-11-10' }])
+    const weekly = aimPeriods({ start_date: '2026-12-03', end_date: '2026-12-31', cadence: 'weekly' })
+    expect(weekly).toHaveLength(5)
+    expect(weekly[0]).toEqual({ index: 0, start_date: '2026-12-03', end_date: '2026-12-06' })
+    expect(weekly[1]).toEqual({ index: 1, start_date: '2026-12-07', end_date: '2026-12-13' })
+    expect(weekly[4]).toEqual({ index: 4, start_date: '2026-12-28', end_date: '2026-12-31' })
+    expect(aimPeriods({ start_date: '2026-12-07', end_date: '2026-12-20', cadence: 'weekly' })).toHaveLength(2)
+    expect(aimPeriods({ start_date: '2026-12-01', end_date: '2026-12-28', cadence: 'daily' })).toHaveLength(28)
+    expect(aimPeriods({ start_date: '2026-12-05', end_date: '2026-12-05', cadence: 'weekly' })).toEqual([
+      { index: 0, start_date: '2026-12-05', end_date: '2026-12-05' },
+    ])
+  })
+
+  it('picks the current period before, during and after the aim', () => {
+    const aim = { start_date: '2026-12-03', end_date: '2026-12-31', cadence: 'weekly' as const }
+    expect(currentAimPeriod(aim, '2026-11-20T10:00:00+07:00').index).toBe(0)
+    expect(currentAimPeriod(aim, '2026-12-15T10:00:00+07:00').index).toBe(2)
+    expect(currentAimPeriod(aim, '2027-02-01T10:00:00+07:00').index).toBe(4)
+  })
+
+  it('counts 23:30 VN (16:30 UTC) in that VN day (AC3)', () => {
+    const aim = makeAim({ start_date: '2026-12-13', end_date: '2026-12-16', cadence: 'daily', target_listening: 1 })
+    const result = computeAimProgress(aim, { practiceSessions: [listen('2026-12-14T16:30:00Z')] }, '2026-12-14T16:45:00Z')
+    expect(result.periods.period.start_date).toBe('2026-12-14')
+    expect(result.pct).toBe(100)
+    expect(result.status).toBe('done')
+  })
+
+  it('streak: current met / running not met / previous missed (AC4)', () => {
+    const aim = makeAim({ start_date: '2026-12-10', end_date: '2026-12-20', cadence: 'daily', target_listening: 1 })
+    const days = ['2026-12-10', '2026-12-11', '2026-12-12'].map(d => listen(`${d}T09:00:00+07:00`))
+
+    const met = computeAimProgress(aim, { practiceSessions: days }, '2026-12-12T20:00:00+07:00')
+    expect(met.periods).toMatchObject({ periods_done: 3, periods_elapsed: 3, periods_total: 11, streak: 3 })
+
+    const running = computeAimProgress(aim, { practiceSessions: days }, '2026-12-13T08:00:00+07:00')
+    expect(running.periods).toMatchObject({ periods_done: 3, periods_elapsed: 4, streak: 3 })
+    expect(running.status).not.toBe('late')
+
+    const broken = computeAimProgress(aim, { practiceSessions: days }, '2026-12-14T08:00:00+07:00')
+    expect(broken.periods).toMatchObject({ periods_done: 3, periods_elapsed: 5, streak: 0 })
+
+    const after = computeAimProgress(aim, { practiceSessions: [...days, listen('2026-12-20T09:00:00+07:00')] }, '2026-12-25T08:00:00+07:00')
+    expect(after.periods).toMatchObject({ periods_done: 4, periods_elapsed: 11, streak: 1 })
+    expect(after.periods.period.start_date).toBe('2026-12-20')
+  })
+
+  it('before the aim nothing has elapsed and streak is 0', () => {
+    const aim = makeAim({ start_date: '2026-12-10', end_date: '2026-12-20', cadence: 'weekly', target_listening: 1 })
+    expect(computeAimProgress(aim, {}, '2026-12-01T08:00:00+07:00').periods).toMatchObject({ periods_elapsed: 0, streak: 0 })
+  })
+
+  it('once keeps one period', () => {
+    const result = computeAimProgress(makeAim({ target_listening: 1 }), { practiceSessions: [listen('2026-11-02T09:00:00+07:00')] }, '2026-11-05T09:00:00+07:00')
+    expect(result.periods).toMatchObject({ periods_total: 1, periods_elapsed: 1, periods_done: 1, streak: 1 })
+  })
+
+  it('isValidAimSpan matches aims_cadence_span at 365/366 and 370/371', () => {
+    expect(isValidAimSpan('daily', '2026-01-01', '2027-01-01')).toBe(true)
+    expect(isValidAimSpan('daily', '2026-01-01', '2027-01-02')).toBe(false)
+    expect(isValidAimSpan('weekly', '2026-01-01', '2027-01-06')).toBe(true)
+    expect(isValidAimSpan('weekly', '2026-01-01', '2027-01-07')).toBe(false)
+    expect(isValidAimSpan('once', '2026-01-01', '2029-01-01')).toBe(true)
+    expect(isValidAimSpan('once', '2026-01-02', '2026-01-01')).toBe(false)
   })
 })

@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PageIntro } from "@/components/learning/common";
-import { GROUP_TAB_KEYS, GroupTabs, type GroupTabKey } from "@/components/learning/group-tabs";
+import { ClassTabs } from "@/components/learning/class/class-tabs";
+import { GROUP_TAB_KEYS, type GroupTabKey } from "@/components/learning/class/types";
 import { Progress } from "@/components/learning/progress";
 import { vi } from "@/lib/i18n/vi";
+import { INACTIVE_DAYS } from "@/lib/progress/early-warning";
+import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { createClient } from "@/lib/supabase/server";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,7 +39,7 @@ export default async function GroupPage({
 
   const { data: group, error } = await db
     .from("groups")
-    .select("id,name,language,join_code,created_at,teacher_id")
+    .select("id,name,language,join_code,created_at,teacher_id,join_mode,invite_expires_at,locked")
     .eq("id", id)
     .maybeSingle();
 
@@ -47,13 +50,14 @@ export default async function GroupPage({
     db.from("aims").select("*").eq("group_id", id).order("end_date", { ascending: false }),
     db
       .from("materials")
-      .select("id,title,file_url,file_type,created_at")
+      .select("id,title,file_url,file_type,created_at,release_at,prerequisite_id")
       .eq("group_id", id)
       .order("created_at", { ascending: false }),
     db
       .from("memberships")
-      .select("student_id,joined_at")
+      .select("student_id,joined_at,status")
       .eq("group_id", id)
+      .neq("status", "removed")
       .order("joined_at", { ascending: false }),
     db
       .from("tests")
@@ -106,7 +110,7 @@ export default async function GroupPage({
       ? db.from("test_questions").select("test_id").in("test_id", testIds)
       : Promise.resolve({ data: [], error: null }),
     testIds.length
-      ? db.from("test_attempts").select("test_id").in("test_id", testIds)
+      ? db.from("test_attempts").select("test_id,student_id").in("test_id", testIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -125,7 +129,9 @@ export default async function GroupPage({
     id: m.student_id,
     name: profileNames.get(m.student_id) || vi.teacherGroups.unnamedStudent,
     joined_at: m.joined_at,
+    status: m.status === "pending" ? ("pending" as const) : ("active" as const),
   }));
+  const activeMembers = memberItems.filter((m) => m.status === "active");
 
   const signedByPath = new Map(
     (signedUrlsRes.data ?? [])
@@ -140,6 +146,8 @@ export default async function GroupPage({
     created_at: f.created_at,
     signedUrl: signedByPath.get(f.file_url) ?? signedUrlsRes.data?.[index]?.signedUrl ?? null,
     chunkCount: chunkCounts[index]?.count ?? 0,
+    release_at: f.release_at,
+    prerequisite_id: f.prerequisite_id,
   }));
 
   const questionCounts = new Map<string, number>();
@@ -180,7 +188,20 @@ export default async function GroupPage({
     }));
 
   const openEscalationCount = sortedEscalations.filter((e) => e.status === "open").length;
-  const studentList = memberItems.map((m) => ({ id: m.id, name: m.name }));
+  const studentList = activeMembers.map((m) => ({ id: m.id, name: m.name }));
+  // M8-13: inputs for the early-warning box (activity in the last 3 days, published tests past due without a submission).
+  const recent = await db.from("activity_events").select("student_id").eq("group_id", id)
+    .gte("created_at", new Date(Date.now() - INACTIVE_DAYS * 86_400_000).toISOString());
+  if (recent.error) throw new Error(vi.groups.errors.groupDataUnavailable);
+  const pastDue = tests.filter((t) => t.is_published && t.due_date && Date.parse(t.due_date) < Date.now());
+  const early = {
+    joinedAt: new Map(activeMembers.map((m) => [m.id, m.joined_at])),
+    activeIds: new Set((recent.data ?? []).map((e) => e.student_id)),
+    lateCounts: countBy(
+      lateSubmissions(pastDue.map((t) => ({ ...t, group_id: id })), activeMembers.map((m) => ({ group_id: id, student_id: m.id, joined_at: m.joined_at })), attemptsRes.data ?? []),
+      (row) => row.studentId,
+    ),
+  };
 
   return (
     <main className="learn-page">
@@ -188,21 +209,22 @@ export default async function GroupPage({
         {vi.teacherGroups.classesLink}
       </Link>
       <PageIntro title={group.name}>
-        {group.language} · {vi.groups.classCode} {group.join_code} · {memberItems.length} sinh viên
+        {group.language} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(activeMembers.length)}
       </PageIntro>
 
-      <GroupTabs
+      <ClassTabs
         groupId={id}
         joinCode={group.join_code}
         initialTab={resolveTab(tab)}
         nowIso={new Date().toISOString()}
         members={memberItems}
+        settings={{ join_mode: group.join_mode, invite_expires_at: group.invite_expires_at, locked: group.locked }}
         aims={aims}
         materials={materialItems}
         tests={testItems}
         escalations={sortedEscalations}
         openEscalationCount={openEscalationCount}
-        progressPanel={<Progress aims={aims} students={studentList} />}
+        progressPanel={<Progress aims={aims} students={studentList} early={early} />}
       />
     </main>
   );

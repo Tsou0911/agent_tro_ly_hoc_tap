@@ -2,6 +2,7 @@
 begin;
 
 create schema learning_private;
+create extension if not exists vector with schema extensions;
 revoke all on schema learning_private from public, anon, authenticated;
 
 create table public.profiles (
@@ -18,6 +19,10 @@ create table public.groups (
   language text not null default 'English' check (char_length(btrim(language)) between 1 and 80),
   join_code text collate "C" not null unique default left(gen_random_uuid()::text, 8)
     check (join_code ~ '^([A-Z0-9]{6}|[a-z0-9]{8})$'),
+  -- M6-01: 'approval' makes new joiners pending; null expiry = link never expires; locked = no new members.
+  join_mode text not null default 'auto' constraint groups_join_mode_check check (join_mode in ('auto', 'approval')),
+  invite_expires_at timestamptz,
+  locked boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -25,6 +30,8 @@ create table public.memberships (
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   joined_at timestamptz not null default now(),
+  -- Only 'active' grants access. Removing keeps the row, so a removed student rejoins as 'pending'.
+  status text not null default 'active' constraint memberships_status_check check (status in ('pending', 'active', 'removed')),
   primary key (group_id, student_id)
 );
 
@@ -40,8 +47,15 @@ create table public.aims (
   target_listening integer not null default 0 check (target_listening between 0 and 100000),
   target_writing integer not null default 0 check (target_writing between 0 and 100000),
   target_speaking_mins integer not null default 0 check (target_speaking_mins between 0 and 100000),
+  -- Targets apply to each period: the whole span (once), each VN day (daily) or each Monday–Sunday week (weekly).
+  cadence text not null default 'once' constraint aims_cadence_check check (cadence in ('once', 'daily', 'weekly')),
   created_at timestamptz not null default now(),
-  check (target_tests + target_listening + target_writing + target_speaking_mins > 0)
+  check (target_tests + target_listening + target_writing + target_speaking_mins > 0),
+  constraint aims_cadence_span check (
+    cadence = 'once'
+    or (cadence = 'daily' and end_date - start_date <= 365)
+    or (cadence = 'weekly' and end_date - start_date <= 370)
+  )
 );
 
 create table public.materials (
@@ -52,8 +66,16 @@ create table public.materials (
   file_url text not null unique,
   file_type text not null check (btrim(file_type) <> ''),
   created_at timestamptz not null default now(),
+  -- M6-03 drip release: release_at null = released now; prerequisite = a material of the same group to complete first.
+  kind text not null default 'document' constraint materials_kind_check check (kind in ('document', 'audio', 'video', 'transcript')),
+  release_at timestamptz,
+  prerequisite_id uuid,
+  duration_seconds integer constraint materials_duration_check check (duration_seconds >= 0),
   unique (id, group_id),
-  check (split_part(file_url, '/', 1) = group_id::text and split_part(file_url, '/', 2) <> '')
+  check (split_part(file_url, '/', 1) = group_id::text and split_part(file_url, '/', 2) <> ''),
+  constraint materials_prerequisite_not_self check (prerequisite_id <> id),
+  constraint materials_prerequisite_fkey foreign key (prerequisite_id, group_id)
+    references public.materials(id, group_id) on delete set null (prerequisite_id)
 );
 
 create table public.material_chunks (
@@ -63,8 +85,27 @@ create table public.material_chunks (
   chunk_index integer not null check (chunk_index > 0),
   content text not null check (btrim(content) <> ''),
   fts tsvector generated always as (to_tsvector('pg_catalog.simple'::regconfig, content)) stored,
+  -- P1-01: null when no embeddings endpoint is configured; only rows of the current embedding_model are searched.
+  embedding extensions.vector(768),
+  embedding_model text,
+  -- M6-03: where the chunk sits in the source, for citations (PDF page / audio-video timestamps).
+  page integer,
+  start_ms integer,
+  end_ms integer,
   foreign key (material_id, group_id) references public.materials(id, group_id) on delete cascade,
-  unique (material_id, chunk_index)
+  unique (material_id, chunk_index),
+  constraint material_chunks_place_check check (page > 0 and start_ms >= 0 and end_ms >= start_ms)
+);
+
+-- M6-03: written only by POST /api/materials/complete (service_role); unlocks materials that list this one as prerequisite.
+create table public.material_completions (
+  material_id uuid not null,
+  group_id uuid not null,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (material_id, student_id),
+  constraint material_completions_material_fkey foreign key (material_id, group_id)
+    references public.materials(id, group_id) on delete cascade
 );
 
 create table public.tests (
@@ -76,23 +117,51 @@ create table public.tests (
   due_date timestamptz,
   time_limit_mins integer check (time_limit_mins between 1 and 1440),
   is_published boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  shuffle_questions boolean not null default false,
+  shuffle_options boolean not null default false,
+  lockdown text not null default 'off'
+    constraint tests_lockdown_check check (lockdown in ('off', 'web', 'strict')),
+  violation_policy text not null default 'warn'
+    constraint tests_violation_policy_check check (violation_policy in ('log', 'warn', 'lock', 'submit')),
+  max_violations integer not null default 3
+    constraint tests_max_violations_check check (max_violations between 1 and 100)
 );
 
+-- Parts of an exam with their own time limit, reading passage or listening audio (M7-01).
+create table public.test_sections (
+  id uuid primary key default gen_random_uuid(),
+  test_id uuid not null references public.tests(id) on delete cascade,
+  order_index integer not null check (order_index > 0),
+  title text not null check (char_length(btrim(title)) between 1 and 200),
+  time_limit_mins integer check (time_limit_mins between 1 and 1440),
+  passage text check (char_length(passage) <= 20000),
+  audio_path text check (char_length(audio_path) <= 500),
+  max_plays integer check (max_plays between 1 and 5),
+  unique (test_id, order_index),
+  unique (id, test_id)
+);
+
+-- gap_fill keeps a JSON array of per-blank answers in correct_answer; essay and speaking are graded by rubric.
 create table public.test_questions (
   id uuid primary key default gen_random_uuid(),
   test_id uuid not null references public.tests(id) on delete cascade,
   order_index integer not null check (order_index > 0),
-  question_type text not null check (question_type in ('mcq', 'short_answer', 'essay')),
+  question_type text not null constraint test_questions_question_type_check
+    check (question_type in ('mcq', 'short_answer', 'gap_fill', 'reading', 'listening', 'speaking', 'essay')),
   prompt text not null check (char_length(btrim(prompt)) between 1 and 4000),
   options jsonb not null default '[]' check (jsonb_typeof(options) = 'array'),
   correct_answer text check (char_length(correct_answer) <= 2000),
   rubric text check (char_length(rubric) <= 4000),
   points numeric not null default 1 check (points > 0 and points <= 1000),
+  section_id uuid,
   unique (test_id, order_index),
-  check (
-    (question_type = 'essay' and correct_answer is null)
-    or (question_type <> 'essay' and correct_answer is not null and btrim(correct_answer) <> '')
+  -- Composite key: a question only sits in a section of its own test.
+  constraint test_questions_section_fkey
+    foreign key (section_id, test_id) references public.test_sections (id, test_id) on delete cascade,
+  constraint test_questions_answer_key_check check (
+    (question_type in ('essay', 'speaking') and correct_answer is null)
+    or (question_type not in ('essay', 'speaking') and correct_answer is not null and btrim(correct_answer) <> '')
   )
 );
 
@@ -107,6 +176,60 @@ create table public.test_attempts (
   status text not null check (status in ('submitted', 'graded')),
   submitted_at timestamptz not null default now(),
   unique (test_id, student_id)
+);
+
+-- One exam session per student and test (M7-01). Only RPCs and the server write; order_seed is server-made.
+create table public.exam_sessions (
+  id uuid primary key default gen_random_uuid(),
+  test_id uuid not null references public.tests(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'active' check (status in ('active', 'locked', 'submitted', 'expired')),
+  client_kind text not null check (client_kind in ('web', 'seb', 'native')),
+  order_seed bigint not null,
+  started_at timestamptz not null,
+  deadline timestamptz,
+  ip inet,
+  user_agent text check (char_length(user_agent) <= 1000),
+  device_hash text check (char_length(device_hash) <= 200),
+  last_seq integer not null default 0 check (last_seq >= 0),
+  last_heartbeat_at timestamptz,
+  violations integer not null default 0 check (violations >= 0),
+  -- M7-04: autosaved answers (save_exam_answers), merged into the attempt by submit_test.
+  draft_answers jsonb not null default '{}',
+  -- M7-05: question id → object path in exam-recordings, written only by save_exam_recording.
+  recordings jsonb not null default '{}',
+  recording_uploads integer not null default 0 constraint exam_sessions_recording_uploads_check check (recording_uploads >= 0),
+  -- M8-10: the teacher who last reopened this session after a violation lock, and when (resume_exam).
+  unlocked_at timestamptz,
+  unlocked_by uuid constraint exam_sessions_unlocked_by_fkey references public.profiles(id) on delete set null,
+  unique (test_id, student_id)
+);
+
+create table public.exam_audio_plays (
+  session_id uuid not null references public.exam_sessions(id) on delete cascade,
+  section_id uuid not null references public.test_sections(id) on delete cascade,
+  plays_used integer not null default 0 check (plays_used between 0 and 5),
+  primary key (session_id, section_id)
+);
+
+-- M8-04: telemetry of an exam session. Only record_exam_events writes (called by /api/exam/telemetry with the service
+-- role after the student and consent checks). Client events have seq > 0; server signals use fixed seq -1, -2, -3,
+-- so each is stored at most once per session.
+create table public.exam_events (
+  id bigint generated always as identity primary key,
+  session_id uuid not null references public.exam_sessions(id) on delete cascade,
+  seq integer not null,
+  type text not null check (type in (
+    'heartbeat', 'visibility_hidden', 'blur', 'fullscreen_exit', 'copy', 'paste', 'cut', 'contextmenu',
+    'devtools_key', 'print_key', 'text_injection', 'ip_change', 'device_change', 'parallel_session'
+  )),
+  client_at timestamptz,
+  server_at timestamptz not null default now(),
+  ip inet,
+  user_agent text check (char_length(user_agent) <= 1000),
+  meta jsonb not null default '{}' check (jsonb_typeof(meta) = 'object'),
+  constraint exam_events_seq_source check ((seq > 0) = (type not in ('ip_change', 'device_change', 'parallel_session'))),
+  unique (session_id, seq)
 );
 
 create table public.escalations (
@@ -142,7 +265,8 @@ create table public.activity_events (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
-  event_type text not null check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question')),
+  event_type text not null constraint activity_events_event_type_check
+    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done')),
   numeric_value numeric not null default 1,
   metadata jsonb not null default '{}',
   created_at timestamptz not null default now()
@@ -172,6 +296,136 @@ create table public.weekly_reflections (
   unique (group_id, student_id, week_start)
 );
 
+-- M8-11: the student's day-by-day plan for one week. Built by code (src/lib/progress/planner.ts) through
+-- POST /api/plan; whether an item is done is computed from activity_events/material_completions when read.
+create table public.study_plan_items (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  week_start date not null check (extract(isodow from week_start) = 1),
+  day date not null,
+  skill text not null check (skill in ('listening', 'speaking', 'reading', 'writing')),
+  material_id uuid references public.materials(id) on delete set null,
+  minutes integer not null check (minutes between 5 and 240),
+  created_at timestamptz not null default now(),
+  constraint study_plan_items_day_in_week check (day between week_start and week_start + 6),
+  unique (group_id, student_id, day)
+);
+
+-- M8-01: consent records (rule 13). Insert-only: the latest row per (student, kind) is the current answer and the
+-- history stays as evidence. Written only through record_consent; students read their own rows.
+create table public.consents (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('exam_telemetry', 'voice_baseline', 'writing_baseline')),
+  granted boolean not null,
+  policy_version text not null check (char_length(policy_version) between 1 and 40),
+  created_at timestamptz not null default now()
+);
+
+-- M8-08: Safe Exam Browser Config Key of a lockdown='strict' test. Only service_role reads it (src/lib/exam/seb.ts):
+-- whoever knows the key can forge SEB's request header, so no student, and no browser, ever gets it.
+create table public.test_seb_keys (
+  test_id uuid primary key references public.tests(id) on delete cascade,
+  config_key text not null check (config_key ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now()
+);
+
+-- M8-06: writing-style features (src/lib/integrity/style.ts) of a student's writing practice, kept only with their
+-- writing_baseline consent and deleted when it is withdrawn. Never the text itself. Only the server reads it.
+create table public.writing_baselines (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  source_id uuid not null unique references public.practice_sessions(id) on delete cascade,
+  features jsonb not null check (jsonb_typeof(features) = 'object'),
+  created_at timestamptz not null default now()
+);
+
+-- M8-07: speech-timing features (src/lib/integrity/speech.ts: pace, pauses) of a student's spoken exam answers, kept only
+-- with their voice_baseline consent and deleted when it is withdrawn. Never audio or a voice print. Only the server reads it.
+create table public.voice_baselines (
+  session_id uuid not null references public.exam_sessions(id) on delete cascade,
+  question_id uuid not null references public.test_questions(id) on delete cascade,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  features jsonb not null constraint voice_baselines_features_check check (jsonb_typeof(features) = 'object'),
+  created_at timestamptz not null default now(),
+  primary key (session_id, question_id)
+);
+create index voice_baselines_student_idx on public.voice_baselines (student_id, created_at desc);
+alter table public.voice_baselines enable row level security;
+
+-- M8-05 + M8-10: integrity report of one ended or locked proctored exam session. score, level, signals and insufficient
+-- come from code (src/lib/integrity/score.ts, rule 13); explanation is the LLM rephrasing the stored signals. Only the
+-- server writes. teacher_decision records the teacher's judgement and never changes the attempt or its score.
+create table public.integrity_reports (
+  session_id uuid primary key references public.exam_sessions(id) on delete cascade,
+  score integer not null constraint integrity_reports_score_check check (score >= 0),
+  level text not null constraint integrity_reports_level_check check (level in ('low', 'medium', 'high')),
+  signals jsonb not null default '[]' constraint integrity_reports_signals_check check (jsonb_typeof(signals) = 'array'),
+  insufficient jsonb not null default '[]' constraint integrity_reports_insufficient_check check (jsonb_typeof(insufficient) = 'array'),
+  explanation text constraint integrity_reports_explanation_check check (char_length(explanation) <= 2500),
+  computed_at timestamptz not null default now(),
+  teacher_decision text constraint integrity_reports_decision_check check (teacher_decision in ('cleared', 'warned', 'invalidated')),
+  teacher_note text constraint integrity_reports_note_check check (char_length(teacher_note) <= 2000),
+  decided_at timestamptz,
+  decided_by uuid references public.profiles(id) on delete set null
+);
+alter table public.integrity_reports enable row level security;
+
+-- Teacher-supplied LLM keys (C-13). Only the server (service_role) reads or writes; no grant to authenticated.
+create table public.teacher_llm_settings (
+  teacher_id uuid primary key references public.profiles(id) on delete cascade,
+  preset text not null check (preset ~ '^[a-z0-9_-]{1,40}$'),
+  base_url text not null check (base_url ~ '^https://[^\s/?#@]+(/[^\s?#]*)?$' and char_length(base_url) <= 300),
+  model_smart text not null check (char_length(btrim(model_smart)) between 1 and 200),
+  model_fast text not null check (char_length(btrim(model_fast)) between 1 and 200),
+  model_vision text check (model_vision is null or char_length(btrim(model_vision)) between 1 and 200),
+  daily_cap_per_group integer not null default 100 check (daily_cap_per_group between 1 and 5000),
+  key_ciphertext text not null check (key_ciphertext ~ '^[A-Za-z0-9+/]+={0,2}$' and char_length(key_ciphertext) <= 4096),
+  key_iv text not null check (key_iv ~ '^[A-Za-z0-9+/]{16}$'),
+  key_tag text not null check (key_tag ~ '^[A-Za-z0-9+/]{22}==$'),
+  key_version smallint not null check (key_version >= 1),
+  key_last4 text not null check (char_length(key_last4) between 0 and 4),
+  status text not null default 'unverified' check (status in ('unverified', 'ok', 'invalid', 'quota_exhausted')),
+  verified_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- Daily AI usage per group and key source; day is the Asia/Ho_Chi_Minh date computed in code.
+create table public.llm_usage (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  day date not null,
+  source text not null check (source in ('teacher', 'trial')),
+  calls integer not null default 0 check (calls >= 0),
+  prompt_tokens bigint not null default 0 check (prompt_tokens >= 0),
+  completion_tokens bigint not null default 0 check (completion_tokens >= 0),
+  primary key (group_id, day, source)
+);
+
+-- Per-student daily AI calls (C-14). Written only by bump_student_llm_usage; nobody reads it directly.
+create table public.llm_student_usage (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  calls integer not null default 0 check (calls >= 0),
+  primary key (group_id, student_id, day)
+);
+
+-- Tutor chat history (C-24). Written only by /api/chat with the server client; each student reads only their own.
+create table public.tutor_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  role text not null constraint tutor_messages_role_check check (role in ('user', 'assistant')),
+  content text not null constraint tutor_messages_content_check check (char_length(content) between 1 and 6000),
+  response_type text constraint tutor_messages_response_type_check
+    check (response_type in ('answer', 'escalated', 'refused', 'offtopic', 'no_ai')),
+  citations jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -196,8 +450,13 @@ create index material_chunks_group_id_idx on public.material_chunks (group_id, c
 create index material_chunks_fts_idx on public.material_chunks using gin (fts);
 create index tests_group_id_idx on public.tests (group_id, created_at);
 create index test_attempts_student_idx on public.test_attempts (student_id, submitted_at);
+create index exam_sessions_student_idx on public.exam_sessions (student_id, status);
 create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
+create index llm_usage_day_idx on public.llm_usage (day, source);
+create index consents_student_idx on public.consents (student_id, kind, created_at desc);
+create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
+create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -206,14 +465,27 @@ alter table public.memberships enable row level security;
 alter table public.aims enable row level security;
 alter table public.materials enable row level security;
 alter table public.material_chunks enable row level security;
+alter table public.material_completions enable row level security;
 alter table public.tests enable row level security;
 alter table public.test_questions enable row level security;
 alter table public.test_attempts enable row level security;
+alter table public.test_sections enable row level security;
+alter table public.exam_sessions enable row level security;
+alter table public.exam_audio_plays enable row level security;
+alter table public.exam_events enable row level security;
 alter table public.escalations enable row level security;
 alter table public.practice_sessions enable row level security;
 alter table public.activity_events enable row level security;
 alter table public.skill_mastery enable row level security;
 alter table public.weekly_reflections enable row level security;
+alter table public.study_plan_items enable row level security;
+alter table public.consents enable row level security;
+alter table public.test_seb_keys enable row level security;
+alter table public.writing_baselines enable row level security;
+alter table public.teacher_llm_settings enable row level security;
+alter table public.llm_usage enable row level security;
+alter table public.llm_student_usage enable row level security;
+alter table public.tutor_messages enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -229,10 +501,38 @@ create function learning_private.is_group_student(p_group_id uuid) returns boole
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.memberships m join public.profiles p on p.id = m.student_id
-    where m.group_id = p_group_id and p.id = (select auth.uid()) and p.role = 'student'
+    where m.group_id = p_group_id and m.status = 'active' and p.id = (select auth.uid()) and p.role = 'student'
   );
 $$;
 
+-- SEC-01: is_group_student for a named student (the exam RPCs act for the student the server names).
+create function learning_private.is_active_student(p_group_id uuid, p_student_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.memberships m join public.profiles p on p.id = m.student_id
+    where m.group_id = p_group_id and m.status = 'active' and p.id = p_student_id and p.role = 'student'
+  );
+$$;
+
+-- SEC-01 (audit HIGH-1): the student an exam RPC acts for. The server (service role) names them after its own SEB and
+-- consent checks (src/lib/exam/seb.ts requireExamAccess); any other caller is auth.uid() and reaches only lockdown='off'.
+create function learning_private.exam_student(p_test_id uuid, p_student_id uuid) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.role() = 'service_role' then
+    if p_student_id is null then
+      raise insufficient_privilege using message = 'p_student_id is required for a server call.';
+    end if;
+    return p_student_id;
+  end if;
+  if exists (select 1 from public.tests t where t.id = p_test_id and t.lockdown <> 'off') then
+    raise insufficient_privilege using message = 'Bài thi có giám sát chỉ làm được ở trang làm bài.';
+  end if;
+  return auth.uid();
+end;
+$$;
+
+-- Pending students count too: the teacher needs the applicant's name to approve. Removed students do not.
 create function learning_private.is_teacher_of_student(p_student_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -241,9 +541,79 @@ language sql stable security definer set search_path = '' as $$
     join public.groups g on g.id = m.group_id
     join public.profiles t on t.id = g.teacher_id
     join public.profiles s on s.id = m.student_id
-    where s.id = p_student_id and s.role = 'student'
+    where s.id = p_student_id and s.role = 'student' and m.status in ('active', 'pending')
       and t.id = (select auth.uid()) and t.role = 'teacher'
   );
+$$;
+
+-- Rule 14: the group teacher sees every material; an active student only released ones whose prerequisite they completed.
+-- Rule 12: a started test or an active/locked exam session locks the AI routes (423).
+-- shortcut: an untimed test or exam locks for 3 hours from its start; M7-07 moves the routes to exam_sessions.status.
+create function public.active_test_lock() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from learning_private.test_starts s
+    join public.tests t on t.id = s.test_id
+    where s.student_id = (select auth.uid())
+      and not exists (select 1 from public.test_attempts a where a.test_id = s.test_id and a.student_id = s.student_id)
+      and now() < least(coalesce(s.deadline, s.started_at + interval '3 hours'), coalesce(t.due_date, 'infinity'::timestamptz))
+  ) or exists (
+    select 1 from public.exam_sessions e
+    where e.student_id = (select auth.uid()) and e.status in ('active', 'locked')
+      and now() < coalesce(e.deadline, e.started_at + interval '3 hours')
+  );
+$$;
+
+create function public.material_visible(p_material uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.materials m
+    where m.id = p_material and (
+      learning_private.is_group_teacher(m.group_id)
+      or (learning_private.is_group_student(m.group_id)
+        and not public.active_test_lock() -- rule 12: no course material while an exam is open
+        and (m.release_at is null or m.release_at <= now())
+        and (m.prerequisite_id is null or exists (
+          select 1 from public.material_completions c
+          where c.material_id = m.prerequisite_id and c.student_id = (select auth.uid())
+        )))
+    )
+  );
+$$;
+
+create function public.record_consent(p_kind text, p_granted boolean, p_version text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student') then
+    raise insufficient_privilege;
+  end if;
+  insert into public.consents (student_id, kind, granted, policy_version)
+  values ((select auth.uid()), p_kind, p_granted, p_version);
+  -- Withdrawing a baseline consent deletes the samples kept under it (M8-06, M8-07), however it is called.
+  if p_kind = 'writing_baseline' and not p_granted then
+    delete from public.writing_baselines w where w.student_id = (select auth.uid()); -- destructive: ok (runtime only: the student withdrew consent, rule 13; running this migration deletes nothing)
+  elsif p_kind = 'voice_baseline' and not p_granted then
+    delete from public.voice_baselines v where v.student_id = (select auth.uid()); -- destructive: ok (runtime only: the student withdrew consent, rule 13; running this migration deletes nothing)
+  end if;
+end;
+$$;
+
+-- M6-06: a student's material list with lock state. Locked materials show only title and reason, never content or file.
+create function public.my_materials(p_group_id uuid)
+returns table (
+  id uuid, title text, kind text, duration_seconds integer, release_at timestamptz,
+  prerequisite_id uuid, prerequisite_title text, unlocked boolean, completed boolean, file_url text, created_at timestamptz
+)
+language sql stable security definer set search_path = '' as $$
+  select m.id, m.title, m.kind, m.duration_seconds, m.release_at, m.prerequisite_id, p.title,
+    v.unlocked, c.material_id is not null,
+    case when v.unlocked then m.file_url end, m.created_at
+  from public.materials m
+  left join public.materials p on p.id = m.prerequisite_id
+  left join public.material_completions c on c.material_id = m.id and c.student_id = (select auth.uid())
+  cross join lateral (select public.material_visible(m.id) as unlocked) v
+  where m.group_id = p_group_id and learning_private.is_group_student(p_group_id)
+  order by m.created_at;
 $$;
 
 create function learning_private.create_profile() returns trigger
@@ -271,243 +641,39 @@ language sql immutable strict set search_path = '' as $$
   select btrim(p_value, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF');
 $$;
 
-create function learning_private.normalize_join_code(p_code text) returns text
-language sql immutable strict set search_path = '' as $$
+-- A gap_fill key or answer as a JSON array; anything malformed counts as no blanks instead of failing the submit.
+create function learning_private.blank_list(p_value text) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+begin
+  return case when jsonb_typeof(p_value::jsonb) = 'array' then p_value::jsonb else '[]'::jsonb end;
+exception when others then
+  return '[]'::jsonb;
+end;
+$$;
+
+-- Share (0..1) of a question's points an answer earns, null for rubric-graded essay/speaking. Same rules as
+-- gradeObjectiveAttempt (src/lib/tests/grading.ts): mcq, and reading/listening with options, by exact option text;
+-- short_answer and option-less reading/listening by lower + trim_outer; gap_fill per blank, partial credit.
+create function learning_private.answer_share(p_type text, p_options jsonb, p_key text, p_answer text) returns numeric
+language sql immutable set search_path = '' as $$
   select case
-    when code collate "C" ~ '^[A-Za-z0-9]{6}$' then upper(code collate "C")
-    when code collate "C" ~ '^[A-Za-z0-9]{8}$' then lower(code collate "C")
-  end
-  from (select learning_private.trim_outer(p_code) as code) trimmed;
+    when p_type in ('essay', 'speaking') then null
+    when p_type = 'gap_fill' then (
+      select coalesce(avg(case when jsonb_typeof(a.value) = 'string'
+        and lower(learning_private.trim_outer(a.value #>> '{}')) = lower(learning_private.trim_outer(k.value #>> '{}')) then 1 else 0 end), 0)
+      from jsonb_array_elements(learning_private.blank_list(p_key)) with ordinality k(value, n)
+      left join jsonb_array_elements(learning_private.blank_list(p_answer)) with ordinality a(value, n) on a.n = k.n
+    )
+    when p_type = 'mcq' or (p_type in ('reading', 'listening') and jsonb_array_length(p_options) > 0) then
+      case when p_key = p_answer then 1 else 0 end
+    else case when lower(p_key) = lower(learning_private.trim_outer(p_answer)) then 1 else 0 end
+  end::numeric;
 $$;
 
-create function public.join_group(p_code text) returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-  caller_id uuid := auth.uid();
-  group_id_found uuid;
+-- Answers keyed by lowercase question id of p_test_id, each a string of at most 10000 characters.
+create function learning_private.checked_answers(p_test_id uuid, p_answers jsonb) returns jsonb
+language plpgsql stable set search_path = '' as $$
 begin
-  if not exists (select 1 from public.profiles p where p.id = caller_id and p.role = 'student') then
-    raise insufficient_privilege;
-  end if;
-
-  select g.id into group_id_found
-  from public.groups g where g.join_code = learning_private.normalize_join_code(p_code);
-  if not found then
-    raise exception 'invalid join code';
-  end if;
-
-  insert into public.memberships (group_id, student_id) values (group_id_found, caller_id)
-  on conflict (group_id, student_id) do nothing;
-  return group_id_found;
-end;
-$$;
-
-create function public.preview_group_invite(p_code text)
-returns table (name text, language text)
-language sql stable security definer set search_path = '' as $$
-  select g.name, g.language
-  from public.groups g
-  where g.join_code = learning_private.normalize_join_code(p_code)
-    and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student');
-$$;
-
-create function public.save_material(
-  p_group_id uuid, p_title text, p_file_url text, p_file_type text, p_chunks text[]
-) returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-  material_id_saved uuid;
-begin
-  if not learning_private.is_group_teacher(p_group_id) then
-    raise insufficient_privilege;
-  end if;
-
-  if p_file_url is null or split_part(p_file_url, '/', 1) <> p_group_id::text
-    or split_part(p_file_url, '/', 2) = '' then
-    raise exception 'Đường dẫn tài liệu không hợp lệ.';
-  end if;
-  if coalesce(cardinality(p_chunks), 0) = 0 or array_ndims(p_chunks) <> 1
-    or exists (select 1 from unnest(p_chunks) as chunk(content) where nullif(btrim(chunk.content), '') is null) then
-    raise exception 'Tài liệu cần có nội dung.';
-  end if;
-
-  insert into public.materials (group_id, uploader_id, title, file_url, file_type)
-  values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type)
-  returning id into material_id_saved;
-
-  insert into public.material_chunks (material_id, group_id, chunk_index, content)
-  select material_id_saved, p_group_id, chunk.position::integer, chunk.content
-  from unnest(p_chunks) with ordinality as chunk(content, position);
-
-  return material_id_saved;
-end;
-$$;
-
-create function public.create_test_with_questions(
-  p_group_id uuid, p_title text, p_description text, p_due_date timestamptz,
-  p_time_limit_mins integer, p_is_published boolean, p_questions jsonb
-) returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-  test_id_created uuid;
-  item record;
-  kind text;
-  choices jsonb;
-  answer_key text;
-begin
-  if not learning_private.is_group_teacher(p_group_id) then
-    raise insufficient_privilege;
-  end if;
-  if jsonb_typeof(p_questions) is distinct from 'array' then
-    raise exception 'Đề kiểm tra cần danh sách câu hỏi.';
-  end if;
-  if jsonb_array_length(p_questions) not between 1 and 80 then
-    raise exception 'Đề kiểm tra cần từ 1 đến 80 câu hỏi.';
-  end if;
-
-  insert into public.tests (group_id, creator_id, title, description, due_date, time_limit_mins, is_published)
-  values (p_group_id, auth.uid(), btrim(p_title), p_description, p_due_date, p_time_limit_mins, p_is_published)
-  returning id into test_id_created;
-
-  for item in select * from jsonb_array_elements(p_questions) with ordinality as q(value, position)
-  loop
-    kind := item.value ->> 'question_type';
-    choices := coalesce(item.value -> 'options', '[]'::jsonb);
-    answer_key := case when kind <> 'essay' then learning_private.trim_outer(item.value ->> 'correct_answer') end;
-    if jsonb_typeof(item.value -> 'prompt') is distinct from 'string'
-      or jsonb_typeof(item.value -> 'points') is distinct from 'number'
-      or jsonb_typeof(choices) <> 'array'
-      or (kind in ('mcq', 'short_answer') and jsonb_typeof(item.value -> 'correct_answer') is distinct from 'string')
-      or (item.value ? 'rubric' and jsonb_typeof(item.value -> 'rubric') is distinct from 'string') then
-      raise exception 'Thông tin câu hỏi không hợp lệ.';
-    end if;
-    if jsonb_array_length(choices) > 12 or exists (
-      select 1 from jsonb_array_elements(choices) c(value)
-      where jsonb_typeof(c.value) <> 'string'
-        or char_length(learning_private.trim_outer(c.value #>> '{}')) not between 1 and 1000
-    ) then
-      raise exception 'Lựa chọn trắc nghiệm không hợp lệ.';
-    end if;
-    if kind = 'mcq' and (
-      jsonb_array_length(choices) < 2 or not (choices ? answer_key)
-      or jsonb_array_length(choices) <> (select count(distinct c.value) from jsonb_array_elements(choices) c(value))
-    ) then
-      raise exception 'Câu trắc nghiệm cần các lựa chọn khác nhau và đáp án khớp một lựa chọn.';
-    end if;
-
-    insert into public.test_questions (test_id, order_index, question_type, prompt, options, correct_answer, rubric, points)
-    values (
-      test_id_created, item.position::integer, kind, learning_private.trim_outer(item.value ->> 'prompt'),
-      choices, answer_key, nullif(learning_private.trim_outer(item.value ->> 'rubric'), ''), (item.value ->> 'points')::numeric
-    );
-  end loop;
-  return test_id_created;
-end;
-$$;
-
-create function public.begin_test(p_test_id uuid) returns timestamptz
-language plpgsql security definer set search_path = '' as $$
-declare
-  caller_id uuid := auth.uid();
-  exam public.tests%rowtype;
-  started timestamptz;
-  deadline_at timestamptz;
-begin
-  select * into exam from public.tests t where t.id = p_test_id;
-  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
-    raise insufficient_privilege;
-  end if;
-  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
-    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
-  end if;
-
-  select s.deadline into deadline_at from learning_private.test_starts s
-  where s.test_id = p_test_id and s.student_id = caller_id;
-  if found then
-    return deadline_at;
-  end if;
-
-  started := clock_timestamp();
-  if started >= exam.due_date then
-    raise exception 'Bài kiểm tra đã hết hạn.';
-  end if;
-  deadline_at := least(exam.due_date, started + make_interval(mins => exam.time_limit_mins));
-
-  insert into learning_private.test_starts (test_id, student_id, started_at, deadline)
-  values (p_test_id, caller_id, started, deadline_at)
-  on conflict (test_id, student_id) do nothing;
-
-  select s.deadline into deadline_at from learning_private.test_starts s
-  where s.test_id = p_test_id and s.student_id = caller_id;
-  return deadline_at;
-end;
-$$;
-
-create function public.list_test_questions(p_test_id uuid)
-returns table (id uuid, test_id uuid, order_index integer, question_type text, prompt text, options jsonb, points numeric)
-language plpgsql security definer set search_path = '' as $$
-declare
-  caller_id uuid := auth.uid();
-  exam public.tests%rowtype;
-  deadline_at timestamptz;
-begin
-  select * into exam from public.tests t where t.id = p_test_id;
-  if not found then
-    raise insufficient_privilege;
-  end if;
-  if not learning_private.is_group_teacher(exam.group_id) then
-    if not exam.is_published or not learning_private.is_group_student(exam.group_id) then
-      raise insufficient_privilege;
-    end if;
-    select s.deadline into deadline_at from learning_private.test_starts s
-    where s.test_id = p_test_id and s.student_id = caller_id;
-    if not found then
-      raise exception 'Hãy bắt đầu bài kiểm tra trước khi mở đề.';
-    end if;
-    if clock_timestamp() >= least(deadline_at, exam.due_date) then
-      raise exception 'Bài kiểm tra đã hết hạn.';
-    end if;
-  end if;
-
-  return query
-  select q.id, q.test_id, q.order_index, q.question_type, q.prompt, q.options, q.points
-  from public.test_questions q where q.test_id = p_test_id order by q.order_index;
-end;
-$$;
-
-create function public.submit_test(p_test_id uuid, p_answers jsonb) returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-  caller_id uuid := auth.uid();
-  exam public.tests%rowtype;
-  deadline_at timestamptz;
-  submitted timestamptz;
-  answers_by_id jsonb;
-  earned_points numeric;
-  total_points numeric;
-  final_auto_score numeric;
-  has_essay boolean;
-  attempt_id_created uuid;
-begin
-  select * into exam from public.tests t where t.id = p_test_id;
-  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
-    raise insufficient_privilege;
-  end if;
-
-  -- Serialize attempts for this student/test pair before checking submission and time.
-  select s.deadline into deadline_at from learning_private.test_starts s
-  where s.test_id = p_test_id and s.student_id = caller_id for update;
-  if not found then
-    raise exception 'Hãy bắt đầu bài kiểm tra trước khi nộp.';
-  end if;
-  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
-    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
-  end if;
-  submitted := clock_timestamp();
-  if submitted >= least(deadline_at, exam.due_date) then
-    raise exception 'Bài kiểm tra đã hết hạn.';
-  end if;
-
   if jsonb_typeof(p_answers) is distinct from 'object' then
     raise exception 'Câu trả lời không hợp lệ.';
   end if;
@@ -526,15 +692,302 @@ begin
   ) then
     raise exception 'Câu trả lời không hợp lệ.';
   end if;
-  select coalesce(jsonb_object_agg(lower(a.question_id collate "C"), a.answer), '{}'::jsonb)
-  into answers_by_id from jsonb_each(p_answers) a(question_id, answer);
+  return (select coalesce(jsonb_object_agg(lower(a.question_id collate "C"), a.answer), '{}'::jsonb)
+    from jsonb_each(p_answers) a(question_id, answer));
+end;
+$$;
 
-  select sum(q.points), bool_or(q.question_type = 'essay'),
-    coalesce(sum(q.points) filter (where
-      (q.question_type = 'mcq' and q.correct_answer = answers_by_id ->> q.id::text)
-      or (q.question_type = 'short_answer' and
-        lower(q.correct_answer) = lower(learning_private.trim_outer(answers_by_id ->> q.id::text)))
-    ), 0)
+create function learning_private.normalize_join_code(p_code text) returns text
+language sql immutable strict set search_path = '' as $$
+  select case
+    when code collate "C" ~ '^[A-Za-z0-9]{6}$' then upper(code collate "C")
+    when code collate "C" ~ '^[A-Za-z0-9]{8}$' then lower(code collate "C")
+  end
+  from (select learning_private.trim_outer(p_code) as code) trimmed;
+$$;
+
+create function public.join_group(p_code text)
+returns table (group_id uuid, status text)
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := auth.uid();
+  target public.groups%rowtype;
+  member_status text;
+begin
+  if not exists (select 1 from public.profiles p where p.id = caller_id and p.role = 'student') then
+    raise insufficient_privilege;
+  end if;
+
+  select * into target from public.groups g where g.join_code = learning_private.normalize_join_code(p_code);
+  if not found then
+    raise exception 'invalid join code';
+  end if;
+
+  -- Members and open requests keep their state; a lock or an expired link only stops new requests.
+  select m.status into member_status from public.memberships m
+  where m.group_id = target.id and m.student_id = caller_id;
+  if member_status in ('active', 'pending') then
+    return query select target.id, member_status;
+    return;
+  end if;
+  if target.locked then
+    raise exception 'class locked';
+  end if;
+  if target.invite_expires_at is not null and target.invite_expires_at <= now() then
+    raise exception 'invite expired';
+  end if;
+
+  -- A removed student never gets back in silently: the teacher approves again, whatever the join mode.
+  member_status := case when target.join_mode = 'approval' or member_status = 'removed' then 'pending' else 'active' end;
+  insert into public.memberships as m (group_id, student_id, status, joined_at)
+  values (target.id, caller_id, member_status, now())
+  on conflict on constraint memberships_pkey do update set status = excluded.status, joined_at = excluded.joined_at
+  where m.status = 'removed';
+  return query select target.id, member_status;
+end;
+$$;
+
+create function public.preview_group_invite(p_code text)
+returns table (name text, language text)
+language sql stable security definer set search_path = '' as $$
+  select g.name, g.language
+  from public.groups g
+  where g.join_code = learning_private.normalize_join_code(p_code)
+    and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student');
+$$;
+
+create function public.save_material(
+  p_group_id uuid, p_title text, p_file_url text, p_file_type text, p_chunks text[],
+  p_chunk_meta jsonb default '[]', p_kind text default 'document', p_duration_seconds integer default null
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  material_id_saved uuid;
+begin
+  if not learning_private.is_group_teacher(p_group_id) then
+    raise insufficient_privilege;
+  end if;
+
+  if p_file_url is null or split_part(p_file_url, '/', 1) <> p_group_id::text
+    or split_part(p_file_url, '/', 2) = '' then
+    raise exception 'Đường dẫn tài liệu không hợp lệ.';
+  end if;
+  if coalesce(cardinality(p_chunks), 0) = 0 or array_ndims(p_chunks) <> 1
+    or exists (select 1 from unnest(p_chunks) as chunk(content) where nullif(btrim(chunk.content), '') is null) then
+    raise exception 'Tài liệu cần có nội dung.';
+  end if;
+  if jsonb_typeof(coalesce(p_chunk_meta, '[]')) <> 'array' then
+    raise exception 'Vị trí đoạn không hợp lệ.';
+  end if;
+
+  insert into public.materials (group_id, uploader_id, title, file_url, file_type, kind, duration_seconds)
+  values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type, coalesce(p_kind, 'document'), p_duration_seconds)
+  returning id into material_id_saved;
+
+  -- M6-04: element i of p_chunk_meta ({page?, start_ms?, end_ms?}) describes chunk i; missing elements leave the place null.
+  insert into public.material_chunks (material_id, group_id, chunk_index, content, page, start_ms, end_ms)
+  select material_id_saved, p_group_id, chunk.position::integer, chunk.content,
+    (place.meta ->> 'page')::integer, (place.meta ->> 'start_ms')::integer, (place.meta ->> 'end_ms')::integer
+  from unnest(p_chunks) with ordinality as chunk(content, position)
+  cross join lateral (select coalesce(p_chunk_meta, '[]') -> (chunk.position::integer - 1) as meta) as place;
+
+  return material_id_saved;
+end;
+$$;
+
+create function public.create_test_with_questions(
+  p_group_id uuid, p_title text, p_description text, p_due_date timestamptz,
+  p_time_limit_mins integer, p_is_published boolean, p_questions jsonb,
+  p_sections jsonb default '[]', p_settings jsonb default '{}'
+) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  test_id_created uuid;
+  item record;
+  kind text;
+  choices jsonb;
+  answer_key text;
+  section_ids uuid[] := '{}';
+  section_no integer;
+  new_section uuid;
+begin
+  if not learning_private.is_group_teacher(p_group_id) then
+    raise insufficient_privilege;
+  end if;
+  if jsonb_typeof(p_questions) is distinct from 'array' then
+    raise exception 'Đề kiểm tra cần danh sách câu hỏi.';
+  end if;
+  if jsonb_array_length(p_questions) not between 1 and 80 then
+    raise exception 'Đề kiểm tra cần từ 1 đến 80 câu hỏi.';
+  end if;
+  if jsonb_typeof(coalesce(p_sections, '[]')) <> 'array' or jsonb_array_length(coalesce(p_sections, '[]')) > 20
+    or jsonb_typeof(coalesce(p_settings, '{}')) <> 'object' then
+    raise exception 'Phần thi hoặc cài đặt đề không hợp lệ.';
+  end if;
+
+  -- M7-03: shuffle, lockdown and violation settings; table checks reject values outside their sets.
+  insert into public.tests (group_id, creator_id, title, description, due_date, time_limit_mins, is_published,
+    shuffle_questions, shuffle_options, lockdown, violation_policy, max_violations)
+  values (p_group_id, auth.uid(), btrim(p_title), p_description, p_due_date, p_time_limit_mins, p_is_published,
+    coalesce((p_settings ->> 'shuffle_questions')::boolean, false), coalesce((p_settings ->> 'shuffle_options')::boolean, false),
+    coalesce(p_settings ->> 'lockdown', 'off'), coalesce(p_settings ->> 'violation_policy', 'warn'),
+    coalesce((p_settings ->> 'max_violations')::integer, 3))
+  returning id into test_id_created;
+
+  -- Sections in order; a listening section's audio must sit in this group's folder of the exam-audio bucket.
+  for item in select * from jsonb_array_elements(coalesce(p_sections, '[]')) with ordinality as s(value, position)
+  loop
+    if jsonb_typeof(item.value -> 'title') is distinct from 'string'
+      or (item.value ->> 'audio_path' is not null
+        and item.value ->> 'audio_path' !~ ('^' || p_group_id::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav)$')) then
+      raise exception 'Phần thi không hợp lệ.';
+    end if;
+    insert into public.test_sections (test_id, order_index, title, time_limit_mins, passage, audio_path, max_plays)
+    values (test_id_created, item.position::integer, learning_private.trim_outer(item.value ->> 'title'),
+      (item.value ->> 'time_limit_mins')::integer, nullif(item.value ->> 'passage', ''), item.value ->> 'audio_path',
+      case when item.value ->> 'audio_path' is not null then coalesce((item.value ->> 'max_plays')::integer, 2) end)
+    returning id into new_section;
+    section_ids := section_ids || new_section;
+  end loop;
+
+  for item in select * from jsonb_array_elements(p_questions) with ordinality as q(value, position)
+  loop
+    kind := item.value ->> 'question_type';
+    choices := coalesce(item.value -> 'options', '[]'::jsonb);
+    answer_key := case when kind not in ('essay', 'speaking') then learning_private.trim_outer(item.value ->> 'correct_answer') end;
+    section_no := (item.value ->> 'section')::integer;
+    if jsonb_typeof(item.value -> 'prompt') is distinct from 'string'
+      or jsonb_typeof(item.value -> 'points') is distinct from 'number'
+      or jsonb_typeof(choices) <> 'array'
+      or (kind not in ('essay', 'speaking') and jsonb_typeof(item.value -> 'correct_answer') is distinct from 'string')
+      or (item.value ? 'rubric' and jsonb_typeof(item.value -> 'rubric') is distinct from 'string')
+      or (section_no is not null and section_no not between 1 and coalesce(cardinality(section_ids), 0)) then
+      raise exception 'Thông tin câu hỏi không hợp lệ.';
+    end if;
+    if jsonb_array_length(choices) > 12 or exists (
+      select 1 from jsonb_array_elements(choices) c(value)
+      where jsonb_typeof(c.value) <> 'string'
+        or char_length(learning_private.trim_outer(c.value #>> '{}')) not between 1 and 1000
+    ) then
+      raise exception 'Lựa chọn trắc nghiệm không hợp lệ.';
+    end if;
+    -- mcq, and reading/listening that offer options, are graded by option text (M7-02): the key must be one option.
+    if (kind = 'mcq' or (kind in ('reading', 'listening') and jsonb_array_length(choices) > 0)) and (
+      jsonb_array_length(choices) < 2 or not (choices ? answer_key)
+      or jsonb_array_length(choices) <> (select count(distinct c.value) from jsonb_array_elements(choices) c(value))
+    ) then
+      raise exception 'Câu trắc nghiệm cần các lựa chọn khác nhau và đáp án khớp một lựa chọn.';
+    end if;
+    -- Nested so the jsonb cast only ever runs on a gap_fill key (SQL does not promise short-circuit evaluation).
+    if kind = 'gap_fill' then
+      if jsonb_typeof(answer_key::jsonb) <> 'array' or jsonb_array_length(answer_key::jsonb) = 0 then
+        raise exception 'Câu điền chỗ trống cần đáp án cho từng ô.';
+      end if;
+    end if;
+
+    insert into public.test_questions (test_id, order_index, question_type, prompt, options, correct_answer, rubric, points, section_id)
+    values (
+      test_id_created, item.position::integer, kind, learning_private.trim_outer(item.value ->> 'prompt'),
+      choices, answer_key, nullif(learning_private.trim_outer(item.value ->> 'rubric'), ''), (item.value ->> 'points')::numeric,
+      section_ids[section_no]
+    );
+  end loop;
+  return test_id_created;
+end;
+$$;
+
+-- M8-04 audit: retired. A test runs only through start_exam (/api/exam), so a student has one timer per test; a
+-- test_starts row made before this still submits until its deadline (submit_attempt).
+create function public.begin_test(p_test_id uuid) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+begin
+  raise insufficient_privilege;
+end;
+$$;
+
+-- The teacher's view of a test's questions (no keys). M8-04 audit: students get questions only from exam_questions,
+-- inside their exam session.
+create function public.list_test_questions(p_test_id uuid)
+returns table (id uuid, test_id uuid, order_index integer, question_type text, prompt text, options jsonb, points numeric)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (
+    select 1 from public.tests t where t.id = p_test_id and learning_private.is_group_teacher(t.group_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+
+  return query
+  select q.id, q.test_id, q.order_index, q.question_type, q.prompt, q.options, q.points
+  from public.test_questions q where q.test_id = p_test_id order by q.order_index;
+end;
+$$;
+
+-- M7-04 submit body, now for a given student so record_exam_events can auto-submit (policy 'submit'). Callers check
+-- the student's membership first. A proctored test (lockdown <> 'off') is submitted only through its exam session.
+create function learning_private.submit_attempt(p_test_id uuid, p_student_id uuid, p_answers jsonb) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam public.tests%rowtype;
+  exam_session public.exam_sessions%rowtype;
+  in_exam boolean;
+  deadline_at timestamptz;
+  submitted timestamptz;
+  answers_by_id jsonb;
+  earned_points numeric;
+  total_points numeric;
+  final_auto_score numeric;
+  has_essay boolean;
+  attempt_id_created uuid;
+begin
+  select * into exam from public.tests t where t.id = p_test_id;
+  if not found or not exam.is_published or p_student_id is null then
+    raise insufficient_privilege;
+  end if;
+
+  -- Serialize attempts for this student/test pair before checking submission and time.
+  select * into exam_session from public.exam_sessions s
+  where s.test_id = p_test_id and s.student_id = p_student_id for update;
+  in_exam := found;
+  if in_exam then
+    if exam_session.status = 'submitted' then
+      raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+    end if;
+    if exam_session.status <> 'active' then
+      raise exception 'Phiên thi không còn mở.';
+    end if;
+    deadline_at := exam_session.deadline;
+  else
+    if exam.lockdown <> 'off' then
+      raise exception 'Bài thi có giám sát chỉ làm và nộp được ở trang làm bài.';
+    end if;
+    select s.deadline into deadline_at from learning_private.test_starts s
+    where s.test_id = p_test_id and s.student_id = p_student_id for update;
+    if not found then
+      raise exception 'Hãy bắt đầu bài kiểm tra trước khi nộp.';
+    end if;
+  end if;
+  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = p_student_id) then
+    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+  end if;
+  submitted := clock_timestamp();
+  if submitted >= least(deadline_at, exam.due_date) then
+    if not in_exam then
+      raise exception 'Bài kiểm tra đã hết hạn.';
+    end if;
+    -- The exam page submits itself at the deadline: only answers autosaved in time count.
+    p_answers := '{}';
+    submitted := least(deadline_at, exam.due_date);
+  end if;
+
+  answers_by_id := learning_private.checked_answers(p_test_id, p_answers);
+  if in_exam then
+    answers_by_id := exam_session.draft_answers || answers_by_id;
+    update public.exam_sessions s set status = 'submitted' where s.id = exam_session.id;
+  end if;
+
+  select sum(q.points), bool_or(q.question_type in ('essay', 'speaking')),
+    coalesce(sum(q.points * learning_private.answer_share(q.question_type, q.options, q.correct_answer, answers_by_id ->> q.id::text)), 0)
   into total_points, has_essay, earned_points
   from public.test_questions q where q.test_id = p_test_id;
   if total_points is null then
@@ -543,15 +996,31 @@ begin
   final_auto_score := round(100 * earned_points / total_points, 2);
 
   insert into public.test_attempts (test_id, student_id, answers, auto_score, status, submitted_at)
-  values (p_test_id, caller_id, answers_by_id, final_auto_score, case when has_essay then 'submitted' else 'graded' end, submitted)
+  values (p_test_id, p_student_id, answers_by_id, final_auto_score, case when has_essay then 'submitted' else 'graded' end, submitted)
   returning id into attempt_id_created;
 
   insert into public.activity_events (group_id, student_id, event_type, metadata, created_at)
   values (
-    exam.group_id, caller_id, 'test_completed',
+    exam.group_id, p_student_id, 'test_completed',
     jsonb_build_object('test_id', p_test_id, 'attempt_id', attempt_id_created), submitted
   );
   return attempt_id_created;
+end;
+$$;
+
+-- The student (learning_private.exam_student) must be in the test's group; the body is learning_private.submit_attempt.
+create function public.submit_test(p_test_id uuid, p_answers jsonb, p_student_id uuid default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(p_test_id, p_student_id);
+begin
+  if not exists (
+    select 1 from public.tests t
+    where t.id = p_test_id and t.is_published and learning_private.is_active_student(t.group_id, caller_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+  return learning_private.submit_attempt(p_test_id, caller_id, p_answers);
 end;
 $$;
 
@@ -603,6 +1072,21 @@ begin
 end;
 $$;
 
+-- Caps escalations per student per group per rolling day (no-AI mode and direct inserts alike).
+create function learning_private.limit_escalations() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if (select count(*) from public.escalations e
+      where e.group_id = new.group_id and e.student_id = new.student_id and e.created_at > now() - interval '1 day') >= 30 then
+    raise exception 'Bạn đã gửi 30 câu hỏi cho giáo viên trong 24 giờ qua. Hãy chờ giáo viên trả lời trước khi gửi thêm.';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger limit_escalations
+before insert on public.escalations for each row execute function learning_private.limit_escalations();
+
 create function learning_private.log_practice_completion() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -622,14 +1106,16 @@ $$;
 create trigger log_practice_completion
 after insert on public.practice_sessions for each row execute function learning_private.log_practice_completion();
 
--- The public progress RPCs authorize the pair before using this shared calculation.
-create function learning_private.calculate_aim_progress(p_aim_id uuid, p_student_id uuid)
+-- Progress inside one VN-local date window [p_from, p_to].
+create function learning_private.calculate_window_progress(
+  p_aim_id uuid, p_student_id uuid, p_from date, p_to date
+)
 returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
 language sql stable set search_path = '' as $$
   with target as (
     select a.*,
-      a.start_date::timestamp at time zone 'Asia/Ho_Chi_Minh' as starts_at,
-      (a.end_date + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh' as ends_before
+      p_from::timestamp at time zone 'Asia/Ho_Chi_Minh' as starts_at,
+      (p_to + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh' as ends_before
     from public.aims a where a.id = p_aim_id
   ),
   totals as (
@@ -662,6 +1148,53 @@ language sql stable set search_path = '' as $$
   from totals t;
 $$;
 
+-- All periods of an aim, 0-based. Weeks run Monday–Sunday, clipped to the aim's dates.
+create function learning_private.aim_periods(p_aim_id uuid)
+returns table (period_index integer, period_start date, period_end date)
+language sql stable set search_path = '' as $$
+  select (row_number() over (order by span.starts) - 1)::integer, span.starts, span.ends
+  from public.aims a
+  cross join lateral (
+    select a.start_date as starts, a.end_date as ends
+    where a.cadence = 'once'
+    union all
+    select a.start_date + day_offset, a.start_date + day_offset
+    from generate_series(0, a.end_date - a.start_date) day_offset
+    where a.cadence = 'daily'
+    union all
+    select greatest(monday, a.start_date), least(monday + 6, a.end_date)
+    from generate_series(0, (a.end_date - (a.start_date - (extract(isodow from a.start_date)::integer - 1))) / 7) week_offset
+    cross join lateral (
+      select a.start_date - (extract(isodow from a.start_date)::integer - 1) + 7 * week_offset as monday
+    ) week
+    where a.cadence = 'weekly'
+  ) span
+  where a.id = p_aim_id;
+$$;
+
+-- Current period: the first one before the aim starts, the last one after it ends, else the one holding today (VN).
+create function learning_private.aim_current_period(p_aim_id uuid)
+returns table (period_index integer, period_start date, period_end date)
+language sql stable set search_path = '' as $$
+  select per.period_index, per.period_start, per.period_end
+  from public.aims a
+  cross join lateral learning_private.aim_periods(a.id) per
+  where a.id = p_aim_id
+    and per.period_start <= greatest((now() at time zone 'Asia/Ho_Chi_Minh')::date, a.start_date)
+  order by per.period_start desc
+  limit 1;
+$$;
+
+-- The public progress RPCs authorize the pair before using this shared calculation.
+-- Same signature as before; now reports the current period (unchanged for cadence 'once').
+create function learning_private.calculate_aim_progress(p_aim_id uuid, p_student_id uuid)
+returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
+language sql stable set search_path = '' as $$
+  select w.tests, w.listening, w.writing, w.speaking_mins, w.percent
+  from learning_private.aim_current_period(p_aim_id) cp
+  cross join lateral learning_private.calculate_window_progress(p_aim_id, p_student_id, cp.period_start, cp.period_end) w;
+$$;
+
 create function public.aim_progress(p_aim_id uuid, p_student_id uuid)
 returns table (tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric)
 language plpgsql stable security definer set search_path = '' as $$
@@ -671,7 +1204,7 @@ begin
   select a.group_id into group_id_found from public.aims a where a.id = p_aim_id;
   if not found or not exists (
     select 1 from public.memberships m join public.profiles p on p.id = m.student_id
-    where m.group_id = group_id_found and p.id = p_student_id and p.role = 'student'
+    where m.group_id = group_id_found and m.status = 'active' and p.id = p_student_id and p.role = 'student'
   ) then
     raise insufficient_privilege;
   end if;
@@ -686,26 +1219,559 @@ $$;
 
 create function public.group_aim_progress(p_group_id uuid)
 returns table (
-  aim_id uuid, student_id uuid, tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric
+  aim_id uuid, student_id uuid, tests integer, listening integer, writing integer, speaking_mins numeric, percent numeric,
+  period_start date, period_end date, periods_done integer, periods_elapsed integer, periods_total integer, streak integer
 )
 language plpgsql stable security definer set search_path = '' as $$
 declare
   caller_id uuid := auth.uid();
   is_teacher boolean := learning_private.is_group_teacher(p_group_id);
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 begin
   if not is_teacher and not learning_private.is_group_student(p_group_id) then
     raise insufficient_privilege;
   end if;
 
   return query
-  select a.id, m.student_id, progress.*
+  select a.id, m.student_id,
+    cur.tests, cur.listening, cur.writing, cur.speaking_mins, cur.percent,
+    cp.period_start, cp.period_end,
+    hist.done_count, hist.elapsed_count, span.total_count,
+    greatest(0, run.start_index - coalesce(hist.last_miss, -1))::integer
   from public.aims a
-  join public.memberships m on m.group_id = a.group_id
+  join public.memberships m on m.group_id = a.group_id and m.status = 'active'
   join public.profiles p on p.id = m.student_id and p.role = 'student'
-  cross join lateral learning_private.calculate_aim_progress(a.id, m.student_id) progress
+  cross join lateral learning_private.aim_current_period(a.id) cp
+  cross join lateral learning_private.calculate_window_progress(a.id, m.student_id, cp.period_start, cp.period_end) cur
+  cross join lateral (select count(*)::integer as total_count from learning_private.aim_periods(a.id)) span
+  -- A running period that is not met yet does not break the streak.
+  cross join lateral (
+    select case when cur.percent >= 100 or today > a.end_date then cp.period_index else cp.period_index - 1 end as start_index
+  ) run
+  cross join lateral (
+    select count(*)::integer as elapsed_count,
+      (count(*) filter (where w.percent >= 100))::integer as done_count,
+      max(per.period_index) filter (where w.percent < 100 and per.period_index <= run.start_index) as last_miss
+    from learning_private.aim_periods(a.id) per
+    cross join lateral learning_private.calculate_window_progress(a.id, m.student_id, per.period_start, per.period_end) w
+    where per.period_start <= today
+  ) hist
   where a.group_id = p_group_id and (is_teacher or m.student_id = caller_id)
   order by a.end_date desc, a.id, m.student_id;
 end;
+$$;
+
+-- The student's own graded attempt, question by question (C-25 tutor tool). Never returns correct_answer or rubric.
+-- Only after the due date, so classmates who have not submitted cannot learn answers through it.
+create function public.my_test_review(p_attempt_id uuid)
+returns table (
+  question_id uuid, order_index integer, question_type text, prompt text, options jsonb, my_answer text, is_correct boolean
+)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  attempt_test uuid;
+  attempt_answers jsonb;
+begin
+  select a.test_id, a.answers into attempt_test, attempt_answers
+  from public.test_attempts a join public.tests t on t.id = a.test_id
+  where a.id = p_attempt_id and a.student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id)
+    and a.status = 'graded' and t.due_date is not null and t.due_date <= now();
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  -- Same rules as submit_test (answer_share); essay/speaking stay null.
+  return query
+  select q.id, q.order_index, q.question_type, q.prompt, q.options, attempt_answers ->> q.id::text,
+    learning_private.answer_share(q.question_type, q.options, q.correct_answer, attempt_answers ->> q.id::text) = 1
+  from public.test_questions q
+  where q.test_id = attempt_test
+  order by q.order_index;
+end;
+$$;
+
+-- Nearest chunks by cosine similarity (P1-01). security invoker: material_chunks RLS still decides what the caller sees;
+-- material_visible is repeated so a service_role caller (no auth.uid()) gets nothing instead of every chunk (M6-03).
+create function public.match_chunks(p_group_id uuid, p_embedding text, p_model text, p_limit integer default 8)
+returns table (id uuid, material_id uuid, chunk_index integer, content text, page integer, start_ms integer, similarity double precision)
+language sql stable security invoker set search_path = '' as $$
+  select c.id, c.material_id, c.chunk_index, c.content, c.page, c.start_ms,
+    1 - (c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768))
+  from public.material_chunks c
+  where c.group_id = p_group_id and c.embedding_model = p_model and c.embedding is not null
+    and public.material_visible(c.material_id)
+  order by c.embedding operator(extensions.<=>) p_embedding::extensions.vector(768)
+  limit least(greatest(coalesce(p_limit, 8), 1), 20);
+$$;
+
+-- Stores one embedding per chunk (element i → chunk_index i). Server only, after save_material.
+create function public.save_chunk_embeddings(p_material_id uuid, p_model text, p_embeddings text[])
+returns integer language plpgsql security definer set search_path = '' as $$
+declare
+  updated integer;
+begin
+  update public.material_chunks c
+  set embedding = p_embeddings[c.chunk_index]::extensions.vector(768), embedding_model = p_model
+  where c.material_id = p_material_id and c.chunk_index <= coalesce(array_length(p_embeddings, 1), 0);
+  get diagnostics updated = row_count;
+  return updated;
+end;
+$$;
+
+-- Starts (or resumes) the student's exam session. order_seed is server-made and below 2^53 so JSON keeps it exact.
+-- M8-02: a session locked by the violation policy does not resume; the teacher unlocks it (M8-10).
+-- SEC-01: the student is learning_private.exam_student (service role names them; others only for lockdown='off').
+create function public.start_exam(p_test_id uuid, p_client_kind text, p_student_id uuid default null) returns public.exam_sessions
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(p_test_id, p_student_id);
+  exam public.tests%rowtype;
+  exam_session public.exam_sessions%rowtype;
+  started timestamptz;
+begin
+  select * into exam from public.tests t where t.id = p_test_id;
+  if not found or not exam.is_published or not learning_private.is_active_student(exam.group_id, caller_id) then
+    raise insufficient_privilege;
+  end if;
+  if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
+    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+  end if;
+
+  -- M8-04 audit: one timer per student and test, so a test begun with the retired begin_test does not start again.
+  if exists (select 1 from learning_private.test_starts s where s.test_id = p_test_id and s.student_id = caller_id) then
+    raise exception 'Bài kiểm tra này đã được bắt đầu theo cách cũ. Hãy liên hệ giáo viên.';
+  end if;
+
+  select * into exam_session from public.exam_sessions s where s.test_id = p_test_id and s.student_id = caller_id;
+  if not found then
+    started := clock_timestamp();
+    if started >= exam.due_date then
+      raise exception 'Bài kiểm tra đã hết hạn.';
+    end if;
+    insert into public.exam_sessions (test_id, student_id, client_kind, order_seed, started_at, deadline)
+    values (
+      p_test_id, caller_id, p_client_kind, floor(random() * 9007199254740991)::bigint, started,
+      -- Rule 12: without time limit or due date the session ends with its 3-hour AI lock (active_test_lock).
+      coalesce(least(exam.due_date, started + make_interval(mins => exam.time_limit_mins)), started + interval '3 hours')
+    )
+    on conflict (test_id, student_id) do nothing;
+    select * into exam_session from public.exam_sessions s where s.test_id = p_test_id and s.student_id = caller_id;
+  end if;
+
+  if exam_session.status = 'submitted' then
+    raise unique_violation using message = 'Bài kiểm tra đã được nộp.';
+  end if;
+  if exam_session.status = 'locked' then
+    raise exception 'Bài thi đã bị khóa do vi phạm quy chế. Hãy liên hệ giáo viên.';
+  end if;
+  if exam_session.status = 'expired' or clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  return exam_session;
+end;
+$$;
+
+-- The student's questions for an active session, never correct_answer or rubric (AGENTS rule 3).
+-- Order (mirrored by src/lib/exam/shuffle.ts): section order_index (no section first), then
+-- md5(order_seed || ':' || question_id) in "C" order when shuffle_questions, else order_index.
+-- Options, when shuffle_options: md5(order_seed || ':' || question_id || ':' || option_text) in "C" order.
+create function public.exam_questions(p_session_id uuid, p_student_id uuid default null)
+returns table (
+  id uuid, section_id uuid, display_order integer, question_type text, prompt text, options jsonb, points numeric,
+  section_title text, section_time_limit_mins integer, passage text, max_plays integer
+)
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
+  exam_session public.exam_sessions%rowtype;
+  exam public.tests%rowtype;
+begin
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = caller_id;
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  select * into exam from public.tests t where t.id = exam_session.test_id;
+  if not exam.is_published or not learning_private.is_active_student(exam.group_id, caller_id) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+
+  return query
+  select q.id, q.section_id, (row_number() over w)::integer, q.question_type, q.prompt,
+    case when exam.shuffle_options then (
+      select coalesce(jsonb_agg(o.value order by
+        md5(exam_session.order_seed::text || ':' || q.id::text || ':' || (o.value #>> '{}')) collate "C"), '[]'::jsonb)
+      from jsonb_array_elements(q.options) o(value)
+    ) else q.options end,
+    q.points, s.title, s.time_limit_mins, s.passage, s.max_plays
+  from public.test_questions q
+  left join public.test_sections s on s.id = q.section_id
+  where q.test_id = exam_session.test_id
+  window w as (order by s.order_index nulls first,
+    (case when exam.shuffle_questions then md5(exam_session.order_seed::text || ':' || q.id::text) end) collate "C",
+    q.order_index)
+  order by 3;
+end;
+$$;
+
+-- Autosave: replaces the student's draft answers while the session is active and before its deadline.
+create function public.save_exam_answers(p_session_id uuid, p_answers jsonb, p_student_id uuid default null) returns timestamptz
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
+  exam_session public.exam_sessions%rowtype;
+begin
+  select * into exam_session from public.exam_sessions s
+  where s.id = p_session_id and s.student_id = caller_id for update;
+  if not found or not exists (
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  update public.exam_sessions s set draft_answers = learning_private.checked_answers(exam_session.test_id, p_answers)
+  where s.id = p_session_id;
+  return clock_timestamp();
+end;
+$$;
+
+-- Counts one listening play for a section of the student's active session and returns plays used.
+-- PT409 (HTTP 409) when no play is left; the route signs the audio URL only after this succeeds.
+create function public.use_exam_audio_play(p_session_id uuid, p_section_id uuid, p_student_id uuid default null) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
+  exam_session public.exam_sessions%rowtype;
+  allowed integer;
+  used integer;
+begin
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = caller_id;
+  if not found or not exists (
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id)
+  ) then
+    raise insufficient_privilege;
+  end if;
+  select coalesce(s.max_plays, 1) into allowed from public.test_sections s
+  where s.id = p_section_id and s.test_id = exam_session.test_id and s.audio_path is not null;
+  if not found then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  -- One statement: two concurrent requests cannot both take the last play.
+  insert into public.exam_audio_plays as p (session_id, section_id, plays_used) values (p_session_id, p_section_id, 1)
+  on conflict (session_id, section_id) do update set plays_used = p.plays_used + 1 where p.plays_used < allowed
+  returning p.plays_used into used;
+  if used is null then
+    raise sqlstate 'PT409' using message = 'Bạn đã dùng hết lượt nghe của phần này.';
+  end if;
+  return used;
+end;
+$$;
+
+-- Records where the recording of a speaking question of the student's active session lives
+-- (<group_id>/<session_id>/<question_id>.<ext>) and returns that path. With a transcript, it also becomes the question's
+-- draft answer (merged, checked like save_exam_answers), so submit_test grades it with the other drafts.
+create function public.save_exam_recording(
+  p_session_id uuid, p_question_id uuid, p_ext text, p_transcript text default null, p_student_id uuid default null
+)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
+  exam_session public.exam_sessions%rowtype;
+  exam_group uuid;
+  recording_path text;
+begin
+  select * into exam_session from public.exam_sessions s
+  where s.id = p_session_id and s.student_id = caller_id for update;
+  if found then
+    select t.group_id into exam_group from public.tests t
+    where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id);
+  end if;
+  if exam_group is null or p_ext is null or p_ext not in ('webm', 'ogg', 'm4a', 'mp3') or not exists (
+    select 1 from public.test_questions q
+    where q.id = p_question_id and q.test_id = exam_session.test_id and q.question_type = 'speaking'
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  -- Each upload costs one platform STT call: at most 3 recordings per speaking question per session.
+  if p_transcript is null and exam_session.recording_uploads >= 3 * (
+    select count(*) from public.test_questions q where q.test_id = exam_session.test_id and q.question_type = 'speaking'
+  ) then
+    raise sqlstate 'PT429' using message = 'Bạn đã ghi âm quá số lần cho phép trong bài này.';
+  end if;
+  recording_path := exam_group::text || '/' || p_session_id::text || '/' || p_question_id::text || '.' || p_ext;
+  update public.exam_sessions s set
+    recording_uploads = s.recording_uploads + case when p_transcript is null then 1 else 0 end,
+    recordings = s.recordings || jsonb_build_object(p_question_id::text, recording_path),
+    draft_answers = case when p_transcript is null then s.draft_answers else s.draft_answers
+      || learning_private.checked_answers(exam_session.test_id, jsonb_build_object(p_question_id::text, p_transcript)) end
+  where s.id = p_session_id;
+  return recording_path;
+end;
+$$;
+
+-- M8-04 + M8-02: stores one telemetry batch (≤ 50 events) of the student's active proctored session, adds the
+-- server-observed signals, then applies tests.violation_policy in the same transaction. Service role only: the route
+-- checked the student and the current consent and took IP/user agent from the request, so a client cannot spoof them.
+-- Violations = stored client events other than heartbeat; server signals feed the risk score (M8-05), not the policy.
+-- action: 'none' | 'warn' | 'locked' (now or earlier) | 'submitted' (by this batch; a submitted session refuses more).
+create function public.record_exam_events(p_student_id uuid, p_session_id uuid, p_events jsonb, p_ip text, p_user_agent text)
+returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam_session public.exam_sessions%rowtype;
+  exam public.tests%rowtype;
+  client_ip inet := p_ip::inet;
+  overlap_seq integer;
+  top_seq integer;
+  added integer;
+  total integer;
+  outcome text := 'none';
+begin
+  -- Row lock: batches of one session apply one after another, so counts and the policy see every earlier batch.
+  select * into exam_session from public.exam_sessions s
+  where s.id = p_session_id and s.student_id = p_student_id for update;
+  select * into exam from public.tests t where t.id = exam_session.test_id;
+  if exam_session.id is null or not exists (
+    select 1 from public.memberships m
+    where m.group_id = exam.group_id and m.student_id = p_student_id and m.status = 'active'
+  ) then
+    raise insufficient_privilege;
+  end if;
+  if exam.lockdown = 'off' then
+    raise exception 'Bài thi này không có giám sát.';
+  end if;
+  -- A late batch or another tab still learns that the session is locked.
+  if exam_session.status = 'locked' then
+    return jsonb_build_object('violations', exam_session.violations, 'max', exam.max_violations, 'action', 'locked');
+  end if;
+  if exam_session.status <> 'active' then
+    raise exception 'Phiên thi không còn mở.';
+  end if;
+  if clock_timestamp() >= exam_session.deadline then
+    raise exception 'Bài kiểm tra đã hết hạn.';
+  end if;
+  if jsonb_typeof(p_events) is distinct from 'array' or jsonb_array_length(p_events) not between 1 and 50 then
+    raise exception 'Dữ liệu giám sát không hợp lệ.';
+  end if;
+
+  -- PARALLEL_SESSION: a stored seq comes again with another type or time. A retry resends identical events, but a
+  -- second tab or device numbers from the same last_seq, so its events collide with the first one's.
+  select min(e.seq) into overlap_seq
+  from jsonb_to_recordset(p_events) as e(seq integer, type text, client_at timestamptz)
+  join public.exam_events x on x.session_id = p_session_id and x.seq = e.seq
+  where x.type <> e.type or x.client_at is distinct from e.client_at;
+
+  -- A retried batch resends the same seq numbers: each is stored once.
+  with stored as (
+    insert into public.exam_events (session_id, seq, type, client_at, ip, user_agent, meta)
+    select p_session_id, e.seq, e.type, e.client_at, client_ip, p_user_agent, coalesce(e.meta, '{}')
+    from jsonb_to_recordset(p_events) as e(seq integer, type text, client_at timestamptz, meta jsonb)
+    on conflict (session_id, seq) do nothing
+    returning seq, type
+  )
+  select max(seq), count(*) filter (where type <> 'heartbeat') into top_seq, added from stored;
+
+  -- Server signals (PLATFORM_DESIGN §3.3), compared with the first IP/user agent the session reported.
+  -- IP: another /24 (IPv4) or /64 (IPv6) network; a different family is never contained, so it counts too.
+  if client_ip is not null and exam_session.ip is not null
+    and not (client_ip <<= set_masklen(exam_session.ip, case family(exam_session.ip) when 4 then 24 else 64 end)) then
+    insert into public.exam_events (session_id, seq, type, ip, user_agent, meta)
+    values (p_session_id, -1, 'ip_change', client_ip, p_user_agent, jsonb_build_object('first_ip', host(exam_session.ip)))
+    on conflict (session_id, seq) do nothing;
+  end if;
+  if p_user_agent is not null and exam_session.user_agent is not null and p_user_agent <> exam_session.user_agent then
+    insert into public.exam_events (session_id, seq, type, ip, user_agent)
+    values (p_session_id, -2, 'device_change', client_ip, p_user_agent)
+    on conflict (session_id, seq) do nothing;
+  end if;
+  if overlap_seq is not null then
+    insert into public.exam_events (session_id, seq, type, ip, user_agent, meta)
+    values (p_session_id, -3, 'parallel_session', client_ip, p_user_agent, jsonb_build_object('seq', overlap_seq))
+    on conflict (session_id, seq) do nothing;
+  end if;
+
+  update public.exam_sessions s set
+    last_seq = greatest(s.last_seq, coalesce(top_seq, 0)),
+    last_heartbeat_at = clock_timestamp(),
+    violations = s.violations + added,
+    ip = coalesce(s.ip, client_ip),
+    user_agent = coalesce(s.user_agent, p_user_agent)
+  where s.id = p_session_id
+  returning s.violations into total;
+
+  if added > 0 and exam.violation_policy <> 'log' then
+    outcome := 'warn';
+    if total >= exam.max_violations and exam.violation_policy = 'lock' then
+      update public.exam_sessions s set status = 'locked' where s.id = p_session_id;
+      outcome := 'locked';
+    elsif total >= exam.max_violations and exam.violation_policy = 'submit' then
+      -- Same grading as a normal submit: the autosaved drafts are graded.
+      perform learning_private.submit_attempt(exam.id, p_student_id, '{}');
+      outcome := 'submitted';
+    end if;
+  end if;
+  return jsonb_build_object('violations', total, 'max', exam.max_violations, 'action', outcome);
+end;
+$$;
+
+-- M8-10: the group's teacher reopens an exam locked by the violation policy. The time spent locked is given back, up to
+-- the due date; with no time left the autosaved answers are graded instead. The violation count stays, so one more
+-- violation locks the exam again.
+create function public.resume_exam(p_session_id uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  exam_session public.exam_sessions%rowtype;
+  exam public.tests%rowtype;
+  locked_since timestamptz;
+  new_deadline timestamptz;
+begin
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id for update;
+  select * into exam from public.tests t where t.id = exam_session.test_id;
+  if exam_session.id is null or not learning_private.is_group_teacher(exam.group_id) then
+    raise insufficient_privilege;
+  end if;
+  if exam_session.status <> 'locked' then
+    raise exception 'Phiên thi này không bị khóa.';
+  end if;
+  -- A locked session stores no more events, so its last event is the moment it was locked.
+  select coalesce(max(e.server_at), clock_timestamp()) into locked_since
+  from public.exam_events e where e.session_id = p_session_id;
+  new_deadline := least(exam.due_date, exam_session.deadline + (clock_timestamp() - locked_since));
+  update public.exam_sessions s
+  set status = 'active', deadline = new_deadline, unlocked_at = clock_timestamp(), unlocked_by = (select auth.uid())
+  where s.id = p_session_id;
+  if new_deadline <= clock_timestamp() then
+    perform learning_private.submit_attempt(exam.id, exam_session.student_id, '{}');
+    return 'submitted';
+  end if;
+  return 'active';
+end;
+$$;
+
+-- M8-14: daily retention (PLATFORM_DESIGN §2.5), run by /api/cron/retention with the service role.
+-- Finalizes exams left open past their deadline from the answers autosaved in time (submit_attempt grades only those),
+-- deletes telemetry older than 180 days, and lists exam recordings older than a year for the route to remove from
+-- Storage (objects must go through the Storage API, not a row delete). Locked sessions wait for the teacher (M8-10).
+create function public.run_retention() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  open_session record;
+  finalized integer := 0;
+  events_deleted integer;
+  old_recordings text[];
+begin
+  for open_session in
+    select s.id, s.test_id, s.student_id from public.exam_sessions s
+    where s.status = 'active' and s.deadline < now() - interval '5 minutes'
+    order by s.deadline limit 500
+  loop
+    begin
+      perform learning_private.submit_attempt(open_session.test_id, open_session.student_id, '{}'::jsonb);
+      finalized := finalized + 1;
+    exception when others then
+      -- Not gradable (e.g. already has an attempt): close it so the sweep does not retry it every day.
+      update public.exam_sessions s set status = 'expired' where s.id = open_session.id and s.status = 'active';
+    end;
+  end loop;
+  delete from public.exam_events e where e.server_at < now() - interval '180 days'; -- destructive: ok (retention policy §2.5; runtime only, running the migration deletes nothing)
+  get diagnostics events_deleted = row_count;
+  select coalesce(array_agg(o.name), '{}') into old_recordings from (
+    select o.name from storage.objects o
+    where o.bucket_id = 'exam-recordings' and o.created_at < now() - interval '1 year'
+    order by o.created_at limit 1000
+  ) o;
+  return jsonb_build_object('finalized', finalized, 'events_deleted', events_deleted, 'old_recordings', to_jsonb(old_recordings));
+end;
+$$;
+
+revoke all on function public.run_retention() from public, anon, authenticated, service_role;
+grant execute on function public.run_retention() to service_role;
+
+-- Atomic daily AI-call counters (C-14). Day = Asia/Ho_Chi_Minh date; shared by every server instance.
+-- bump_llm_usage: false once the group used p_cap calls today on p_source, or (when set) once all groups of
+-- the same teacher used p_owner_cap, or all groups together used p_global_cap calls today on p_source.
+create or replace function public.bump_llm_usage(
+  p_group_id uuid, p_source text, p_cap integer, p_owner_cap integer default null, p_global_cap integer default null
+)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  owner_id uuid;
+  owner_used bigint;
+  bumped integer;
+begin
+  if p_cap is null or p_cap < 1 then return false; end if;
+  if p_global_cap is not null then
+    -- Platform-wide budget (stops farming through many teacher accounts); one lock per source.
+    perform pg_advisory_xact_lock(hashtextextended('llm_usage:' || p_source, 0));
+    if (select coalesce(sum(u.calls), 0) from public.llm_usage u where u.day = today and u.source = p_source) >= p_global_cap then
+      return false;
+    end if;
+  end if;
+  if p_owner_cap is not null then
+    select g.teacher_id into owner_id from public.groups g where g.id = p_group_id;
+    -- Serializes one teacher's groups so parallel requests cannot overshoot the owner budget.
+    perform pg_advisory_xact_lock(hashtextextended(owner_id::text, 0));
+    select coalesce(sum(u.calls), 0) into owner_used
+    from public.llm_usage u join public.groups g on g.id = u.group_id
+    where g.teacher_id = owner_id and u.source = p_source and u.day = today;
+    if owner_used >= p_owner_cap then return false; end if;
+  end if;
+  insert into public.llm_usage as u (group_id, day, source, calls)
+  values (p_group_id, today, p_source, 1)
+  on conflict (group_id, day, source) do update set calls = u.calls + 1 where u.calls < p_cap
+  returning u.calls into bumped;
+  return bumped is not null;
+end;
+$$;
+
+-- Per-student share of a group's AI calls, so one student cannot use up the class budget.
+create or replace function public.bump_student_llm_usage(p_group_id uuid, p_student_id uuid, p_cap integer)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  bumped integer;
+begin
+  if p_cap is null or p_cap < 1 then return false; end if;
+  insert into public.llm_student_usage as u (group_id, student_id, day, calls)
+  values (p_group_id, p_student_id, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 1)
+  on conflict (group_id, student_id, day) do update set calls = u.calls + 1 where u.calls < p_cap
+  returning u.calls into bumped;
+  return bumped is not null;
+end;
+$$;
+
+create or replace function public.add_llm_tokens(p_group_id uuid, p_source text, p_prompt bigint, p_completion bigint)
+returns void language sql security definer set search_path = '' as $$
+  update public.llm_usage
+  set prompt_tokens = prompt_tokens + greatest(coalesce(p_prompt, 0), 0),
+      completion_tokens = completion_tokens + greatest(coalesce(p_completion, 0), 0)
+  where group_id = p_group_id and source = p_source and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 $$;
 
 -- Explicit grants keep protected writes behind their authorized RPCs or server client.
@@ -713,6 +1779,7 @@ revoke all on table
   public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
   public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
   public.activity_events, public.skill_mastery, public.weekly_reflections,
+  public.teacher_llm_settings, public.llm_usage, public.llm_student_usage, public.tutor_messages,
   learning_private.test_starts, learning_private.practice_starts
 from public, anon, authenticated, service_role;
 
@@ -722,8 +1789,9 @@ grant select on table
   public.activity_events, public.skill_mastery, public.weekly_reflections
 to authenticated;
 grant insert (id, teacher_id, name, language, join_code) on public.groups to authenticated;
+grant update (join_mode, invite_expires_at, locked, join_code) on public.groups to authenticated;
 grant insert (id, group_id, title, description, start_date, end_date,
-  target_tests, target_min_score, target_listening, target_writing, target_speaking_mins) on public.aims to authenticated;
+  target_tests, target_min_score, target_listening, target_writing, target_speaking_mins, cadence) on public.aims to authenticated;
 grant update (is_published) on public.tests to authenticated;
 grant insert (group_id, student_id, question, ai_context) on public.escalations to authenticated;
 grant update (teacher_reply, status, answered_at) on public.escalations to authenticated;
@@ -734,6 +1802,29 @@ grant insert on public.practice_sessions, public.activity_events to service_role
 grant select (id) on public.practice_sessions to service_role;
 grant select, insert, update on public.skill_mastery to service_role;
 grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
+grant update (status) on public.memberships to service_role;
+grant select on public.llm_usage to authenticated;
+grant select, insert, update, delete on public.teacher_llm_settings to service_role;
+grant select on public.tutor_messages to authenticated;
+revoke all on function public.save_chunk_embeddings(uuid, text, text[]) from public, anon, authenticated, service_role;
+grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to service_role;
+grant select, insert, delete on public.tutor_messages to service_role;
+revoke all on public.material_completions from public, anon, authenticated, service_role;
+grant select on public.material_completions to authenticated;
+grant select, insert on public.material_completions to service_role;
+revoke all on public.study_plan_items from public, anon, authenticated, service_role;
+grant select on public.study_plan_items to authenticated;
+grant select, insert, delete on public.study_plan_items to service_role;
+revoke all on public.consents from public, anon, authenticated, service_role;
+grant select on public.consents to authenticated, service_role;
+revoke all on public.test_seb_keys from public, anon, authenticated, service_role;
+grant select, insert, update, delete on public.test_seb_keys to service_role;
+revoke all on public.writing_baselines from public, anon, authenticated, service_role;
+grant select, insert, delete on public.writing_baselines to service_role;
+revoke all on public.voice_baselines from public, anon, authenticated, service_role;
+grant select, insert, update, delete on public.voice_baselines to service_role;
+revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
+grant execute on function public.material_visible(uuid) to authenticated;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
@@ -744,20 +1835,29 @@ grant execute on function learning_private.log_practice_completion() to service_
 
 revoke all on function
   public.join_group(text), public.preview_group_invite(text),
-  public.save_material(uuid, text, text, text, text[]),
-  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
-  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
+  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
+  public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 from public, anon, authenticated, service_role;
 grant execute on function
   public.join_group(text), public.preview_group_invite(text),
-  public.save_material(uuid, text, text, text, text[]),
-  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb),
-  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
+  public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
-  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid)
+  public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
+  public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 to authenticated;
+
+revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),
+  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
+from public, anon, authenticated, service_role;
+grant execute on function public.bump_llm_usage(uuid, text, integer, integer, integer),
+  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
+to service_role;
 
 create policy profiles_read on public.profiles for select to authenticated
 using (id = (select auth.uid()) or learning_private.is_teacher_of_student(id));
@@ -773,6 +1873,9 @@ with check (
   teacher_id = (select auth.uid())
   and exists (select 1 from public.profiles p where p.id = teacher_id and p.role = 'teacher')
 );
+create policy groups_settings on public.groups for update to authenticated
+using (learning_private.is_group_teacher(id))
+with check (learning_private.is_group_teacher(id));
 
 create policy memberships_read on public.memberships for select to authenticated
 using (
@@ -780,15 +1883,27 @@ using (
   or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
 );
 
+-- teacher_llm_settings has no policy on purpose: RLS denies every role except the server.
+create policy llm_usage_read on public.llm_usage for select to authenticated
+using (learning_private.is_group_teacher(group_id));
+
+create policy tutor_messages_own on public.tutor_messages for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
 create policy aims_create on public.aims for insert to authenticated
 with check (learning_private.is_group_teacher(group_id));
 
 create policy materials_read on public.materials for select to authenticated
-using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+using (public.material_visible(id));
 create policy material_chunks_read on public.material_chunks for select to authenticated
-using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
+using (public.material_visible(material_id));
+create policy material_completions_read on public.material_completions for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
+);
 
 create policy tests_read on public.tests for select to authenticated
 using (learning_private.is_group_teacher(group_id) or (is_published and learning_private.is_group_student(group_id)));
@@ -807,6 +1922,59 @@ using (exists (
     or (student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id))
   )
 ));
+
+-- Exams: authenticated only reads (RLS picks rows); writes go through the RPCs above or the server (service_role).
+revoke all on table public.test_sections, public.exam_sessions, public.exam_audio_plays
+from public, anon, authenticated, service_role;
+grant select on table public.test_sections, public.exam_sessions, public.exam_audio_plays to authenticated;
+grant select, update on public.exam_sessions to service_role;
+grant select, insert, update on public.exam_audio_plays to service_role;
+-- exam_events: no policy; only record_exam_events writes it. The server reads it for the group's teacher (M8-05, M8-10).
+revoke all on public.exam_events from public, anon, authenticated, service_role;
+grant select on public.exam_events to service_role;
+revoke all on function public.record_exam_events(uuid, uuid, jsonb, text, text)
+from public, anon, authenticated, service_role;
+grant execute on function public.record_exam_events(uuid, uuid, jsonb, text, text) to service_role;
+-- /api/exam/audio reads the section's audio_path with the server client after use_exam_audio_play succeeds.
+grant select on public.test_sections to service_role;
+-- SEC-01: the exam routes call these with the service role and p_student_id after their SEB and consent checks;
+-- authenticated keeps them for lockdown='off' only (learning_private.exam_student refuses proctored tests).
+revoke all on function public.start_exam(uuid, text, uuid), public.exam_questions(uuid, uuid),
+  public.save_exam_answers(uuid, jsonb, uuid), public.use_exam_audio_play(uuid, uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text, uuid), public.submit_test(uuid, jsonb, uuid)
+from public, anon, authenticated, service_role;
+grant execute on function public.start_exam(uuid, text, uuid), public.exam_questions(uuid, uuid),
+  public.save_exam_answers(uuid, jsonb, uuid), public.use_exam_audio_play(uuid, uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text, uuid), public.submit_test(uuid, jsonb, uuid)
+to authenticated, service_role;
+
+-- M8-05 + M8-10: only the group's teacher reads integrity reports; students have no policy and never see risk scores.
+revoke all on public.integrity_reports from public, anon, authenticated, service_role;
+grant select on public.integrity_reports to authenticated;
+grant select, insert, update on public.integrity_reports to service_role;
+create policy integrity_reports_teacher_read on public.integrity_reports for select to authenticated
+using (exists (
+  select 1 from public.exam_sessions e join public.tests t on t.id = e.test_id
+  where e.id = integrity_reports.session_id and learning_private.is_group_teacher(t.group_id)
+));
+revoke all on function public.resume_exam(uuid) from public, anon, authenticated, service_role;
+grant execute on function public.resume_exam(uuid) to authenticated;
+
+-- Students read no section directly (passage and audio come through exam_questions and the exam routes).
+create policy test_sections_read on public.test_sections for select to authenticated
+using (exists (
+  select 1 from public.tests t where t.id = test_id and learning_private.is_group_teacher(t.group_id)
+));
+create policy exam_sessions_read on public.exam_sessions for select to authenticated
+using (exists (
+  select 1 from public.tests t where t.id = test_id and (
+    learning_private.is_group_teacher(t.group_id)
+    or (student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id))
+  )
+));
+-- Visible exactly when its session is visible (exam_sessions RLS applies inside the subquery).
+create policy exam_audio_plays_read on public.exam_audio_plays for select to authenticated
+using (exists (select 1 from public.exam_sessions e where e.id = session_id));
 
 create policy escalations_read on public.escalations for select to authenticated
 using (
@@ -842,6 +2010,10 @@ with check (student_id = (select auth.uid()) and learning_private.is_group_stude
 create policy weekly_reflections_update on public.weekly_reflections for update to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id))
 with check (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy study_plan_items_read on public.study_plan_items for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+create policy consents_own on public.consents for select to authenticated
+using (student_id = (select auth.uid()));
 
 create function learning_private.material_path_group(p_name text) returns uuid
 language sql immutable strict set search_path = '' as $$
@@ -857,11 +2029,26 @@ grant execute on function learning_private.material_path_group(text) to authenti
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('materials', 'materials', false, 4 * 1024 * 1024);
 
+-- Teachers keep reading their whole group folder; a student only objects of a material visible to them (M6-03).
 create policy learning_materials_read on storage.objects for select to authenticated
 using (bucket_id = 'materials' and (
   learning_private.is_group_teacher(learning_private.material_path_group(name))
-  or learning_private.is_group_student(learning_private.material_path_group(name))
+  or exists (select 1 from public.materials m where m.file_url = objects.name and public.material_visible(m.id))
 ));
+-- M7-03: listening audio for exams. Only the group teacher touches it; students get a 60 s signed URL from the server (M7-04).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('exam-audio', 'exam-audio', false, 4 * 1024 * 1024, array['audio/mpeg', 'audio/wav', 'audio/x-wav']);
+create policy exam_audio_teacher_read on storage.objects for select to authenticated
+using (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+create policy exam_audio_teacher_upload on storage.objects for insert to authenticated
+with check (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+create policy exam_audio_teacher_remove on storage.objects for delete to authenticated
+using (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+-- M7-05: spoken exam answers. Only the server (service role, after save_exam_recording) writes; the group teacher reads.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('exam-recordings', 'exam-recordings', false, 10 * 1024 * 1024, array['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg']);
+create policy exam_recordings_teacher_read on storage.objects for select to authenticated
+using (bucket_id = 'exam-recordings' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_upload on storage.objects for insert to authenticated
 with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_remove on storage.objects for delete to authenticated

@@ -23,14 +23,15 @@ export function useAction() {
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState({ text: "", error: false })
   const router = useRouter()
-  async function run(action: () => Promise<void>, success = "", refresh = true) {
+  // success may be a function when the message depends on the action's result (read after it finishes).
+  async function run(action: () => Promise<void>, success: string | (() => string) = "", refresh = true) {
     if (busy.current) return
     busy.current = true
     setPending(true)
     setNotice({text:"", error:false})
     try {
       await action()
-      setNotice({text:success, error:false})
+      setNotice({text:typeof success === "function" ? success() : success, error:false})
       if (refresh) router.refresh()
     } catch(err) {
       setNotice({text:err instanceof Error ? err.message : vi.common.unexpectedError, error:true})

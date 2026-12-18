@@ -1,6 +1,6 @@
 # LinguaCompanion — Roadmap v1: AI bằng key của giáo viên → deploy
 
-Cập nhật 12/12/2026. Vai trò từng AI agent và cách phối hợp xem ở [AI_TEAM.md](AI_TEAM.md). Trạng thái task nằm trong [task-status.json](../.agents/task-status.json).
+Cập nhật 12/12/2026. Vai trò (Backend, Frontend, AI, Data, DevOps…) và cách phối hợp xem ở [TEAM.md](TEAM.md). Trạng thái task: [MASTER_PLAN.md](MASTER_PLAN.md) (nguồn duy nhất, đồng bộ với [task-status.json](../.agents/task-status.json)). Bảng task §3 dưới đây là thiết kế gốc; C-29 và C-33/C-34 đã chuyển sang M7-06 và M8-13. Mục tiêu từng mảng và pain point thị trường: [areas/README.md](areas/README.md). Sau M5, các mốc M6–M8 (lớp học nâng cao, đề thi 4 kỹ năng, anti-cheat, lockdown, scale) nằm ở [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) §4. Task cho các mốc này chỉ được tạo sau khi Bạn duyệt D1–D7.
 
 ## 1. Mục tiêu
 
@@ -156,9 +156,10 @@ Bạn đọc, ký tên vào file, rồi gắn tag `m<n>`. Tag này là điểm q
 | **M0 Baseline** | `release/day-1` đã vào `main`. CI xanh trên `main`. Node 22 được ghim. `task-status.json` đúng thực tế |
 | **M1 Lõi key** | Unit test: truyền cấu hình, ánh xạ lỗi 401/402/429, mã hóa rồi giải mã đúng, sai khóa thì lỗi, chọn tầng đúng thứ tự, bộ đếm nguyên tử. RLS chặn user đọc `teacher_llm_settings` (thử trên Supabase local). Audit không có BLOCKER/HIGH |
 | **M2 Giáo viên tự kết nối** | Trên máy với Supabase Docker và không dùng 9router: (a) giáo viên lưu key miễn phí → học viên hỏi, nhận câu trả lời có trích dẫn; (b) đổi sang key sai → có banner, học viên vẫn dùng được qua tầng 2/3; (c) hết lượt → chế độ không AI; (d) key không xuất hiện trong Network/HTML/log; (e) đường key trả phí: chạy thật nếu có key, nếu không thì có unit test giả lập 402/`insufficient_quota` |
-| **M3 Bản phát hành thử** | Preview HTTPS + Supabase staging. Toàn bộ checklist mục 5 [DEPLOYMENT.md](DEPLOYMENT.md) đạt. Đạt ở 360/390px. Cron keep-alive chạy. **Tắt máy dev vẫn dùng được** |
+| **M3 Bản phát hành thử** | Preview HTTPS + Supabase staging. Toàn bộ checklist mục 4 [DEPLOYMENT.md](DEPLOYMENT.md) đạt. Đạt ở 360/390px. Cron keep-alive chạy. **Tắt máy dev vẫn dùng được** |
 | **M4 Công khai** | 24 giờ chạy thử không có lỗi chặn. Giáo viên xác nhận điểm, tài liệu và câu trả lời AI đúng. Đã có trang hướng dẫn "Lấy key miễn phí trong 3 phút" |
 | **M5 AI agent** | Xem [AGENT_DESIGN.md](AGENT_DESIGN.md) §8: eval agent so với baseline cùng model (làm hộ lọt 0/8, trích dẫn hợp lệ 100%, không lỗi HTTP, câu `in_materials` bị chuyển GV giảm ≥30%, ≤4 lần gọi LLM/câu, p95 ≤20 giây). Audit không có BLOCKER/HIGH. QA S18–S22 và các kịch bản của C-31/C-32/C-36 đạt. Sau đó Bạn mới đặt `TUTOR_MODE=agent` ở production |
+| **M6–M8** | Xem [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) §4 |
 
 ### 4.3 Quay lui
 

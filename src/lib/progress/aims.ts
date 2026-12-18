@@ -1,4 +1,4 @@
-import type { PracticeMode, Row } from '@/types/database'
+import type { AimCadence, PracticeMode, Row } from '@/types/database'
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -19,6 +19,19 @@ export type AimTarget = Pick<
   | 'target_speaking_mins'
 > & {
   group_id?: string
+  /** Missing means 'once'. */
+  cadence?: AimCadence
+}
+
+/** One period of an aim, as VN calendar dates (YYYY-MM-DD, inclusive). */
+export type AimPeriod = { index: number; start_date: string; end_date: string }
+
+export type AimPeriodSummary = {
+  period: AimPeriod
+  periods_done: number
+  periods_elapsed: number
+  periods_total: number
+  streak: number
 }
 
 export type AimAttemptInput = Pick<
@@ -60,6 +73,7 @@ export type AimProgressResult = {
   pct: number
   parts: AimProgressPart[]
   status: AimStatus
+  periods: AimPeriodSummary
 }
 
 export type TimeInput = Date | string | number
@@ -78,6 +92,50 @@ function parseVnDateStartMs(dateStr: string): number {
   const month = Number(match[2])
   const day = Number(match[3])
   return Date.UTC(year, month - 1, day) - VN_OFFSET_MS
+}
+
+// Calendar-day arithmetic on VN dates: a day number is days since 1970-01-01.
+function dayNumber(dateStr: string): number {
+  return Math.round((parseVnDateStartMs(dateStr) + VN_OFFSET_MS) / DAY_MS)
+}
+function dayString(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10)
+}
+function vnToday(now: TimeInput): number {
+  return Math.floor((toEpochMs(now) + VN_OFFSET_MS) / DAY_MS)
+}
+
+/** All periods of the aim in order; mirrors learning_private.aim_periods (weeks run Monday–Sunday). */
+export function aimPeriods(aim: Pick<AimTarget, 'start_date' | 'end_date' | 'cadence'>): AimPeriod[] {
+  const start = dayNumber(aim.start_date)
+  const end = dayNumber(aim.end_date)
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return []
+  const spans: Array<[number, number]> = []
+  if (aim.cadence === 'daily') {
+    for (let day = start; day <= end; day++) spans.push([day, day])
+  } else if (aim.cadence === 'weekly') {
+    const isoDow = ((new Date(start * DAY_MS).getUTCDay() + 6) % 7) + 1
+    for (let monday = start - (isoDow - 1); monday <= end; monday += 7) {
+      spans.push([Math.max(monday, start), Math.min(monday + 6, end)])
+    }
+  } else {
+    spans.push([start, end])
+  }
+  return spans.map(([from, to], index) => ({ index, start_date: dayString(from), end_date: dayString(to) }))
+}
+
+/** Before the aim: first period. After it: last period. Otherwise the period holding today (VN). */
+export function currentAimPeriod(aim: Pick<AimTarget, 'start_date' | 'end_date' | 'cadence'>, now: TimeInput): AimPeriod {
+  const periods = aimPeriods(aim)
+  const day = Math.max(vnToday(now), dayNumber(aim.start_date))
+  return periods.filter(p => dayNumber(p.start_date) <= day).at(-1) ?? periods[0]
+}
+
+/** Matches CHECK aims_cadence_span: daily spans ≤ 365 days apart, weekly ≤ 370. */
+export function isValidAimSpan(cadence: AimCadence, start_date: string, end_date: string): boolean {
+  const span = dayNumber(end_date) - dayNumber(start_date)
+  if (!Number.isFinite(span) || span < 0) return false
+  return cadence === 'once' || span <= (cadence === 'daily' ? 365 : 370)
 }
 
 function getAimWindowMs(aim: Pick<AimTarget, 'start_date' | 'end_date'>): {
@@ -200,19 +258,8 @@ export function daysLeft(aim: Pick<AimTarget, 'start_date' | 'end_date'>, now: T
   return remaining > 0 ? remaining : 0
 }
 
-/**
- * Mirrors `learning_private.calculate_aim_progress` in TypeScript and adds
- * deterministic pacing status (`done` | `on_track` | `at_risk` | `late`).
- */
-export function computeAimProgress(
-  aim: AimTarget,
-  inputs: AimInputs,
-  now: TimeInput,
-): AimProgressResult {
-  const { startsAtMs, endsBeforeMs } = getAimWindowMs(aim)
-  const nowMs = toEpochMs(now)
+function windowProgress(aim: AimTarget, inputs: AimInputs, startsAtMs: number, endsBeforeMs: number) {
   const totals = countMetrics(aim, inputs, startsAtMs, endsBeforeMs)
-
   const candidates: ReadonlyArray<{ metric: AimMetric; value: number; target: number }> = [
     { metric: 'tests', value: totals.tests, target: aim.target_tests },
     { metric: 'listening', value: totals.listening, target: aim.target_listening },
@@ -233,7 +280,47 @@ export function computeAimProgress(
   }
 
   const pct = parts.length === 0 ? 0 : parts.reduce((sum, part) => sum + part.pct, 0) / parts.length
-  const status = resolveStatus(pct, nowMs, startsAtMs, endsBeforeMs)
+  return { pct, parts }
+}
 
-  return { pct, parts, status }
+/**
+ * Mirrors `learning_private.calculate_aim_progress` / `group_aim_progress` in TypeScript: pct, parts and
+ * status cover the current period (the whole aim for 'once'); `periods` is the period history and streak.
+ * Adds deterministic pacing status (`done` | `on_track` | `at_risk` | `late`).
+ */
+export function computeAimProgress(
+  aim: AimTarget,
+  inputs: AimInputs,
+  now: TimeInput,
+): AimProgressResult {
+  const nowMs = toEpochMs(now)
+  const today = vnToday(now)
+  const all = aimPeriods(aim)
+  const current = currentAimPeriod(aim, now) ?? { index: 0, start_date: aim.start_date, end_date: aim.end_date }
+  const window = getAimWindowMs(current)
+  const { pct, parts } = windowProgress(aim, inputs, window.startsAtMs, window.endsBeforeMs)
+  const status = resolveStatus(pct, nowMs, window.startsAtMs, window.endsBeforeMs)
+
+  const elapsed = all.filter(p => dayNumber(p.start_date) <= today)
+  const met = elapsed.map(p => {
+    if (p.index === current.index) return pct >= 100
+    const w = getAimWindowMs(p)
+    return windowProgress(aim, inputs, w.startsAtMs, w.endsBeforeMs).pct >= 100
+  })
+  // A running period that is not met yet does not break the streak.
+  const startIndex = pct >= 100 || today > dayNumber(aim.end_date) ? current.index : current.index - 1
+  const lastMiss = elapsed.reduce((miss, p, i) => (!met[i] && p.index <= startIndex ? Math.max(miss, p.index) : miss), -1)
+
+  return {
+    pct,
+    parts,
+    status,
+    periods: {
+      period: current,
+      periods_done: met.filter(Boolean).length,
+      periods_elapsed: elapsed.length,
+      periods_total: all.length,
+      streak: Math.max(0, startIndex - lastMiss),
+    },
+  }
 }

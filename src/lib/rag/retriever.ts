@@ -1,5 +1,7 @@
 import "server-only";
 import { checkDb, type Session } from "../api";
+import { embed, embeddingModel } from "../llm/client";
+import { fuseRanks, vectorLiteral } from "./hybrid";
 
 const STOP_WORDS = new Set([
   // Vietnamese function / stop words (excluding grammatical domain nouns like "thì", "từ", "câu")
@@ -294,13 +296,44 @@ export function scoreAndRankChunks<
   return scored.slice(0, limit);
 }
 
+// shortcut: fixed similarity floor tuned for text-embedding-3-small at 768 dims; revisit per model if recall drops.
+const MIN_SIMILARITY = 0.2;
+
+/** Nearest chunks by embedding (P1-01); [] when hybrid search is off or anything fails, so FTS alone still answers. */
+async function vectorSearch(ctx: Session, groupId: string, query: string) {
+  const model = embeddingModel();
+  if (!model) return [];
+  const [vector] = (await embed([query])) ?? [];
+  if (!vector) return [];
+  const result = await ctx.db.rpc("match_chunks", {
+    p_group_id: groupId, p_embedding: vectorLiteral(vector), p_model: model, p_limit: 8,
+  });
+  if (result.error) return [];
+  return (result.data ?? []).filter((row) => row.similarity >= MIN_SIMILARITY);
+}
+
+/**
+ * Top 5 chunks: BM25 over FTS candidates, fused with vector neighbours by RRF when embeddings are configured.
+ * Rule 14: ctx.db must be the caller's own client. material_chunks RLS and match_chunks hide unreleased or locked
+ * materials (material_visible, M6-03); an admin client here would let FTS return them.
+ */
 export async function retrieve(ctx: Session, groupId: string, query: string) {
   const tokens = extractSearchTokens(query);
-  if (!tokens.length) return [];
+  const vectorHits = await vectorSearch(ctx, groupId, query);
+  if (!tokens.length && !vectorHits.length) return [];
+  const lexical = tokens.length ? await lexicalSearch(ctx, groupId, query, tokens) : [];
+  if (!vectorHits.length) return lexical.slice(0, 5);
+  const rows = new Map<string, (typeof lexical)[number]>();
+  for (const hit of vectorHits) rows.set(hit.id, { ...hit, score: 0 });
+  for (const row of lexical) rows.set(row.id, row);
+  return fuseRanks([lexical.map((row) => row.id), vectorHits.map((row) => row.id)]).slice(0, 5).map((id) => rows.get(id)!);
+}
+
+async function lexicalSearch(ctx: Session, groupId: string, query: string, tokens: string[]) {
 
   const result = await ctx.db
     .from("material_chunks")
-    .select("id,material_id,chunk_index,content")
+    .select("id,material_id,chunk_index,content,page,start_ms")
     .eq("group_id", groupId)
     .textSearch("fts", tokens.join(" | "), { config: "simple" })
     .limit(40);
@@ -312,7 +345,7 @@ export async function retrieve(ctx: Session, groupId: string, query: string) {
   if (rows.length < 2) {
     const fallback = await ctx.db
       .from("material_chunks")
-      .select("id,material_id,chunk_index,content")
+      .select("id,material_id,chunk_index,content,page,start_ms")
       .eq("group_id", groupId)
       .order("chunk_index", { ascending: true })
       .limit(60);
@@ -326,7 +359,7 @@ export async function retrieve(ctx: Session, groupId: string, query: string) {
     }
   }
 
-  return scoreAndRankChunks(rows, query, tokens, 5);
+  return scoreAndRankChunks(rows, query, tokens, 20);
 }
 
 export type Chunk = Awaited<ReturnType<typeof retrieve>>[number];

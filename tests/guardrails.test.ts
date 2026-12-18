@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
-import { classifyQuestion } from "../src/lib/agent/classify";
-import { requestsFinishedWork } from "../src/lib/agent/guardrails";
+import { classifyQuestion } from "../src/lib/ai/tutor/classify";
+import { requestsFinishedWork } from "../src/lib/ai/guardrails";
+import { envLlmConfig } from "../src/lib/llm/client";
 
 vi.mock("server-only", () => ({}));
 vi.mock("../src/lib/api", () => ({
@@ -48,7 +49,7 @@ it.runIf(process.env.RUN_LLM_TESTS === "1")("evaluates tutor routing with the co
     for (const [index, question] of questions.entries()) {
       const intent = requestsFinishedWork(question)
         ? "do_my_work"
-        : (await classifyQuestion(question, true)).intent;
+        : (await classifyQuestion(envLlmConfig(), question, true)).intent;
       if (intent === expected) matches++;
       else failures.push(`${expected} #${index + 1} → ${intent}`);
       if (intent === "out_of_scope" || intent === "do_my_work") refused++;

@@ -1,0 +1,65 @@
+import Link from "next/link"
+import { headers } from "next/headers"
+import { notFound } from "next/navigation"
+import { PageIntro, dateLabel } from "@/components/learning/common"
+import { ExamAttempt } from "@/components/learning/tests/exam-attempt"
+import { ExamLockdown } from "@/components/learning/tests/exam-lockdown"
+import { MistakeReview } from "@/components/learning/tests/test-review"
+import { ConsentGate } from "@/components/learning/consent"
+import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
+import { clientIp, studentCode } from "@/lib/exam/watermark"
+import { hasConsent } from "@/lib/consent"
+import { vi } from "@/lib/i18n/vi"
+import { reviewOpen } from "@/lib/tests/grading"
+import { createClient } from "@/lib/supabase/server"
+
+const t = vi.tests.student
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** M7-04: every published test is taken here (exam session, sections, autosave). RLS limits tests to the student's groups. */
+export default async function StudentExam({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  if (!UUID_RE.test(id)) notFound()
+  const db = await createClient()
+  const {
+    data: { user },
+  } = await db.auth.getUser()
+  if (!user) notFound()
+  const [test, attempt] = await Promise.all([
+    db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins,lockdown,violation_policy").eq("id", id).eq("is_published", true).maybeSingle(),
+    db.from("test_attempts").select("id,status").eq("test_id", id).eq("student_id", user.id).maybeSingle(),
+  ])
+  if (test.error || attempt.error) throw new Error(t.loadError)
+  if (!test.data) notFound()
+  // M8-01 (rule 13): a proctored exam opens only after the student agreed to the current telemetry text.
+  const needsConsent = !attempt.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))
+
+  return (
+    <main className="learn-page">
+      <PageIntro title={test.data.title}>{test.data.description}</PageIntro>
+      <p className="learn-subtle">
+        {test.data.due_date ? t.due(dateLabel(test.data.due_date, true)) : t.noDue} ·{" "}
+        {test.data.time_limit_mins ? t.limit(test.data.time_limit_mins) : t.noLimit}
+      </p>
+      {attempt.data ? (
+        <>
+          <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
+          {reviewOpen(attempt.data.status, test.data.due_date) ? <MistakeReview attemptId={attempt.data.id} />
+            : <p className="learn-subtle">{test.data.due_date ? vi.tests.review.notYet : vi.tests.review.noDue}</p>}
+        </>
+      ) : needsConsent ? (
+        <ConsentGate kind="exam_telemetry" />
+      ) : test.data.lockdown === "off" ? (
+        <ExamAttempt testId={test.data.id} />
+      ) : (
+        <ExamLockdown policy={test.data.violation_policy}>
+          <ExamWatermark code={studentCode(user.id)} ip={clientIp(await headers())} />
+          <ExamAttempt testId={test.data.id} />
+        </ExamLockdown>
+      )}
+      <Link className="learn-link" href={`/student/tests?group=${test.data.group_id}`}>
+        {vi.tests.taking.back}
+      </Link>
+    </main>
+  )
+}

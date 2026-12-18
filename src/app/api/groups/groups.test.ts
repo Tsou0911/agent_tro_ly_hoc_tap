@@ -20,12 +20,11 @@ vi.mock("@/lib/rag/parser", () => ({
 }));
 vi.mock("@/lib/progress/aims", () => import("../../../lib/progress/aims"));
 
-const { DELETE: deleteGroupMember, POST: postGroup } = await import("./route");
+const { POST: postGroup } = await import("./route");
 const { DELETE: deleteMaterial } = await import("../materials/upload/route");
 const { sortProgressRows } = await import("../../../components/learning/progress");
 
 const TEACHER_ID = "11111111-1111-4111-8111-111111111111";
-const OTHER_TEACHER_ID = "22222222-2222-4222-8222-222222222222";
 const STUDENT_ID = "33333333-3333-4333-8333-333333333333";
 const GROUP_ID = "44444444-4444-4444-8444-444444444444";
 const MATERIAL_ID = "55555555-5555-4555-8555-555555555555";
@@ -49,7 +48,7 @@ function setupSupabase(opts: MockSessionOpts = {}) {
     materialRow = { id: MATERIAL_ID, file_url: `${GROUP_ID}/doc.pdf`, group_id: GROUP_ID },
     storageRemoveError = null,
     adminDeleteError = null,
-    rpcResult = { data: GROUP_ID, error: null },
+    rpcResult = { data: { group_id: GROUP_ID, status: "active" }, error: null },
     insertResult = { data: { id: GROUP_ID, join_code: "AB12CD" }, error: null },
   } = opts;
 
@@ -74,7 +73,7 @@ function setupSupabase(opts: MockSessionOpts = {}) {
         error: null,
       }),
     },
-    rpc: vi.fn().mockResolvedValue(rpcResult),
+    rpc: vi.fn(() => ({ single: () => Promise.resolve(rpcResult) })),
     storage: {
       from: vi.fn(() => ({ remove: storageRemove })),
     },
@@ -130,108 +129,9 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("DELETE /api/groups (member removal)", () => {
-  it("rejects unauthenticated callers and students", async () => {
-    setupSupabase({ userId: null });
-    const unauth = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(unauth.status).toBe(401);
-
-    setupSupabase({ userId: STUDENT_ID, role: "student" });
-    const forbidden = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(forbidden.status).toBe(403);
-  });
-
-  it("validates UUIDs and rejects malformed JSON or extra keys", async () => {
-    setupSupabase();
-    const badUuid = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: "not-a-uuid", student_id: STUDENT_ID }),
-      }),
-    );
-    expect(badUuid.status).toBe(400);
-
-    const badJson = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: "{broken",
-      }),
-    );
-    expect(badJson.status).toBe(400);
-
-    const extraField = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID, extra: true }),
-      }),
-    );
-    expect(extraField.status).toBe(400);
-  });
-
-  it("blocks removing members from another teacher's or missing group", async () => {
-    setupSupabase({ groupTeacherId: OTHER_TEACHER_ID });
-    const otherGroup = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(otherGroup.status).toBe(403);
-
-    setupSupabase({ groupTeacherId: null });
-    const missingGroup = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(missingGroup.status).toBe(404);
-  });
-
-  it("removes membership via admin client from JSON body or query params", async () => {
-    const mocks = setupSupabase();
-    const jsonRes = await deleteGroupMember(
-      new Request("http://localhost/api/groups", {
-        method: "DELETE",
-        body: JSON.stringify({ group_id: GROUP_ID, student_id: STUDENT_ID }),
-      }),
-    );
-    expect(jsonRes.status).toBe(200);
-    await expect(jsonRes.json()).resolves.toEqual({ removed: true });
-    expect(mocks.adminFrom).toHaveBeenCalledWith("memberships");
-    expect(mocks.adminEqCalls).toEqual([
-      ["group_id", GROUP_ID],
-      ["student_id", STUDENT_ID],
-    ]);
-
-    const queryMocks = setupSupabase();
-    const queryRes = await deleteGroupMember(
-      new Request(`http://localhost/api/groups?group_id=${GROUP_ID}&student_id=${STUDENT_ID}`, {
-        method: "DELETE",
-      }),
-    );
-    expect(queryRes.status).toBe(200);
-    await expect(queryRes.json()).resolves.toEqual({ removed: true });
-    expect(queryMocks.adminEqCalls).toEqual([
-      ["group_id", GROUP_ID],
-      ["student_id", STUDENT_ID],
-    ]);
-  });
-});
-
 describe("POST /api/groups", () => {
   it("normalizes student join codes and rejects teachers joining", async () => {
-    setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: GROUP_ID, error: null } });
+    const mocks = setupSupabase({ userId: STUDENT_ID, role: "student" });
     const res = await postGroup(
       new Request("http://localhost/api/groups", {
         method: "POST",
@@ -239,7 +139,8 @@ describe("POST /api/groups", () => {
       }),
     );
     expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ id: GROUP_ID });
+    await expect(res.json()).resolves.toEqual({ id: GROUP_ID, status: "active" });
+    expect(mocks.db.rpc).toHaveBeenCalledWith("join_group", { p_code: "AB12CD" });
 
     setupSupabase({ userId: TEACHER_ID, role: "teacher" });
     const teacherJoin = await postGroup(
@@ -249,6 +150,25 @@ describe("POST /api/groups", () => {
       }),
     );
     expect(teacherJoin.status).toBe(403);
+  });
+
+  it("reports approval mode as pending and maps lock / expiry / unknown code to distinct errors", async () => {
+    const join = () => postGroup(new Request("http://localhost/api/groups", {
+      method: "POST", body: JSON.stringify({ join_code: "AB12CD" }),
+    }));
+    setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: { group_id: GROUP_ID, status: "pending" }, error: null } });
+    await expect((await join()).json()).resolves.toEqual({ id: GROUP_ID, status: "pending" });
+
+    for (const [message, status, code] of [
+      ["class locked", 403, "CLASS_LOCKED"],
+      ["invite expired", 410, "INVITE_EXPIRED"],
+      ["invalid join code", 404, "INVALID_CODE"],
+    ] as const) {
+      setupSupabase({ userId: STUDENT_ID, role: "student", rpcResult: { data: null, error: { code: "P0001", message } } });
+      const res = await join();
+      expect(res.status).toBe(status);
+      expect(((await res.json()) as { code: string }).code).toBe(code);
+    }
   });
 });
 

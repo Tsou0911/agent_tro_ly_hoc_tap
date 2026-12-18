@@ -8,6 +8,8 @@ import { joinDestination, normalizeJoinCode } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
+import { isValidAimSpan } from "@/lib/progress/aims"
+import type { AimCadence, MembershipStatus } from "@/types/database"
 
 export function CreateClass() {
   const op = useAction()
@@ -105,6 +107,8 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
   const stopping = useRef<Promise<void> | null>(null)
   const panel = useRef<HTMLDetailsElement>(null)
   const mounted = useRef(false)
+  const waiting = useRef(false)
+  const joinedText = () => waiting.current ? vi.groups.pendingApproval : vi.groups.joined
   const id = "qr-" + useId().replace(/[^a-z0-9-]/gi, "")
 
   useEffect(() => {
@@ -134,7 +138,10 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
 
   async function joinClass(joinCode: string) {
     await stopCamera()
-    const { id } = await request<{ id: string }>("groups", { join_code: joinCode })
+    const { id, status } = await request<{ id: string; status: MembershipStatus }>("groups", { join_code: joinCode })
+    // Approval mode: stay here and say the request is waiting; the class opens once the teacher approves.
+    waiting.current = status === "pending"
+    if (waiting.current) return
     router.replace("/student?group=" + id)
     router.refresh()
   }
@@ -165,7 +172,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
           if (!mounted.current || !panel.current?.open) return
           setCameraMessage("")
           setCode(match)
-          void op.run(() => joinClass(match), vi.groups.joined, false)
+          void op.run(() => joinClass(match), joinedText, false)
         }).catch(() => undefined)
       }, () => undefined)
       await started
@@ -180,7 +187,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
   }
 
   return <div className="learn-list">
-    {invitationCode ? <div><Button disabled={op.pending} onClick={() => void op.run(() => joinClass(invitationCode), vi.groups.joined, false)}>
+    {invitationCode ? <div><Button disabled={op.pending} onClick={() => void op.run(() => joinClass(invitationCode), joinedText, false)}>
       {op.pending ? vi.groups.joining : vi.groups.join}
     </Button></div> : <details ref={panel} className="learn-details" onToggle={e => {
       if (!e.currentTarget.open && camera === "on") void stopCamera().catch(() => setCameraMessage(vi.groups.cameraStopFailed))
@@ -193,7 +200,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
             const match = normalizeJoinCode(code)
             if (!match) throw new Error(vi.groups.invalidCode)
             await joinClass(match)
-          }, vi.groups.joined, false)
+          }, joinedText, false)
         }}>
           <label>{vi.groups.classCode}<input value={code} onChange={e => setCode(e.target.value.toUpperCase())}
             required maxLength={8} pattern="(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{8})" autoCapitalize="characters" autoComplete="off" placeholder={vi.groups.codePlaceholder}/></label>
@@ -221,7 +228,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
               if (!match) throw new Error(vi.groups.noInviteInImage)
               setCode(match)
               await joinClass(match)
-            }, vi.groups.joined, false)
+            }, joinedText, false)
           }}/></label>
       </div>
     </details>}
@@ -231,21 +238,29 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
 
 export function AimForm({groupId}:{groupId:string}) {
   const op = useAction()
+  const [cadence,setCadence] = useState<AimCadence>("once")
+  const C = vi.aimCadence
+  const per = cadence === "daily" ? ` ${C.perDay}` : cadence === "weekly" ? ` ${C.perWeek}` : ""
   return <form className="learn-form" onSubmit={e => {
     e.preventDefault(); const form=e.currentTarget; const data=new FormData(form)
     void op.run(async () => {
       if (val(data,"end_date") < val(data,"start_date")) throw new Error(vi.groups.dateOrder)
+      if (!isValidAimSpan(cadence,val(data,"start_date"),val(data,"end_date"))) throw new Error(C.spanTooLong)
       const targets = Object.fromEntries(["target_tests","target_min_score","target_listening","target_writing","target_speaking_mins"].map(k => [k,Number(val(data,k))]))
       if (!["target_tests","target_listening","target_writing","target_speaking_mins"].some(k=>targets[k]>0)) throw new Error(vi.groups.targetRequired)
-      await request("aims",{group_id:groupId,title:val(data,"title"),description:val(data,"description"),start_date:val(data,"start_date"),end_date:val(data,"end_date"),...targets})
-      form.reset()
+      await request("aims",{group_id:groupId,title:val(data,"title"),description:val(data,"description"),start_date:val(data,"start_date"),end_date:val(data,"end_date"),cadence,...targets})
+      form.reset(); setCadence("once")
     }, vi.groups.aimSaved)
   }}>
     <label>{vi.groups.aimTitle}<input name="title" required maxLength={180}/></label>
     <label>{vi.groups.aimDescription}<textarea name="description" maxLength={2000}/></label>
+    <label>{C.label}<select name="cadence" value={cadence} onChange={e=>setCadence(e.target.value as AimCadence)}>
+      {(["once","daily","weekly"] as const).map(c=><option key={c} value={c}>{C[c]}</option>)}
+    </select></label>
+    {cadence!=="once"&&<p className="learn-subtle">{C.hint}</p>}
     <div className="learn-columns"><label>{vi.groups.startsAt}<input type="date" name="start_date" required/></label><label>{vi.groups.endsAt}<input type="date" name="end_date" required/></label></div>
     <div className="learn-columns">{[["target_tests",vi.groups.targetTests],["target_min_score",vi.groups.targetScore],["target_listening",vi.groups.targetListening],["target_writing",vi.groups.targetWriting],["target_speaking_mins",vi.groups.targetSpeaking]].map(([key,label]) =>
-      <label key={key}>{label}<input type="number" name={key} min={0} max={key==="target_min_score"?100:10000} step={key==="target_min_score"?"0.1":1} defaultValue={0} required/></label>)}</div>
+      <label key={key}>{label}{key==="target_min_score"?"":per}<input type="number" name={key} min={0} max={key==="target_min_score"?100:10000} step={key==="target_min_score"?"0.1":1} defaultValue={0} required/></label>)}</div>
     <Submit pending={op.pending}>{vi.groups.saveAim}</Submit><Notice notice={op.notice}/>
   </form>
 }
@@ -254,8 +269,8 @@ export function MaterialUpload({groupId}:{groupId:string}) {
   const op=useAction()
   return <form className="learn-form" onSubmit={e=>{
     e.preventDefault();const form=e.currentTarget;const data=new FormData(form);data.set("group_id",groupId)
-    void op.run(async()=>{await request("materials/upload",data);form.reset()}, "Đã lưu tài liệu và lập chỉ mục.")
-  }}><label>{vi.groups.uploadMaterials} (.txt, .md)<input name="file" type="file" required accept=".pdf,.docx,.txt,.md"/></label>
+    void op.run(async()=>{await request("materials/upload",data);form.reset()}, vi.groups.materialSaved)
+  }}><label>{vi.groups.uploadMaterials} (.txt, .md)<input name="file" type="file" required accept=".pdf,.docx,.txt,.md,.mp3,.wav,.vtt,.srt"/></label>
     <Submit pending={op.pending}>{vi.groups.upload}</Submit><Notice notice={op.notice}/>
   </form>
 }

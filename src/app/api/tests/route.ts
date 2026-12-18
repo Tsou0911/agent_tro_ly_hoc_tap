@@ -1,20 +1,43 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
+import { requireExamAccess, SEB_KEY_RE } from "@/lib/exam/seb";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const uuid = z.string().uuid();
+/** gap_fill key: a JSON array with one non-empty answer per blank (graded per blank, M7-02). */
+const isBlankKey = (value: string) => {
+  try {
+    const blanks: unknown = JSON.parse(value);
+    return Array.isArray(blanks) && blanks.length > 0 && blanks.every((b) => typeof b === "string" && b.trim() !== "");
+  } catch {
+    return false;
+  }
+};
 const question = z.object({
-  question_type: z.enum(["mcq", "short_answer", "essay"]),
+  question_type: z.enum(["mcq", "short_answer", "essay", "gap_fill", "reading", "listening", "speaking"]),
   prompt: z.string().trim().min(1).max(4000),
   options: z.array(z.string().trim().min(1).max(1000)).max(12).default([]),
   correct_answer: z.string().trim().max(2000).default(""),
   rubric: z.string().trim().max(4000).default(""),
   points: z.number().positive().max(1000),
+  /** 1-based position in `sections` (M7-03). */
+  section: z.number().int().min(1).max(20).optional(),
 }).strict().refine(q => {
-  if (q.question_type === "essay") return true;
+  if (q.question_type === "essay" || q.question_type === "speaking") return true;
   if (!q.correct_answer) return false;
-  return q.question_type !== "mcq" || (q.options.length >= 2 && new Set(q.options).size === q.options.length && q.options.includes(q.correct_answer));
+  if (q.question_type === "gap_fill") return isBlankKey(q.correct_answer);
+  const byOption = q.question_type === "mcq" || ((q.question_type === "reading" || q.question_type === "listening") && q.options.length > 0);
+  return !byOption || (q.options.length >= 2 && new Set(q.options).size === q.options.length && q.options.includes(q.correct_answer));
 });
+const section = z.object({
+  title: z.string().trim().min(1).max(200),
+  time_limit_mins: z.number().int().min(1).max(1440).optional(),
+  passage: z.string().trim().max(20000).optional(),
+  // <group>/<uuid>.(mp3|wav), as POST /api/tests/audio returns it: no "..", no other group's folder.
+  audio_path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav)$/).optional(),
+  max_plays: z.number().int().min(1).max(5).optional(),
+}).strict();
 const exam = z.object({
   group_id: uuid,
   title: z.string().trim().min(1).max(200),
@@ -23,8 +46,17 @@ const exam = z.object({
   time_limit_mins: z.number().int().min(1).max(1440).nullish(),
   is_published: z.boolean().default(true),
   questions: z.array(question).min(1).max(80),
-}).strict();
-const begin = z.object({ action: z.literal("begin"), test_id: uuid }).strict();
+  sections: z.array(section).max(20).default([]),
+  shuffle_questions: z.boolean().default(false),
+  shuffle_options: z.boolean().default(false),
+  lockdown: z.enum(["off", "web", "strict"]).default("off"),
+  violation_policy: z.enum(["log", "warn", "lock", "submit"]).default("warn"),
+  max_violations: z.number().int().min(1).max(100).default(3),
+  seb_config_key: z.string().trim().toLowerCase().regex(SEB_KEY_RE).optional(),
+}).strict()
+  .refine(e => e.lockdown !== "strict" || !!e.seb_config_key, { path: ["seb_config_key"], message: vi.tests.exam.sebKeyInvalid })
+  .refine(e => e.questions.every(q => !q.section || q.section <= e.sections.length), { path: ["questions"] })
+  .refine(e => e.sections.every(s => !s.audio_path || s.audio_path.startsWith(`${e.group_id}/`)), { path: ["sections"] });
 const submission = z.object({
   test_id: uuid,
   answers: z.record(uuid, z.string().max(10000)).refine(obj => Object.keys(obj).length <= 80),
@@ -72,21 +104,9 @@ export function GET(req: Request) {
 
 export function POST(req: Request) {
   return respond(async () => {
+    // M8-04 audit: the old student "begin" action is gone; tests are taken through /api/exam (one timer per test).
     const ctx = await session();
     const payload = await jsonBody(req);
-    const isBegin =
-      typeof payload === "object" &&
-      payload !== null &&
-      "action" in payload &&
-      (payload as { action?: unknown }).action === "begin";
-    if (isBegin) {
-      if (ctx.role !== "student") throw new HttpError(403, vi.api.roleForbidden);
-      const start = begin.parse(payload);
-      const id = start.test_id;
-      const result = await ctx.db.rpc("begin_test", { p_test_id: id });
-      checkDb(result.error);
-      return { deadline: result.data, questions: await questions(ctx, id) };
-    }
     if (ctx.role !== "teacher") throw new HttpError(403, vi.api.roleForbidden);
     const input = exam.parse(payload);
     await requireGroup(ctx, input.group_id);
@@ -98,17 +118,31 @@ export function POST(req: Request) {
       p_time_limit_mins: input.time_limit_mins ?? null,
       p_is_published: input.is_published,
       p_questions: input.questions,
+      p_sections: input.sections,
+      p_settings: {
+        shuffle_questions: input.shuffle_questions, shuffle_options: input.shuffle_options,
+        lockdown: input.lockdown, violation_policy: input.violation_policy, max_violations: input.max_violations,
+      },
     });
     checkDb(result.error);
+    if (input.lockdown === "strict" && input.seb_config_key && result.data) {
+      // shortcut: two writes; if this one fails the strict test exists without a key and refuses every student until a teacher re-creates it.
+      const key = await createAdminClient().from("test_seb_keys").insert({ test_id: result.data, config_key: input.seb_config_key });
+      checkDb(key.error);
+    }
     return { id: result.data };
   });
 }
 
 export function PUT(req: Request) {
   return respond(async () => {
-    const { db } = await session("student");
+    const ctx = await session("student");
     const input = submission.parse(await jsonBody(req));
-    const result = await db.rpc("submit_test", { p_test_id: input.test_id, p_answers: input.answers });
+    await requireExamAccess(req, ctx, { testId: input.test_id });
+    // SEC-01: service role for the student, after the SEB and consent checks above.
+    const result = await createAdminClient().rpc("submit_test", {
+      p_test_id: input.test_id, p_answers: input.answers, p_student_id: ctx.user.id,
+    });
     checkDb(result.error);
     return { id: result.data };
   });

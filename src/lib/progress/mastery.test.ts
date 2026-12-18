@@ -106,17 +106,17 @@ describe("computeNextMastery", () => {
 
 describe("masteryLevelLabel", () => {
   it("returns Vietnamese labels and integer percentages across thresholds", () => {
-    expect(masteryLevelLabel(0)).toEqual({ label: "Khởi động", pct: 0 });
-    expect(masteryLevelLabel(0.25)).toEqual({ label: "Khởi động", pct: 25 });
-    expect(masteryLevelLabel(0.39)).toEqual({ label: "Khởi động", pct: 39 });
-    expect(masteryLevelLabel(0.396)).toEqual({ label: "Đang tiến bộ", pct: 40 });
-    expect(masteryLevelLabel(0.4)).toEqual({ label: "Đang tiến bộ", pct: 40 });
-    expect(masteryLevelLabel(0.74)).toEqual({ label: "Đang tiến bộ", pct: 74 });
-    expect(masteryLevelLabel(0.75)).toEqual({ label: "Vững vàng", pct: 75 });
-    expect(masteryLevelLabel(0.98)).toEqual({ label: "Vững vàng", pct: 98 });
-    expect(masteryLevelLabel(1.5)).toEqual({ label: "Vững vàng", pct: 100 });
-    expect(masteryLevelLabel(-0.2)).toEqual({ label: "Khởi động", pct: 0 });
-    expect(masteryLevelLabel(Number.NaN)).toEqual({ label: "Khởi động", pct: 0 });
+    expect(masteryLevelLabel(0)).toEqual({ level: "starting", label: "Khởi động", pct: 0 });
+    expect(masteryLevelLabel(0.25)).toEqual({ level: "starting", label: "Khởi động", pct: 25 });
+    expect(masteryLevelLabel(0.39)).toEqual({ level: "starting", label: "Khởi động", pct: 39 });
+    expect(masteryLevelLabel(0.396)).toEqual({ level: "progressing", label: "Đang tiến bộ", pct: 40 });
+    expect(masteryLevelLabel(0.4)).toEqual({ level: "progressing", label: "Đang tiến bộ", pct: 40 });
+    expect(masteryLevelLabel(0.74)).toEqual({ level: "progressing", label: "Đang tiến bộ", pct: 74 });
+    expect(masteryLevelLabel(0.75)).toEqual({ level: "solid", label: "Vững vàng", pct: 75 });
+    expect(masteryLevelLabel(0.98)).toEqual({ level: "solid", label: "Vững vàng", pct: 98 });
+    expect(masteryLevelLabel(1.5)).toEqual({ level: "solid", label: "Vững vàng", pct: 100 });
+    expect(masteryLevelLabel(-0.2)).toEqual({ level: "starting", label: "Khởi động", pct: 0 });
+    expect(masteryLevelLabel(Number.NaN)).toEqual({ level: "starting", label: "Khởi động", pct: 0 });
   });
 });
 
@@ -133,6 +133,7 @@ describe("buildSkillMasterySummary", () => {
       label: "Nghe hiểu",
       prob: 0.78,
       pct: 78,
+      level: "solid",
       levelLabel: "Vững vàng",
       hasRecord: true,
       updatedAt: "2026-11-26T00:00:00Z",
@@ -142,6 +143,7 @@ describe("buildSkillMasterySummary", () => {
       label: "Nói phản xạ",
       prob: 0.25,
       pct: 25,
+      level: "starting",
       levelLabel: "Khởi động",
       hasRecord: false,
       updatedAt: null,
@@ -151,6 +153,7 @@ describe("buildSkillMasterySummary", () => {
       label: "Viết diễn đạt",
       prob: 0.45,
       pct: 45,
+      level: "progressing",
       levelLabel: "Đang tiến bộ",
       hasRecord: true,
       updatedAt: null,

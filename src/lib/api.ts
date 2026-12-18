@@ -34,6 +34,14 @@ export async function session(role?: "teacher" | "student") {
 
 export type Session = Awaited<ReturnType<typeof session>>;
 
+/** Rule 12: student learning/AI routes answer 423 during a started test or an active/locked exam session (SQL active_test_lock). tests/exam-lock.test.ts checks every route calls it. */
+export async function requireNoActiveTest(ctx: Session) {
+  if (ctx.role !== "student") return;
+  const lock = await ctx.db.rpc("active_test_lock");
+  checkDb(lock.error);
+  if (lock.data) throw new HttpError(423, vi.api.examLocked, "EXAM_LOCKED");
+}
+
 export async function requireGroup(ctx: Session, id: string) {
   const result = await ctx.db.from("groups").select("id,teacher_id,language").eq("id", id).maybeSingle();
   checkDb(result.error);
@@ -50,12 +58,26 @@ export async function requireGroup(ctx: Session, id: string) {
       .select("group_id")
       .eq("group_id", id)
       .eq("student_id", ctx.user.id)
+      .eq("status", "active")
       .maybeSingle();
     checkDb(membership.error);
     if (!membership.data) throw new HttpError(403, vi.api.forbidden);
     return result.data;
   }
   throw new HttpError(403, vi.api.roleForbidden);
+}
+
+const PAGE = 1000; // PostgREST max-rows: one read never returns more
+
+/** Every row of a growing table (practice, attempts, events): pages until a short page, so a big class is never cut. */
+export async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const result = await page(from, from + PAGE - 1);
+    checkDb(result.error);
+    rows.push(...(result.data ?? []));
+    if ((result.data?.length ?? 0) < PAGE) return rows;
+  }
 }
 
 export async function jsonBody(req: Request) {

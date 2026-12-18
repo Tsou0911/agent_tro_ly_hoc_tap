@@ -154,7 +154,7 @@ PDF chỉ chứa ảnh (scan) không có chữ để trích, nên gia sư không
 
 ### 2.5 Gia sư AI — luồng quyết định
 
-`POST /api/chat` → `src/lib/agents/orchestrator.ts`:
+`POST /api/chat` → `src/lib/ai/tutor/orchestrator.ts`:
 
 ```mermaid
 flowchart TD

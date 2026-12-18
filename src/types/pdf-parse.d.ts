@@ -1,4 +1,6 @@
 declare module "pdf-parse/lib/pdf-parse.js" {
-  const parse: (buffer: Buffer) => Promise<{ text: string }>;
+  type PdfTextItem = { str: string; transform: number[] };
+  type PdfPage = { pageNumber: number; getTextContent: (options?: object) => Promise<{ items: PdfTextItem[] }> };
+  const parse: (buffer: Buffer, options?: { pagerender?: (page: PdfPage) => Promise<string> }) => Promise<{ text: string }>;
   export default parse;
 }

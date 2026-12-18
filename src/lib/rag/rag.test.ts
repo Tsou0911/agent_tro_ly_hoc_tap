@@ -16,6 +16,13 @@ vi.mock("../api", () => ({
   },
 }));
 
+const embedMock = vi.fn();
+const embedModelMock = vi.fn((): string | null => null);
+vi.mock("../llm/client", () => ({ embed: (...a: unknown[]) => embedMock(...a), embeddingModel: () => embedModelMock() }));
+// M6-05: the server client bypasses RLS (material_visible); the retriever must never reach for it.
+const adminMock = vi.fn();
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => adminMock() }));
+
 const { chunkText, parseDocument, MAX_DOCUMENT_BYTES } = await import("./parser");
 const { extractSearchTokens, scoreAndRankChunks, retrieve } = await import("./retriever");
 
@@ -255,5 +262,57 @@ describe("scoreAndRankChunks", () => {
     expect(fallbackLimit).toHaveBeenCalledWith(60);
     expect(results).toHaveLength(1);
     expect(results[0]?.id).toBe("chunk-vn");
+  });
+
+  it("P1-01: fuses vector neighbours with BM25 when embeddings are on", async () => {
+    embedModelMock.mockReturnValue("emb");
+    embedMock.mockResolvedValue([[0.1, 0.2]]);
+    const lexicalRow = { id: "lex", material_id: "m", chunk_index: 1, content: "present perfect has visited London" };
+    const both = { id: "both", material_id: "m", chunk_index: 2, content: "present perfect with since and for" };
+    const rpc = vi.fn().mockResolvedValue({ data: [
+      { ...both, similarity: 0.6 },
+      { id: "vec", material_id: "m", chunk_index: 3, content: "Thì hiện tại hoàn thành", similarity: 0.5 },
+      { id: "far", material_id: "m", chunk_index: 4, content: "unrelated", similarity: 0.1 },
+    ], error: null });
+    const mockDb = {
+      rpc,
+      from: () => ({ select: () => ({ eq: () => ({ textSearch: () => ({ limit: async () => ({ data: [lexicalRow, both], error: null }) }) }) }) }),
+    };
+    const ctx = { db: mockDb } as unknown as Parameters<typeof retrieve>[0];
+    const results = await retrieve(ctx, "g", "present perfect");
+    expect(rpc).toHaveBeenCalledWith("match_chunks", { p_group_id: "g", p_embedding: "[0.1,0.2]", p_model: "emb", p_limit: 8 });
+    expect(results.map((r) => r.id)).toEqual(["both", "lex", "vec"]);
+    embedModelMock.mockReturnValue(null);
+  });
+});
+
+describe("M6-05: retriever and drip-released materials", () => {
+  it("returns only chunks the caller's client can read, on the FTS, fallback and vector paths", async () => {
+    embedModelMock.mockReturnValue("emb");
+    embedMock.mockResolvedValue([[0.1, 0.2]]);
+    const chunks = [
+      { id: "open", material_id: "released", chunk_index: 1, content: "present perfect with since", page: 3, start_ms: null },
+      { id: "hidden", material_id: "unreleased", chunk_index: 1, content: "present perfect present perfect answers", page: null, start_ms: null },
+    ];
+    // Mirrors material_chunks_read and match_chunks: material_visible is false for the unreleased material.
+    const visible = chunks.filter((c) => c.material_id !== "unreleased");
+    const query: Record<string, unknown> = {};
+    for (const name of ["select", "eq", "textSearch", "order"]) query[name] = () => query;
+    query.limit = vi.fn(async () => ({ data: visible, error: null }));
+    const db = {
+      from: vi.fn(() => query),
+      rpc: vi.fn(async () => ({ data: visible.map((c) => ({ ...c, similarity: 0.9 })), error: null })),
+    };
+    const results = await retrieve({ db } as unknown as Parameters<typeof retrieve>[0], "g", "present perfect");
+    expect(results.map((r) => r.id)).toEqual(["open"]);
+    expect(results[0]?.page).toBe(3);
+    expect(query.limit).toHaveBeenCalledWith(40);
+    expect(query.limit).toHaveBeenCalledWith(60);
+    expect(db.rpc).toHaveBeenCalledWith("match_chunks", expect.objectContaining({ p_group_id: "g" }));
+    expect(db.from).toHaveBeenCalledTimes(2);
+    expect(db.from).toHaveBeenNthCalledWith(1, "material_chunks");
+    expect(db.from).toHaveBeenNthCalledWith(2, "material_chunks");
+    expect(adminMock).not.toHaveBeenCalled();
+    embedModelMock.mockReturnValue(null);
   });
 });

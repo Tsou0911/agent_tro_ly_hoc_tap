@@ -5,10 +5,16 @@ import {
   type AimMetric,
   type AimPracticeInput,
   type AimProgressResult,
+  type AimPeriod,
   type AimStatus,
 } from "@/lib/progress/aims";
+import type { AimCadence } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
+import { earlyWarnings, INACTIVE_DAYS } from "@/lib/progress/early-warning";
+import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "./common";
+
+const P = vi.progress;
 
 export interface ProgressAim {
   id: string;
@@ -22,6 +28,7 @@ export interface ProgressAim {
   target_listening: number;
   target_writing: number;
   target_speaking_mins: number;
+  cadence?: AimCadence;
 }
 
 export interface ProgressStudent {
@@ -31,39 +38,41 @@ export interface ProgressStudent {
 
 const STATUS_META: Record<AimStatus, { label: string; className: string; priority: number }> = {
   late: {
-    label: "Quá hạn",
+    label: P.status.late,
     className: "border-red-200 bg-red-50 text-red-800",
     priority: 0,
   },
   at_risk: {
-    label: "Cần chú ý",
+    label: P.status.at_risk,
     className: "border-amber-200 bg-amber-50 text-amber-900",
     priority: 1,
   },
   on_track: {
-    label: "Đúng tiến độ",
+    label: P.status.on_track,
     className: "border-emerald-200 bg-emerald-50 text-emerald-800",
     priority: 2,
   },
   done: {
-    label: "Hoàn thành",
+    label: P.status.done,
     className: "border-teal-200 bg-teal-100 text-teal-900",
     priority: 3,
   },
 };
 
-const METRIC_LABELS: Record<AimMetric, string> = {
-  tests: "Bài kiểm tra đạt",
-  listening: "Bài nghe",
-  writing: "Bài viết",
-  speaking_mins: "Phút nói",
-};
+const METRIC_LABELS: Record<AimMetric, string> = P.metrics;
+const C = vi.aimCadence;
+const dayMonth = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+
+/** Period badge: vi.aimCadence.today for daily aims, thisWeek(from, to) for weekly ones. */
+function periodLabel(cadence: AimCadence, period: AimPeriod) {
+  return cadence === "daily" ? C.today : C.thisWeek(dayMonth(period.start_date), dayMonth(period.end_date));
+}
 
 function formatMetricValue(metric: AimMetric, value: number) {
   return metric === "speaking_mins" ? value.toFixed(1) : String(value);
 }
 
-export function sortProgressRows<T extends { student: ProgressStudent; result: AimProgressResult }>(rows: T[]): T[] {
+export function sortProgressRows<T extends { student: ProgressStudent; result: Pick<AimProgressResult, "pct" | "status"> }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => {
     const priorityDiff = STATUS_META[a.result.status].priority - STATUS_META[b.result.status].priority;
     if (priorityDiff !== 0) return priorityDiff;
@@ -73,12 +82,40 @@ export function sortProgressRows<T extends { student: ProgressStudent; result: A
   });
 }
 
-export async function Progress({ aims, students }: { aims: ProgressAim[]; students: ProgressStudent[] }) {
+/** M8-13: teacher-only signals the page already loaded; Progress adds the aim flags it computes. */
+export interface EarlySignals { joinedAt: ReadonlyMap<string, string>; activeIds: ReadonlySet<string>; lateCounts: ReadonlyMap<string, number> }
+
+function EarlyWarningList({ students, signals, aimFlagged }: { students: ProgressStudent[]; signals: EarlySignals; aimFlagged: ReadonlySet<string> }) {
+  const W = vi.earlyWarning;
+  const names = new Map(students.map((s) => [s.id, s.name]));
+  const flagged = earlyWarnings({
+    students: students.map((s) => ({ id: s.id, joined_at: signals.joinedAt.get(s.id) ?? new Date().toISOString() })),
+    now: Date.now(), activeIds: signals.activeIds, lateCounts: signals.lateCounts, aimFlagged,
+  });
+  return (
+    <article className="learn-question" aria-live="polite">
+      <h3>{W.heading}</h3>
+      {flagged.length ? (
+        <ul className="learn-list">
+          {flagged.map((w) => (
+            <li key={w.studentId} className="learn-row">
+              <strong>{names.get(w.studentId)}</strong>
+              <span className="learn-subtle">{w.reasons.map((r) => (r === "late_tests" ? W.lateTests(w.lateTests) : r === "inactive" ? W.inactive(INACTIVE_DAYS) : W.aim)).join(" · ")}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="learn-subtle">{W.none}</p>}
+    </article>
+  );
+}
+
+export async function Progress({ aims, students, early }: { aims: ProgressAim[]; students: ProgressStudent[]; early?: EarlySignals }) {
   if (!aims.length) {
     return (
-      <Empty title="Chưa có mục tiêu">
-        Mục tiêu và chỉ tiêu sẽ hiển thị khi giáo viên thiết lập.
-      </Empty>
+      <>
+        {early && <EarlyWarningList students={students} signals={early} aimFlagged={new Set()} />}
+        <Empty title={P.noAimsTitle}>{P.noAims}</Empty>
+      </>
     );
   }
 
@@ -94,7 +131,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
   if (missingGroupAimIds.length > 0) {
     const aimRows = await db.from("aims").select("id,group_id").in("id", missingGroupAimIds);
     if (aimRows.error) {
-      return <p role="alert">Chưa tải được dữ liệu mục tiêu.</p>;
+      return <p role="alert">{P.aimsError}</p>;
     }
     for (const row of aimRows.data ?? []) {
       aimGroupMap.set(row.id, row.group_id);
@@ -117,7 +154,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
     ]);
 
     if (testsRes.error || sessionsRes.error) {
-      return <p role="alert">Chưa tải được dữ liệu tiến độ.</p>;
+      return <p role="alert">{P.progressError}</p>;
     }
 
     for (const session of sessionsRes.data ?? []) {
@@ -142,7 +179,7 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
         .in("student_id", studentIds);
 
       if (attemptsRes.error) {
-        return <p role="alert">Chưa tải được dữ liệu điểm kiểm tra.</p>;
+        return <p role="alert">{P.scoresError}</p>;
       }
 
       for (const attempt of attemptsRes.data ?? []) {
@@ -161,25 +198,34 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
 
   const now = new Date();
   const singleStudent = students.length === 1;
+  const progressByAim = aims.map((aim) => ({
+    aim,
+    rows: sortProgressRows(
+      students.map((student) => ({
+        student,
+        result: computeAimProgress(
+          { ...aim, group_id: aimGroupMap.get(aim.id) },
+          {
+            attempts: attemptsByStudent.get(student.id) ?? [],
+            practiceSessions: sessionsByStudent.get(student.id) ?? [],
+          },
+          now,
+        ),
+      })),
+    ),
+  }));
+  const aimFlagged = new Set(
+    progressByAim.flatMap(({ rows }) => rows.filter((r) => r.result.status === "at_risk" || r.result.status === "late").map((r) => r.student.id)),
+  );
 
   return (
     <div className="learn-list">
-      {aims.map((aim) => {
+      {early && <EarlyWarningList students={students} signals={early} aimFlagged={aimFlagged} />}
+      {progressByAim.map(({ aim, rows }) => {
         const remainingDays = daysLeft(aim, now);
-        const targetAim = { ...aim, group_id: aimGroupMap.get(aim.id) };
-        const rows = sortProgressRows(
-          students.map((student) => ({
-            student,
-            result: computeAimProgress(
-              targetAim,
-              {
-                attempts: attemptsByStudent.get(student.id) ?? [],
-                practiceSessions: sessionsByStudent.get(student.id) ?? [],
-              },
-              now,
-            ),
-          })),
-        );
+        const cadence = aim.cadence ?? "once";
+        const recurring = cadence !== "once";
+        const unit = cadence === "daily" ? C.unitDay : C.unitWeek;
 
         return (
           <article className="learn-question" key={aim.id}>
@@ -190,15 +236,18 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                   {dateLabel(aim.start_date)} – {dateLabel(aim.end_date)}
                 </p>
               </div>
-              <span className="learn-badge">Còn {remainingDays} ngày</span>
+              <span className="learn-badge">
+                {recurring && rows[0] ? periodLabel(cadence, rows[0].result.periods.period) : P.daysLeft(remainingDays)}
+              </span>
             </div>
+            {recurring && <p className="learn-subtle">{C[cadence]} · {P.daysLeft(remainingDays)}</p>}
             {aim.description && <p>{aim.description}</p>}
             <p className="learn-subtle">
-              Chỉ tiêu: {aim.target_tests} bài kiểm tra đạt từ {aim.target_min_score}/100 · {aim.target_listening} bài nghe · {aim.target_writing} bài viết · {aim.target_speaking_mins} phút nói.
+              {P.targets(aim.target_tests, aim.target_min_score, aim.target_listening, aim.target_writing, aim.target_speaking_mins)}
             </p>
 
             {!rows.length ? (
-              <p className="learn-subtle">Chưa có sinh viên trong lớp.</p>
+              <p className="learn-subtle">{P.noStudents}</p>
             ) : (
               rows.map(({ student, result }) => {
                 const pct = Math.min(100, Math.max(0, Math.round(result.pct)));
@@ -214,20 +263,29 @@ export async function Progress({ aims, students }: { aims: ProgressAim[]; studen
                         </span>
                       </div>
                       <div className="learn-actions">
-                        <span className="learn-subtle">Còn {remainingDays} ngày</span>
+                        {recurring ? (
+                          <>
+                            <span className="learn-subtle">{C.doneOf(result.periods.periods_done, result.periods.periods_elapsed, unit)}</span>
+                            <span className={result.periods.streak >= 3 ? "learn-badge border border-amber-300 bg-amber-50 text-amber-900" : "learn-subtle"}>
+                              {C.streak(result.periods.streak, unit)}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="learn-subtle">{P.daysLeft(remainingDays)}</span>
+                        )}
                         <strong>{pct}%</strong>
                       </div>
                     </div>
 
                     <progress
                       className="learn-progress"
-                      aria-label={`Tiến độ ${student.name}`}
+                      aria-label={P.aria(student.name)}
                       value={pct}
                       max={100}
                     />
 
                     <details className="learn-details" open={singleStudent}>
-                      <summary>Chi tiết chỉ tiêu</summary>
+                      <summary>{P.details}</summary>
                       <dl className="learn-stats">
                         {result.parts.map((part) => (
                           <div key={part.metric}>

@@ -10,7 +10,7 @@ description: >-
 
 # Task Gate — lang-companion
 
-Roles, file ownership and handoff rules: `docs/AI_TEAM.md`. Task list, milestones and dependencies: `docs/ROADMAP.md`. Status board: `.agents/task-status.json`.
+Roles, file ownership and handoff rules: `docs/TEAM.md`. Task list, milestones and dependencies: `docs/ROADMAP.md`. Status board: `.agents/task-status.json`.
 
 ## 1. Before starting task X
 

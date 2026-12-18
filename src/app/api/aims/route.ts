@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { checkDb, jsonBody, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
+import { isValidAimSpan } from "@/lib/progress/aims";
 
 const date = z.string().date();
 const goal = z.number().int().nonnegative().max(100000);
@@ -14,7 +15,10 @@ const aim = z.object({
   target_listening: goal.default(0),
   target_writing: goal.default(0),
   target_speaking_mins: goal.default(0),
-}).strict().refine(v => v.start_date <= v.end_date && v.target_tests + v.target_listening + v.target_writing + v.target_speaking_mins > 0);
+  cadence: z.enum(["once", "daily", "weekly"]).default("once"),
+}).strict()
+  .refine(v => v.start_date <= v.end_date && v.target_tests + v.target_listening + v.target_writing + v.target_speaking_mins > 0)
+  .refine(v => isValidAimSpan(v.cadence, v.start_date, v.end_date), { path: ["end_date"] });
 const reflection = z.object({
   group_id: z.string().uuid(),
   week_start: date.refine(v => new Date(v).getUTCDay() === 1),
@@ -52,6 +56,7 @@ export function POST(req: Request) {
 export function PUT(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
+    await requireNoActiveTest(ctx);
     const input = reflection.parse(await jsonBody(req));
     await requireGroup(ctx, input.group_id);
     const result = await ctx.db
