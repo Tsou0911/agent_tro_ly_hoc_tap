@@ -8,7 +8,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 **Vòng lặp mỗi task:** đánh `[~]` → code + test → `typecheck`, `lint`, `test`, `build` đều qua → đánh `[x]` → task tiếp theo.
 **Không đổi:** không agent nào merge vào `main`, gắn tag, sửa `.env*` hay chạy SQL lên Supabase thật. Đó là việc của chủ dự án.
 
-## Quyết định đã chốt (D1–D9)
+## Quyết định đã chốt (D1–D10)
 
 | # | Quyết định |
 |---|---|
@@ -21,6 +21,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | D7 | Phân tích văn phong/giọng nói chỉ là tín hiệu tham khảo. Bắt buộc HV đồng ý (màn hình consent). AI không tự hủy bài. Văn bản pháp lý (DPIA, chính sách) cần luật sư duyệt trước khi bật thu giọng nói ở production |
 | D8 | **Tạm chưa triển khai tính năng giọng nói** (18/12/2026): ghi âm câu nói trong bài thi, mẫu giọng (`READ_ALOUD`), micro ở luyện nói. Tắt mặc định, bật lại bằng `NEXT_PUBLIC_VOICE_ENABLED=on` rồi build lại. `VOICE_MISMATCH` (M8-07) hoãn |
 | D9 | **Chấm bài không dùng AI** (18/12/2026): câu khách quan chấm bằng code, câu tự luận/nói do GV chấm. AI chỉ giải thích lỗi sai và gợi ý kiến thức cần ôn sau khi bài hết hạn và đã chấm (M7-08) |
+| D10 | **Năm ngôn ngữ trước** (18/12/2026): Anh, Trung, Nhật, Hàn, Đức (`src/lib/languages.ts`); mở thêm sau. AI chữa bài bằng ngôn ngữ đang học, kèm bản tiếng Việt hiện khi bấm nút dịch. Hai bản sinh trong cùng một lần gọi, không có endpoint dịch tự do |
 
 ---
 
@@ -93,6 +94,8 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | **Đã gỡ 18/12/2026 (D9, M7-08).** AI gợi ý điểm + nhận xét theo rubric cho câu tự luận/nói (evaluator.ts, 1 lần SMART, điểm kẹp [0, điểm câu] làm tròn 0.5, bài làm/rubric đưa vào như dữ liệu); POST /api/tests/evaluate chỉ GV sở hữu lớp, không ghi DB, 422 khi không có AI; nút Gợi ý chấm ở trang chấm GV. Không có nút Dùng điểm này (thang điểm câu ≠ thang 0–100 của bài). 427 test (2026-12-17 23:31) |
 | [x] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | active_test_lock (exam_sessions active/locked) → 423 ở mọi route học tập/AI của HV; thêm khóa cho PUT /api/aims, POST /api/escalations; tests/exam-lock.test.ts quét tĩnh mọi route (route mới quên khóa → test đỏ). 411 test (2026-12-17 23:25) |
 | [x] | M7-08 | Bài GV giao chỉ chấm bằng code (bỏ gợi ý chấm AI của M7-06). Bài kết thúc rồi AI mới giải thích lỗi sai và gợi ý kiến thức cần bổ sung | POST /api/test-review: câu sai lấy từ my_test_review (hết hạn + đã chấm, không có đáp án), AI giải thích theo đoạn tài liệu lớp có trích dẫn, bỏ lời giải lộ đáp án hoặc sai nguồn; tối đa 10 câu; nút ở trang bài thi của HV. Gỡ /api/tests/evaluate + evaluator. 546 test. Chưa QA trình duyệt, chưa gọi LLM thật (2026-12-18 11:07) |
+| [x] | M7-09 | Đa ngôn ngữ + nút dịch lời chữa bài sang tiếng Việt (D10) | Năm ngôn ngữ (languages.ts), AI chữa bài bằng ngôn ngữ đang học kèm bản tiếng Việt từ một lần gọi, nút dịch không gọi API; tìm kiếm cho chữ viết không dấu cách. QA Chrome với LLM thật: lớp tiếng Nhật, 6 lời giải không lộ đáp án. 591 test (2026-12-18 17:09) |
+| [x] | M7-10 | Nhập đề từ PDF (cả bài nghe điền từ) + file đáp án; hỏi giáo viên rồi mới dùng AI đề xuất đáp án | Tách đề PDF và ghép đáp án bằng code thuần; AI chỉ chạy khi GV đồng ý; SQL chấm nhận nhiều đáp án đúng (migration 202612181601, cần áp lên DB). Thử trên Chrome với Supabase local (2026-12-18 16:35) |
 
 ## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
 
@@ -112,3 +115,14 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | GET /api/insights: top 10 đoạn tài liệu tutor trích dẫn 7 ngày (số lần + số HV, số câu chuyển GV) từ tutor_messages.citations, code thuần contentInsights, ẩn khi lớp < 5 HV; panel trong tab Báo cáo. Không đổi DB. 416 test (2026-12-17 23:28) |
 | [x] | M8-13 | Cảnh báo sớm (gộp C-33/C-34): đánh dấu HV có nguy cơ trễ hạn, thông báo, cron hằng ngày | earlyWarnings code thuần (aim chậm > 25 điểm, 3 ngày không hoạt động, ≥ 2 bài quá hạn) → khung Học viên cần chú ý ở tab Tiến độ của GV. Tính khi mở trang thay cho cron; email/push chờ chủ dự án chọn nhà cung cấp. 437 test (2026-12-17 23:38) |
 | [x] | M8-14 | Load test k6 1.000 HV thi đồng thời + cron retention (`exam_events` 180 ngày, ghi âm 1 năm) | k6 scripts/load/exam.k6.js (1.000 HV: bắt đầu, tự lưu, telemetry, nộp; chỉ staging) + cron /api/cron/retention 02:00 VN: run_retention chốt bài bỏ dở quá hạn từ bản tự lưu, xóa exam_events > 180 ngày, ghi âm > 1 năm qua Storage API (migration 202612181301). 519 test. Chưa chạy k6 thật (2026-12-18 00:42) |
+
+## Phase 5 (M9) — Bạn đồng hành Mewmew & chặn spam AI
+
+Spec đã được chủ dự án duyệt (18/12/2026), chưa code. Làm lần lượt theo thứ tự trong bảng.
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [ ] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | |
+| [ ] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi | |
+| [ ] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | |
+| [ ] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | |
