@@ -17,7 +17,12 @@
 6. Mọi bảng, hàm, policy, constraint và cột mà migration tạo ra đều phải có trong `schema.sql`, với **cùng tên** (đặt tên constraint rõ ràng, không dựa vào tên tự sinh).
 7. Bảng mới bật RLS. Bảng chỉ server ghi thì không có policy insert/update cho `authenticated` (AGENTS.md luật 2).
 
-## Kiểm tra trên Postgres thật (khi có Docker)
+## Kiểm tra trên Postgres thật
+
+Không cần Docker (Postgres trong bộ nhớ, `auth`/`storage` được giả lập):
+`npm i --no-save @electric-sql/pglite @electric-sql/pglite-pgvector && node scripts/db-verify-pglite.mjs`. Chạy lệnh này mỗi khi đổi SQL.
+
+### Khi có Docker
 
 Test tĩnh ở trên không thay được việc chạy thật. Trước khi chủ dự án áp lên DB thật:
 

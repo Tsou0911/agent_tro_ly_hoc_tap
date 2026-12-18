@@ -1,17 +1,23 @@
 # HANDOFF — trạng thái để lượt chạy sau làm tiếp
 
-Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
+Cập nhật: 2026-12-18 (Claude, full-stack lead). Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **519 test** (1 skip), build (env giả như CI).
+- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **549 test** (1 skip), build (env giả như CI).
+- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): cài mới, chạy lại mọi migration, nâng cấp từ `schema.sql` của `main`, và 16/16 file `supabase/tests`. Lệnh ở [supabase/README.md](../supabase/README.md).
 - Chưa push, chưa merge `main` (việc của chủ dự án).
-- Docker/Supabase local và proxy 9router **đang tắt**: mọi SQL test mới chưa chạy trên Postgres thật.
+- Docker/Supabase local và proxy 9router **đang tắt**: chưa QA trình duyệt, chưa gọi LLM/STT thật.
 
 ## 2. Đã xong trong lượt này ([x] trong MASTER_PLAN)
 
 | ID | Kết quả ngắn |
 |---|---|
+| [x] SEC-01 | Audit HIGH-1: 6 RPC thi của bài có giám sát chỉ chạy qua server, sau khi kiểm SEB + đồng ý |
+| [x] M8-05 | Báo cáo rủi ro (`integrity_reports`), tính khi GV mở trang; chặn telemetry không ra báo cáo sạch; AI giải thích có kiểm số |
+| [x] M8-10 | Trang hậu kiểm `/teacher/tests/[id]/integrity`: dòng thời gian, quyết định (không đổi điểm), "Cho thi tiếp" |
+| [!] M8-07 | `READ_ALOUD` xong; `VOICE_MISMATCH` chờ chọn dịch vụ ngoài |
+| [!] M8-06 | `STYLE_SHIFT`, `TEXT_INJECTION` xong; nhịp gõ phím chờ quyết định |
 | [x] P1-02 | Phản tư cuối tuần dạng chat (`/api/reflection`, `lib/ai/reflector.ts`) |
 | [x] C-27 | Trợ lý GV: soạn nháp trả lời + gom nhóm câu hỏi (`/api/escalations/assist`) |
 | [x] C-28 | Soạn nháp đề ≤5 câu từ tài liệu (`/api/tests/draft`), không ghi DB |
@@ -44,29 +50,32 @@ Cập nhật: 2026-12-17 (Claude, full-stack lead). Đọc file này **trước*
 
 ## 3. ĐANG DỞ — làm tiếp từ đây
 
-Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-02) đã được Claude kiểm tra, chạy 4 cổng và merge. Lượt sau bắt đầu từ hàng đợi ở mục 6. M6-04 và M6-06 cũng đã xong (Claude tự làm khi agent bị giới hạn). **M6 đã hoàn tất.**
+Không còn việc dở, không còn agent hay worktree nào đang chạy. Mọi task không bị chặn đã xong; phần còn lại ở mục 4 và 5.
 
 ## 4. Cần kiểm tra khi bật Docker (chưa làm được)
 
-1. `bash scripts/db-verify.sh` cho `supabase/tests/{class_join_modes,material_drip,exams}.sql`, thử upload PDF/`.vtt`/`.mp3` (M6-04, `save_material` đổi chữ ký) và các test cũ (M6-01 đổi mọi policy membership).
-2. Audit bảo mật (`lc-security-auditor`) trên `3a3b65a..HEAD`: RLS của M6-01 (HV `pending`/`removed` không thấy gì), M6-03 (không lộ tài liệu chưa mở qua Storage/`match_chunks`), M7-01 (không lộ đáp án qua `exam_questions`).
-3. QA trình duyệt cho C-31, C-32, C-35, P1-02, M6-02, M6-06 (Antigravity; kịch bản trong `.agents/tasks/<ID>.md`).
+1. `bash scripts/db-verify.sh` trên Supabase thật (RLS của Storage và GoTrue thật, PGlite chỉ giả lập), thử upload PDF/`.vtt`/`.mp3` (M6-04).
+2. Audit bảo mật độc lập lần 2 (`lc-security-auditor`) trên `35d2506..HEAD`: lần 1 FAIL vì HIGH-1/HIGH-2, đã sửa cả hai nhưng chưa audit lại.
+3. QA trình duyệt cho C-31, C-32, C-35, P1-02, M6-02, M6-06, M8-07, M8-10 (Antigravity; kịch bản trong `.agents/tasks/<ID>.md`).
 
 ## 5. Bị chặn
 
 - C-22, C-23: cần chạy `npm run eval:tutor` (Supabase local + LLM) để có baseline. C-24, C-25, C-26 đã code xong, chờ chốt cùng checkpoint M5.
 - C-10, REL-01: chủ dự án tạo Vercel Pro + Supabase Pro, đặt biến, chạy migration.
-- C-36: chờ M8-13.
+- C-36: phần còn lại là chuông thông báo, chờ chọn nhà cung cấp email/push (M8-13). Gợi ý bài luyện đã có ở C-35.
+- M8-06: có cần đo nhịp gõ phím không? Nếu có phải đổi văn bản đồng ý, HV phải đồng ý lại.
+- M8-07: `VOICE_MISMATCH` cần dịch vụ xác minh người nói + duyệt pháp lý.
+- M8-09: Tauri/Android chỉ làm khi SEB không đáp ứng.
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-ĐANG CHẠY (2 agent song song): agent M8-05 phần 2 + M8-10 (bảng integrity_reports, route GV tính báo cáo/timeline/giải thích AI/quyết định, trang `/teacher/tests/[id]/integrity`; migration dự kiến 202612181201, base 1a8a31b) và agent SEC-01 (audit HIGH-1: 6 RPC thi chỉ service_role cho bài lockdown≠off, route gọi bằng admin + p_student_id sau requireSeb/hasConsent; migration dự kiến 202612181101). Khi xong: gộp, cập nhật §6b, rồi M8-05 phần 2 (phần 1 xong: `src/lib/integrity/score.ts` integrityReport code thuần + client gửi `meta.away_ms`; còn: bảng `integrity_reports`, route GV tính/làm mới báo cáo từ exam_events + writing_baselines (STYLE_SHIFT) + mẫu giọng (READ_ALOUD), LLM giải thích có kiểm số liệu) → M8-06/M8-07 phần 2. Dọn worktree cũ `.claude/worktrees/agent-a1dcd9a8583d6d45c` (đã gộp, chỉ còn là thư mục làm việc của shell). M8-07 [~]: đã có `src/lib/integrity/speech.ts`. Phần 2 (làm SAU khi gộp SEC-01 + M8-05, vì đụng `/api/exam/recording` và `compute.ts`): Web Speech API không có mốc thời gian nên baseline lấy từ chính các bản ghi bài nói đã chuyển STT (`transcribe` trả segments) → bảng `voice_baselines` (chỉ số, không audio; cần consent voice_baseline; nguồn = phiên thi) ; READ_ALOUD của phiên = features bản ghi phiên đó so với baseline các phiên TRƯỚC; bỏ `shortcut:` readAloud [] trong compute.ts.
+Không còn task code nào làm được ngay. Thứ tự đề xuất: (1) bật Docker + 9router → mục 4; (2) audit lần 2; (3) `npm run eval:tutor` để chốt C-22…C-26; (4) chủ dự án push/merge và làm C-10.
 
-## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đang sửa
+## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đã sửa, chờ audit lại
 
 | Mức | Vấn đề | Trạng thái |
 |---|---|---|
-| HIGH-1 | SEB + consent chỉ kiểm ở route; HV gọi thẳng RPC `start_exam`/`exam_questions`/`save_exam_answers`/`submit_test`/`save_exam_recording` (+ RPC telemetry) bằng anon key để làm bài strict ngoài SEB, không consent | **Đang sửa (agent SEC-01).** bài `lockdown <> 'off'` → các RPC này chỉ cho service_role, nhận `p_student_id`; route gọi bằng admin sau `session()` + `requireSeb` + `hasConsent` |
+| HIGH-1 | SEB + consent chỉ kiểm ở route; HV gọi thẳng RPC `start_exam`/`exam_questions`/`save_exam_answers`/`submit_test`/`save_exam_recording` (+ RPC telemetry) bằng anon key để làm bài strict ngoài SEB, không consent | ✅ Bài `lockdown <> 'off'`: RPC từ chối mọi lời gọi trực tiếp của HV; route gọi bằng service role + `p_student_id` sau `requireExamAccess` (SEB + đồng ý). Migration 202612181101, kiểm trong `exam_telemetry.sql` |
 | HIGH-2 | Đường cũ `begin_test`/`list_test_questions` + POST `{action:"begin"}` còn sống → nhân đôi thời gian, lộ đề | ✅ (gộp cùng M8-04, 2378e13) |
 | MEDIUM | Bài không giới hạn giờ/hạn: khóa AI hết sau 3 giờ nhưng phiên vẫn nhận lưu/nộp | ✅ phiên mới kết thúc sau 3 giờ (phiên cũ không đổi) |
 | MEDIUM | STT không giới hạn chi phí khi ghi âm lại liên tục | ✅ tối đa 3 lần ghi/câu nói/phiên (429) — migration 202612181001 |
@@ -78,6 +87,9 @@ Không còn việc dở. Hai agent bị dừng vì hết hạn mức (M6-02, M7-
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 
+- M8-05: trọng số và ngưỡng là giá trị khởi đầu, phải hiệu chỉnh sau đợt thi thử. Chưa có `FAST_READING` (client chưa ghi thời gian từng câu). HV bỏ dở quá nửa bài mà không nộp cũng bị mức "Trung bình" (mất tín hiệu).
+- M8-10: mở khóa không đặt lại số vi phạm, thêm một lần là khóa lại. Quyết định "Không công nhận" không tự đổi điểm.
+- SEC-01: HV rút đồng ý giữa giờ thi thì không lưu/nộp tiếp được; bài được chốt từ bản tự lưu lúc 02:00.
 - Audit 18/12: giờ từng phần chỉ ở client; URL audio 60 giây cho tải cả file (nghe lại không giới hạn nếu HV lưu file).
 - M7-04: giờ từng phần chỉ kiểm ở trình duyệt (server chỉ kiểm hạn cả bài). Đóng trình duyệt trước hạn → bản nháp chưa nộp, chưa có attempt (cần job chốt bài, gộp vào M8-14). Tạo URL ký lỗi vẫn tính 1 lượt nghe. HV vẫn gọi trực tiếp `begin_test`/`submit_test` được, bỏ qua phiên thi: M8-02 phải chặn với bài có `lockdown <> 'off'`.
 
