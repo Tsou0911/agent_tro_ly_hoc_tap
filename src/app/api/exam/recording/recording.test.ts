@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { resetRateLimits } from "@/lib/rate-limit";
 
 const STUDENT = "22222222-2222-4222-8222-222222222222";
@@ -16,25 +17,43 @@ const state = {
   stt: "whisper-1" as string | null,
   transcript: null as { segments: { start_ms: number; end_ms: number; text: string }[]; durationSeconds: number | null } | null,
   transcribed: [] as string[],
+  lockdown: "off",
+  consent: [] as { granted: boolean; policy_version: string }[],
 };
 
 vi.mock("server-only", () => ({}));
+function chain(rows: () => unknown[]) {
+  let single = false;
+  const c: object = new Proxy({}, {
+    get: (_, prop) => {
+      if (prop === "then") {
+        const data = rows();
+        return (resolve: (v: unknown) => void) => resolve({ data: single ? data[0] ?? null : data, error: null });
+      }
+      if (prop === "single" || prop === "maybeSingle") single = true;
+      return () => c;
+    },
+  });
+  return c;
+}
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: STUDENT } }, error: null }) },
-    // profiles → role; exam_sessions/tests → a non-strict test, so the SEB check (M8-08) lets the request through.
-    from: (table: string) => ({ select: () => ({ eq: () => ({
-      single: async () => ({ data: { role: state.role }, error: null }),
-      maybeSingle: async () => ({ data: table === "exam_sessions" ? { test_id: "t" } : { lockdown: "off" }, error: null }),
-    }) }) }),
-    rpc: async (name: string, args: Record<string, unknown>) => {
-      state.calls.push({ name, args });
-      return state.rpc.shift() ?? { data: PATH, error: null };
-    },
+    // profiles → role; exam_sessions/tests → the session's test and its lockdown (SEB M8-08, consent M8-01).
+    from: (table: string) => chain(() => (table === "profiles" ? [{ role: state.role }]
+      : table === "exam_sessions" ? [{ test_id: "t" }]
+      : table === "tests" ? [{ lockdown: state.lockdown }]
+      : state.consent)),
+    rpc: async () => { throw new Error("SEC-01: exam RPCs run with the service role, never the student's client"); },
   }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
+    from: () => chain(() => [{ config_key: "a".repeat(64) }]),
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      state.calls.push({ name, args });
+      return state.rpc.shift() ?? { data: PATH, error: null };
+    },
     storage: {
       from: (bucket: string) => ({
         upload: async (path: string, file: Blob, opts: { contentType: string; upsert: boolean }) => {
@@ -72,6 +91,8 @@ beforeEach(() => {
   state.stt = "whisper-1";
   state.transcript = { segments: [{ start_ms: 0, end_ms: 900, text: "I live in Hue." }, { start_ms: 900, end_ms: 2000, text: "It is old." }], durationSeconds: 2 };
   state.transcribed = [];
+  state.lockdown = "off";
+  state.consent = [];
 });
 
 describe("POST /api/exam/recording", () => {
@@ -86,13 +107,31 @@ describe("POST /api/exam/recording", () => {
     const res = await send();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ transcript: "I live in Hue. It is old." });
-    const args = { p_session_id: SESSION, p_question_id: SPEAK, p_ext: "webm" };
+    const args = { p_session_id: SESSION, p_question_id: SPEAK, p_ext: "webm", p_student_id: STUDENT };
     expect(state.calls).toEqual([
       { name: "save_exam_recording", args },
       { name: "save_exam_recording", args: { ...args, p_transcript: "I live in Hue. It is old." } },
     ]);
     expect(state.uploads).toEqual([{ bucket: "exam-recordings", path: PATH, type: "audio/webm", upsert: true, size: 2048 }]);
     expect(state.transcribed).toEqual(["answer.webm"]);
+  });
+
+  it("runs no RPC and stores nothing outside SEB on a strict test or without consent on a proctored one (SEC-01)", async () => {
+    state.lockdown = "strict";
+    state.consent = [{ granted: true, policy_version: CONSENT_VERSION }];
+    const seb = await send();
+    expect(seb.status).toBe(403);
+    expect((await seb.json()).code).toBe("SEB_REQUIRED");
+    state.lockdown = "web";
+    state.consent = [];
+    const consent = await send();
+    expect(consent.status).toBe(403);
+    expect((await consent.json()).code).toBe("CONSENT_REQUIRED");
+    expect(state.calls).toEqual([]);
+    expect(state.uploads).toEqual([]);
+    state.consent = [{ granted: true, policy_version: CONSENT_VERSION }];
+    expect((await send()).status).toBe(200);
+    expect(state.calls.map((c) => c.args.p_student_id)).toEqual([STUDENT, STUDENT]);
   });
 
   it("refuses another student's session and a non-speaking question (SQL 42501 → 403) before any upload", async () => {
