@@ -27,6 +27,9 @@ insert into public.test_questions (id, test_id, section_id, order_index, questio
 do $$
 begin
   if learning_private.answer_share('gap_fill', '[]', '["went","gone"]', '[" Went ","x"]') <> 0.5
+    or learning_private.answer_share('gap_fill', '[]', '["color | colour","gone"]', '[" Colour ","color"]') <> 0.5
+    or learning_private.answer_share('short_answer', '[]', E'fall | autumn\nthe fall', ' Autumn ') <> 1
+    or learning_private.answer_share('short_answer', '[]', 'fall | ', ' ') <> 0
     or learning_private.answer_share('gap_fill', '[]', '["went"]', 'not json') <> 0
     or learning_private.answer_share('gap_fill', '[]', '["5"]', '[5]') <> 0
     or learning_private.answer_share('reading', '[]', 'Hue', ' hue ') <> 1

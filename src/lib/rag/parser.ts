@@ -242,17 +242,22 @@ export function parseCues(raw: string): TimedText[] {
 }
 
 /** pdf-parse's default page text (a newline when the baseline moves), kept per page for citations. */
-async function pdfPages(buffer: Buffer): Promise<string[]> {
+async function pdfPages(data: Uint8Array): Promise<string[]> {
   const pages: string[] = [];
   // Import the parser entry directly to avoid pdf-parse v1's CLI sample-file branch.
   const parse = (await import("pdf-parse/lib/pdf-parse.js")).default;
-  await parse(buffer, {
+  await parse(data, {
     pagerender: async (page) => {
       let text = "";
       let lastY: number | undefined;
+      let endX = 0;
       for (const item of (await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false })).items) {
-        text += lastY === undefined || lastY === item.transform[5] ? item.str : "\n" + item.str;
-        lastY = item.transform[5];
+        const [size, , , , x, y] = item.transform;
+        // Columns on one line ("A. goes   B. went") are separate items with no space character between them.
+        const apart = x - endX > Math.abs(size) / 5 ? " " : "";
+        text += lastY === undefined ? item.str : lastY === y ? apart + item.str : "\n" + item.str;
+        lastY = y;
+        endX = x + (item.width ?? 0);
       }
       pages[page.pageNumber - 1] = text;
       return text;
@@ -263,6 +268,20 @@ async function pdfPages(buffer: Buffer): Promise<string[]> {
 
 function checkLength(text: string) {
   if (text.length > 1_000_000) throw new HttpError(413, vi.serverErrors.parseTooLong);
+}
+
+const clean = (text: string) => text.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
+
+/** Text of each page (Uint8Array on purpose: this pdf.js fails on small files given as a Buffer); the caller has checked the file size. */
+export async function readPdf(file: File): Promise<string[]> {
+  let pages: string[];
+  try {
+    pages = (await pdfPages(new Uint8Array(await file.arrayBuffer()))).map(clean);
+  } catch {
+    throw new HttpError(422, vi.serverErrors.parseUnreadable);
+  }
+  checkLength(pages.join("\n\n"));
+  return pages;
 }
 
 export async function parseDocument(file: File): Promise<ParsedMaterial> {
@@ -285,7 +304,6 @@ export async function parseDocument(file: File): Promise<ParsedMaterial> {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const clean = (text: string) => text.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
 
   if (ext === "vtt" || ext === "srt") {
     const raw = clean(buffer.toString("utf8"));
@@ -296,13 +314,7 @@ export async function parseDocument(file: File): Promise<ParsedMaterial> {
   }
 
   if (ext === "pdf") {
-    let pages: string[];
-    try {
-      pages = (await pdfPages(buffer)).map(clean);
-    } catch {
-      throw new HttpError(422, vi.serverErrors.parseUnreadable);
-    }
-    checkLength(pages.join("\n\n"));
+    const pages = await readPdf(file);
     const { chunks, meta } = chunkPages(pages);
     if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);
     return { chunks, meta, ext, kind: "document", durationSeconds: null };
