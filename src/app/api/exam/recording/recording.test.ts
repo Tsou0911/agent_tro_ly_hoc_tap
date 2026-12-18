@@ -18,6 +18,8 @@ const state = {
   transcript: null as { segments: { start_ms: number; end_ms: number; text: string }[]; durationSeconds: number | null } | null,
   transcribed: [] as string[],
   lockdown: "off",
+  samples: [] as unknown[],
+  samplesFail: false,
   consent: [] as { granted: boolean; policy_version: string }[],
 };
 
@@ -49,7 +51,10 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    from: () => chain(() => [{ config_key: "a".repeat(64) }]),
+    from: (table: string) => (table === "voice_baselines" ? {
+      upsert: async (row: unknown) => { if (state.samplesFail) throw new Error("down"); state.samples.push(row); return { error: null }; },
+      delete: () => { state.samples.push("deleted"); return chain(() => []); },
+    } : chain(() => [{ config_key: "a".repeat(64) }])),
     rpc: async (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
       return state.rpc.shift() ?? { data: PATH, error: null };
@@ -93,6 +98,8 @@ beforeEach(() => {
   state.transcribed = [];
   state.lockdown = "off";
   state.consent = [];
+  state.samples = [];
+  state.samplesFail = false;
 });
 
 describe("POST /api/exam/recording", () => {
@@ -114,6 +121,27 @@ describe("POST /api/exam/recording", () => {
     ]);
     expect(state.uploads).toEqual([{ bucket: "exam-recordings", path: PATH, type: "audio/webm", upsert: true, size: 2048 }]);
     expect(state.transcribed).toEqual(["answer.webm"]);
+  });
+
+  it("keeps pace and pauses for READ_ALOUD only with voice_baseline consent, and never fails the answer (M8-07)", async () => {
+    const segments = Array.from({ length: 6 }, (_, i) => ({ start_ms: i * 4000, end_ms: i * 4000 + 3000, text: "I live in an old city" }));
+    state.transcript = { segments, durationSeconds: 24 };
+    expect((await send()).status).toBe(200);
+    expect(state.samples).toEqual([]);
+    state.consent = [{ granted: true, policy_version: CONSENT_VERSION }];
+    expect((await send()).status).toBe(200);
+    expect(state.samples).toEqual([{
+      session_id: SESSION, question_id: SPEAK, group_id: PATH.split("/")[0], student_id: STUDENT,
+      features: { wpm: expect.any(Number), pause_mean_ms: 1000, pause_cv: 0, words: 36 },
+    }]);
+    state.samplesFail = true;
+    expect((await send()).status).toBe(200);
+    // A shorter re-recording has nothing to measure: the old sample goes.
+    state.samplesFail = false;
+    state.samples = [];
+    state.transcript = { segments: segments.slice(0, 1), durationSeconds: 3 };
+    expect((await send()).status).toBe(200);
+    expect(state.samples).toEqual(["deleted"]);
   });
 
   it("runs no RPC and stores nothing outside SEB on a strict test or without consent on a proctored one (SEC-01)", async () => {

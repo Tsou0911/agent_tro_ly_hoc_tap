@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { ConsentToggle } from "@/components/learning/consent"
+import { hasConsent } from "@/lib/consent"
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
 import { GroupTabs, PageIntro, Empty } from "@/components/learning/common"
@@ -49,6 +51,7 @@ export default async function StudentTests({
           .eq("student_id", user.id)
       : null
 
+  const voiceConsent = group && user ? await hasConsent(db, user.id, "voice_baseline") : false
   if (tests?.error || attempts?.error) throw new Error(t.loadError)
 
   const attemptRows = attempts?.data ?? []
@@ -95,6 +98,7 @@ export default async function StudentTests({
               <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} />
             ))
           )}
+          <ConsentToggle kind="voice_baseline" granted={voiceConsent} />
         </>
       )}
     </main>

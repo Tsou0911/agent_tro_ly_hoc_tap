@@ -1,10 +1,12 @@
 import { z } from "zod";
-import { checkDb, HttpError, respond, session } from "@/lib/api";
+import { checkDb, HttpError, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { sttModel, transcribe } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasConsent } from "@/lib/consent";
 import { requireExamAccess } from "@/lib/exam/seb";
+import { speechFeatures, type SpeechFeatures } from "@/lib/integrity/speech";
 
 export const runtime = "nodejs";
 // Upload plus speech-to-text (up to 45 s) can outlast the default function limit.
@@ -16,6 +18,25 @@ const MAX_RECORDING_BYTES = 4 * 1024 * 1024;
 const EXT: Record<string, string> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3" };
 const fields = z.object({ session_id: z.string().uuid(), question_id: z.string().uuid() });
 const e = vi.serverErrors.examRecording;
+
+/**
+ * M8-07: with voice_baseline consent, keeps the pace and pauses of this answer (never the audio) for READ_ALOUD.
+ * Best effort: the answer is saved already, a missing sample only means less baseline data.
+ */
+async function keepSpeechSample(ctx: Session, admin: ReturnType<typeof createAdminClient>, ids: z.infer<typeof fields>, groupId: string, sample: SpeechFeatures | null) {
+  try {
+    if (!sample) {
+      // Too short to measure: the sample of the recording this one replaced must not speak for it.
+      await admin.from("voice_baselines").delete().eq("session_id", ids.session_id).eq("question_id", ids.question_id);
+      return;
+    }
+    if (!(await hasConsent(ctx.db, ctx.user.id, "voice_baseline"))) return;
+    // A new recording of the same question replaces its sample.
+    await admin.from("voice_baselines").upsert({
+      session_id: ids.session_id, question_id: ids.question_id, group_id: groupId, student_id: ctx.user.id, features: { ...sample },
+    });
+  } catch { /* See above. */ }
+}
 
 /**
  * A spoken exam answer: save_exam_recording checks the session and question, the server stores the recording
@@ -56,6 +77,8 @@ export function POST(req: Request) {
     if (!transcript) throw new HttpError(502, e.sttFailed, "STT_FAILED");
     const saved = await admin.rpc("save_exam_recording", { ...args, p_transcript: transcript });
     checkDb(saved.error);
+    // The object path starts with the group id (save_exam_recording).
+    await keepSpeechSample(ctx, admin, input, target.data.split("/")[0], speechFeatures(result!.segments));
     return { transcript };
   });
 }

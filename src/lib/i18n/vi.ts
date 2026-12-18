@@ -806,6 +806,14 @@ export const vi = {
         "Rút lại đồng ý sẽ xóa toàn bộ mẫu đã lưu.",
       ],
     },
+    voice_baseline: {
+      title: "Mẫu nhịp nói từ bài thi nói (tùy chọn)",
+      body: [
+        "Nếu bạn cho phép, mỗi câu nói bạn ghi âm trong bài thi được đo vài con số về nhịp nói (tốc độ nói, độ dài các khoảng ngừng). Hệ thống không nhận dạng giọng nói và không lưu thêm bản ghi âm nào cho việc này.",
+        "Ở các bài thi sau, nhịp nói được so với mẫu của chính bạn. Nếu khác biệt lớn, giáo viên được báo để xem lại; AI không tự kết luận.",
+        "Rút lại đồng ý sẽ xóa toàn bộ mẫu đã lưu.",
+      ],
+    },
     allow: "Cho phép",
     withdraw: "Rút lại và xóa mẫu",
     allowedNow: "Đang cho phép.",

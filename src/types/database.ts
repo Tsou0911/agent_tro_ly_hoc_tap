@@ -165,6 +165,7 @@ type Tables = {
   weekly_reflections: Table<Reflection,keyof Learner|'week_start',[GroupFK<'weekly_reflections'>,PersonFK<'weekly_reflections','student_id'>]>
   writing_baselines: Table<Created & Learner & { source_id: string; features: Json },keyof Learner|'source_id'|'features',[GroupFK<'writing_baselines'>,PersonFK<'writing_baselines','student_id'>]>
   test_seb_keys: Table<{ test_id: string; config_key: string; created_at: string },'test_id'|'config_key',[ForeignKey<'test_seb_keys_test_id_fkey','test_id','tests'>]>
+  voice_baselines: Table<Learner & { session_id: string; question_id: string; features: Json; created_at: string },keyof Learner|'session_id'|'question_id'|'features',[GroupFK<'voice_baselines'>,PersonFK<'voice_baselines','student_id'>,ForeignKey<'voice_baselines_session_id_fkey','session_id','exam_sessions'>]>
   consents: Table<Consent,'student_id'|'kind'|'granted'|'policy_version',[PersonFK<'consents','student_id'>]>
   study_plan_items: Table<StudyPlanItem,keyof Learner|'week_start'|'day'|'skill'|'minutes',[GroupFK<'study_plan_items'>,PersonFK<'study_plan_items','student_id'>]>
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>

@@ -36,7 +36,7 @@ const db = { from: (t: string) => query(t) } as unknown as Session["db"];
 const EXAM = { id: "test-1", group_id: "g1" };
 const iso = (min: number) => new Date(Date.parse("2026-12-18T02:00:00Z") + min * 60_000).toISOString();
 const exam = (id: string, extra: Row = {}) => ({
-  id, student_id: `st-${id}`, test_id: EXAM.id, status: "submitted", started_at: iso(0), deadline: iso(30), last_seq: 1, draft_answers: {}, violations: 0, unlocked_at: null, ...extra,
+  id, student_id: `st-${id}`, test_id: EXAM.id, status: "submitted", started_at: iso(0), deadline: iso(30), last_seq: 1, draft_answers: {}, recordings: {}, violations: 0, unlocked_at: null, ...extra,
 });
 const beats = (session: string, until = 30) => Array.from({ length: until * 2 + 1 }, (_, i) => ({
   id: i, session_id: session, seq: i + 1, type: "heartbeat", client_at: iso(i / 2), server_at: iso(i / 2), meta: {},
@@ -47,7 +47,7 @@ beforeEach(() => {
   upserts.length = 0;
   adminReads.length = 0;
   Object.assign(tables, {
-    exam_sessions: [], integrity_reports: [], test_questions: [], exam_events: [], test_attempts: [], writing_baselines: [],
+    exam_sessions: [], integrity_reports: [], test_questions: [], exam_events: [], test_attempts: [], writing_baselines: [], voice_baselines: [],
   });
 });
 
@@ -88,6 +88,18 @@ describe("examReports (M8-05)", () => {
     expect((await examReports(db, EXAM))[0].report?.insufficient).toEqual(["STYLE_SHIFT"]);
     tables.writing_baselines.push(sample("st-a", -1));
     expect((await examReports(db, EXAM))[0].report).toMatchObject({ insufficient: [], score: 0 });
+  });
+
+  it("compares spoken answers with the student's earlier exams (READ_ALOUD)", async () => {
+    tables.exam_sessions = [exam("a", { recordings: { q1: "g1/a/q1.webm" } })];
+    tables.exam_events = beats("a");
+    const usual = { wpm: 100, pause_mean_ms: 900, pause_cv: 0.9, words: 60 };
+    const voice = (session: string, min: number, features = usual, student = "st-a") => ({ session_id: session, student_id: student, features, created_at: iso(min) });
+    expect((await examReports(db, EXAM))[0].report?.insufficient).toEqual(["READ_ALOUD"]); // recorded, no consent or sample
+    tables.voice_baselines = [voice("a", 10, { ...usual, wpm: 190, pause_cv: 0.1 }), voice("old", -10), voice("later", 60), voice("x", -10, usual, "st-b")];
+    expect((await examReports(db, EXAM))[0].report?.insufficient).toEqual(["READ_ALOUD"]); // one earlier sample
+    tables.voice_baselines.push(voice("older", -20));
+    expect((await examReports(db, EXAM))[0].report).toMatchObject({ insufficient: [], score: 15, signals: [{ code: "READ_ALOUD" }] });
   });
 
   it("reads telemetry only with the service role, without IP or user agent", async () => {

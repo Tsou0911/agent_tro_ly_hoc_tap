@@ -26,8 +26,8 @@ export function ConsentGate({ kind }: { kind: "exam_telemetry" }) {
   </section>
 }
 
-/** M8-06: opt-in (and withdrawal) for a baseline consent, shown where the samples are made. */
-export function ConsentToggle({ kind, granted }: { kind: "writing_baseline"; granted: boolean }) {
+/** M8-06, M8-07: opt-in (and withdrawal) for a baseline consent, shown where the samples are made. */
+export function ConsentToggle({ kind, granted }: { kind: "writing_baseline" | "voice_baseline"; granted: boolean }) {
   const op = useAction()
   return <details className="learn-box learn-details">
     <summary>{C[kind].title}{granted ? ` · ${C.allowedNow}` : ""}</summary>

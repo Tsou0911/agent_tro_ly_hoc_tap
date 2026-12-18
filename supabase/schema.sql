@@ -342,6 +342,20 @@ create table public.writing_baselines (
   created_at timestamptz not null default now()
 );
 
+-- M8-07: speech-timing features (src/lib/integrity/speech.ts: pace, pauses) of a student's spoken exam answers, kept only
+-- with their voice_baseline consent and deleted when it is withdrawn. Never audio or a voice print. Only the server reads it.
+create table public.voice_baselines (
+  session_id uuid not null references public.exam_sessions(id) on delete cascade,
+  question_id uuid not null references public.test_questions(id) on delete cascade,
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  features jsonb not null constraint voice_baselines_features_check check (jsonb_typeof(features) = 'object'),
+  created_at timestamptz not null default now(),
+  primary key (session_id, question_id)
+);
+create index voice_baselines_student_idx on public.voice_baselines (student_id, created_at desc);
+alter table public.voice_baselines enable row level security;
+
 -- M8-05 + M8-10: integrity report of one ended or locked proctored exam session. score, level, signals and insufficient
 -- come from code (src/lib/integrity/score.ts, rule 13); explanation is the LLM rephrasing the stored signals. Only the
 -- server writes. teacher_decision records the teacher's judgement and never changes the attempt or its score.
@@ -575,9 +589,11 @@ begin
   end if;
   insert into public.consents (student_id, kind, granted, policy_version)
   values ((select auth.uid()), p_kind, p_granted, p_version);
-  -- Withdrawing the writing consent deletes the style samples kept under it (M8-06), however it is called.
+  -- Withdrawing a baseline consent deletes the samples kept under it (M8-06, M8-07), however it is called.
   if p_kind = 'writing_baseline' and not p_granted then
     delete from public.writing_baselines w where w.student_id = (select auth.uid()); -- destructive: ok (runtime only: the student withdrew consent, rule 13; running this migration deletes nothing)
+  elsif p_kind = 'voice_baseline' and not p_granted then
+    delete from public.voice_baselines v where v.student_id = (select auth.uid()); -- destructive: ok (runtime only: the student withdrew consent, rule 13; running this migration deletes nothing)
   end if;
 end;
 $$;
@@ -1805,6 +1821,8 @@ revoke all on public.test_seb_keys from public, anon, authenticated, service_rol
 grant select, insert, update, delete on public.test_seb_keys to service_role;
 revoke all on public.writing_baselines from public, anon, authenticated, service_role;
 grant select, insert, delete on public.writing_baselines to service_role;
+revoke all on public.voice_baselines from public, anon, authenticated, service_role;
+grant select, insert, update, delete on public.voice_baselines to service_role;
 revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.material_visible(uuid) to authenticated;
 
