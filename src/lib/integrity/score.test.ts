@@ -42,6 +42,26 @@ describe("integrity score (M8-05)", () => {
     expect(levelOf(10, false)).toBe("low");
   });
 
+  it("counts silence at both ends of the exam, so blocked telemetry never looks clean", () => {
+    const at = (s: number) => new Date(T0 + s * 1000).toISOString();
+    const window = { start: at(0), end: at(1800) };
+    const gap = (events: ScoredEvent[], w: Parameters<typeof integrityReport>[0]["window"] = window) =>
+      integrityReport({ events, window: w }).signals.find((s) => s.code === "HEARTBEAT_GAP");
+    seq = 0;
+    expect(gap(beats(1800))).toBeUndefined();
+    expect(gap([])).toMatchObject({ points: 30, evidence: { long_gaps: 1, silent_seconds: 1800 } }); // nothing ever arrived
+    expect(integrityReport({ events: [], window }).level).toBe("medium");
+    seq = 0;
+    expect(gap(beats(60))).toMatchObject({ points: 30, evidence: { silent_seconds: 1740 } }); // blocked after one minute
+    seq = 0;
+    expect(gap(beats(1500))).toMatchObject({ points: 10 }); // closed the page five minutes early
+    // Locked at 10:00, resumed by the teacher at 20:00: that silence is not the student's.
+    seq = 0;
+    const resumed = [...beats(600), ...Array.from({ length: 20 }, (_, i) => ev("heartbeat", 1230 + i * 30))];
+    expect(gap(resumed, { ...window, resumedAt: at(1200) })).toBeUndefined();
+    expect(gap(resumed)).toMatchObject({ points: 10 });
+  });
+
   it("scores STYLE_SHIFT / READ_ALOUD only with enough baseline, else lists them as insufficient", () => {
     seq = 0;
     const r = integrityReport({

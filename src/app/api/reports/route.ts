@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, HttpError, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, HttpError, readAll, requireGroup, respond, session } from "@/lib/api";
 import { weeklyCommentary } from "@/lib/ai/weekly-report";
 import { vi } from "@/lib/i18n/vi";
 import { mondayInVietnam } from "@/lib/learning-data";
@@ -19,19 +19,6 @@ const query = z.object({
 // shortcut: per-instance memory, lost on cold start; move to a table if teachers reload across instances a lot.
 const commentaryCache = new Map<string, string[]>();
 const CACHE_MAX = 200;
-
-const PAGE = 1000; // PostgREST max-rows: one read never returns more
-
-/** Every row of a growing table (practice, attempts, events): pages until a short page, so a big class is never cut. */
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const result = await page(from, from + PAGE - 1);
-    checkDb(result.error);
-    rows.push(...(result.data ?? []));
-    if ((result.data?.length ?? 0) < PAGE) return rows;
-  }
-}
 
 /** C-30: weekly class report for the group's teacher. Facts are code; the LLM only comments on them. */
 export function GET(req: Request) {

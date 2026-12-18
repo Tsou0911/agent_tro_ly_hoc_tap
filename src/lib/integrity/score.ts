@@ -34,6 +34,8 @@ export function levelOf(score: number, hard: boolean): RiskLevel {
 
 export function integrityReport(input: {
   events: ScoredEvent[];
+  /** Server times of the exam. With them, silence before the first or after the last heartbeat counts too. */
+  window?: { start: string; end: string; resumedAt?: string | null };
   style?: StyleShift | null;
   readAloud?: ReadAloud[];
 }): IntegrityReport {
@@ -58,11 +60,27 @@ export function integrityReport(input: {
   add("PARALLEL_SESSION", ofType("parallel_session").length ? 1 : 0, { at: at(ofType("parallel_session")) });
 
   // Gaps: heartbeats too far apart, or client seq numbers missing (events the server never received).
-  const beats = ofType("heartbeat").map(time).sort((a, b) => a - b);
-  const gaps = beats.slice(1).filter((t, i) => t - beats[i] > HEARTBEAT_GAP_MS).length;
+  const beats = ofType("heartbeat").sort((a, b) => time(a) - time(b));
+  const received = beats.map((b) => Date.parse(b.server_at));
+  const resumed = Date.parse(input.window?.resumedAt ?? "");
+  const silences: number[] = [];
+  // The teacher's lock itself (locked → resumed) is not the student's silence.
+  const quiet = (ms: number, from: number, to: number) => { if (ms > HEARTBEAT_GAP_MS && !(from <= resumed && resumed <= to)) silences.push(ms); };
+  beats.slice(1).forEach((b, i) => quiet(time(b) - time(beats[i]), received[i], received[i + 1]));
+  if (input.window) {
+    const [start, end] = [Date.parse(input.window.start), Date.parse(input.window.end)];
+    const first = beats.length ? Math.min(...received) : end;
+    quiet(first - start, start, first);
+    if (beats.length) quiet(end - Math.max(...received), Math.max(...received), end);
+  }
+  const silentMs = silences.reduce((a, b) => a + b, 0);
+  // Telemetry blocked for most of the exam must not look like one short drop: it takes the full cap.
+  const mostlySilent = input.window && silentMs > (Date.parse(input.window.end) - Date.parse(input.window.start)) / 2;
   const seqs = events.filter((e) => e.seq > 0).map((e) => e.seq);
   const missing = seqs.length ? Math.max(...seqs) - new Set(seqs).size : 0;
-  add("HEARTBEAT_GAP", gaps + (missing > 0 ? 1 : 0), { long_gaps: gaps, missing_seq: missing });
+  add("HEARTBEAT_GAP", Math.max(silences.length + (missing > 0 ? 1 : 0), mostlySilent ? 3 : 0), {
+    long_gaps: silences.length, silent_seconds: Math.round(silentMs / 1000), missing_seq: missing,
+  });
 
   const insufficient: SignalCode[] = [];
   if (input.style?.status === "ok") add("STYLE_SHIFT", input.style.flagged ? 1 : 0, { distance: input.style.distance, samples: input.style.samples, features: input.style.evidence });

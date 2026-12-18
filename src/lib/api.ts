@@ -67,6 +67,19 @@ export async function requireGroup(ctx: Session, id: string) {
   throw new HttpError(403, vi.api.roleForbidden);
 }
 
+const PAGE = 1000; // PostgREST max-rows: one read never returns more
+
+/** Every row of a growing table (practice, attempts, events): pages until a short page, so a big class is never cut. */
+export async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const result = await page(from, from + PAGE - 1);
+    checkDb(result.error);
+    rows.push(...(result.data ?? []));
+    if ((result.data?.length ?? 0) < PAGE) return rows;
+  }
+}
+
 export async function jsonBody(req: Request) {
   try {
     return await req.json() as unknown;
