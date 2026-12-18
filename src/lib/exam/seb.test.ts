@@ -35,12 +35,14 @@ describe("Safe Exam Browser check (M8-08)", () => {
 
   it("guards only strict tests, by test or by the student's session", async () => {
     const good = request(sebConfigKeyHash(URL_, KEY));
-    await expect(requireSeb(good, ctx, { testId: "test-1" })).resolves.toBeUndefined();
-    await expect(requireSeb(good, ctx, { sessionId: "s" })).resolves.toBeUndefined();
+    await expect(requireSeb(good, ctx, { testId: "test-1" })).resolves.toBe("strict");
+    await expect(requireSeb(good, ctx, { sessionId: "s" })).resolves.toBe("strict");
     await expect(requireSeb(request(), ctx, { sessionId: "s" })).rejects.toMatchObject({ status: 403, code: "SEB_REQUIRED" });
     state.key = null; // strict test without a stored key refuses everyone
     await expect(requireSeb(good, ctx, { testId: "test-1" })).rejects.toMatchObject({ status: 403 });
     state.lockdown = "web";
-    await expect(requireSeb(request(), ctx, { testId: "test-1" })).resolves.toBeUndefined();
+    await expect(requireSeb(request(), ctx, { testId: "test-1" })).resolves.toBe("web");
+    state.session = null; // a session the student cannot see: no check here, the RPC that follows refuses it
+    await expect(requireSeb(request(), ctx, { sessionId: "s" })).resolves.toBeNull();
   });
 });

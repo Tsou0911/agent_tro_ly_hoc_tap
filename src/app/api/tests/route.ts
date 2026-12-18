@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
-import { requireSeb, SEB_KEY_RE } from "@/lib/exam/seb";
+import { requireExamAccess, SEB_KEY_RE } from "@/lib/exam/seb";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const uuid = z.string().uuid();
@@ -138,8 +138,11 @@ export function PUT(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     const input = submission.parse(await jsonBody(req));
-    await requireSeb(req, ctx, { testId: input.test_id });
-    const result = await ctx.db.rpc("submit_test", { p_test_id: input.test_id, p_answers: input.answers });
+    await requireExamAccess(req, ctx, { testId: input.test_id });
+    // SEC-01: service role for the student, after the SEB and consent checks above.
+    const result = await createAdminClient().rpc("submit_test", {
+      p_test_id: input.test_id, p_answers: input.answers, p_student_id: ctx.user.id,
+    });
     checkDb(result.error);
     return { id: result.data };
   });

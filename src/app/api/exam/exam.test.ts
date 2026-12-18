@@ -45,15 +45,16 @@ vi.mock("@/lib/supabase/server", () => ({
       : table === "tests" ? [{ lockdown: state.lockdown }]
       : table === "consents" ? state.consent
       : [{ section_id: LISTEN, plays_used: 1 }])),
-    rpc: async (name: string, args: Record<string, unknown>) => {
-      state.calls.push({ name, args });
-      return state.rpc[name] ?? ok(null);
-    },
+    rpc: async () => { throw new Error("SEC-01: exam RPCs run with the service role, never the student's client"); },
   }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    from: () => chain(() => [{ audio_path: "group-1/listening.mp3" }]),
+    from: (table: string) => chain(() => [table === "test_seb_keys" ? { config_key: "a".repeat(64) } : { audio_path: "group-1/listening.mp3" }]),
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      state.calls.push({ name, args });
+      return state.rpc[name] ?? ok(null);
+    },
     storage: {
       from: (bucket: string) => ({
         createSignedUrl: async (path: string, expires: number) => {
@@ -118,7 +119,10 @@ describe("POST /api/exam (start)", () => {
     const res = await call(exam.POST, "POST", { test_id: TEST });
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(state.calls[0]).toEqual({ name: "start_exam", args: { p_test_id: TEST, p_client_kind: "web" } });
+    expect(state.calls).toEqual([
+      { name: "start_exam", args: { p_test_id: TEST, p_client_kind: "web", p_student_id: STUDENT } },
+      { name: "exam_questions", args: { p_session_id: SESSION, p_student_id: STUDENT } },
+    ]);
     expect(body.session).toEqual({ id: SESSION, deadline: "2026-12-17T10:00:00Z" });
     expect(body.answers).toEqual({ [Q1]: "a" });
     expect(body.sections).toEqual([
@@ -137,7 +141,9 @@ describe("PUT /api/exam (autosave)", () => {
     const res = await call(exam.PUT, "PUT", { session_id: SESSION, answers: { [Q1]: "a", [Q3]: '["went"]' } });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ saved_at: "2026-12-17T09:00:00Z" });
-    expect(state.calls).toEqual([{ name: "save_exam_answers", args: { p_session_id: SESSION, p_answers: { [Q1]: "a", [Q3]: '["went"]' } } }]);
+    expect(state.calls).toEqual([
+      { name: "save_exam_answers", args: { p_session_id: SESSION, p_answers: { [Q1]: "a", [Q3]: '["went"]' }, p_student_id: STUDENT } },
+    ]);
   });
 
   it("refuses another student's session (403), a late save (400) and bad answers before any RPC", async () => {
@@ -164,7 +170,7 @@ describe("POST /api/exam/audio", () => {
     const body = await res.json();
     expect(body).toEqual({ url: "https://storage.example.invalid/sign/x?token=t", plays_used: 2 });
     expect(JSON.stringify(body)).not.toContain("audio_path");
-    expect(state.calls).toEqual([{ name: "use_exam_audio_play", args: { p_session_id: SESSION, p_section_id: LISTEN } }]);
+    expect(state.calls).toEqual([{ name: "use_exam_audio_play", args: { p_session_id: SESSION, p_section_id: LISTEN, p_student_id: STUDENT } }]);
     expect(state.signed).toEqual([{ bucket: "exam-audio", path: "group-1/listening.mp3", expires: 60 }]);
   });
 
@@ -176,6 +182,34 @@ describe("POST /api/exam/audio", () => {
     state.rpc.use_exam_audio_play = denied;
     expect((await play()).status).toBe(403);
     expect(state.signed).toEqual([]);
+  });
+});
+
+describe("exam routes run no RPC before the SEB and consent checks (SEC-01, audit HIGH-1)", () => {
+  const routes = () => [
+    call(exam.POST, "POST", { test_id: TEST }),
+    call(exam.PUT, "PUT", { session_id: SESSION, answers: {} }),
+    call(audio.POST, "POST", { session_id: SESSION, section_id: LISTEN }),
+  ];
+
+  it("refuses a strict test outside Safe Exam Browser", async () => {
+    state.lockdown = "strict";
+    const { CONSENT_VERSION } = await import("@/lib/consent");
+    state.consent = [{ granted: true, policy_version: CONSENT_VERSION }];
+    for (const res of await Promise.all(routes())) {
+      expect(res.status).toBe(403);
+      expect((await res.json()).code).toBe("SEB_REQUIRED");
+    }
+    expect(state.calls).toEqual([]);
+  });
+
+  it("refuses a proctored test without the current telemetry consent, also after the start", async () => {
+    state.lockdown = "web";
+    for (const res of await Promise.all(routes())) {
+      expect(res.status).toBe(403);
+      expect((await res.json()).code).toBe("CONSENT_REQUIRED");
+    }
+    expect(state.calls).toEqual([]);
   });
 });
 

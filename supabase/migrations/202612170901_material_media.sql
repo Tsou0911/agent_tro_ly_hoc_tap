@@ -33,7 +33,7 @@ begin
   values (p_group_id, auth.uid(), btrim(p_title), p_file_url, p_file_type, coalesce(p_kind, 'document'), p_duration_seconds)
   returning id into material_id_saved;
 
-  -- Element i of p_chunk_meta ({page?, start_ms?, end_ms?}) describes chunk i; missing elements leave the place null.
+  -- M6-04: element i of p_chunk_meta ({page?, start_ms?, end_ms?}) describes chunk i; missing elements leave the place null.
   insert into public.material_chunks (material_id, group_id, chunk_index, content, page, start_ms, end_ms)
   select material_id_saved, p_group_id, chunk.position::integer, chunk.content,
     (place.meta ->> 'page')::integer, (place.meta ->> 'start_ms')::integer, (place.meta ->> 'end_ms')::integer

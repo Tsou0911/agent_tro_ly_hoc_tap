@@ -63,7 +63,7 @@ declare seen text;
 begin
   select string_agg(format('%s:%s/%s/%s/%s/%s/%s/%s/%s/%s', student, groups, memberships, aims, materials, chunks,
     matched, tests, tutor, is_student), ' ' order by student) into seen from jm_seen;
-  if seen <> 'active:1/1/1/1/1/1/1/0/true pending:0/0/0/0/0/0/0/0/false removed:0/0/0/0/0/0/0/0/false' then
+  if seen <> 'active:1/1/1/1/1/1/1/0/t pending:0/0/0/0/0/0/0/0/f removed:0/0/0/0/0/0/0/0/f' then
     raise exception 'FAIL visibility %', seen;
   end if;
   raise notice 'ok   pending and removed students see no group, membership, aim, material, chunk, test or tutor history';

@@ -181,13 +181,13 @@ export type Database = {
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>
       list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'|'section_id'>[]>
-      start_exam: Rpc<{ p_test_id: string; p_client_kind: ExamSession['client_kind'] },ExamSession>
-      exam_questions: Rpc<{ p_session_id: string },ExamQuestion[]>
-      save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json },string>
-      use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string },number>
-      save_exam_recording: Rpc<{ p_session_id: string; p_question_id: string; p_ext: string; p_transcript?: string | null },string>
+      start_exam: Rpc<{ p_test_id: string; p_client_kind: ExamSession['client_kind']; p_student_id?: string },ExamSession>
+      exam_questions: Rpc<{ p_session_id: string; p_student_id?: string },ExamQuestion[]>
+      save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json; p_student_id?: string },string>
+      use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string; p_student_id?: string },number>
+      save_exam_recording: Rpc<{ p_session_id: string; p_question_id: string; p_ext: string; p_transcript?: string | null; p_student_id?: string },string>
       record_exam_events: Rpc<{ p_student_id: string; p_session_id: string; p_events: Json; p_ip: string | null; p_user_agent: string | null },ExamTelemetryResult>
-      submit_test: Rpc<{ p_test_id: string; p_answers: Json },string>
+      submit_test: Rpc<{ p_test_id: string; p_answers: Json; p_student_id?: string },string>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
       bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number; p_owner_cap?: number | null; p_global_cap?: number | null },boolean>

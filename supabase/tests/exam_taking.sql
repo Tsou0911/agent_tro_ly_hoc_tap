@@ -117,11 +117,12 @@ end $$;
 
 -- Student B submits in time: submitted answers are merged over the autosaved draft.
 do $$
-declare attempt public.test_attempts;
+declare attempt public.test_attempts; attempt_id uuid;
 begin
-  select * into attempt from public.test_attempts where id = public.submit_test('00000000-0000-4000-8000-0000000008b1', jsonb_build_object(
+  attempt_id := public.submit_test('00000000-0000-4000-8000-0000000008b1', jsonb_build_object(
     '00000000-0000-4000-8000-0000000008c1', 'right', '00000000-0000-4000-8000-0000000008c2', 'Anna',
     '00000000-0000-4000-8000-0000000008c4', 'Hue is lovely.'));
+  select * into strict attempt from public.test_attempts where id = attempt_id;
   -- mcq 1 + listening 1 + gap_fill 1 of 2 blanks (1 point) = 3 of 9; speaking leaves it for the teacher.
   if attempt.auto_score <> 33.33 or attempt.status <> 'submitted'
     or attempt.answers ->> '00000000-0000-4000-8000-0000000008c3' <> '["went","x"]' then

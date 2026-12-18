@@ -470,6 +470,33 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- SEC-01: is_group_student for a named student (the exam RPCs act for the student the server names).
+create function learning_private.is_active_student(p_group_id uuid, p_student_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.memberships m join public.profiles p on p.id = m.student_id
+    where m.group_id = p_group_id and m.status = 'active' and p.id = p_student_id and p.role = 'student'
+  );
+$$;
+
+-- SEC-01 (audit HIGH-1): the student an exam RPC acts for. The server (service role) names them after its own SEB and
+-- consent checks (src/lib/exam/seb.ts requireExamAccess); any other caller is auth.uid() and reaches only lockdown='off'.
+create function learning_private.exam_student(p_test_id uuid, p_student_id uuid) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.role() = 'service_role' then
+    if p_student_id is null then
+      raise insufficient_privilege using message = 'p_student_id is required for a server call.';
+    end if;
+    return p_student_id;
+  end if;
+  if exists (select 1 from public.tests t where t.id = p_test_id and t.lockdown <> 'off') then
+    raise insufficient_privilege using message = 'Bài thi có giám sát chỉ làm được ở trang làm bài.';
+  end if;
+  return auth.uid();
+end;
+$$;
+
 -- Pending students count too: the teacher needs the applicant's name to approve. Removed students do not.
 create function learning_private.is_teacher_of_student(p_student_id uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -944,16 +971,19 @@ begin
 end;
 $$;
 
--- Same signature as before: the caller must be a student of the test's group; the body is learning_private.submit_attempt.
-create function public.submit_test(p_test_id uuid, p_answers jsonb) returns uuid
+-- The student (learning_private.exam_student) must be in the test's group; the body is learning_private.submit_attempt.
+create function public.submit_test(p_test_id uuid, p_answers jsonb, p_student_id uuid default null) returns uuid
 language plpgsql security definer set search_path = '' as $$
+declare
+  caller_id uuid := learning_private.exam_student(p_test_id, p_student_id);
 begin
   if not exists (
-    select 1 from public.tests t where t.id = p_test_id and t.is_published and learning_private.is_group_student(t.group_id)
+    select 1 from public.tests t
+    where t.id = p_test_id and t.is_published and learning_private.is_active_student(t.group_id, caller_id)
   ) then
     raise insufficient_privilege;
   end if;
-  return learning_private.submit_attempt(p_test_id, (select auth.uid()), p_answers);
+  return learning_private.submit_attempt(p_test_id, caller_id, p_answers);
 end;
 $$;
 
@@ -1250,18 +1280,19 @@ begin
 end;
 $$;
 
--- Starts (or resumes) the caller's exam session. order_seed is server-made and below 2^53 so JSON keeps it exact.
+-- Starts (or resumes) the student's exam session. order_seed is server-made and below 2^53 so JSON keeps it exact.
 -- M8-02: a session locked by the violation policy does not resume; the teacher unlocks it (M8-10).
-create function public.start_exam(p_test_id uuid, p_client_kind text) returns public.exam_sessions
+-- SEC-01: the student is learning_private.exam_student (service role names them; others only for lockdown='off').
+create function public.start_exam(p_test_id uuid, p_client_kind text, p_student_id uuid default null) returns public.exam_sessions
 language plpgsql security definer set search_path = '' as $$
 declare
-  caller_id uuid := auth.uid();
+  caller_id uuid := learning_private.exam_student(p_test_id, p_student_id);
   exam public.tests%rowtype;
   exam_session public.exam_sessions%rowtype;
   started timestamptz;
 begin
   select * into exam from public.tests t where t.id = p_test_id;
-  if not found or not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+  if not found or not exam.is_published or not learning_private.is_active_student(exam.group_id, caller_id) then
     raise insufficient_privilege;
   end if;
   if exists (select 1 from public.test_attempts a where a.test_id = p_test_id and a.student_id = caller_id) then
@@ -1302,26 +1333,28 @@ begin
 end;
 $$;
 
--- The caller's questions for an active session, never correct_answer or rubric (AGENTS rule 3).
+-- The student's questions for an active session, never correct_answer or rubric (AGENTS rule 3).
 -- Order (mirrored by src/lib/exam/shuffle.ts): section order_index (no section first), then
 -- md5(order_seed || ':' || question_id) in "C" order when shuffle_questions, else order_index.
 -- Options, when shuffle_options: md5(order_seed || ':' || question_id || ':' || option_text) in "C" order.
-create function public.exam_questions(p_session_id uuid)
+create function public.exam_questions(p_session_id uuid, p_student_id uuid default null)
 returns table (
   id uuid, section_id uuid, display_order integer, question_type text, prompt text, options jsonb, points numeric,
   section_title text, section_time_limit_mins integer, passage text, max_plays integer
 )
 language plpgsql security definer set search_path = '' as $$
 declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
   exam_session public.exam_sessions%rowtype;
   exam public.tests%rowtype;
 begin
-  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = (select auth.uid());
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = caller_id;
   if not found then
     raise insufficient_privilege;
   end if;
   select * into exam from public.tests t where t.id = exam_session.test_id;
-  if not exam.is_published or not learning_private.is_group_student(exam.group_id) then
+  if not exam.is_published or not learning_private.is_active_student(exam.group_id, caller_id) then
     raise insufficient_privilege;
   end if;
   if exam_session.status <> 'active' then
@@ -1349,16 +1382,18 @@ begin
 end;
 $$;
 
--- Autosave: replaces the caller's draft answers while the session is active and before its deadline.
-create function public.save_exam_answers(p_session_id uuid, p_answers jsonb) returns timestamptz
+-- Autosave: replaces the student's draft answers while the session is active and before its deadline.
+create function public.save_exam_answers(p_session_id uuid, p_answers jsonb, p_student_id uuid default null) returns timestamptz
 language plpgsql security definer set search_path = '' as $$
 declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
   exam_session public.exam_sessions%rowtype;
 begin
   select * into exam_session from public.exam_sessions s
-  where s.id = p_session_id and s.student_id = (select auth.uid()) for update;
+  where s.id = p_session_id and s.student_id = caller_id for update;
   if not found or not exists (
-    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id)
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id)
   ) then
     raise insufficient_privilege;
   end if;
@@ -1374,18 +1409,20 @@ begin
 end;
 $$;
 
--- Counts one listening play for a section of the caller's active session and returns plays used.
+-- Counts one listening play for a section of the student's active session and returns plays used.
 -- PT409 (HTTP 409) when no play is left; the route signs the audio URL only after this succeeds.
-create function public.use_exam_audio_play(p_session_id uuid, p_section_id uuid) returns integer
+create function public.use_exam_audio_play(p_session_id uuid, p_section_id uuid, p_student_id uuid default null) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
   exam_session public.exam_sessions%rowtype;
   allowed integer;
   used integer;
 begin
-  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = (select auth.uid());
+  select * into exam_session from public.exam_sessions s where s.id = p_session_id and s.student_id = caller_id;
   if not found or not exists (
-    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id)
+    select 1 from public.tests t where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id)
   ) then
     raise insufficient_privilege;
   end if;
@@ -1411,22 +1448,26 @@ begin
 end;
 $$;
 
--- Records where the recording of a speaking question of the caller's active session lives
+-- Records where the recording of a speaking question of the student's active session lives
 -- (<group_id>/<session_id>/<question_id>.<ext>) and returns that path. With a transcript, it also becomes the question's
 -- draft answer (merged, checked like save_exam_answers), so submit_test grades it with the other drafts.
-create function public.save_exam_recording(p_session_id uuid, p_question_id uuid, p_ext text, p_transcript text default null)
+create function public.save_exam_recording(
+  p_session_id uuid, p_question_id uuid, p_ext text, p_transcript text default null, p_student_id uuid default null
+)
 returns text
 language plpgsql security definer set search_path = '' as $$
 declare
+  caller_id uuid := learning_private.exam_student(
+    (select s.test_id from public.exam_sessions s where s.id = p_session_id), p_student_id);
   exam_session public.exam_sessions%rowtype;
   exam_group uuid;
   recording_path text;
 begin
   select * into exam_session from public.exam_sessions s
-  where s.id = p_session_id and s.student_id = (select auth.uid()) for update;
+  where s.id = p_session_id and s.student_id = caller_id for update;
   if found then
     select t.group_id into exam_group from public.tests t
-    where t.id = exam_session.test_id and learning_private.is_group_student(t.group_id);
+    where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id);
   end if;
   if exam_group is null or p_ext is null or p_ext not in ('webm', 'ogg', 'm4a', 'mp3') or not exists (
     select 1 from public.test_questions q
@@ -1724,7 +1765,7 @@ revoke all on function
   public.join_group(text), public.preview_group_invite(text),
   public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
-  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
   public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
@@ -1733,7 +1774,7 @@ grant execute on function
   public.join_group(text), public.preview_group_invite(text),
   public.save_material(uuid, text, text, text, text[], jsonb, text, integer),
   public.create_test_with_questions(uuid, text, text, timestamptz, integer, boolean, jsonb, jsonb, jsonb),
-  public.begin_test(uuid), public.list_test_questions(uuid), public.submit_test(uuid, jsonb),
+  public.begin_test(uuid), public.list_test_questions(uuid),
   public.grade_attempt(uuid, numeric), public.begin_practice(uuid, uuid),
   public.aim_progress(uuid, uuid), public.group_aim_progress(uuid), public.my_test_review(uuid), public.my_materials(uuid), public.record_consent(text, boolean, text),
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
@@ -1823,14 +1864,16 @@ from public, anon, authenticated, service_role;
 grant execute on function public.record_exam_events(uuid, uuid, jsonb, text, text) to service_role;
 -- /api/exam/audio reads the section's audio_path with the server client after use_exam_audio_play succeeds.
 grant select on public.test_sections to service_role;
-revoke all on function public.start_exam(uuid, text), public.exam_questions(uuid),
-  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid),
-  public.save_exam_recording(uuid, uuid, text, text)
+-- SEC-01: the exam routes call these with the service role and p_student_id after their SEB and consent checks;
+-- authenticated keeps them for lockdown='off' only (learning_private.exam_student refuses proctored tests).
+revoke all on function public.start_exam(uuid, text, uuid), public.exam_questions(uuid, uuid),
+  public.save_exam_answers(uuid, jsonb, uuid), public.use_exam_audio_play(uuid, uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text, uuid), public.submit_test(uuid, jsonb, uuid)
 from public, anon, authenticated, service_role;
-grant execute on function public.start_exam(uuid, text), public.exam_questions(uuid),
-  public.save_exam_answers(uuid, jsonb), public.use_exam_audio_play(uuid, uuid),
-  public.save_exam_recording(uuid, uuid, text, text)
-to authenticated;
+grant execute on function public.start_exam(uuid, text, uuid), public.exam_questions(uuid, uuid),
+  public.save_exam_answers(uuid, jsonb, uuid), public.use_exam_audio_play(uuid, uuid, uuid),
+  public.save_exam_recording(uuid, uuid, text, text, uuid), public.submit_test(uuid, jsonb, uuid)
+to authenticated, service_role;
 
 -- Students read no section directly (passage and audio come through exam_questions and the exam routes).
 create policy test_sections_read on public.test_sections for select to authenticated

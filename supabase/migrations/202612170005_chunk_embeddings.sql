@@ -8,7 +8,9 @@ alter table public.material_chunks
   add column if not exists embedding_model text;
 
 -- Nearest chunks by cosine similarity (P1-01). security invoker: material_chunks RLS still decides what the caller sees.
-create or replace function public.match_chunks(p_group_id uuid, p_embedding text, p_model text, p_limit integer default 8)
+-- A later migration changes the returned columns, so a re-run must drop first.
+drop function if exists public.match_chunks(uuid, text, text, integer);
+create function public.match_chunks(p_group_id uuid, p_embedding text, p_model text, p_limit integer default 8)
 returns table (id uuid, material_id uuid, chunk_index integer, content text, similarity double precision)
 language sql stable security invoker set search_path = '' as $$
   select c.id, c.material_id, c.chunk_index, c.content,

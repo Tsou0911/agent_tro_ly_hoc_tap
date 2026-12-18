@@ -1,6 +1,7 @@
 -- M8-04 + M8-02: record_exam_events (idempotent seq, foreign session, server signals, violation policy lock/submit/warn)
 -- and tests only through an exam session (begin_test retired, list_test_questions teacher-only, one timer per test,
--- 3-hour end for an exam without time limit or due date). Rolled back.
+-- 3-hour end for an exam without time limit or due date). SEC-01: a proctored exam opens only through the service role.
+-- Rolled back.
 begin;
 
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -28,15 +29,67 @@ insert into public.test_questions (id, test_id, order_index, question_type, prom
 insert into learning_private.test_starts (test_id, student_id, started_at, deadline) values
   ('00000000-0000-4000-8000-0000000016b4', '00000000-0000-4000-8000-0000000016ac', now(), now() + interval '30 minutes');
 
--- Student A opens Lock, Submit, Open and Untimed; student B opens Warn. The old flow is closed.
+-- Student A opens Lock and Submit, student B opens Warn: only the server may, after its SEB and consent checks.
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+do $$
+begin
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web', '00000000-0000-4000-8000-0000000016ab');
+  perform public.save_exam_answers((public.start_exam('00000000-0000-4000-8000-0000000016b2', 'web', '00000000-0000-4000-8000-0000000016ab')).id,
+    '{"00000000-0000-4000-8000-0000000016c2":"right"}', '00000000-0000-4000-8000-0000000016ab');
+  begin
+    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{"00000000-0000-4000-8000-0000000016c1":"right"}', '00000000-0000-4000-8000-0000000016ac');
+    raise exception 'FAIL submit_test without an exam session on a proctored test';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL%' then raise; end if;
+    raise notice 'ok   submit_test needs the exam session for lockdown <> off';
+  end;
+  perform public.start_exam('00000000-0000-4000-8000-0000000016b3', 'web', '00000000-0000-4000-8000-0000000016ac');
+  begin
+    perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web');
+    raise exception 'FAIL a server call without p_student_id';
+  exception when insufficient_privilege then
+    raise notice 'ok   a server call must name the student';
+  end;
+  begin
+    perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web', '00000000-0000-4000-8000-0000000016aa');
+    raise exception 'FAIL the server opened an exam for someone who is not a student of the group';
+  exception when insufficient_privilege then
+    raise notice 'ok   the named student must be an active student of the group';
+  end;
+end $$;
+
+-- Student A calls the RPCs directly (anon key): refused on proctored tests, their own identity on lockdown = off.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
 do $$
+declare
+  sid uuid := (select s.id from public.exam_sessions s where s.test_id = '00000000-0000-4000-8000-0000000016b1');
+  call text;
 begin
-  perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web');
-  perform public.save_exam_answers((public.start_exam('00000000-0000-4000-8000-0000000016b2', 'web')).id,
-    '{"00000000-0000-4000-8000-0000000016c2":"right"}');
-  perform public.start_exam('00000000-0000-4000-8000-0000000016b4', 'web');
+  if sid is null then raise exception 'FAIL student A does not see the session'; end if;
+  foreach call in array array[
+    format('select public.start_exam(%L, ''web'', %L)', '00000000-0000-4000-8000-0000000016b1', '00000000-0000-4000-8000-0000000016ab'),
+    format('select * from public.exam_questions(%L, %L)', sid, '00000000-0000-4000-8000-0000000016ab'),
+    format('select public.save_exam_answers(%L, ''{}'', %L)', sid, '00000000-0000-4000-8000-0000000016ab'),
+    format('select public.use_exam_audio_play(%L, %L, %L)', sid, sid, '00000000-0000-4000-8000-0000000016ab'),
+    format('select public.save_exam_recording(%L, %L, ''webm'', null, %L)', sid, sid, '00000000-0000-4000-8000-0000000016ab'),
+    format('select public.submit_test(%L, ''{}'', %L)', '00000000-0000-4000-8000-0000000016b1', '00000000-0000-4000-8000-0000000016ab')
+  ] loop
+    begin
+      execute call;
+      raise exception 'FAIL direct call allowed on a proctored test: %', call;
+    exception when insufficient_privilege then
+      if sqlerrm not like 'Bài thi có giám sát%' then
+        raise exception 'FAIL refused for another reason (%): %', sqlerrm, call;
+      end if;
+    end;
+  end loop;
+  raise notice 'ok   the six exam RPCs refuse a direct call on a proctored test (SEC-01)';
+  if (public.start_exam('00000000-0000-4000-8000-0000000016b4', 'web', '00000000-0000-4000-8000-0000000016ac')).student_id <> '00000000-0000-4000-8000-0000000016ab' then
+    raise exception 'FAIL student A acted as student B';
+  end if;
+  raise notice 'ok   p_student_id is ignored for a student''s own call';
   if (select deadline - started_at from public.start_exam('00000000-0000-4000-8000-0000000016b6', 'web')) <> interval '3 hours' then
     raise exception 'FAIL an exam without time limit or due date has no 3-hour end';
   end if;
@@ -65,14 +118,6 @@ begin
     if sqlerrm like 'FAIL%' then raise; end if;
     raise notice 'ok   start_exam refuses a test begun with begin_test';
   end;
-  begin
-    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{"00000000-0000-4000-8000-0000000016c1":"right"}');
-    raise exception 'FAIL submit_test without an exam session on a proctored test';
-  exception when raise_exception then
-    if sqlerrm like 'FAIL%' then raise; end if;
-    raise notice 'ok   submit_test needs the exam session for lockdown <> off';
-  end;
-  perform public.start_exam('00000000-0000-4000-8000-0000000016b3', 'web');
 end $$;
 
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016aa","role":"authenticated"}';
@@ -98,7 +143,7 @@ end $$;
 
 create temp table tm_ids on commit drop as
 select s.test_id, s.student_id, s.id from public.exam_sessions s where s.test_id::text like '00000000-0000-4000-8000-0000000016b_';
-grant select on tm_ids to authenticated;
+grant select on tm_ids to service_role;
 
 -- As the owner, like the route's service-role call (record_exam_events checks the student itself).
 do $$
@@ -206,26 +251,26 @@ begin
 end $$;
 
 -- A locked session neither resumes nor autosaves nor submits; the teacher unlocks it (M8-10).
-set local role authenticated;
-set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000016ab","role":"authenticated"}';
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
 do $$
 begin
   begin
-    perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web');
+    perform public.start_exam('00000000-0000-4000-8000-0000000016b1', 'web', '00000000-0000-4000-8000-0000000016ab');
     raise exception 'FAIL start_exam resumed a locked session';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;
     raise notice 'ok   start_exam refuses a locked session';
   end;
   begin
-    perform public.save_exam_answers((select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b1'), '{}');
+    perform public.save_exam_answers((select id from tm_ids where test_id = '00000000-0000-4000-8000-0000000016b1'), '{}', '00000000-0000-4000-8000-0000000016ab');
     raise exception 'FAIL autosave into a locked session';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;
     raise notice 'ok   save_exam_answers refuses a locked session';
   end;
   begin
-    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{}');
+    perform public.submit_test('00000000-0000-4000-8000-0000000016b1', '{}', '00000000-0000-4000-8000-0000000016ab');
     raise exception 'FAIL submitted a locked session';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;
