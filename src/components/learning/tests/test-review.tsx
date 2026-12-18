@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import type { TestReview } from "@/app/api/test-review/route"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, request, useAction } from "../client"
+import { Translatable } from "../translatable"
 
 const t = vi.tests.review
 
@@ -40,7 +41,7 @@ export function MistakeReview({ attemptId }: { attemptId: string }) {
       {review.mistakes.map(m => <article key={m.number} className="learn-item">
         <strong className="learn-wrap">{t.question(m.number)} {m.prompt}</strong>
         <p className="learn-wrap">{t.yourAnswer} {answerText(m.question_type, m.my_answer)}</p>
-        {m.explanation !== null ? <p className="learn-wrap">{m.explanation}</p> : !review.no_ai && <p className="learn-subtle">{t.noSource}</p>}
+        {m.explanation !== null ? <Translatable className="learn-wrap" text={m.explanation} translation={m.explanation_vi} /> : !review.no_ai && <p className="learn-subtle">{t.noSource}</p>}
       </article>)}
       {topics.length > 0 && <p className="learn-subtle">{t.aiNote}</p>}
     </div>}

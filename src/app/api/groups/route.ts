@@ -3,10 +3,11 @@ import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { normalizeJoinCode } from "@/lib/auth-path";
 import { vi } from "@/lib/i18n/vi";
+import { findLanguage } from "@/lib/languages";
 
 const create = z.object({
   name: z.string().trim().min(1).max(120),
-  language: z.string().trim().min(1).max(80),
+  language: z.string().trim().min(1).max(80).refine((text) => Boolean(findLanguage(text))),
 }).strict();
 const join = z.object({
   join_code: z.string().transform(normalizeJoinCode).pipe(z.string().regex(/^(?:[A-Z0-9]{6}|[a-z0-9]{8})$/)),

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const STUDENT = "33333333-3333-4333-8333-333333333333";
 const GROUP = "44444444-4444-4444-8444-444444444444";
+const SESSION = "55555555-5555-4555-8555-555555555555";
 const state = { user: STUDENT as string | null, locked: false };
 const TABLES: Record<string, unknown[]> = {
   skill_mastery: [{ skill: "listening", mastery_prob: 0.8 }, { skill: "speaking", mastery_prob: 0.5 }, { skill: "writing", mastery_prob: 0.9 }],
@@ -9,17 +10,27 @@ const TABLES: Record<string, unknown[]> = {
   aims: [{ title: "Unit 2 small talk", target_listening: 0, target_writing: 0, target_speaking_mins: 20 }],
 };
 const completeMock = vi.fn();
+const jsonMock = vi.fn();
+const inserted: Record<string, unknown>[] = [];
+const db = { saved: null as unknown };
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: () => {} }));
-vi.mock("@/lib/llm/client", () => ({ complete: (...args: unknown[]) => completeMock(...args) }));
+vi.mock("@/lib/llm/client", () => ({ complete: (...args: unknown[]) => completeMock(...args), completeJson: (...args: unknown[]) => jsonMock(...args) }));
 vi.mock("@/lib/llm/resolve", () => ({ withLlm: (_g: unknown, _s: unknown, run: (llm: unknown) => unknown) => run({}) }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: (table: string) => {
+  const c: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: null, error: null }) };
+  for (const name of ["select", "eq", "upsert"]) c[name] = () => c;
+  c.insert = (value: Record<string, unknown>) => { if (table === "practice_sessions") inserted.push(value); return c; };
+  c.single = async () => ({ data: { id: SESSION }, error: null });
+  c.maybeSingle = async () => ({ data: null, error: null });
+  return c;
+} }) }));
 
-function chain(rows: unknown[]) {
+function chain(rows: unknown[], table = "") {
   const c: Record<string, unknown> = {};
   for (const name of ["select", "eq", "lte", "gte", "order", "limit"]) c[name] = () => c;
-  c.maybeSingle = async () => ({ data: { id: GROUP, teacher_id: "t", language: "English" }, error: null });
+  c.maybeSingle = async () => ({ data: table === "practice_sessions" ? db.saved : { id: GROUP, teacher_id: "t", language: "Tiếng Nhật" }, error: null });
   c.single = async () => ({ data: { role: "student" }, error: null });
   c.then = (resolve: (v: unknown) => void) => resolve({ data: rows, error: null });
   return c;
@@ -27,7 +38,7 @@ function chain(rows: unknown[]) {
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: state.user ? { id: state.user } : null }, error: state.user ? null : { message: "no session" } }) },
-    from: (table: string) => chain(TABLES[table] ?? []),
+    from: (table: string) => chain(TABLES[table] ?? [], table),
     rpc: async (name: string) => ({ data: name === "active_test_lock" ? state.locked : null, error: null }),
   }),
 }));
@@ -40,6 +51,9 @@ beforeEach(() => {
   state.user = STUDENT;
   state.locked = false;
   completeMock.mockReset();
+  jsonMock.mockReset();
+  inserted.length = 0;
+  db.saved = null;
 });
 
 describe("/api/practice adaptive (C-35)", () => {
@@ -66,5 +80,28 @@ describe("/api/practice adaptive (C-35)", () => {
     expect(JSON.parse(messages[1].content)).toMatchObject({ level: "starting", topic: "Small talk" });
     expect((await post({ action: "roleplay", group_id: GROUP, topic: "x", level: "expert", input_summary: "Hello" })).status).toBe(400);
     expect(completeMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("/api/practice feedback in two languages", () => {
+  const work = { group_id: GROUP, session_id: SESSION, mode: "writing", topic: "招待", input_summary: "明日来ますか。", duration_seconds: 60 };
+  const both = { feedback: "時間を書きましょう。", feedback_vi: "Bạn hãy viết thêm thời gian." };
+
+  it("returns and stores the class-language feedback with its Vietnamese version, from one call", async () => {
+    jsonMock.mockResolvedValue(both);
+    const res = await post(work);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ...both, no_ai: false });
+    expect(inserted[0].ai_feedback).toEqual(both);
+    expect(jsonMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(jsonMock.mock.calls[0][2][1].content)).toMatchObject({ language: "Tiếng Nhật" });
+  });
+
+  it("replays a saved result, also one saved before translations existed", async () => {
+    db.saved = { id: SESSION, group_id: GROUP, mode: "writing", ai_feedback: both };
+    expect(await (await post(work)).json()).toMatchObject(both);
+    db.saved = { id: SESSION, group_id: GROUP, mode: "writing", ai_feedback: { feedback: "Old" } };
+    expect(await (await post(work)).json()).toMatchObject({ feedback: "Old", feedback_vi: null });
+    expect(jsonMock).not.toHaveBeenCalled();
   });
 });

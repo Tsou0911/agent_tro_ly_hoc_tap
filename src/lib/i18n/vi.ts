@@ -61,11 +61,22 @@ export const vi = {
     loginAction: "Đăng nhập",
     registerAction: "Đăng ký",
   },
+  languages: {
+    "en-US": "Tiếng Anh",
+    "zh-CN": "Tiếng Trung",
+    "ja-JP": "Tiếng Nhật",
+    "ko-KR": "Tiếng Hàn",
+    "de-DE": "Tiếng Đức",
+  },
+  translate: {
+    toVietnamese: "Dịch sang tiếng Việt",
+    original: "Xem bản gốc",
+  },
   groups: {
     className: "Tên lớp",
     classNamePlaceholder: "Tiếng Anh giao tiếp A2",
     language: "Ngôn ngữ học",
-    languagePlaceholder: "English",
+    languagePlaceholder: "Chọn ngôn ngữ",
     create: "Tạo lớp",
     invite: "Mời vào lớp",
     copyInvite: "Sao chép link mời",

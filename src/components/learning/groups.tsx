@@ -6,6 +6,7 @@ import type { Html5Qrcode } from "html5-qrcode"
 import { Camera, Copy, Download, QrCode } from "lucide-react"
 import { joinDestination, normalizeJoinCode } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
+import { LANGUAGES } from "@/lib/languages"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
 import { isValidAimSpan } from "@/lib/progress/aims"
@@ -23,7 +24,7 @@ export function CreateClass() {
     })
   }}>
     <label>{vi.groups.className}<input required name="name" maxLength={100} placeholder={vi.groups.classNamePlaceholder}/></label>
-    <label>{vi.groups.language}<input required name="language" maxLength={60} placeholder={vi.groups.languagePlaceholder}/></label>
+    <label>{vi.groups.language}<select required name="language" defaultValue=""><option value="" disabled>{vi.groups.languagePlaceholder}</option>{LANGUAGES.map(l=><option key={l.code} value={vi.languages[l.code]}>{vi.languages[l.code]} ({l.native})</option>)}</select></label>
     <Submit pending={op.pending}>{vi.groups.create}</Submit><Notice notice={op.notice}/>
   </form>
 }

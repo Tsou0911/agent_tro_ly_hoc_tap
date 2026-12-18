@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
+import { findLanguage } from "@/lib/languages"
 import type { ReplyDraft } from "@/lib/ai/teacher/escalation-assist"
 import { citationPlace, type Citation } from "@/lib/rag/citation"
 import { Notice, RequestError, Submit, request, useAction, val } from "./client"
@@ -129,7 +130,8 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
             if (!(err instanceof RequestError)||err.code!=="OCR_REQUIRED"||!image) throw err
             setPhase(T.ocrRunning)
             const {createWorker}=await import("tesseract.js")
-            const lang=/chinese|trung|中文/i.test(language)?"chi_sim+eng":/french|pháp/i.test(language)?"fra+eng":/japan|nhật/i.test(language)?"jpn+eng":"eng+vie"
+            const ocr=findLanguage(language)?.ocr??"eng"
+            const lang=ocr==="eng"?"eng+vie":ocr+"+eng"
             const worker=await createWorker(lang)
             let extracted=""
             try {extracted=(await worker.recognize(image)).data.text.trim().slice(0,3500)} finally {await worker.terminate()}

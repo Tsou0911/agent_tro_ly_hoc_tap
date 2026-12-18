@@ -56,10 +56,10 @@ function findChunkEnd(text: string, start: number, minEnd: number, maxEnd: numbe
     return alignCodePoint(text, minEnd + paraIdx + 2, "backward");
   }
 
-  // 2. Prefer sentence boundary (. ! ? followed by whitespace, or CJK 。！？)
+  // 2. Prefer sentence boundary (. ! ? followed by whitespace, CJK 。！？, Hindi ।, Arabic ؟ ۔, Khmer ។, Burmese ။)
   const sentenceSlice = text.slice(minEnd, Math.min(text.length, maxEnd + 1));
   let lastSentenceEnd = -1;
-  for (const match of sentenceSlice.matchAll(/(?:[.!?]+["'”’)\]]*\s+|[。！？]+["'”’)\]]*\s*)/gu)) {
+  for (const match of sentenceSlice.matchAll(/(?:[.!?]+["'”’)\]]*\s+|[。！？।॥؟۔។။]+["'”’)\]]*\s*)/gu)) {
     const matchIndex = match.index ?? 0;
     const punctEnd = minEnd + matchIndex + match[0].trimEnd().length;
     const fullEnd = minEnd + matchIndex + match[0].length;

@@ -6,7 +6,7 @@ Free, non-commercial (first phase) language-learning and assessment platform (4 
 
 - Teacher: creates groups (join by code / link / QR), sets time-boxed aims, uploads course materials, builds tests (Google-Forms style), tracks aim progress, answers questions the AI escalates.
 - Student: joins groups, asks the AI tutor (grounded in teacher materials, with citations), takes tests, practices listening / writing / speaking, can attach images.
-- UI language: Vietnamese (all strings via `src/lib/i18n/vi.ts`). Target language is set per group (default English).
+- UI language: Vietnamese (all strings via `src/lib/i18n/vi.ts`). Target language is set per group: English, Chinese, Japanese, Korean or German for now (`src/lib/languages.ts`). AI corrections (practice feedback, mistake review) are written in the target language together with a Vietnamese version shown by the translate button.
 
 ## Stack
 

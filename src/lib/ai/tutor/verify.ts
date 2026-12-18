@@ -1,5 +1,6 @@
 import { checkDb, HttpError, type Session } from "../../api";
 import { vi } from "../../i18n/vi";
+import { UNSPACED_SCRIPT } from "../../languages";
 import { DATA_SOURCE_ID, type SourceAnswer } from "../../llm/schemas";
 import type { Chunk } from "../../rag/retriever";
 import { citationPlace, toCitation, type Citation } from "../../rag/citation";
@@ -11,9 +12,13 @@ type ChunkMeta = { citation: Citation; label: string };
 /** A row of my_test_review: enough to spot an answer that reveals the key of a wrong item. */
 export type ReviewItem = { options: unknown; my_answer: string | null; is_correct: boolean | null };
 
-const INLINE_LABEL = /\[\s*(?:nguồn|source)\s*:/iu;
-/** Text that announces an answer ("đáp án đúng là …"). */
-export const STATES_ANSWER = /đáp\s*án\s*(?:đúng\s*)?(?:là|:)|correct\s+answer\s+is/iu;
+export const INLINE_LABEL = /\[\s*(?:nguồn|source)\s*:/iu;
+/** Text that announces an answer ("đáp án đúng là …"), in the languages classes use most. */
+export const STATES_ANSWER = new RegExp([
+  "đáp\\s*án\\s*(?:đúng\\s*)?(?:là|:)", "(?:correct|right)\\s+answer\\s*(?:is|:)", "正确答案", "正確答案", "答案(?:是|：|:)", "正解", "정답",
+  "(?:bonne|bonnes)\\s+réponses?", "réponse\\s+correcte", "respuesta\\s+correcta", "resposta\\s+(?:correta|certa)", "risposta\\s+(?:corretta|giusta)",
+  "richtige\\s+antwort", "правильный\\s+ответ", "الإجابة\\s+الصحيحة", "คำตอบที่ถูก", "jawaban\\s+(?:yang\\s+)?benar",
+].join("|"), "iu");
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Title and label of each cited chunk, re-read through RLS; 409 when a chunk changed since it was retrieved. */
@@ -71,12 +76,15 @@ function assemble(parts: Part[], meta: Map<string, ChunkMeta>) {
 /**
  * True when text names an option the student did not pick on a wrong item: any mention for options of 3+ characters,
  * and for 1–2 character options ("A", "B") only next to a claim such as "đáp án đúng là".
+ * Chinese, Japanese, Thai… have no word boundaries: 2+ characters count anywhere, a single one (で is also inside です)
+ * only in quotes or brackets or next to such a claim.
  */
 export function mentionsHiddenOption(text: string, review: ReviewItem[]) {
   const claim = STATES_ANSWER.test(text);
   return review.some((item) => item.is_correct === false && Array.isArray(item.options) && item.options.some((option) =>
-    typeof option === "string" && option.trim() !== "" && option !== item.my_answer && (claim || option.trim().length >= 3) &&
-    new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(option.trim())}(?:$|[^\\p{L}\\p{N}])`, "iu").test(text)));
+    typeof option === "string" && option.trim() !== "" && option !== item.my_answer && (UNSPACED_SCRIPT.test(option)
+      ? (claim || [...option.trim()].length >= 2 ? text.includes(option.trim()) : new RegExp(`[「『“"'‘(（《]${escapeRegex(option.trim())}[」』”"'’)）》]`, "u").test(text))
+      : (claim || option.trim().length >= 3) && new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(option.trim())}(?:$|[^\\p{L}\\p{N}])`, "iu").test(text))));
 }
 
 export type GroundedCheck =

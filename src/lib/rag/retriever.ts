@@ -1,6 +1,7 @@
 import "server-only";
 import { checkDb, type Session } from "../api";
 import { embed, embeddingModel } from "../llm/client";
+import { UNSPACED_SCRIPT } from "../languages";
 import { fuseRanks, vectorLiteral } from "./hybrid";
 
 const STOP_WORDS = new Set([
@@ -17,10 +18,13 @@ const STOP_WORDS = new Set([
   "where", "when", "which", "who", "whom", "whose", "why", "please", "tell",
 ]);
 
-const CJK_CHAR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-const SEGMENT_RE =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}])[\p{L}\p{N}])+/gu;
-const SAFE_TOKEN_RE = /^[\p{L}\p{N}]+$/u;
+const UNSPACED = UNSPACED_SCRIPT.source;
+/** Runs of an unspaced script, or words of any other script. Marks (\p{M}) are part of words: Hindi, Arabic, Thai… */
+const SEGMENT_RE = new RegExp(`${UNSPACED}+|(?:(?!${UNSPACED})[\\p{L}\\p{M}\\p{N}])+`, "gu");
+const SAFE_TOKEN_RE = /^[\p{L}\p{M}\p{N}]+$/u;
+/** Scripts that ICU splits into words with a dictionary; two-character pairs would match almost any text. */
+const DICTIONARY_SCRIPT = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const wordSegmenter = new Intl.Segmenter("th", { granularity: "word" });
 
 const MAX_SEARCH_TOKENS = 20;
 
@@ -53,7 +57,7 @@ function countSubstringOccurrences(haystack: string, needle: string): number {
 /**
  * Extracts up to 20 deduplicated, tsquery-safe search tokens from a user query.
  * Normalizes NFC + lowercase, strips punctuation/operators, removes VI/EN stop-words,
- * drops single-char non-CJK words, and emits CJK sequences + bigrams when present.
+ * drops single-char words, emits CJK sequences + bigrams, and dictionary words for Thai, Lao, Khmer and Burmese.
  */
 export function extractSearchTokens(query: string): string[] {
   const normalized = query.normalize("NFC").toLowerCase();
@@ -71,7 +75,9 @@ export function extractSearchTokens(query: string): string[] {
   for (const seg of segments) {
     if (out.length >= MAX_SEARCH_TOKENS) break;
     const cps = Array.from(seg);
-    if (CJK_CHAR_RE.test(seg)) {
+    if (DICTIONARY_SCRIPT.test(seg)) {
+      for (const { segment } of wordSegmenter.segment(seg)) if (segment.length >= 2) pushToken(segment);
+    } else if (UNSPACED_SCRIPT.test(seg)) {
       if (cps.length <= 6) {
         pushToken(seg);
       }
@@ -118,27 +124,27 @@ export function scoreAndRankChunks<
   const tokenInfos = cleanTokens.map((term) => ({
     term,
     folded: stripDiacritics(term),
-    isCjk: CJK_CHAR_RE.test(term),
+    unspaced: UNSPACED_SCRIPT.test(term),
   }));
 
   // Clean query phrase for contiguous phrase & bigram checks
   const normQueryPhrase = query
     .normalize("NFC")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim();
   const foldedQueryPhrase = stripDiacritics(normQueryPhrase);
   const queryPhraseWords = normQueryPhrase ? normQueryPhrase.split(" ") : [];
   const hasMultiConceptPhrase =
     queryPhraseWords.length >= 2 ||
-    (CJK_CHAR_RE.test(normQueryPhrase) && Array.from(normQueryPhrase).length >= 2);
+    (UNSPACED_SCRIPT.test(normQueryPhrase) && Array.from(normQueryPhrase).length >= 2);
 
   // Build consecutive token pairs (bigrams)
   const bigrams: { exact: string; folded: string }[] = [];
   const seenBigrams = new Set<string>();
   const addBigram = (a: string, b: string) => {
-    const sep = CJK_CHAR_RE.test(a) && CJK_CHAR_RE.test(b) ? "" : " ";
+    const sep = UNSPACED_SCRIPT.test(a) && UNSPACED_SCRIPT.test(b) ? "" : " ";
     const exact = `${a}${sep}${b}`;
     if (seenBigrams.has(exact)) return;
     seenBigrams.add(exact);
@@ -177,7 +183,7 @@ export function scoreAndRankChunks<
     let docUnits = 0;
 
     for (const seg of segments) {
-      if (CJK_CHAR_RE.test(seg)) {
+      if (UNSPACED_SCRIPT.test(seg)) {
         docUnits += Array.from(seg).length;
       } else {
         docUnits += 1;
@@ -198,7 +204,7 @@ export function scoreAndRankChunks<
       let tf = 0;
       let quality = 0;
 
-      if (info.isCjk) {
+      if (info.unspaced) {
         const count = countSubstringOccurrences(normContent, info.term);
         if (count > 0) {
           tf = count;
@@ -340,6 +346,20 @@ async function lexicalSearch(ctx: Session, groupId: string, query: string, token
   checkDb(result.error);
 
   let rows = result.data ?? [];
+
+  // 'simple' FTS keeps a whole unspaced sentence as one lexeme, so those scripts are searched by substring.
+  // Tokens hold letters, marks and digits only (SAFE_TOKEN_RE): nothing can break out of the filter.
+  const substrings = tokens.filter((token) => UNSPACED_SCRIPT.test(token));
+  if (substrings.length > 0) {
+    const matched = await ctx.db
+      .from("material_chunks")
+      .select("id,material_id,chunk_index,content,page,start_ms")
+      .eq("group_id", groupId)
+      .or(substrings.map((token) => `content.ilike.%${token}%`).join(","))
+      .limit(60);
+    checkDb(matched.error);
+    rows = [...new Map([...rows, ...(matched.data ?? [])].map((row) => [row.id, row])).values()];
+  }
 
   // Fallback for Vietnamese without diacritics or unspaced CJK passages where 'simple' FTS misses lexemes
   if (rows.length < 2) {

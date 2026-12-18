@@ -62,3 +62,5 @@ details.learn-box[open]>*+*{margin-top:.75rem}
 .learn-file input{margin-top:.375rem}
 .learn-subtle{font-size:.9375rem;overflow-wrap:anywhere}
 .learn-wrap{white-space:pre-line;overflow-wrap:anywhere}
+/* Arabic, Hebrew, Persian…: each paragraph takes its own reading direction. */
+.learn-wrap,.learn-feedback,.learn-quote,.learn-form textarea{unicode-bidi:plaintext;text-align:start}

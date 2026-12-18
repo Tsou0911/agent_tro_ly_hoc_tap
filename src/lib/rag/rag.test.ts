@@ -316,3 +316,28 @@ describe("M6-05: retriever and drip-released materials", () => {
     embedModelMock.mockReturnValue(null);
   });
 });
+
+describe("search in other scripts", () => {
+  it("keeps words with combining marks whole and splits Thai into dictionary words", () => {
+    expect(extractSearchTokens("हिन्दी व्याकरण")).toEqual(["हिन्दी", "व्याकरण"]);
+    expect(extractSearchTokens("اللُّغة العربية؟")).toEqual(["اللُّغة", "العربية"]);
+    expect(extractSearchTokens("ภาษาไทยง่ายมาก")).toEqual(expect.arrayContaining(["ภาษา", "ไทย"]));
+    expect(extractSearchTokens("コーヒーを飲む")).toContain("コー");
+  });
+
+  it("ranks the matching passage first in Thai, Hindi and Japanese", () => {
+    const row = (id: string, content: string) => ({ id, material_id: "m", chunk_index: 1, content });
+    const best = (query: string, rows: ReturnType<typeof row>[]) => scoreAndRankChunks(rows, query, extractSearchTokens(query))[0]?.id;
+    expect(best("คำว่ากินข้าว", [row("a", "วันนี้อากาศดีมาก"), row("b", "ฉันกินข้าวทุกวัน")])).toBe("b");
+    expect(best("भूतकाल क्या है", [row("a", "मेरा घर बड़ा है"), row("b", "भूतकाल बीते समय को बताता है")])).toBe("b");
+    expect(best("過去形の作り方", [row("a", "名詞の説明です"), row("b", "動詞の過去形はたを使います")])).toBe("b");
+  });
+
+  it("looks unspaced scripts up by substring, so long materials are searched past the first passages", async () => {
+    const or = vi.fn<(filter: string) => unknown>(() => ({ limit: async () => ({ data: [{ id: "far", material_id: "m", chunk_index: 300, content: "動詞の過去形はたを使います" }], error: null }) }));
+    const eq = () => ({ or, textSearch: () => ({ limit: async () => ({ data: [], error: null }) }), order: () => ({ limit: async () => ({ data: [], error: null }) }) });
+    const ctx = { db: { from: () => ({ select: () => ({ eq }) }) } } as unknown as Parameters<typeof retrieve>[0];
+    expect((await retrieve(ctx, "g", "過去形,id.eq.1)%とは")).map((r) => r.id)).toEqual(["far"]);
+    expect(or.mock.calls[0][0]).toMatch(/^(content\.ilike\.%[\p{L}\p{M}\p{N}]+%,?)+$/u);
+  });
+});
