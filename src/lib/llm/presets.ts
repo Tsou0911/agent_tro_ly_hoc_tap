@@ -9,6 +9,7 @@ export const LLM_PRESETS: readonly LlmPreset[] = [
   { id: "gemini", label: "Google AI Studio (Gemini)", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", pricing: ["free_tier", "paid"] },
   { id: "groq", label: "Groq", baseUrl: "https://api.groq.com/openai/v1", pricing: ["free_tier", "paid"] },
   { id: "openrouter", label: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", pricing: ["free_tier", "paid"] },
+  { id: "liquid", label: "Liquid AI", baseUrl: "https://api.liquid.ai/openai/v1", pricing: ["paid"] },
   { id: "cerebras", label: "Cerebras", baseUrl: "https://api.cerebras.ai/v1", pricing: ["free_tier", "paid"] },
   { id: "mistral", label: "Mistral", baseUrl: "https://api.mistral.ai/v1", pricing: ["free_tier", "paid"] },
   { id: "openai", label: "OpenAI", baseUrl: "https://api.openai.com/v1", pricing: ["paid"] },

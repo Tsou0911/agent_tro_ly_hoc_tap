@@ -2,6 +2,7 @@ import "server-only";
 import type { ZodType } from "zod";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
+import { LLM_PRESETS } from "./presets";
 import { chatCompletionResponse, embeddingResponse, providerErrorBody, transcriptionResponse } from "./schemas";
 
 export type Tier = "FAST" | "SMART" | "VISION";
@@ -18,6 +19,8 @@ export type LlmConfig = {
   baseUrl: string;
   apiKey: string;
   models: { smart: string[]; fast: string[]; vision: string[] };
+  /** Other providers tried in order when this one fails (platform key only). */
+  backups?: LlmConfig[];
   /** Epoch ms after which no new provider call starts and running calls are cut (route time budget). */
   deadlineAt?: number;
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
@@ -38,10 +41,23 @@ export class LlmProviderError extends HttpError {
 }
 
 const TIMEOUT_MS = 30_000;
+/** Reasoning models spend this on thinking too: with 1100 some replies came back empty. */
+const MAX_REPLY_TOKENS = 3000;
 const MAX_ERROR_BODY = 16 * 1024;
 
 const splitModels = (value: string | undefined) =>
   (value ?? "").split(",").map(model => model.trim()).filter(Boolean);
+
+/** LLM_BACKUP_<PRESET>_KEY + _MODEL for each provider in presets.ts, in that order; a provider missing either is skipped. */
+function envBackups(): LlmConfig[] {
+  return LLM_PRESETS.flatMap(({ id, baseUrl }) => {
+    const name = `LLM_BACKUP_${id.toUpperCase()}`;
+    const apiKey = process.env[`${name}_KEY`]?.trim();
+    const models = splitModels(process.env[`${name}_MODEL`]);
+    if (!baseUrl || !apiKey || !models.length) return [];
+    return [{ source: "trial" as const, baseUrl, apiKey, models: { smart: models, fast: models, vision: models } }];
+  });
+}
 
 /** Platform (trial) config from env, read at call time. */
 export function envLlmConfig(): LlmConfig {
@@ -51,6 +67,7 @@ export function envLlmConfig(): LlmConfig {
     baseUrl: process.env.LLM_BASE_URL || "http://localhost:20128/v1",
     apiKey: process.env.LLM_API_KEY || "local",
     models: { smart, fast: splitModels(process.env.LLM_MODEL_FAST), vision: [...smart] },
+    backups: envBackups(),
   };
 }
 
@@ -107,7 +124,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model, messages, temperature: 0.25, max_tokens: 1100,
+        model, messages, temperature: 0.25, max_tokens: MAX_REPLY_TOKENS,
         ...(json && { response_format: { type: "json_object" } }),
       }),
       redirect: "error",
@@ -137,11 +154,26 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
   }
 }
 
+/** Chat completion; when the provider fails for any reason its backups are tried, and the first error is the one reported. */
+export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
+  const { backups = [], deadlineAt, onUsage } = config;
+  let firstError: unknown;
+  for (const provider of [config, ...backups.map((backup) => ({ ...backup, deadlineAt, onUsage }))]) {
+    try {
+      return await completeWith(provider, tier, messages, json);
+    } catch (error) {
+      if (!(error instanceof HttpError)) throw error;
+      firstError ??= error;
+    }
+  }
+  throw firstError;
+}
+
 /**
- * Chat completion over the config's model chain.
+ * One provider, over the config's model chain.
  * 401/403/402/insufficient_quota → LlmProviderError at once; 429/503 → next model; network/5xx → retry once on same model.
  */
-export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
+async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage[], json: boolean): Promise<string> {
   const models = modelChain(config, tier);
   if (!models.length) {
     if (tier === "VISION") throw new HttpError(422, vi.llm.ocrRequired, "OCR_REQUIRED");

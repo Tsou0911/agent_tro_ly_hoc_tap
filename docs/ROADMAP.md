@@ -64,6 +64,7 @@ Code không phân biệt key miễn phí hay trả phí. Key chỉ gồm `base_u
 | Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai` | Miễn phí có hạn mức / trả phí |
 | Groq | `https://api.groq.com/openai/v1` | Miễn phí có hạn mức / trả phí |
 | OpenRouter | `https://openrouter.ai/api/v1` | Model `:free` / trả phí |
+| Liquid AI | `https://api.liquid.ai/openai/v1` | Trả phí, tặng $2 khi đăng ký |
 | Cerebras | `https://api.cerebras.ai/v1` | Miễn phí có hạn mức / trả phí |
 | Mistral | `https://api.mistral.ai/v1` | Miễn phí có hạn mức / trả phí |
 | OpenAI | `https://api.openai.com/v1` | Trả phí |

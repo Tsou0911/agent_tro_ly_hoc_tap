@@ -28,7 +28,7 @@ beforeEach(() => {
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const modelOf = (call: unknown[]) => JSON.parse((call[1] as RequestInit).body as string).model as string;
 const teacher = (overrides: Partial<LlmConfig> = {}): LlmConfig => ({
@@ -46,9 +46,40 @@ describe("envLlmConfig", () => {
       baseUrl: "http://llm.test/v1/",
       apiKey: "k",
       models: { smart: ["smart-a", "smart-b"], fast: ["fast-a"], vision: ["smart-a", "smart-b"] },
+      backups: [],
     });
     process.env.LLM_MODEL_FAST = " x , ,y ";
     expect(envLlmConfig().models.fast).toEqual(["x", "y"]);
+  });
+});
+
+describe("backup providers", () => {
+  beforeEach(() => {
+    vi.stubEnv("LLM_BACKUP_GEMINI_KEY", "gem-key");
+    vi.stubEnv("LLM_BACKUP_GEMINI_MODEL", "gem-a");
+    vi.stubEnv("LLM_BACKUP_GROQ_KEY", "groq-key");
+    vi.stubEnv("LLM_BACKUP_GROQ_MODEL", "groq-a");
+    vi.stubEnv("LLM_BACKUP_LIQUID_KEY", "");
+    vi.stubEnv("LLM_BACKUP_LIQUID_MODEL", "liquid-a");
+  });
+
+  it("moves to the next provider with its own key and still counts usage; a provider without a key is skipped", async () => {
+    expect(envLlmConfig().backups).toHaveLength(2);
+    const onUsage = vi.fn();
+    fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(status(401)).mockResolvedValueOnce(ok("from groq"));
+    await expect(complete({ ...envLlmConfig(), onUsage }, "FAST", msgs)).resolves.toBe("from groq");
+    const [url, init] = fetchMock.mock.calls[2] as [string, RequestInit];
+    expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(init.headers).toMatchObject({ Authorization: "Bearer groq-key" });
+    expect(onUsage).toHaveBeenCalledWith(expect.objectContaining({ source: "trial", model: "groq-a" }));
+  });
+
+  it("does not call a backup while the main provider works, and reports the main error when all fail", async () => {
+    fetchMock.mockResolvedValueOnce(ok("main"));
+    await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("main");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockImplementation(async (url: string) => status(url.startsWith("http://llm.test") ? 429 : 400));
+    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 503 });
   });
 });
 
