@@ -60,7 +60,7 @@ export function InviteActions({ code, name }: { code: string; name?: string }) {
       <Button type="button" variant="outline" disabled={!url} onClick={() => dialog.current?.showModal()}><QrCode size={16}/> {vi.groups.showQr}</Button>
     </div>
     <Notice notice={op.notice}/>
-    <dialog ref={dialog} aria-labelledby={heading} className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-white p-5 text-foreground shadow-xl backdrop:bg-black/40">
+    <dialog ref={dialog} aria-labelledby={heading} className="m-auto w-[min(92vw,28rem)] rounded-lg border border-border bg-white p-5 text-foreground backdrop:bg-black/40">
       <div className="learn-list">
         <h2 id={heading} className="text-lg font-semibold">{name ? vi.groups.classQrTitle + name : vi.groups.qrTitle}</h2>
         {url && <QRCodeCanvas ref={canvas} value={url} size={1024} marginSize={4} level="M" role="img"

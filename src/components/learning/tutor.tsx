@@ -61,44 +61,18 @@ function pairMessages(rows: StoredMessage[]): Exchange[] {
 }
 
 function AgentCard({card}:{card:Card}) {
-  if (card.kind==="practice") return <div className="learn-item border border-teal-200">
+  if (card.kind==="practice") return <div className="learn-question">
     <strong>{A.practiceCard(vi.practice.modes[card.mode],card.topic)}</strong>
     <div><Button asChild><Link href={card.href}>{A.practiceNow}</Link></Button></div>
   </div>
-  return <div className="learn-item border border-violet-200"><strong>{A.progressCard}</strong>
+  return <div className="learn-question"><strong>{A.progressCard}</strong>
     {card.aims.map(aim=><div key={aim.title}><p className="learn-subtle">{aim.title} · {Math.round(aim.percent)}%</p>
       <progress className="learn-progress" value={Math.min(100,aim.percent)} max={100} aria-label={aim.title}/>
       <p className="learn-subtle">{A.progressLine(aim.periods_done,aim.periods_elapsed,aim.streak)}</p></div>)}
   </div>
 }
 
-const TURN_STYLE: Record<TurnType, { label: string; badgeClass: string; boxClass: string }> = {
-  answer: {
-    label: T.turns.answer,
-    badgeClass: "learn-badge border-emerald-300 bg-emerald-50 text-emerald-900",
-    boxClass: "learn-feedback border border-emerald-200 bg-emerald-50/70 text-emerald-950",
-  },
-  escalated: {
-    label: T.turns.escalated,
-    badgeClass: "learn-badge border-amber-300 bg-amber-50 text-amber-900",
-    boxClass: "learn-feedback border border-amber-200 bg-amber-50/80 text-amber-950",
-  },
-  refused: {
-    label: T.turns.refused,
-    badgeClass: "learn-badge border-orange-300 bg-orange-50 text-orange-900",
-    boxClass: "learn-feedback border border-orange-200 bg-orange-50/70 text-orange-950",
-  },
-  offtopic: {
-    label: T.turns.offtopic,
-    badgeClass: "learn-badge border-stone-300 bg-stone-100 text-stone-700",
-    boxClass: "learn-feedback border border-stone-200 bg-stone-50 text-stone-800",
-  },
-  no_ai: {
-    label: T.turns.no_ai,
-    badgeClass: "learn-badge border-sky-300 bg-sky-50 text-sky-900",
-    boxClass: "learn-feedback border border-sky-200 bg-sky-50/70 text-sky-950",
-  },
-}
+const TURN_TONE: Partial<Record<TurnType, "ok" | "warn">> = { answer: "ok", escalated: "warn", refused: "warn" }
 
 export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   const chat=useAction()
@@ -119,20 +93,20 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   return <section className="learn-box"><h2>{T.heading}</h2>
     {historyError&&<p role="status" className="learn-subtle">{A.historyError}</p>}
     {messages.map((turn,i)=>{
-      const meta=TURN_STYLE[turn.type]
+      const tone=TURN_TONE[turn.type]
       const autoEscalated=turn.type==="escalated"||Boolean(turn.escalationId)
       const manuallyEscalated=escalated.includes(i)
       return <article key={i} className="learn-item">
         <div><span className="learn-badge">{T.you}</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">{T.image(turn.imageName)}</p>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <span className={meta.badgeClass}>{meta.label}</span>
+          <span className="learn-badge" data-tone={tone}>{T.turns[turn.type]}</span>
           {(turn.type==="answer"||turn.type==="no_ai")&&turn.citations.map((c,idx)=>c.chunkIndex===-1
-            ?<span key={`data-${idx}`} className="learn-badge border-violet-300 bg-violet-50 text-violet-900 text-xs">{A.yourData}</span>
-            :<span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">
+            ?<span key={`data-${idx}`} className="learn-badge">{A.yourData}</span>
+            :<span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge">
             {T.citation(c.title,c.chunkIndex,citationPlace(c))}
           </span>)}
         </div>
-        <p className={meta.boxClass}>{turn.answer}</p>
+        <p className="learn-feedback" data-tone={tone}>{turn.answer}</p>
         {turn.searches?.length?<details className="learn-subtle"><summary>{A.searchedCount(turn.searches.length)}</summary><p className="learn-wrap">{A.searched(turn.searches.join(", "))}</p></details>:null}
         {turn.cards?.map((card,idx)=><AgentCard key={idx} card={card}/>)}
         <div><Button variant="outline" type="button" disabled={escalation.pending||autoEscalated||manuallyEscalated} onClick={()=>void escalation.run(async()=>{
@@ -201,7 +175,7 @@ export function ReplyForm({id}:{id:string}) {
     void op.run(async()=>{await request("escalations",{id,teacher_reply:val(data,"reply")},"PATCH");setReply("");setDraft(null)},T.replySent)
   }}><label>{T.teacherReply}<textarea name="reply" required maxLength={5000} value={reply} onChange={e=>setReply(e.target.value)}/></label>
     {draft&&<div className="flex flex-wrap items-center gap-2" role="status"><span className="learn-subtle">{TA.draftNotes[draft.mode]}</span>
-      {draft.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge border-teal-200 bg-white text-teal-900 text-xs">{T.citation(c.title,c.chunkIndex,citationPlace(c))}</span>)}</div>}
+      {draft.citations.map((c,idx)=><span key={`${c.title}-${c.chunkIndex}-${idx}`} className="learn-badge">{T.citation(c.title,c.chunkIndex,citationPlace(c))}</span>)}</div>}
     <div><Button type="button" variant="outline" disabled={assist.pending} onClick={()=>void assist.run(async()=>{
       const res=await request<ReplyDraft>("escalations/assist",{action:"draft",escalation_id:id})
       // Appended, so a reply the teacher already typed is never lost; nothing is sent until the teacher presses send.

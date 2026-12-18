@@ -23,23 +23,23 @@ export default async function StudentPage({searchParams}:{searchParams:Promise<{
   if (aims?.error||reflection?.error||history?.error||mastery?.error) throw new Error(vi.studentHome.loadFailed)
   const plan=group&&user?await studyPlan(db,group.id,user.id,week):[]
   return <main className="learn-page"><PageIntro title={vi.studentHome.title}>{vi.studentHome.intro}</PageIntro>
-    <section className="learn-box" aria-label={vi.studentHome.joinNewClass}><JoinClass/></section>
     <GroupTabs groups={groups} active={group?.id} href="/student"/>
     {group&&user&&<>
       <div className="learn-two"><section className="learn-box"><h2>{vi.studentHome.aims}</h2><Progress aims={aims?.data??[]} students={[{id:user.id,name:vi.studentHome.progress}]}/></section>
         <ReflectionForm key={group.id+week} groupId={group.id} row={reflection?.data??null} week={week}/></div>
       <StudyPlan groupId={group.id} rows={plan} today={vnDate(Date.now())}/>
       <SkillMastery rows={mastery?.data??[]}/>
-      <section className="learn-box"><h2>{vi.studentHome.doHeading}</h2><div className="learn-grid">{[
+      <section className="learn-box"><h2>{vi.studentHome.doHeading}</h2>{[
         {url:"tutor",icon:MessagesSquare,title:vi.studentHome.askMaterials,desc:vi.studentHome.askMaterialsDescription},
         {url:"practice",icon:AudioLines,title:vi.studentHome.skills,desc:vi.studentHome.skillsDescription},
         {url:"tests",icon:NotebookPen,title:vi.studentHome.tests,desc:vi.studentHome.testsDescription}
-      ].map(({url,icon:Icon,title,desc})=><Link key={url} className="learn-question learn-card-link" href={"/student/"+url+"?group="+group.id}><Icon size={23}/><h3>{title}</h3><p className="learn-subtle">{desc}</p></Link>)}</div></section>
+      ].map(({url,icon:Icon,title,desc})=><Link key={url} className="learn-item learn-nav-row" href={"/student/"+url+"?group="+group.id}><Icon size={20}/><div><h3>{title}</h3><p className="learn-subtle">{desc}</p></div></Link>)}</section>
       {!!history?.data?.length&&<details className="learn-box learn-details"><summary>{vi.studentHome.previousWeeks}</summary>{history.data.map(r=><article className="learn-item" key={r.week_start}><strong>{vi.studentHome.weekOf}{dateLabel(r.week_start)}</strong>
         {Array.isArray(r.plan_goals)&&<p>{r.plan_goals.filter(x=>typeof x==="string").join(" · ")}</p>}
         {r.strengths&&<p>{vi.studentHome.strengths}{r.strengths}</p>}{r.weaknesses&&<p>{vi.studentHome.weaknesses}{r.weaknesses}</p>}{r.next_week_action&&<p>{vi.studentHome.nextWeek}{r.next_week_action}</p>}
       </article>)}</details>}
     </>}
+    <section className="learn-box" aria-label={vi.studentHome.joinNewClass}><JoinClass/></section>
   </main>
 }
 

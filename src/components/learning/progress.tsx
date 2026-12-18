@@ -36,25 +36,25 @@ export interface ProgressStudent {
   name: string;
 }
 
-const STATUS_META: Record<AimStatus, { label: string; className: string; priority: number }> = {
+const STATUS_META: Record<AimStatus, { label: string; tone: string; priority: number }> = {
   late: {
     label: P.status.late,
-    className: "border-red-200 bg-red-50 text-red-800",
+    tone: "bad",
     priority: 0,
   },
   at_risk: {
     label: P.status.at_risk,
-    className: "border-amber-200 bg-amber-50 text-amber-900",
+    tone: "warn",
     priority: 1,
   },
   on_track: {
     label: P.status.on_track,
-    className: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    tone: "ok",
     priority: 2,
   },
   done: {
     label: P.status.done,
-    className: "border-teal-200 bg-teal-100 text-teal-900",
+    tone: "ok",
     priority: 3,
   },
 };
@@ -258,7 +258,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
                     <div className="learn-row">
                       <div className="learn-actions">
                         <strong>{student.name}</strong>
-                        <span className={`learn-badge border ${statusMeta.className}`}>
+                        <span className="learn-badge" data-tone={statusMeta.tone}>
                           {statusMeta.label}
                         </span>
                       </div>
@@ -266,7 +266,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
                         {recurring ? (
                           <>
                             <span className="learn-subtle">{C.doneOf(result.periods.periods_done, result.periods.periods_elapsed, unit)}</span>
-                            <span className={result.periods.streak >= 3 ? "learn-badge border border-amber-300 bg-amber-50 text-amber-900" : "learn-subtle"}>
+                            <span className={result.periods.streak >= 3 ? "learn-badge" : "learn-subtle"}>
                               {C.streak(result.periods.streak, unit)}
                             </span>
                           </>

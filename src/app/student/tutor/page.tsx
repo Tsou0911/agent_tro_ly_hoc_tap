@@ -17,7 +17,7 @@ export default async function TutorPage({searchParams}:{searchParams:Promise<{gr
       {files?.data?.length?files.data.map(f=><p className="learn-item" key={f.id}>{f.title}</p>):<Empty title={vi.pages.tutor.noMaterialsTitle}>{vi.pages.tutor.noMaterials}</Empty>}</section></div>
     <section className="learn-box"><h2>{vi.pages.tutor.teacherThread}</h2>
       <details className="learn-details"><summary>{vi.pages.tutor.newQuestion}</summary><EscalationForm groupId={group.id}/></details>
-      {threads?.data?.map(t=><article className="learn-item" key={t.id}><div className="learn-row"><strong>{t.question}</strong><span className="learn-badge">{t.status==="answered"?vi.pages.tutor.answered:vi.pages.tutor.waiting}</span></div>
+      {threads?.data?.map(t=><article className="learn-item" key={t.id}><div className="learn-row"><strong>{t.question}</strong><span className="learn-badge" data-tone={t.status==="answered"?"ok":"warn"}>{t.status==="answered"?vi.pages.tutor.answered:vi.pages.tutor.waiting}</span></div>
         <p className="learn-subtle">{dateLabel(t.created_at,true)}</p>{t.teacher_reply&&<p className="learn-feedback">{t.teacher_reply}</p>}</article>)}
     </section></>}</main>
 }

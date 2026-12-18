@@ -10,46 +10,21 @@ export type TestFilter = "all" | "todo" | "done"
 export const filterHref = (groupId: string, filter: TestFilter) =>
   `/student/tests?${new URLSearchParams({ group: groupId, filter }).toString()}`
 
-const STATUS_CLASS: Record<StudentTestStatus, string> = {
-  graded: "learn-badge border border-emerald-200 bg-emerald-50 text-emerald-800",
-  submitted: "learn-badge border border-amber-200 bg-amber-50 text-amber-900",
-  overdue: "learn-badge border border-red-200 bg-red-50 text-red-800",
-  open: "learn-badge border border-teal-200 bg-teal-50 text-teal-900",
-}
+const STATUS_TONE: Record<StudentTestStatus, string | undefined> = { graded: "ok", submitted: undefined, overdue: "bad", open: "warn" }
 
 export interface TestSummary { total: number; pending: number; overdue: number; completed: number; averageGradedScore: number | null }
 
 export function StudentTestStats({ summary, gradedCount, awaitingGradeCount }: { summary: TestSummary; gradedCount: number; awaitingGradeCount: number }) {
   return (
-    <section aria-label={t.statsLabel} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="learn-box">
-        <span className="learn-subtle">{t.total}</span>
-        <div className="learn-kpi"><strong>{summary.total}</strong><span>{t.unit}</span></div>
-        <p className="learn-subtle">{t.publishedInClass}</p>
-      </div>
-      <div className="learn-box">
-        <span className="learn-subtle">{t.todo}</span>
-        <div className="learn-kpi"><strong>{summary.pending}</strong><span>{t.open}</span></div>
-        <p className={summary.overdue > 0 ? "text-sm font-medium text-red-700" : "learn-subtle"}>
-          {summary.overdue > 0 ? t.overdue(summary.overdue) : t.noOverdue}
-        </p>
-      </div>
-      <div className="learn-box">
-        <span className="learn-subtle">{t.doneGraded}</span>
-        <div className="learn-kpi"><strong>{summary.completed}</strong><span>/ {summary.total}</span></div>
-        <p className="learn-subtle">
-          {awaitingGradeCount > 0 ? t.gradedAwaiting(gradedCount, awaitingGradeCount) : t.gradedOnly(gradedCount)}
-        </p>
-      </div>
-      <div className="learn-box">
-        <span className="learn-subtle">{t.average}</span>
-        <div className="learn-kpi">
-          <strong>{summary.averageGradedScore ?? "—"}</strong>
-          {summary.averageGradedScore !== null && <span>/ 100</span>}
-        </div>
-        <p className="learn-subtle">{gradedCount > 0 ? t.averageBasis(gradedCount) : t.noGraded}</p>
-      </div>
-    </section>
+    <dl aria-label={t.statsLabel} className="learn-box learn-stats">
+      <div><dt>{t.total}</dt><dd>{summary.total}</dd><dd className="learn-subtle">{t.publishedInClass}</dd></div>
+      <div><dt>{t.todo}</dt><dd>{summary.pending}</dd>
+        <dd className="learn-subtle" data-tone={summary.overdue > 0 ? "bad" : undefined}>{summary.overdue > 0 ? t.overdue(summary.overdue) : t.noOverdue}</dd></div>
+      <div><dt>{t.doneGraded}</dt><dd>{summary.completed}/{summary.total}</dd>
+        <dd className="learn-subtle">{awaitingGradeCount > 0 ? t.gradedAwaiting(gradedCount, awaitingGradeCount) : t.gradedOnly(gradedCount)}</dd></div>
+      <div><dt>{t.average}</dt><dd>{summary.averageGradedScore === null ? "—" : `${summary.averageGradedScore}/100`}</dd>
+        <dd className="learn-subtle">{gradedCount > 0 ? t.averageBasis(gradedCount) : t.noGraded}</dd></div>
+    </dl>
   )
 }
 
@@ -77,7 +52,7 @@ export function StudentTestCard({ test, attempt, status }: { test: CardTest; att
     <section className="learn-box">
       <div className="learn-row">
         <h2>{test.title}</h2>
-        <span className={STATUS_CLASS[status]}>{t.status[status]}</span>
+        <span className="learn-badge" data-tone={STATUS_TONE[status]}>{t.status[status]}</span>
       </div>
       {test.description && <p className="learn-wrap">{test.description}</p>}
       <p className="learn-subtle">

@@ -19,35 +19,16 @@ export interface ClassCardData {
 export function ClassCard({ group: g }: { group: ClassCardData }) {
   return (
     <article className="learn-item">
-      <Link className="learn-question learn-card-link" href={`/teacher/groups/${g.id}`}>
-        <div className="learn-row">
-          <h3>{g.name}</h3>
-          <span className="learn-badge">{g.language}</span>
-        </div>
-        <p className="learn-subtle">
-          {g.memberCount}
-          {t.studentCount}
-          {g.join_code}
-        </p>
-        <div className="learn-actions">
-          <span className="learn-badge">{t.memberBadge(g.memberCount)}</span>
-          <span className="learn-badge">{t.aimBadge(g.activeAimCount)}</span>
-          <span className={`learn-badge ${g.openQuestionCount > 0 ? "border-amber-200 bg-amber-50 text-amber-900" : ""}`}>
-            {t.questionBadge(g.openQuestionCount)}
-          </span>
-        </div>
-      </Link>
+      <div className="learn-row">
+        <h3><Link className="learn-link" href={`/teacher/groups/${g.id}`}>{g.name}</Link></h3>
+        {g.openQuestionCount > 0 && <span className="learn-badge" data-tone="warn">{t.questionBadge(g.openQuestionCount)}</span>}
+      </div>
+      <p className="learn-subtle">
+        {g.language} · {t.memberBadge(g.memberCount)} · {t.aimBadge(g.activeAimCount)} · {vi.groups.classCode} {g.join_code}
+      </p>
 
-      <nav aria-label={t.quickAccess(g.name)} className="learn-actions">
-        {GROUP_TAB_KEYS.map((tab) => (
-          <Link
-            key={tab}
-            href={`/teacher/groups/${g.id}?tab=${tab}`}
-            className="rounded-full border border-[#d4dfd6] bg-white px-2.5 py-1 max-[800px]:inline-flex max-[800px]:min-h-11 max-[800px]:items-center text-xs font-medium text-[#183e38] transition-colors hover:bg-[#f2f6f1]"
-          >
-            {vi.classTabs.tabs[tab]}
-          </Link>
-        ))}
+      <nav aria-label={t.quickAccess(g.name)} className="learn-links">
+        {GROUP_TAB_KEYS.map((tab) => <Link key={tab} href={`/teacher/groups/${g.id}?tab=${tab}`}>{vi.classTabs.tabs[tab]}</Link>)}
       </nav>
 
       <InviteActions code={g.join_code} name={g.name} />
@@ -63,7 +44,7 @@ export function OpenQuestions({ items }: { items: OpenQuestion[] }) {
       <div className="learn-row">
         <h2>{t.questionsTitle}</h2>
         {items.length > 0 && (
-          <span className="learn-badge border-amber-200 bg-amber-50 text-amber-900">{t.waiting(items.length)}</span>
+          <span className="learn-badge" data-tone="warn">{t.waiting(items.length)}</span>
         )}
       </div>
       {items.length ? (

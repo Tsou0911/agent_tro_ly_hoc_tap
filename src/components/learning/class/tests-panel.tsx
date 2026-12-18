@@ -34,11 +34,8 @@ export function TestsPanel({ groupId, tests }: { groupId: string; tests: GroupTe
               <div className="learn-row">
                 <h3>{test.title}</h3>
                 <span
-                  className={`learn-badge border ${
-                    test.is_published
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : "border-amber-200 bg-amber-50 text-amber-900"
-                  }`}
+                  className="learn-badge"
+                  data-tone={test.is_published ? "ok" : "warn"}
                 >
                   {test.is_published ? t.published : t.draft}
                 </span>

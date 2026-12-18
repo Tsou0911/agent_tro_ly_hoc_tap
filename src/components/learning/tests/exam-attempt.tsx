@@ -153,14 +153,14 @@ export function ExamAttempt({ testId }: { testId: string }) {
     }
   }, "", false)
 
-  return <form className="learn-form" onBlur={() => void save()} onSubmit={e => {
+  return <form className="learn-form learn-exam" onBlur={() => void save()} onSubmit={e => {
     e.preventDefault()
     if (blankCount > 0 && !confirmBlank && !expired) { setConfirmBlank(true); return }
     submit()
   }}>
-    <div className="learn-row">
+    <div className="learn-row learn-exam-bar">
       <span className="learn-badge" role="status">{t.answeredCount(answeredCount, exam.questions.length)}</span>
-      {remaining !== null && !expired && <span className="learn-subtle">{t.timeLeft(Math.floor(remaining / 60), remaining % 60)}</span>}
+      {remaining !== null && !expired && <strong>{t.timeLeft(Math.floor(remaining / 60), remaining % 60)}</strong>}
       {saveNote && <span className="learn-subtle" aria-live="polite">{saveNote}</span>}
     </div>
     {expired && <p className="learn-msg" data-error="true" role="alert">{x.timeUp}</p>}

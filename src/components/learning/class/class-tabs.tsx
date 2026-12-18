@@ -109,25 +109,13 @@ export function ClassTabs(props: ClassTabsProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => selectTab(key)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                isSelected
-                  ? "border-[#164f42] bg-[#164f42] text-white"
-                  : "border-[#d4dfd6] bg-white text-[#183e38] hover:bg-[#f2f6f1]"
-              }`}
             >
               <span>{t.tabs[key]}</span>
               {key === "questions" && (
                 <span
                   aria-label={t.openCount(openEscalationCount)}
-                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                    openEscalationCount > 0
-                      ? isSelected
-                        ? "bg-amber-200 text-amber-950"
-                        : "bg-amber-100 text-amber-900"
-                      : isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-[#eef5ee] text-[#205d4e]"
-                  }`}
+                  className="learn-badge"
+                  data-tone={openEscalationCount > 0 ? "warn" : undefined}
                 >
                   {openEscalationCount}
                 </span>

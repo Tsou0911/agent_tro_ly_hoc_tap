@@ -68,7 +68,7 @@ export function AiSettingsForm({ settings, presets }: { settings: AiSettingsData
       <label>{t.modelVision}<input name="model_vision" maxLength={200} defaultValue={settings?.model_vision ?? ""}/></label>
       <label>{t.dailyCap}<input required name="daily_cap_per_group" type="number" min={1} max={5000} step={1}
         defaultValue={settings?.daily_cap_per_group ?? 100}/></label>
-      <p className="learn-msg" role="note">{isFree ? t.warningFree : t.warningPaid}</p>
+      <p className="learn-msg" data-tone="warn" role="note">{isFree ? t.warningFree : t.warningPaid}</p>
       <Submit pending={op.pending}>{t.save}</Submit>
     </form>
     {settings && <div className="learn-actions flex-wrap">

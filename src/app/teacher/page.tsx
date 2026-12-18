@@ -1,4 +1,3 @@
-import { BookOpen, CalendarClock, MessagesSquare, UsersRound } from "lucide-react";
 import { classContext } from "@/lib/learning-data";
 import { daysLeft } from "@/lib/progress/aims";
 import { countBy, lateSubmissions } from "@/lib/progress/overview";
@@ -69,10 +68,10 @@ export default async function TeacherPage() {
   const questionCount = countBy(openEscalations, (r) => r.group_id);
 
   const metrics = [
-    { Icon: BookOpen, value: groups.length, label: t.classes },
-    { Icon: UsersRound, value: new Set(memberRows.map((m) => m.student_id)).size, label: t.students },
-    { Icon: MessagesSquare, value: openEscalations.length, label: t.openQuestions },
-    { Icon: CalendarClock, value: late.length, label: t.overdue },
+    { value: groups.length, label: t.classes },
+    { value: new Set(memberRows.map((m) => m.student_id)).size, label: t.students },
+    { value: openEscalations.length, label: t.openQuestions },
+    { value: late.length, label: t.overdue },
   ];
 
   return (
@@ -85,17 +84,9 @@ export default async function TeacherPage() {
         </p>
       )}
 
-      <div className="learn-grid">
-        {metrics.map(({ Icon, value, label }) => (
-          <div className="learn-box" key={label}>
-            <Icon size={22} />
-            <div className="learn-kpi">
-              <strong>{value}</strong>
-              {label}
-            </div>
-          </div>
-        ))}
-      </div>
+      <dl className="learn-box learn-stats">
+        {metrics.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
 
       <div className="learn-two">
         <section className="learn-box">

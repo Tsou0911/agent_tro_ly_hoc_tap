@@ -14,7 +14,7 @@ export default async function InboxPage({searchParams}:{searchParams:Promise<{gr
   return <main className="learn-page"><PageIntro title={vi.pages.inbox.heading}>{vi.pages.inbox.intro}</PageIntro>
     <GroupTabs groups={groups} active={group?.id} href="/teacher/escalations"/>
     {group&&(threads?.data?.length?threads.data.map(t=><article key={t.id} className="learn-box">
-      <div className="learn-row"><strong>{names.get(t.student_id)||vi.teacherGroups.unnamedStudent}</strong><span className="learn-badge">{t.status==="open"?vi.pages.inbox.open:vi.pages.inbox.answered}</span></div>
+      <div className="learn-row"><strong>{names.get(t.student_id)||vi.teacherGroups.unnamedStudent}</strong><span className="learn-badge" data-tone={t.status==="open"?"warn":"ok"}>{t.status==="open"?vi.pages.inbox.open:vi.pages.inbox.answered}</span></div>
       <p className="learn-subtle">{dateLabel(t.created_at,true)}</p><h2>{t.question}</h2>
       {t.ai_context&&<details className="learn-details"><summary>{vi.pages.inbox.aiThread}</summary><p className="learn-quote learn-wrap">{t.ai_context}</p></details>}
       {t.status==="open"?<ReplyForm id={t.id}/>:<p className="learn-feedback">{t.teacher_reply}</p>}

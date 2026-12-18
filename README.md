@@ -14,7 +14,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Mở [trang chủ](http://localhost:3000). Bạn có thể lật thẻ hội thoại và nghe phát âm trước khi cấu hình dịch vụ. Để dùng tài khoản và lớp học, hoàn tất phần Supabase bên dưới. Khởi động lại Next.js sau khi sửa `.env.local`.
+Mở [trang chủ](http://localhost:3000). Để dùng tài khoản và lớp học, hoàn tất phần Supabase bên dưới. Khởi động lại Next.js sau khi sửa `.env.local`.
 
 ## 2. Tạo dự án Supabase
 

@@ -31,7 +31,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
       return <article key={m.id} className="learn-item">
         <div className="learn-row">
           {url ? <a className="learn-link" href={url} target="_blank" rel="noreferrer">{m.title}</a> : <strong>{m.title}</strong>}
-          {m.completed && <span className="learn-badge">{P.done}</span>}
+          {m.completed && <span className="learn-badge" data-tone="ok">{P.done}</span>}
         </div>
         <p className="learn-subtle">{meta}</p>
         {m.kind === "audio" && url && <audio controls preload="none" src={url} className="w-full">{P.noAudio}</audio>}

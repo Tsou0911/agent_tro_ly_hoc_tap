@@ -15,6 +15,14 @@ Giáo viên làm xong việc trong ít bước; học viên dùng thoải mái t
 | Giáo viên gắn key AI miễn phí | ≤ 3 phút |
 | Trang dùng được ở 360/390px | 100% |
 
+## Quy ước giao diện (UI-01)
+Giao diện là phần mềm lớp học: gọn, dễ đọc, nội dung là chính.
+- **Màu:** chỉ dùng biến trong `:root` của `src/app/globals.css`, không viết mã màu trong component. Một màu nhấn (xanh mực) cho nút, link, mục đang chọn. Xanh lá, vàng, đỏ chỉ để báo trạng thái, qua `data-tone="ok|warn|bad"`, luôn kèm chữ.
+- **Chữ:** font hệ thống; một `h1` mỗi trang (1.5rem), `h2` cho khung, `h3` cho mục con.
+- **Khung:** `learn-box` viền mảnh, bo 0.5rem. Không bóng đổ, gradient, thẻ nghiêng hay hiệu ứng nhấc lên. Danh sách dùng hàng có kẻ (`learn-item`), không dùng lưới thẻ.
+- **Tab** (chọn lớp, bộ lọc, `role="tab"`): `class-tabs`, gạch chân, tự xuống dòng. **Số liệu:** một dải `dl.learn-box.learn-stats`.
+- **Điện thoại:** menu là hàng biểu tượng kèm chữ dưới thanh đầu; vùng chạm ≥ 44px, chữ ô nhập ≥ 16px, không cuộn ngang từ 320px.
+
 ## Kế hoạch
 | # | Mốc | Việc | Bắt đầu khi |
 |---|---|---|---|

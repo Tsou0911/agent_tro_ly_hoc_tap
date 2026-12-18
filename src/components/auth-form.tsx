@@ -56,7 +56,6 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
   }
 
   return <main className="auth-screen"><div className="auth-brand"><Brand/></div><section className="auth-card">
-    <div className="auth-emblem">{register ? <GraduationCap/> : <School/>}</div>
     <h1>{register?vi.auth.registerHeading:vi.auth.loginHeading}</h1><p>{register?vi.auth.registerIntro:vi.auth.loginIntro}</p>
     <form method="post" onSubmit={submit} className="stack">
       {register && <><fieldset><legend>{vi.auth.roleLabel}</legend><div className="choose-role">

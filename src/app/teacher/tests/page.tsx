@@ -29,7 +29,7 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
     {tests?.data?.map(t=>{
       const qs=questions?.data?.filter(q=>q.test_id===t.id)??[]
       const submissions=attempts?.data?.filter(a=>a.test_id===t.id)??[]
-      return <section key={t.id} className="learn-box"><div className="learn-row"><h2>{t.title}</h2><span className="learn-badge">{t.is_published?vi.pages.teacherTests.published:vi.pages.teacherTests.draft}</span></div>
+      return <section key={t.id} className="learn-box"><div className="learn-row"><h2>{t.title}</h2><span className="learn-badge" data-tone={t.is_published?"ok":"warn"}>{t.is_published?vi.pages.teacherTests.published:vi.pages.teacherTests.draft}</span></div>
         <p className="learn-subtle">{vi.pages.teacherTests.meta(qs.length,submissions.length)}{t.due_date&&vi.pages.teacherTests.due(dateLabel(t.due_date,true))}</p>
         {t.lockdown!=="off"&&<div><Link className="learn-link" href={`/teacher/tests/${t.id}/integrity`}>{vi.integrity.link}</Link></div>}
         {!t.is_published&&<Publish id={t.id}/>}<details className="learn-details"><summary>{vi.pages.teacherTests.keyHeading}</summary>{qs.map((q,i)=><article key={q.id} className="learn-item"><strong>{i+1}. {q.prompt}</strong><p>{q.correct_answer||q.rubric} · {vi.pages.teacherTests.points(q.points)}</p></article>)}</details>

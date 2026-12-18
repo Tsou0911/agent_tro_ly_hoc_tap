@@ -104,12 +104,6 @@ export function ReflectionForm({
               aria-selected={selected}
               aria-controls={`${baseId}-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
-              className={
-                "rounded-full border px-4 py-2 text-sm font-medium transition-colors " +
-                (selected
-                  ? "border-emerald-900 bg-emerald-900 text-white"
-                  : "border-[#d4dfd6] bg-white text-[#183e38] hover:bg-[#f2f6f1]")
-              }
               onClick={() => setStage(tab.id)}
               onKeyDown={handleTabKeyDown}
             >
