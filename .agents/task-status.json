@@ -9,7 +9,7 @@
     "M4": {"name":"Công khai","tasks":["REL-01"],"status":"pending","tag":null},
     "M5": {"name":"AI agent","tasks":["C-22","C-23","C-24","C-25","C-26","C-27","C-28","C-30","C-31","C-32","C-35","C-36","P1-01","P1-02"],"status":"pending","tag":null},
     "M6": {"name":"Lớp nâng cao & drip release","tasks":["M6-01","M6-02","M6-03","M6-04","M6-05","M6-06"],"status":"pending","tag":null},
-    "M7": {"name":"Khảo thí 4 kỹ năng","tasks":["M7-01","M7-02","M7-03","M7-04","M7-05","M7-06","M7-07"],"status":"pending","tag":null},
+    "M7": {"name":"Khảo thí 4 kỹ năng","tasks":["M7-01","M7-02","M7-03","M7-04","M7-05","M7-06","M7-07","M7-08"],"status":"pending","tag":null},
     "M8": {"name":"Anti-cheat & proctoring","tasks":["M8-01","M8-02","M8-03","M8-04","M8-05","M8-06","M8-07","M8-08","M8-09","M8-10","M8-11","M8-12","M8-13","M8-14"],"status":"pending","tag":null}
   },
   "tasks": {
@@ -73,6 +73,7 @@
     "M7-05": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-04"],"passed_at":"2026-12-17T23:54:40+07:00","commit":"5f50912"},
     "M7-06": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-05"],"passed_at":"2026-12-17T23:31:06+07:00","commit":"102e970"},
     "M7-07": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-06"],"passed_at":"2026-12-17T23:25:22+07:00","commit":"d324850"},
+    "M7-08": {"status":"passed","milestone":"M7","owner":"Claude","reviewer":"human","qa":"none","depends":["M7-07"],"passed_at":"2026-12-18T11:07:53+07:00","commit":null,"spec":".agents/tasks/M7-08.md"},
     "M8-01": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":[],"passed_at":"2026-12-17T23:45:49+07:00","commit":"4473445"},
     "M8-02": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-01"],"passed_at":"2026-12-18T00:36:59+07:00","commit":"b27cd6e"},
     "M8-03": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-02"],"passed_at":"2026-12-17T23:52:42+07:00","commit":"803ef23"},

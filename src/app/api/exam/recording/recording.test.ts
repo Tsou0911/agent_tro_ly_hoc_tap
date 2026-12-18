@@ -88,6 +88,7 @@ function send(file: Blob | null = new File([new Uint8Array(2048)], "a.webm", { t
 const denied: Result = { data: null, error: { code: "42501", message: "permission denied" } };
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_VOICE_ENABLED", "on");
   resetRateLimits();
   state.role = "student";
   state.rpc = [];
@@ -103,6 +104,13 @@ beforeEach(() => {
 });
 
 describe("POST /api/exam/recording", () => {
+  it("records nothing while voice features are off (D8)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VOICE_ENABLED", "");
+    expect((await send()).status).toBe(404);
+    expect(state.calls).toEqual([]);
+    expect(state.uploads).toEqual([]);
+  });
+
   it("is for students only", async () => {
     state.role = "teacher";
     expect((await send()).status).toBe(403);

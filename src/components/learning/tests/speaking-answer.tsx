@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
+import { voiceEnabled } from "@/lib/speech/enabled"
 import { Notice, RequestError, request } from "../client"
 
 const r = vi.tests.taking.recorder
@@ -17,7 +18,7 @@ const stopRecorder = (rec: MediaRecorder | null) => { if (rec?.state === "record
 export function SpeakingAnswer({ sessionId, questionId, value, onChange }: {
   sessionId: string; questionId: string; value: string | undefined; onChange: (v: string) => void
 }) {
-  const [supported, setSupported] = useState(canRecord)
+  const [supported, setSupported] = useState(() => voiceEnabled() && canRecord())
   const [phase, setPhase] = useState<"idle" | "recording" | "uploading">("idle")
   const [left, setLeft] = useState(MAX_SECONDS)
   const [note, setNote] = useState({ text: "", error: false })

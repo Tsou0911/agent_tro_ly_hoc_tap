@@ -228,6 +228,11 @@ export function getStudentTestStatus(
   return 'open'
 }
 
+/** M7-08: when a student may see their mistakes; the same rule as SQL `my_test_review`, which enforces it. */
+export function reviewOpen(status: 'submitted' | 'graded', dueDate: string | null, now: TimeInput = new Date()): boolean {
+  return status === 'graded' && dueDate !== null && Date.parse(dueDate) <= toEpochMs(now)
+}
+
 /**
  * Computes deterministic KPI summary counts and average graded score
  * for a student's published tests in a class.

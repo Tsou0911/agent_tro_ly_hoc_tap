@@ -360,16 +360,23 @@ export const vi = {
       noSource: "Không tìm thấy đoạn tài liệu phù hợp. Hãy chọn tài liệu khác hoặc đổi chủ đề.",
       noneValid: "AI chưa soạn được câu hỏi hợp lệ từ tài liệu này. Hãy thử lại hoặc đổi chủ đề.",
     },
-    /** M7-06: AI score suggestion for essay/speaking answers. Never saved; the teacher enters the score. */
-    evaluate: {
-      button: "Gợi ý chấm bằng AI",
-      teacherDecides: "Gợi ý của AI, chỉ để tham khảo. Giáo viên quyết định và tự nhập điểm cuối cùng.",
-      score: (score: number, max: number) => `Điểm gợi ý: ${score}/${max}`,
-      criteria: "Nhận xét theo tiêu chí",
-      feedback: "Nhận xét chung",
-      noAi: "Gợi ý chấm cần kết nối AI. Hãy cấu hình Kết nối AI hoặc thử lại khi lớp còn lượt AI.",
-      notSubjective: "Chỉ gợi ý chấm cho câu tự luận hoặc câu nói.",
-      noAnswer: "Học viên chưa trả lời câu này.",
+    /** M7-08: wrong questions explained to the student once the test is over. */
+    review: {
+      heading: "Xem lại lỗi sai",
+      intro: "Xem các câu bạn làm sai, vì sao sai theo tài liệu của lớp và phần kiến thức nên bổ sung.",
+      button: "Giải thích lỗi sai",
+      open: "Xem lại lỗi sai",
+      notYet: "Phần giải thích lỗi sai mở khi bài đã hết hạn nộp và đã chấm xong.",
+      noDue: "Bài này không có hạn nộp nên không có phần giải thích lỗi sai. Hãy hỏi giáo viên nếu bạn cần xem lại.",
+      noMistakes: "Các câu chấm tự động của bạn đều đúng.",
+      count: (total: number, shown: number) => total > shown ? `Bạn sai ${total} câu. Dưới đây là ${shown} câu đầu tiên.` : `Bạn sai ${total} câu.`,
+      topics: "Kiến thức nên bổ sung",
+      question: (n: number) => `Câu ${n}.`,
+      yourAnswer: "Câu trả lời của bạn:",
+      blank: "(bỏ trống)",
+      noSource: "Chưa có lời giải thích dựa trên tài liệu của lớp cho câu này. Hãy hỏi giáo viên.",
+      noAi: "Hiện không dùng được AI nên chưa có lời giải thích. Bạn vẫn xem được các câu sai, hãy thử lại sau.",
+      aiNote: "Điểm do hệ thống chấm theo đáp án của giáo viên. AI chỉ giải thích lỗi và gợi ý phần cần ôn.",
     },
     student: {
       heading: "Bài kiểm tra",

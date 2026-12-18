@@ -1,6 +1,6 @@
 # LinguaCompanion — chạy và triển khai
 
-Cập nhật 17/12/2026. Mốc và task triển khai (C-10, M3, M4): [ROADMAP.md](ROADMAP.md). Thử nghiệm đầu tiên: một giáo viên và 3–5 học viên, phi thương mại theo [điều khoản Vercel Hobby](https://vercel.com/legal/terms). Dùng cho mục đích thương mại thì xem quyết định D6 trong [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md).
+Cập nhật 18/12/2026. Mốc và task triển khai (C-10, M3, M4): [ROADMAP.md](ROADMAP.md). Giai đoạn đầu phi thương mại và miễn phí (D6), theo [điều khoản Vercel Hobby](https://vercel.com/legal/terms): chạy thử với một giáo viên và 3–5 học viên, rồi mở cho các lớp khoảng 30 học viên theo mục 3b. Trước khi thu tiền dưới bất kỳ hình thức nào phải chuyển sang Vercel Pro và Supabase Pro.
 
 ## 1. Chạy lại trên máy đã thiết lập
 
@@ -63,9 +63,38 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 | `LLM_ALLOWED_HOSTS` | Host thêm cho preset "Tùy chỉnh", phân tách bằng dấu phẩy (các preset trong `src/lib/llm/presets.ts` đã được phép sẵn). Để trống nếu không cần. |
 | `LLM_TRIAL_DAILY_CAP`, `LLM_TRIAL_TEACHER_DAILY_CAP`, `LLM_TRIAL_GLOBAL_DAILY_CAP` | Lượt dùng thử bằng key nền tảng mỗi ngày: theo lớp (mặc định 50), theo giáo viên (150), toàn hệ thống (2000). `LLM_TRIAL_DAILY_CAP=0` tắt dùng thử. |
 | `LLM_STUDENT_DAILY_CAP` | Lượt AI mỗi học viên mỗi lớp mỗi ngày (mặc định 40). |
-| `CRON_SECRET` | Chuỗi ngẫu nhiên dài. Vercel Cron gửi kèm khi gọi `/api/health?deep=1` (6 giờ một lần) và `/api/cron/retention` (02:00 giờ VN hằng ngày: chốt bài thi bỏ dở quá hạn từ bản tự lưu, xóa `exam_events` > 180 ngày, xóa ghi âm bài nói > 1 năm). Thiếu biến này thì cả hai route trả 401. |
+| `CRON_SECRET` | Chuỗi ngẫu nhiên dài. Vercel Cron gửi kèm khi gọi `/api/health?deep=1` (khoảng 14:00 giờ VN hằng ngày, cũng giúp project Supabase Free không bị coi là không hoạt động) và `/api/cron/retention` (khoảng 02:00 giờ VN hằng ngày, gói Hobby có thể lệch tới 59 phút: chốt bài thi bỏ dở quá hạn từ bản tự lưu, xóa `exam_events` > 180 ngày, xóa ghi âm bài nói > 1 năm). Thiếu biến này thì cả hai route trả 401. |
+| `NEXT_PUBLIC_VOICE_ENABLED` | Để trống (D8): tính năng thu giọng nói tắt. Chỉ đặt `on` sau khi có duyệt pháp lý (D7); đổi xong phải build lại. |
 
 Chỉ dùng `SEED_TEACHER_EMAIL` và `SEED_TEACHER_PASSWORD` trong môi trường thử cục bộ với giáo viên đã xác nhận. Kiểm tra URL Supabase trước khi chạy `npm.cmd run seed` hai lần. Không commit tệp môi trường, lưu khóa trong biên bản hay seed Production.
+
+## 3b. Cấu hình miễn phí cho lớp khoảng 30 học viên
+
+Hạn mức tra ngày 18/12/2026, xem lại trên dashboard trước khi mở lớp.
+
+| Phần | Hạn mức miễn phí | Cần làm |
+|---|---|---|
+| Email xác nhận | SMTP mặc định của Supabase chỉ gửi [2 thư/giờ](https://supabase.com/docs/guides/auth/rate-limits) | Bắt buộc có SMTP riêng. Bật xong, trần mặc định là 30 thư/giờ: tăng ở Authentication > Rate Limits, trong hạn mức của dịch vụ SMTP |
+| Đăng ký cùng Wi-Fi trường | Khoảng 30 lượt đăng ký/đăng nhập mỗi 5 phút cho một IP | Tăng giới hạn này trên dashboard, hoặc cho học viên đăng ký ở nhà trước buổi học |
+| AI | Tùy nhà cung cấp, tính theo phút, theo ngày và theo tài khoản (không theo số key) | Mỗi giáo viên nhập key miễn phí của mình ở `/teacher/ai`. Key nền tảng chỉ để dùng thử |
+| Storage | [1 GB](https://supabase.com/docs/guides/platform/billing-on-supabase) cho toàn hệ thống, mỗi tệp tối đa 4 MiB (khoảng 250 tệp cỡ tối đa) | Ưu tiên PDF có chữ và phụ đề `.vtt`/`.srt`, hạn chế audio. Giữ giọng nói tắt (D8) |
+| Database | 500 MB cho mỗi project, tạm dừng sau khoảng một tuần ít hoạt động | Cron hằng ngày giúp giữ project hoạt động nhưng Supabase không bảo đảm. Tự sao lưu bằng `supabase db dump` hằng tuần |
+| Băng thông Supabase | 5 GB/tháng, tính chung cả tổ chức | Audio tốn nhiều nhất: 30 học viên mở một tệp 4 MiB là khoảng 120 MB |
+| Vercel Hobby | [1 triệu lượt gọi và 4 giờ Active CPU](https://vercel.com/docs/plans/hobby) mỗi tháng. Vượt thì có thể bị tạm ngưng | Xem mục Usage sau bài thi có giám sát đầu tiên, vì loại bài này gọi server nhiều nhất |
+
+Giá trị khởi đầu cho biến AI (chia đều để vài học viên không dùng hết phần của cả lớp):
+
+```
+LLM_STUDENT_DAILY_CAP=10
+LLM_TRIAL_DAILY_CAP=300
+LLM_TRIAL_TEACHER_DAILY_CAP=300
+LLM_TRIAL_GLOBAL_DAILY_CAP=400
+```
+
+- 30 học viên × 10 lượt = 300 lượt/lớp/ngày. Giáo viên cũng đặt "giới hạn/ngày" ở `/teacher/ai` là 300, vì mặc định 100 chỉ đủ khoảng 3 lượt mỗi học viên.
+- Một lượt có thể gọi model nhiều lần. Đặt `LLM_TRIAL_GLOBAL_DAILY_CAP` thấp hơn hẳn số request/ngày của key nền tảng.
+- Cả lớp hỏi cùng lúc có thể vượt trần mỗi phút. Khi đó app báo AI đang bận và học viên thử lại, key không bị khóa. `LLM_MODEL` và `LLM_MODEL_FAST` nhận nhiều model cách nhau bằng dấu phẩy, hết lượt model này thì chuyển sang model sau.
+- Gói AI miễn phí có thể dùng nội dung gửi lên để huấn luyện. Báo trước cho học viên (và phụ huynh nếu học viên chưa đủ tuổi tự đồng ý), không đưa thông tin cá nhân vào tài liệu hay câu hỏi.
 
 ## 4. Biên bản nghiệm thu
 

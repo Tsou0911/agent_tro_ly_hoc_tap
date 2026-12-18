@@ -40,7 +40,8 @@ Cập nhật: 2026-12-18 (Claude, full-stack lead). Đọc file này **trước*
 | [x] M7-04 | Trang làm bài thi: phần thi, đoạn đọc, audio đếm lượt, tự lưu, nộp gộp bản nháp |
 | [x] M8-13 | Khung Học viên cần chú ý (3 quy tắc code thuần) ở tab Tiến độ; cron/email chờ chọn nhà cung cấp |
 | [x] M8-11 | Kế hoạch tuần theo ngày (planner code thuần) ở trang chủ HV |
-| [x] M7-06 | AI gợi ý chấm tự luận/nói theo rubric (GV quyết định, không ghi DB) |
+| M7-06 | Đã gỡ theo D9: chấm bài không dùng AI |
+| [x] M7-08 | Bài kết thúc: AI giải thích câu sai theo tài liệu lớp + kiến thức nên bổ sung (`/api/test-review`), không lộ đáp án |
 | [x] M8-12 | Thống kê tài liệu được hỏi nhiều nhất 7 ngày (ẩn lớp < 5 HV), tab Báo cáo |
 | [x] M7-07 | Khóa 423 khi thi ở mọi route học tập/AI của HV + test quét tĩnh mọi route |
 | [x] M7-03 | Form tạo đề: phần thi, đọc hiểu, audio + lượt nghe, câu nói/viết có rubric, cài đặt phòng thi |
@@ -61,7 +62,7 @@ Không còn việc dở, không còn agent hay worktree nào đang chạy. Mọi
 ## 5. Bị chặn
 
 - C-22, C-23: cần chạy `npm run eval:tutor` (Supabase local + LLM) để có baseline. C-24, C-25, C-26 đã code xong, chờ chốt cùng checkpoint M5.
-- C-10, REL-01: chủ dự án tạo Vercel Pro + Supabase Pro, đặt biến, chạy migration.
+- C-10, REL-01: chủ dự án tạo Vercel Hobby + Supabase Free + SMTP, đặt biến theo DEPLOYMENT.md mục 3b, chạy `schema.sql`.
 - C-36: phần còn lại là chuông thông báo, chờ chọn nhà cung cấp email/push (M8-13). Gợi ý bài luyện đã có ở C-35.
 - M8-06: có cần đo nhịp gõ phím không? Nếu có phải đổi văn bản đồng ý, HV phải đồng ý lại.
 - M8-07: `VOICE_MISMATCH` cần dịch vụ xác minh người nói + duyệt pháp lý.

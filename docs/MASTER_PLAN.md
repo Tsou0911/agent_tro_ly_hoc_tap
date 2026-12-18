@@ -8,7 +8,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 **Vòng lặp mỗi task:** đánh `[~]` → code + test → `typecheck`, `lint`, `test`, `build` đều qua → đánh `[x]` → task tiếp theo.
 **Không đổi:** không agent nào merge vào `main`, gắn tag, sửa `.env*` hay chạy SQL lên Supabase thật. Đó là việc của chủ dự án.
 
-## Quyết định đã chốt (D1–D7)
+## Quyết định đã chốt (D1–D9)
 
 | # | Quyết định |
 |---|---|
@@ -17,8 +17,10 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | D3 | Agent dùng giao thức JSON + zod, không dùng LangGraph. Module nằm trong `src/lib/ai/*` |
 | D4 | Lockdown cấp OS: Safe Exam Browser (kiểm tra header ở server) + wrapper native (Tauri `setContentProtected`, Android `FLAG_SECURE`) cho thiết bị không có SEB |
 | D5 | Chưa dùng Redis. Bộ đếm nguyên tử trong Postgres. Chỉ dùng Upstash nếu load test cho thấy cần |
-| D6 | **Sản phẩm thương mại:** Vercel Pro + Supabase Pro (Storage cho audio). Bỏ ràng buộc "free tiers only". Vẫn chạy local được bằng Supabase Docker |
+| D6 | **Giai đoạn đầu phi thương mại, miễn phí** (đổi 18/12/2026): Vercel Hobby + Supabase Free + key AI miễn phí, mở cho mọi người, lớp khoảng 30 HV. Cấu hình: DEPLOYMENT.md mục 3b. Trước khi thu tiền phải chuyển sang Vercel Pro + Supabase Pro. Vẫn chạy local được bằng Supabase Docker |
 | D7 | Phân tích văn phong/giọng nói chỉ là tín hiệu tham khảo. Bắt buộc HV đồng ý (màn hình consent). AI không tự hủy bài. Văn bản pháp lý (DPIA, chính sách) cần luật sư duyệt trước khi bật thu giọng nói ở production |
+| D8 | **Tạm chưa triển khai tính năng giọng nói** (18/12/2026): ghi âm câu nói trong bài thi, mẫu giọng (`READ_ALOUD`), micro ở luyện nói. Tắt mặc định, bật lại bằng `NEXT_PUBLIC_VOICE_ENABLED=on` rồi build lại. `VOICE_MISMATCH` (M8-07) hoãn |
+| D9 | **Chấm bài không dùng AI** (18/12/2026): câu khách quan chấm bằng code, câu tự luận/nói do GV chấm. AI chỉ giải thích lỗi sai và gợi ý kiến thức cần ôn sau khi bài hết hạn và đã chấm (M7-08) |
 
 ---
 
@@ -62,7 +64,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-30 | Báo cáo tuần của lớp | GET /api/reports: số liệu tuần của lớp do code tính (giờ VN, đọc theo trang vượt trần 1000 dòng) + 3–5 câu nhận xét LLM, câu có số lạ bị bỏ; cache nhận xét theo số liệu; không gửi tên HV cho LLM (2026-12-17 13:14) |
 | [x] | C-31, C-32 | UI GV cho C-27/C-28/C-30 | Nút Soạn nháp/Gom nhóm câu hỏi, tab Báo cáo tuần, panel "Soạn nháp từ tài liệu" trong test-builder. Chưa QA trình duyệt (Docker tắt) (2026-12-17, 35d2506) |
 | [~] | C-35, C-36 | Luyện tập thích ứng theo kỹ năng yếu + UI | C-35 xong: pickPractice (code thuần), GET /api/practice, level vào prompt, nút "Gợi ý cho bạn" (2026-12-17, 35d2506). C-36 chờ M8-13 |
-| [!] | C-10 | Deploy Vercel Pro + Supabase Pro (staging + production), cron, health | Phần code xong: vercel.json (sin1, cron 6h gọi /api/health?deep=1), health deep có CRON_SECRET + test, DEPLOYMENT.md liệt kê biến mới. Chờ chủ dự án: tạo Vercel Pro + 2 project Supabase Pro + SMTP, đặt biến, chạy migration, thêm biến vào .env.example (2026-12-17 01:25) |
+| [!] | C-10 | Deploy Vercel Hobby + Supabase Free (staging + production), cron, health | Phần code xong: vercel.json (sin1, cron mỗi ngày một lần để chạy được trên Hobby), health deep có CRON_SECRET + test, DEPLOYMENT.md liệt kê biến và mục 3b (gói miễn phí, lớp 30 HV). Chờ chủ dự án: tạo Vercel Hobby + 2 project Supabase Free + SMTP + key AI miễn phí, đặt biến, chạy schema.sql, thêm biến vào .env.example (2026-12-18 11:18) |
 | [ ] | REL-01 | Chạy thử thật rồi mở đăng ký (chủ dự án) | |
 
 C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh báo sớm) chuyển sang M8-13.
@@ -87,8 +89,9 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M7-03 | Exam builder dạng form: section, giới hạn thời gian từng phần, đoạn văn đọc hiểu, upload audio + số lần nghe, câu nói/viết có rubric | Form tạo đề: phần thi (giờ riêng, đoạn đọc hiểu, audio MP3/WAV + số lần nghe), câu gap_fill/reading/listening/speaking (rubric), cài đặt đảo câu/lựa chọn, lockdown, xử lý vi phạm; create_test_with_questions nhận p_sections/p_settings; POST /api/tests/audio vào bucket riêng tư exam-audio (migration 202612171101). 409 test (2026-12-17 23:22) |
 | [x] | M7-04 | Trang làm bài: đồng hồ từng phần, autosave, `/api/exam/audio` cấp signed URL 60 giây + tăng lượt nghe nguyên tử | Trang làm bài /student/tests/[id] cho mọi bài đã công bố: phần thi theo thứ tự, đếm giờ từng phần (client), đoạn đọc, nút nghe đếm lượt (use_exam_audio_play nguyên tử → URL ký 60 giây, không lộ đường dẫn), ô cho mọi loại câu, tự lưu (save_exam_answers, exam_sessions.draft_answers), nộp qua submit_test (gộp bản nháp, đóng phiên trong cùng transaction, chấm mọi loại câu M7 bằng learning_private.answer_share). Migration 202612171201. 452 test (2026-12-17 23:40) |
 | [x] | M7-05 | Speaking: `MediaRecorder` → Storage `exam-recordings` → STT → Evaluator chấm gợi ý theo rubric (zod) | Câu nói: nút ghi âm MediaRecorder (≤ 2 phút, không có mic → chỉ ô gõ) → POST /api/exam/recording (save_exam_recording kiểm phiên/câu speaking, lưu bucket riêng tư exam-recordings, ghi lại thì thay) → STT điền vào ô trả lời (tắt/lỗi → giữ bản ghi, HV gõ); GV nghe lại ở trang chấm (URL ký 15 phút) và dùng Gợi ý chấm M7-06 trên transcript (migration 202612171401). 478 test (2026-12-17 23:54) |
-| [x] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | AI gợi ý điểm + nhận xét theo rubric cho câu tự luận/nói (evaluator.ts, 1 lần SMART, điểm kẹp [0, điểm câu] làm tròn 0.5, bài làm/rubric đưa vào như dữ liệu); POST /api/tests/evaluate chỉ GV sở hữu lớp, không ghi DB, 422 khi không có AI; nút Gợi ý chấm ở trang chấm GV. Không có nút Dùng điểm này (thang điểm câu ≠ thang 0–100 của bài). 427 test (2026-12-17 23:31) |
+| [x] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | **Đã gỡ 18/12/2026 (D9, M7-08).** AI gợi ý điểm + nhận xét theo rubric cho câu tự luận/nói (evaluator.ts, 1 lần SMART, điểm kẹp [0, điểm câu] làm tròn 0.5, bài làm/rubric đưa vào như dữ liệu); POST /api/tests/evaluate chỉ GV sở hữu lớp, không ghi DB, 422 khi không có AI; nút Gợi ý chấm ở trang chấm GV. Không có nút Dùng điểm này (thang điểm câu ≠ thang 0–100 của bài). 427 test (2026-12-17 23:31) |
 | [x] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | active_test_lock (exam_sessions active/locked) → 423 ở mọi route học tập/AI của HV; thêm khóa cho PUT /api/aims, POST /api/escalations; tests/exam-lock.test.ts quét tĩnh mọi route (route mới quên khóa → test đỏ). 411 test (2026-12-17 23:25) |
+| [x] | M7-08 | Bài GV giao chỉ chấm bằng code (bỏ gợi ý chấm AI của M7-06). Bài kết thúc rồi AI mới giải thích lỗi sai và gợi ý kiến thức cần bổ sung | POST /api/test-review: câu sai lấy từ my_test_review (hết hạn + đã chấm, không có đáp án), AI giải thích theo đoạn tài liệu lớp có trích dẫn, bỏ lời giải lộ đáp án hoặc sai nguồn; tối đa 10 câu; nút ở trang bài thi của HV. Gỡ /api/tests/evaluate + evaluator. 546 test. Chưa QA trình duyệt, chưa gọi LLM thật (2026-12-18 11:07) |
 
 ## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
 

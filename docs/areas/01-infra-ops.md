@@ -1,7 +1,7 @@
 # Hạ tầng & Vận hành — Codex + Bạn
 
 ## Mục tiêu
-Chạy 24/7 trên Vercel Pro + Supabase Pro (quyết định D6), không phụ thuộc máy cá nhân, vẫn chạy local được, và đội biết có lỗi trước khi người dùng báo.
+Chạy 24/7 trên Vercel Hobby + Supabase Free (quyết định D6, giai đoạn đầu phi thương mại), không phụ thuộc máy cá nhân, vẫn chạy local được, và đội biết có lỗi trước khi người dùng báo.
 
 ## Pain point
 - **T5:** chi phí hạ tầng phải đo được theo học viên/tháng để định giá.
@@ -23,4 +23,4 @@ Chạy 24/7 trên Vercel Pro + Supabase Pro (quyết định D6), không phụ t
 | 3 | M3 | **C-10**: `vercel.json`, cron keep-alive, health kiểm tra DB, `.env.example` | Codex | Xong M2 và CP-04 |
 | 4 | M3 | **OPS-02** *(đề xuất)*: báo lỗi (Sentry gói miễn phí) + cảnh báo uptime | Codex + Bạn | Cùng C-10 |
 | 5 | M3 | **OPS-03** *(đề xuất)*: diễn tập sao lưu production, khôi phục lên staging | Bạn + Claude | Sau C-10 |
-| 6 | M4 | Theo dõi 24 giờ chạy thử: lỗi 5xx, 429, giới hạn gói Pro (Storage, băng thông, function) | Bạn | REL-01 |
+| 6 | M4 | Theo dõi 24 giờ chạy thử: lỗi 5xx, 429, giới hạn gói miễn phí (Storage, băng thông, function) | Bạn | REL-01 |

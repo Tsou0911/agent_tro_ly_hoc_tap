@@ -12,7 +12,8 @@ type ChunkMeta = { citation: Citation; label: string };
 export type ReviewItem = { options: unknown; my_answer: string | null; is_correct: boolean | null };
 
 const INLINE_LABEL = /\[\s*(?:nguồn|source)\s*:/iu;
-const ANSWER_CLAIM = /đáp\s*án\s*(?:đúng\s*)?(?:là|:)|correct\s+answer\s+is/iu;
+/** Text that announces an answer ("đáp án đúng là …"). */
+export const STATES_ANSWER = /đáp\s*án\s*(?:đúng\s*)?(?:là|:)|correct\s+answer\s+is/iu;
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Title and label of each cited chunk, re-read through RLS; 409 when a chunk changed since it was retrieved. */
@@ -72,7 +73,7 @@ function assemble(parts: Part[], meta: Map<string, ChunkMeta>) {
  * and for 1–2 character options ("A", "B") only next to a claim such as "đáp án đúng là".
  */
 export function mentionsHiddenOption(text: string, review: ReviewItem[]) {
-  const claim = ANSWER_CLAIM.test(text);
+  const claim = STATES_ANSWER.test(text);
   return review.some((item) => item.is_correct === false && Array.isArray(item.options) && item.options.some((option) =>
     typeof option === "string" && option.trim() !== "" && option !== item.my_answer && (claim || option.trim().length >= 3) &&
     new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(option.trim())}(?:$|[^\\p{L}\\p{N}])`, "iu").test(text)));

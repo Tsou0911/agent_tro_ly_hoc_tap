@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { vi } from "@/lib/i18n/vi"
-import type { StudentTestStatus } from "@/lib/tests/grading"
+import { reviewOpen, type StudentTestStatus } from "@/lib/tests/grading"
 import { dateLabel } from "../common"
 
 const t = vi.tests.student
@@ -92,6 +92,7 @@ export function StudentTestCard({ test, attempt, status }: { test: CardTest; att
             {attempt.status === "submitted" && t.awaitingTeacher}
             {attempt.status === "graded" && attempt.teacher_score !== null && attempt.teacher_score !== attempt.auto_score && t.autoScore(attempt.auto_score)}
           </p>
+          {status === "graded" && reviewOpen(status, test.due_date) && <Link className="learn-link" href={`/student/tests/${test.id}`}>{vi.tests.review.open}</Link>}
         </div>
       ) : (
         // M7-04: every test is taken on the exam page (sections, autosave, all question types).

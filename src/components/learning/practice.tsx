@@ -4,6 +4,7 @@ import { AudioLines, Headphones, Mic, PencilLine, Sparkles, Volume2 } from "luci
 import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
 import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from "@/lib/speech/recognize"
+import { voiceEnabled } from "@/lib/speech/enabled"
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 import { vi } from "@/lib/i18n/vi"
 import type { PracticePick } from "@/lib/progress/adaptive"
@@ -157,13 +158,13 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:s
       {t.role==="assistant"&&supported.speaker&&<button type="button" className="learn-link inline-flex items-center gap-1" onClick={()=>play(t.content)}><Volume2 size={16}/> {P.listenReply}</button>}</div>)}
     {(mode!=="speaking"||started)&&<>
       <label>{mode==="writing"?P.yourWriting:mode==="listening"?P.yourNotes:P.yourLine}<textarea value={input} onChange={e=>setInput(e.target.value)} maxLength={3500} rows={4}/></label>
-      {mode==="speaking"&&<><div className="learn-actions"><Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?P.stopRecording:P.useMic}</Button>
+      {mode==="speaking"&&<><div className="learn-actions">{voiceEnabled()&&<Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?P.stopRecording:P.useMic}</Button>}
         <Button type="button" variant="outline" disabled={op.pending||recognizing||!input.trim()||!topic.trim()||turns.length>=16} onClick={()=>void op.run(async()=>{
           const content=input.trim()
           const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,level,input_summary:content,history:turns.slice(-8)})
           setTurns(list=>[...list,{role:"user",content},{role:"assistant",content:reply}]);setInput("")
         },"",false)}>{P.sendLine}</Button></div>
-        <p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p></>}
+        {voiceEnabled()&&<p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p>}</>}
       <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
         const result=await request<{feedback:string;no_ai?:boolean}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
         if(!result.feedback)throw new RequestError(P.noFeedback)

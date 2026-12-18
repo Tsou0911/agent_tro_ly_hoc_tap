@@ -5,6 +5,7 @@ import { sttModel, transcribe } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasConsent } from "@/lib/consent";
+import { voiceEnabled } from "@/lib/speech/enabled";
 import { requireExamAccess } from "@/lib/exam/seb";
 import { speechFeatures, type SpeechFeatures } from "@/lib/integrity/speech";
 
@@ -46,6 +47,7 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     const { user } = ctx;
+    if (!voiceEnabled()) throw new HttpError(404, vi.api.notFound);
     if (Number(req.headers.get("content-length")) > MAX_RECORDING_BYTES + 64000) throw new HttpError(413, e.tooLarge);
     const form = await req.formData().catch(() => { throw new HttpError(400, vi.serverErrors.uploadBadForm); });
     const input = fields.parse({ session_id: form.get("session_id"), question_id: form.get("question_id") });

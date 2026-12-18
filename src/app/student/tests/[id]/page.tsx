@@ -4,11 +4,13 @@ import { notFound } from "next/navigation"
 import { PageIntro, dateLabel } from "@/components/learning/common"
 import { ExamAttempt } from "@/components/learning/tests/exam-attempt"
 import { ExamLockdown } from "@/components/learning/tests/exam-lockdown"
+import { MistakeReview } from "@/components/learning/tests/test-review"
 import { ConsentGate } from "@/components/learning/consent"
 import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
 import { clientIp, studentCode } from "@/lib/exam/watermark"
 import { hasConsent } from "@/lib/consent"
 import { vi } from "@/lib/i18n/vi"
+import { reviewOpen } from "@/lib/tests/grading"
 import { createClient } from "@/lib/supabase/server"
 
 const t = vi.tests.student
@@ -25,7 +27,7 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
   if (!user) notFound()
   const [test, attempt] = await Promise.all([
     db.from("tests").select("id,group_id,title,description,due_date,time_limit_mins,lockdown,violation_policy").eq("id", id).eq("is_published", true).maybeSingle(),
-    db.from("test_attempts").select("id").eq("test_id", id).eq("student_id", user.id).maybeSingle(),
+    db.from("test_attempts").select("id,status").eq("test_id", id).eq("student_id", user.id).maybeSingle(),
   ])
   if (test.error || attempt.error) throw new Error(t.loadError)
   if (!test.data) notFound()
@@ -40,7 +42,11 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
         {test.data.time_limit_mins ? t.limit(test.data.time_limit_mins) : t.noLimit}
       </p>
       {attempt.data ? (
-        <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
+        <>
+          <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
+          {reviewOpen(attempt.data.status, test.data.due_date) ? <MistakeReview attemptId={attempt.data.id} />
+            : <p className="learn-subtle">{test.data.due_date ? vi.tests.review.notYet : vi.tests.review.noDue}</p>}
+        </>
       ) : needsConsent ? (
         <ConsentGate kind="exam_telemetry" />
       ) : test.data.lockdown === "off" ? (

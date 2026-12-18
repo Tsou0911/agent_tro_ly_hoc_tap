@@ -9,7 +9,8 @@ export async function GET(req: Request) {
   if (new URL(req.url).searchParams.get("deep") !== "1") return Response.json({ status: "ok", service: "LinguaCompanion" });
   if (!isCronRequest(req)) return Response.json({ status: "unauthorized" }, { status: 401 });
   try {
-    const { error } = await createAdminClient().from("groups").select("id", { head: true, count: "exact" }).limit(1);
+    // service_role has no SELECT on groups (schema.sql grants), so probe a table it can read.
+    const { error } = await createAdminClient().from("materials").select("id", { head: true, count: "exact" }).limit(1);
     if (error) throw error;
     return Response.json({ status: "ok", db: "ok" }, { headers: { "Cache-Control": "no-store" } });
   } catch {

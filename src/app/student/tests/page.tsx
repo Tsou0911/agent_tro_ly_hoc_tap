@@ -3,6 +3,7 @@ import { ConsentToggle } from "@/components/learning/consent"
 import { hasConsent } from "@/lib/consent"
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
+import { voiceEnabled } from "@/lib/speech/enabled"
 import { GroupTabs, PageIntro, Empty } from "@/components/learning/common"
 import {
   StudentTestCard,
@@ -98,7 +99,7 @@ export default async function StudentTests({
               <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} />
             ))
           )}
-          <ConsentToggle kind="voice_baseline" granted={voiceConsent} />
+          {(voiceEnabled() || voiceConsent) && <ConsentToggle kind="voice_baseline" granted={voiceConsent} />}
         </>
       )}
     </main>

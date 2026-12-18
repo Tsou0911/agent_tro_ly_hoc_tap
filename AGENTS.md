@@ -2,7 +2,7 @@
 
 ## Product
 
-Commercial language-learning and assessment platform (4 skills: listening, speaking, reading, writing) with an AI learning companion (Plan → Do → Reflect) and proctored exams. Design: `docs/PLATFORM_DESIGN.md`. Task status: `docs/MASTER_PLAN.md` (single source of truth).
+Free, non-commercial (first phase) language-learning and assessment platform (4 skills: listening, speaking, reading, writing) with an AI learning companion (Plan → Do → Reflect) and proctored exams. Design: `docs/PLATFORM_DESIGN.md`. Task status: `docs/MASTER_PLAN.md` (single source of truth).
 
 - Teacher: creates groups (join by code / link / QR), sets time-boxed aims, uploads course materials, builds tests (Google-Forms style), tracks aim progress, answers questions the AI escalates.
 - Student: joins groups, asks the AI tutor (grounded in teacher materials, with citations), takes tests, practices listening / writing / speaking, can attach images.
@@ -12,7 +12,7 @@ Commercial language-learning and assessment platform (4 skills: listening, speak
 
 Next.js App Router + TypeScript (strict) + Tailwind + shadcn/ui, Supabase (Auth, Postgres, Storage, RLS; pgvector from P1-01), zod, vitest, npm.
 
-- Production (commercial): Vercel Pro + Supabase Pro (Storage for audio and speaking recordings). Paid tiers are allowed; keep cost per student visible.
+- Production (first phase, D6): non-commercial, free tiers only: Vercel Hobby + Supabase Free + free LLM keys, classes of about 30 students. Cron jobs run at most once a day; 1 GB Storage and 500 MB database in total. Going commercial needs Vercel Pro + Supabase Pro first.
 - Local: Supabase in Docker + any OpenAI-compatible endpoint (9router by default). Everything must still run locally without paid services.
 
 ## Commands
@@ -64,20 +64,12 @@ scripts/seed.ts · scripts/task-status.mjs
 13. Integrity: risk scores are deterministic code; the LLM only explains computed signals. AI never voids a result; only the teacher decides. Telemetry and voice/writing baselines require recorded student consent.
 14. Materials: students and the tutor see only released materials (`material_visible`), enforced in RLS, Storage and the retriever.
 
-## Team (three AI agents share this repo)
+## Team
 
-Identify which tool you are and act only in that role. Roles (Backend, Frontend, AI, Data, DevOps, Security, QA), file ownership and handoff: `docs/TEAM.md`. Aims and plan per area: `docs/areas/`. Task status: `docs/MASTER_PLAN.md`; key-vault design and checkpoints: `docs/ROADMAP.md`.
+Claude (Claude Code) holds every role: tech lead, backend, frontend, AI, data, DevOps, security, QA (owner decision, 2026-12-18). The human owner approves, keeps secrets, merges and tags. Roles and file ownership: `docs/TEAM.md`. Aims and plan per area: `docs/areas/`. Task status: `docs/MASTER_PLAN.md`; key-vault design and checkpoints: `docs/ROADMAP.md`.
 
-**Human Override (from 2026-12-17):** the owner made Claude full-stack lead. Claude may change any area (SQL, routes, AI, UI, tests, this file) without a Codex/Antigravity handoff, one task at a time following `docs/MASTER_PLAN.md` (mark `[~]` → implement + tests → all four gates → mark `[x]`). Codex and Antigravity keep their roles when the owner assigns them a task.
-
-| You are | Role | Your skills / agents |
-|---|---|---|
-| Claude (Claude Code) | Tech lead: task specs, LLM/AI pipeline, key vault, SQL/RLS, reviews Codex + Antigravity, milestone checkpoints | `.claude/skills/lc-*`, `.claude/agents/lc-*` |
-| Codex | Backend routes, pure logic, tests, CI, deploy config; reviews Claude | `.agents/skills/codex-*`, `.codex/agents/*` |
-| Antigravity | Frontend UI + browser QA | `.agents/rules/antigravity-role.md`, `.agents/skills/ag-*` |
-
-- Before any task read `.agents/skills/task-gate/SKILL.md` and the spec `.agents/tasks/<ID>.md`; change only files in its Scope. Never use another role's skills.
-- Handoff happens only through the spec file and your task's entry in `.agents/task-status.json`.
+- Before any task read `.agents/skills/task-gate/SKILL.md` and the spec `.agents/tasks/<ID>.md`; change only files in its Scope. One task at a time following `docs/MASTER_PLAN.md` (mark `[~]` → implement + tests → all four gates → mark `[x]`).
+- Use `.claude/skills/lc-*` and `.claude/agents/lc-*`; independent review goes to `lc-reviewer` / `lc-security-auditor`.
 - No agent merges to `main`, creates tags, edits `.env*`, or runs SQL against a remote Supabase project; the human does.
 
 ## Working style
