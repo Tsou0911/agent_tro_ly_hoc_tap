@@ -8,6 +8,7 @@ import {
   refuseDoMyWork,
   refuseOutOfScope,
   requestsFinishedWork,
+  screenQuestion,
 } from "../guardrails";
 import { complete, type LlmConfig } from "../../llm/client";
 import { retrieve } from "../../rag/retriever";
@@ -33,13 +34,14 @@ export type TutorResponse = {
   escalation_id?: string;
   trace?: AgentTrace;
   cards?: Card[];
+  /** The question has nothing to do with the class (a strike). An offer to open Practice is "offtopic" without it. */
+  off_topic?: boolean;
 };
 
 /** `history` comes from server-written tutor_messages (C-24); it helps read the question and is never a citation source. */
 export async function tutor(ctx: Session, input: Question, llm: LlmConfig, history: HistoryTurn[] = []): Promise<TutorResponse> {
-  if (requestsFinishedWork(input.question)) {
-    return { type: "refused", answer: refuseDoMyWork(input.question), citations: [] };
-  }
+  const screened = screenQuestion(input.question);
+  if (screened) return { ...screened, citations: [] };
 
   let imageText = input.ocr_text ?? "";
   if (input.image) {
@@ -70,7 +72,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
   }
 
   if (classification.intent === "out_of_scope") {
-    return { type: "offtopic", answer: refuseOutOfScope(), citations: [] };
+    return { type: "offtopic", answer: refuseOutOfScope(), citations: [], off_topic: true };
   }
 
   // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23); its

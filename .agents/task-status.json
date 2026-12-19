@@ -92,7 +92,7 @@
     "M8-13": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-12"],"passed_at":"2026-12-17T23:38:58+07:00","commit":"07cc33b"},
     "M8-14": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["M8-13"],"passed_at":"2026-12-18T00:42:17+07:00","commit":"256a470"},
     "UI-01": {"status":"passed","milestone":"M8","owner":"Claude","reviewer":"human","qa":"none","depends":["CP-04"],"passed_at":"2026-12-18T13:29:09+07:00","commit":null,"spec":".agents/tasks/UI-01.md"},
-    "M9-01": {"status":"in_progress","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M7-07","M7-09"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-01.md"},
+    "M9-01": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M7-07","M7-09"],"passed_at":"2026-12-19T16:08:48+07:00","commit":null,"spec":".agents/tasks/M9-01.md"},
     "M9-02a": {"status":"pending","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-01"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-02a.md"},
     "M9-02b": {"status":"spec_ready","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02a"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-02b.md"},
     "M9-02c": {"status":"spec_ready","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-02c.md"},

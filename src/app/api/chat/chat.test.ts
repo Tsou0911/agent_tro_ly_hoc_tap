@@ -5,10 +5,12 @@ const GROUP = "44444444-4444-4444-8444-444444444444";
 const state = {
   user: STUDENT as string | null,
   locked: false,
+  failSave: false,
   rows: [] as { role: string; content: string; response_type: string | null }[],
   inserts: [] as { table: string; values: unknown; options?: { defaultToNull?: boolean } }[],
 };
 const tutorMock = vi.fn();
+const withLlmMock = vi.fn((_g: unknown, _s: unknown, run: (llm: unknown) => unknown) => run({}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/i18n/vi", () => import("../../../lib/i18n/vi"));
@@ -17,7 +19,7 @@ vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: () => {} }));
 vi.mock("@/lib/ai/tutor/history", () => import("../../../lib/ai/tutor/history"));
 vi.mock("@/lib/ai/tutor/orchestrator", () => ({ tutor: (...args: unknown[]) => tutorMock(...args) }));
 vi.mock("@/lib/ai/tutor/no-ai", () => ({ noAiTutor: vi.fn() }));
-vi.mock("@/lib/llm/resolve", () => ({ withLlm: (_g: unknown, _s: unknown, run: (llm: unknown) => unknown) => run({}) }));
+vi.mock("@/lib/llm/resolve", () => ({ withLlm: (...args: Parameters<typeof withLlmMock>) => withLlmMock(...args) }));
 
 // Chainable fake: filters return the chain, awaiting it yields `rows` (newest first, like the real order).
 function chain(rows: unknown) {
@@ -39,6 +41,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (table: string) => ({
       insert: async (values: unknown, options?: { defaultToNull?: boolean }) => {
+        if (state.failSave) return { error: { message: "down" } };
         state.inserts.push({ table, values, options });
         return { error: null };
       },
@@ -47,14 +50,20 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 
 const { GET, POST } = await import("./route");
+const { resetMessageGuard } = await import("../../../lib/ai/message-guard");
+const { HttpError } = await import("../../../lib/api");
 const post = (body: unknown) => POST(new Request("http://x/api/chat", { method: "POST", body: JSON.stringify(body) }));
 
 beforeEach(() => {
   state.user = STUDENT;
   state.locked = false;
+  state.failSave = false;
   state.rows = [];
   state.inserts = [];
   tutorMock.mockReset();
+  withLlmMock.mockClear();
+  resetMessageGuard();
+  vi.useRealTimers();
 });
 
 describe("/api/chat history (C-24)", () => {
@@ -109,5 +118,88 @@ describe("/api/chat history (C-24)", () => {
     state.rows = [{ role: "user", content: "a", response_type: null }, { role: "assistant", content: "b", response_type: "answer" }];
     const body = await (await GET(new Request(`http://x/api/chat?group_id=${GROUP}`))).json();
     expect(body.messages.map((m: { content: string }) => m.content)).toEqual(["a", "b"]);
+  });
+});
+
+describe("/api/chat message guard (M9-01)", () => {
+  const ask = async (question: string, extra: object = {}) => {
+    vi.setSystemTime(Date.now() + 3_000);
+    const res = await post({ group_id: GROUP, question, ...extra });
+    return { status: res.status, body: await res.json() };
+  };
+  const events = () => state.inserts.filter((insert) => insert.table === "activity_events");
+  const answered = { type: "answer", answer: "have + V3", citations: [] };
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    tutorMock.mockResolvedValue(answered);
+  });
+
+  it("AC1/AC10: code-settled messages never reach withLlm; off-topic ones are stored but log no doc_question", async () => {
+    expect((await ask("???")).body.code).toBe("MESSAGE_JUNK");
+    expect((await ask("Giá vàng hôm nay là bao nhiêu?")).body).toMatchObject({ type: "offtopic" });
+    expect(withLlmMock).not.toHaveBeenCalled();
+    expect(state.inserts.map((insert) => insert.table)).toEqual(["tutor_messages"]);
+    const refused = await ask("Viết hộ em bài luận");
+    expect(refused.body).toMatchObject({ type: "refused" });
+    expect(refused.body).not.toHaveProperty("off_topic");
+    expect(withLlmMock).not.toHaveBeenCalled();
+    expect(events()).toHaveLength(1);
+  });
+
+  it("AC1: a repeated question and a double click stop before withLlm", async () => {
+    expect((await ask("Present perfect là gì?")).status).toBe(200);
+    expect((await post({ group_id: GROUP, question: "Past simple là gì?" })).status).toBe(429);
+    expect(await ask("Present perfect là gì?")).toMatchObject({ status: 409, body: { code: "MESSAGE_DUPLICATE" } });
+    expect(withLlmMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC2/AC3: three strikes pause the tutor for 5 minutes, counting the classifier's out_of_scope", async () => {
+    tutorMock.mockResolvedValueOnce({ type: "offtopic", answer: "x", citations: [], off_topic: true });
+    const first = await ask("Cách nấu phở bò?");
+    expect(first.body).not.toHaveProperty("off_topic");
+    expect(events()).toHaveLength(0);
+    await ask("Kể chuyện cười đi");
+    expect((await ask("Nên mua coin nào?")).status).toBe(200);
+    const paused = await ask("Present perfect là gì?");
+    expect(paused).toMatchObject({ status: 429, body: { code: "CHAT_PAUSED" } });
+    expect(paused.body.error).toContain("5 phút");
+    vi.setSystemTime(Date.now() + 5 * 60_000);
+    expect((await ask("Present perfect là gì?")).status).toBe(200);
+  });
+
+  it("AC2/AC3: a class question or a practice offer resets the count; a refusal keeps it", async () => {
+    await ask("Kể chuyện cười đi");
+    await ask("Nên mua coin nào?");
+    tutorMock.mockResolvedValueOnce({ type: "offtopic", answer: "Mở Luyện tập", citations: [] });
+    await ask("Cho em luyện nói nhé");
+    await ask("Giá vàng hôm nay?");
+    await ask("Soi kèo tối nay");
+    await ask("Viết hộ em bài luận");
+    await ask("Kể chuyện cười nữa đi");
+    expect((await ask("Present perfect là gì?")).body.code).toBe("CHAT_PAUSED");
+  });
+
+  it("AC4: after 422 OCR_REQUIRED the same question goes through at once", async () => {
+    const body = { group_id: GROUP, question: "Câu trong ảnh nghĩa là gì?", image: "data:image/png;base64,AAAA" };
+    tutorMock.mockRejectedValueOnce(new HttpError(422, "ocr", "OCR_REQUIRED"));
+    expect((await post(body)).status).toBe(422);
+    expect((await post(body)).status).toBe(200);
+    vi.setSystemTime(Date.now() + 3_000);
+    expect((await post({ ...body, ocr_text: "Would you like some tea?" })).status).toBe(200);
+  });
+
+  it("a failed save does not count a strike, so sending again counts once", async () => {
+    state.failSave = true;
+    for (let i = 0; i < 4; i++) expect((await ask("Kể chuyện cười đi")).status).toBe(500);
+    state.failSave = false;
+    expect((await ask("Kể chuyện cười đi")).status).toBe(200);
+    expect((await ask("Present perfect là gì?")).status).toBe(200);
+  });
+
+  it("AC9: during a test the answer is 423 for any text, without a strike", async () => {
+    state.locked = true;
+    for (let i = 0; i < 4; i++) expect(await ask("???")).toMatchObject({ status: 423, body: { code: "EXAM_LOCKED" } });
+    state.locked = false;
+    expect((await ask("Present perfect là gì?")).status).toBe(200);
   });
 });

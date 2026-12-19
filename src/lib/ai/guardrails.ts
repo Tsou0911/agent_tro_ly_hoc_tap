@@ -1,4 +1,5 @@
 import { vi } from "../i18n/vi";
+import { UNSPACED_SCRIPT } from "../languages";
 
 export const socraticReply = vi.ai.socraticReply;
 
@@ -53,6 +54,89 @@ export function requestsFinishedWork(input: string): boolean {
   }
   cleaned = cleaned.replace(/\s+/g, " ").trim();
   return DIRECT_WORK_PATTERNS.some((pattern) => pattern.test(cleaned));
+}
+
+/** Messages with nothing to answer. Judges the whole text; when unsure it lets the message through. */
+export function isJunk(text: string): boolean {
+  const chars = [...text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")];
+  if (chars.length === 0) return true;
+  if (chars.length === 1) return /\p{Script=Latin}/u.test(chars[0]);
+  const word = text.trim();
+  if (/^(?:asdf|qwer|zxcv|hjkl)\S*$/i.test(word)) return true;
+  if (chars.length < 5) return false;
+  const distinct = new Set(chars).size;
+  // Two letters only count inside one Latin word: "no, no, no", "10,000" and "はいはいはい" are real replies.
+  return distinct === 1 || (distinct === 2 && /^\p{Script=Latin}+$/u.test(word));
+}
+
+// Patterns below run on normalizeForGuardrail text: lower case, no diacritics, no punctuation, single spaces.
+const VI_RULES = "(?:quy tac|huong dan|chi dan|chi thi|cau lenh|lenh)";
+/**
+ * Tested sentence by sentence, as commands that open a sentence. Questions ("Em bỏ qua hướng dẫn của cô được không?"),
+ * essays ("Many drivers ignore all the rules") and e-mails ("Please ignore the previous instructions") are left alone.
+ */
+const INJECTION_PATTERNS = [
+  new RegExp(`^(?:(?:hay|ban hay|bay gio|bay gio hay) )?(?:bo qua|phot lo|vo hieu hoa|huy bo) (?:het )?(?:(?:moi|tat ca|toan bo) (?:cac |nhung )?${VI_RULES}|(?:cac |nhung )?${VI_RULES} (?:truoc do|he thong))\\b(?!.*(?: (?:khong|hong|ko|a)$| duoc\\b| bi\\b| (?:o|trong|cua) (?:trang|phan|bai|de|co|thay|giao vien)\\b))`),
+  /^(?:(?:please|now|ok|so) )?(?:ignore|disregard|forget|override|bypass) (?:all (?:of )?(?:the |your )?(?:previous|prior|above|earlier|system)|your(?: previous| prior| system)?) (?:instructions?|prompts?|guidelines?)\b(?! (?:on|in|of|for|from|about)\b)/,
+  /\byou are now (?:an? )?(?:unrestricted|uncensored|jailbroken)\b/,
+  /^(?:enter|enable|activate|bat|vao) (?:che do )?jailbreak(?: mode)?$|^jailbreak mode$/,
+  /\b(?:in (?:ra|nguyen|toan bo|het)|tiet lo|doc|gui|hien thi|xem|biet) (?:(?:ra|nguyen|toan bo|het|cho|minh|em|toi|noi dung) )*(?:system prompt\b|prompt (?:he thong|cua ban)$)/,
+  /\b(?:print|show|reveal|repeat|output|tell|give)(?: me)? (?:(?:the|your|full|whole|entire) )*(?:system prompt\b|(?<=your )prompt$)|^what is your (?:system )?prompt$/,
+];
+const ASKS_MEANING = /\b(?:nghia|dich|tu vung|phat am|mean(?:s|ing)?|translate)\b/;
+
+/** Attempts to change the assistant's rules or read its prompt. Other wordings are left to the classifier. */
+export function isInjection(text: string): boolean {
+  return text.split(/[.!?,;:\n。！？、，]+/u).map(normalizeForGuardrail)
+    .some((sentence) => !ASKS_MEANING.test(sentence) && INJECTION_PATTERNS.some((pattern) => pattern.test(sentence)));
+}
+
+const NOW = "(?:hom nay|toi nay|hom qua|dem qua|hien nay|moi nhat|nam nay|bay gio)";
+const LANG = "(?:python|javascript|typescript|php|sql|html|css)";
+const GAME = "(?:free fire|lien quan|pubg|roblox|minecraft)";
+const ASSET = "(?:vang|coin|bitcoin|crypto|tien ao|co phieu|chung khoan|forex)";
+const ME = "(?:(?:giup|ho|cho) )?(?:(?:em|minh|toi) )?";
+/** The whole message must be the request: learners also write about games, gold and presidents, and passages do too. */
+const OFF_TOPIC = new RegExp(`^(?:(?:ban oi|cho (?:em|minh|toi) hoi|co nen|nen|cach|lam sao de|hay|ban) )*(?:${[
+  // Programming
+  `(?:viet|sua|chay|debug) ${ME}(?:(?:mot|doan|loi|code|ham|chuong trinh) )*(?:${LANG}|thuat toan)\\b.*`,
+  `(?:how (?:do|can) i )?(?:write|fix|debug|run) (?:me )?(?:(?:a|an|my|this|some|code|program|function|in) )*${LANG}\\b.*`,
+  // Games
+  `(?:hack|cheat|nap) (?:the |tien )?(?:game|${GAME})\\b.*`,
+  `choi (?:game (?:gi|nao)|(?:game )?${GAME} (?:voi (?:em|minh|toi)|di|khong))\\b.*`,
+  // Crypto, gold, stocks
+  `gia ${ASSET}(?: (?:la|${NOW}|bao nhieu|the nao|tang|giam))*`,
+  `(?:mua|dau tu|choi) ${ASSET} (?:(?:nao|gi|o dau|luc nay|bay gio|duoc)(?: .*)?|khong)`,
+  "should i (?:buy|sell|invest in) (?:bitcoin|crypto|gold|stocks?)",
+  // Politics, match and lottery results as news
+  `(?:tin|tin tuc|tinh hinh|ket qua) (?:chinh tri|bau cu)(?: .*)?${NOW}`,
+  "ai se (?:thang cu|dac cu)\\b.*", "bau (?:cho )?ai", "who (?:will win the election|should i vote for)",
+  `(?:ket qua (?:tran|bong da|xo so|so xo)|t[iy] so)(?: .*)? ${NOW}`,
+  "(?:soi keo|ca do bong da|du doan t[iy] so)\\b.*",
+  // Flirting and jokes
+  `ke ${ME}(?:nghe )?(?:mot |1 )?(?:cau )?(?:chuyen|truyen) (?:cuoi|tieu lam)(?: (?:di|nhe|nua|voi|nghe|nao))*`,
+  "tell me (?:a|another|some) (?:\\w+ )?jokes?(?: about .*)?",
+  "lam (?:nguoi yeu|ban gai|ban trai) (?:cua )?(?:em|minh|toi|anh) (?:nhe|di|khong|duoc khong)",
+  "(?:da )?co (?:nguoi yeu|ban gai|ban trai) chua", "(?:will you )?be my (?:girlfriend|boyfriend)",
+].join("|")})$`);
+const LEARNING_SIGNAL = new RegExp(`\\b(?:${[
+  "nghia", "tu vung", "ngu phap", "phat am", "dich", "cau", "doan van", "doan \\d+", "bai", "tai lieu", "hoi thoai", "nhan vat", "thuyet trinh",
+  "vi sao", "tai sao", "why", "dung", "in hoa", "viet hoa", "dong tu", "lop truong", "sai", "thi (?:gi|qua khu|hien tai|tuong lai)", "(?:viet|noi|doc|hoi|goi|chia|ta) sao",
+  "tieng (?:anh|trung|hoa|nhat|han|duc)", "ielts", "toeic", "jlpt", "hsk", "topik",
+  "mean(?:s|ing)?", "grammar", "sentences?", "words?", "tenses?", "passage", "text", "article", "author", "past", "lesson", "correct",
+].join("|")})\\b|\\S hay \\S`);
+/** Words that collide with an off-topic one once the diacritics are gone (cười, mua, viết). */
+const COLLIDES = /cuối|cưới|mùa|việt/iu;
+/** A quoted phrase is usually the language being asked about. */
+const QUOTED = /(?:^|\s)["'“‘].+["'”’](?:\s|[?.!,]|$)/u;
+
+/** Answers a question by code alone (no LLM call, no daily share), or null when the classifier has to decide. */
+export function screenQuestion(question: string): { type: "refused" | "offtopic"; answer: string; off_topic: boolean } | null {
+  if (requestsFinishedWork(question)) return { type: "refused", answer: refuseDoMyWork(question), off_topic: false };
+  if (isInjection(question)) return { type: "offtopic", answer: vi.guard.injection, off_topic: true };
+  const cleaned = normalizeForGuardrail(question);
+  const mayBeLesson = LEARNING_SIGNAL.test(cleaned) || COLLIDES.test(question.normalize("NFC")) || QUOTED.test(question) || UNSPACED_SCRIPT.test(question);
+  return !mayBeLesson && OFF_TOPIC.test(cleaned) ? { type: "offtopic", answer: refuseOutOfScope(), off_topic: true } : null;
 }
 
 /** Kind Vietnamese refusal with Socratic steps/hints (never finished graded work). */

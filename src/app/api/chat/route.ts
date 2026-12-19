@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
+import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { tutor } from "@/lib/ai/tutor/orchestrator";
+import { screenQuestion } from "@/lib/ai/guardrails";
+import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
+import { tutor, type TutorResponse } from "@/lib/ai/tutor/orchestrator";
 import { withLlm } from "@/lib/llm/resolve";
 import { noAiTutor } from "@/lib/ai/tutor/no-ai";
 import { trimHistory } from "@/lib/ai/tutor/history";
@@ -35,49 +37,74 @@ export function GET(req: Request) {
   });
 }
 
+type Input = z.infer<typeof input>;
+type Group = Awaited<ReturnType<typeof requireGroup>>;
+
+/** One tutor turn. A question code can settle never reaches withLlm, so it costs no tokens and no daily share. */
+async function answer(ctx: Session, group: Group, data: Input, deadlineAt: number): Promise<TutorResponse> {
+  const screened = screenQuestion(data.question);
+  if (screened) return { ...screened, citations: [] };
+  // History is read through RLS from rows only the server writes, so the client cannot invent tutor turns.
+  const recent = await ctx.db.from("tutor_messages").select("role,content,response_type,citations")
+    .eq("group_id", data.group_id).eq("student_id", ctx.user.id)
+    .order("created_at", { ascending: false }).limit(12);
+  checkDb(recent.error);
+  const history = trimHistory((recent.data ?? []).reverse());
+  return withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, { ...llm, deadlineAt }, history), () => noAiTutor(ctx, data));
+}
+
+async function turn(ctx: Session, group: Group, data: Input, guardKey: string, deadlineAt: number) {
+  const askedAt = new Date().toISOString();
+  const result = await answer(ctx, group, data, deadlineAt);
+  const admin = createAdminClient();
+  const saved = await admin.from("tutor_messages").insert([
+    { group_id: data.group_id, student_id: ctx.user.id, role: "user", content: data.image ? `${data.question} [ảnh]` : data.question, created_at: askedAt },
+    { group_id: data.group_id, student_id: ctx.user.id, role: "assistant", content: result.answer.slice(0, 6000),
+      response_type: result.type, citations: result.citations },
+  ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (created_at, citations)
+  checkDb(saved.error);
+  // doc_question ticks off "Đọc" in the weekly plan, so an off-topic question must not log one.
+  const log = result.off_topic ? { error: null } : await admin.from("activity_events").insert({
+    group_id: data.group_id,
+    student_id: ctx.user.id,
+    event_type: "doc_question",
+    numeric_value: 1,
+    metadata: {
+      response_type: result.type,
+      citation_count: result.citations.length,
+      ...(result.escalation_id ? { escalation_id: result.escalation_id } : {}),
+    },
+  });
+  checkDb(log.error);
+  // Last, so a failed save that the student sends again counts once.
+  if (result.off_topic) strike(guardKey);
+  else if (result.type !== "refused") clearStrikes(guardKey);
+  return {
+    type: result.type,
+    answer: result.answer,
+    citations: result.citations,
+    escalation_id: result.escalation_id,
+    // Only search steps reach the client: escalation reasons and tool details stay server-side.
+    trace: result.trace?.filter((step) => step.action === "search"),
+    cards: result.cards,
+  };
+}
+
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
-    enforceRateLimit(`chat:${ctx.user.id}`);
+    const guardKey = `chat:${ctx.user.id}`;
+    enforceRateLimit(guardKey);
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
     await requireNoActiveTest(ctx);
     const deadlineAt = Date.now() + TURN_BUDGET_MS;
-    const askedAt = new Date().toISOString();
-    // History is read through RLS from rows only the server writes, so the client cannot invent tutor turns.
-    const recent = await ctx.db.from("tutor_messages").select("role,content,response_type,citations")
-      .eq("group_id", data.group_id).eq("student_id", ctx.user.id)
-      .order("created_at", { ascending: false }).limit(12);
-    checkDb(recent.error);
-    const history = trimHistory((recent.data ?? []).reverse());
-    const result = await withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, { ...llm, deadlineAt }, history), () => noAiTutor(ctx, data));
-    const admin = createAdminClient();
-    const saved = await admin.from("tutor_messages").insert([
-      { group_id: data.group_id, student_id: ctx.user.id, role: "user", content: data.image ? `${data.question} [ảnh]` : data.question, created_at: askedAt },
-      { group_id: data.group_id, student_id: ctx.user.id, role: "assistant", content: result.answer.slice(0, 6000),
-        response_type: result.type, citations: result.citations },
-    ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (created_at, citations)
-    checkDb(saved.error);
-    const log = await admin.from("activity_events").insert({
-      group_id: data.group_id,
-      student_id: ctx.user.id,
-      event_type: "doc_question",
-      numeric_value: 1,
-      metadata: {
-        response_type: result.type,
-        citation_count: result.citations.length,
-        ...(result.escalation_id ? { escalation_id: result.escalation_id } : {}),
-      },
-    });
-    checkDb(log.error);
-    return {
-      type: result.type,
-      answer: result.answer,
-      citations: result.citations,
-      escalation_id: result.escalation_id,
-      // Only search steps reach the client: escalation reasons and tool details stay server-side.
-      trace: result.trace?.filter((step) => step.action === "search"),
-      cards: result.cards,
-    };
+    const guard = guardMessage(guardKey, data.question, { scope: `${data.group_id}:${data.ocr_text?.length ?? 0}:${data.image?.length ?? 0}` });
+    try {
+      return await turn(ctx, group, data, guardKey, deadlineAt);
+    } catch (error) {
+      guard.release(); // e.g. 422 OCR_REQUIRED: the browser sends the same question again with ocr_text
+      throw error;
+    }
   });
 }

@@ -714,6 +714,14 @@ export const vi = {
       empty: "Chưa có lượt luyện nào",
     },
   },
+  guard: {
+    junk: "Mình chưa hiểu tin này. Bạn viết rõ hơn câu hỏi hoặc bài làm của bạn nhé.",
+    duplicate: "Bạn vừa gửi đúng nội dung này. Chờ một chút hoặc viết khác đi rồi gửi lại nhé.",
+    cooldown: "Bạn gửi hơi nhanh. Chờ khoảng 2 giây rồi gửi lại nhé.",
+    paused: (minutes: number) =>
+      `Bạn đã gửi liên tiếp nhiều tin lạc đề, trùng lặp hoặc không rõ nghĩa nên mục này tạm khóa. Bạn gửi lại được sau khoảng ${minutes} phút.`,
+    injection: "Mình không đổi vai hay bỏ qua quy tắc của lớp được. Bạn hỏi mình về bài học hoặc ngôn ngữ đang học nhé!",
+  },
   ai: {
     socraticReply:
       "Bạn thử nêu ý chính hoặc viết câu đầu tiên nhé. Bạn đang vướng ở bước hiểu đề, chọn từ hay sắp xếp ý?",

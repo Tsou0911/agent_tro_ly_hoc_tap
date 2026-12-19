@@ -123,7 +123,7 @@ Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 tok
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [~] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | |
+| [x] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | Bộ lọc tin rác/trùng/quá nhanh/tạm khóa (message-guard.ts), screenQuestion chặn câu lạc đề và injection bằng code: 0 token, không trừ lượt, không tính là đã học. Prompt phân loại fail-closed, đọc hiểu không bị coi là lạc đề. lc-reviewer 3 vòng, QA Chrome với LLM thật. 773 test (2026-12-19 16:08) |
 | [ ] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi. Nhớ hội thoại theo từng bài (`mewmew_messages`, giữ 30 ngày), đọc trọn bài luyện thi tới 16.000 ký tự, chặn chùm câu hỏi bằng code | |
 | [ ] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | |
 | [ ] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | |
