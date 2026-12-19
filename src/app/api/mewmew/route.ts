@@ -2,7 +2,7 @@ import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
 import { hasQuestionBatch, isGreeting, screenQuestion } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
-import { askMewmew, loadPassage, loadReviewQuestion, searchSources, type MewmewAnswer } from "@/lib/ai/mewmew";
+import { askMewmew, loadHints, loadPassage, loadReviewQuestion, searchSources, type MewmewAnswer } from "@/lib/ai/mewmew";
 import { trimHistory } from "@/lib/ai/tutor/history";
 import { vi } from "@/lib/i18n/vi";
 import { withLlm } from "@/lib/llm/resolve";
@@ -68,11 +68,13 @@ function screen(message: string): Reply | null {
   return hasQuestionBatch(message) ? fixed("split", vi.mewmew.split) : null;
 }
 
+const materialsOf = (sources: { material_id: string }[]) => [...new Set(sources.map((source) => source.material_id))];
+
 async function ask(ctx: Session, group: Group, { message, context }: Input, key: string, deadlineAt: number): Promise<Reply> {
   const recent = await conversation(ctx, group.id, key, 12);
   checkDb(recent.error);
   // Source labels are dropped: a model that copies one into its text fails the citation check.
-  const history = trimHistory((recent.data ?? []).reverse().map((row) => ({ ...row, content: row.content.replace(/\s*\[Nguồn:[^\]]*\]/gu, "") })));
+  const history = trimHistory((recent.data ?? []).reverse().map((row) => ({ ...row, content: row.content.replace(/\s*\[(?:Nguồn:|Mẹo của)[^\]]*\]/gu, "") })));
   // "Cho thêm ví dụ" finds nothing by itself: the question before it and the exercise say about what. The search reads only
   // the first 20 words, so the student's own words go first.
   const search = (about: string) =>
@@ -83,11 +85,13 @@ async function ask(ctx: Session, group: Group, { message, context }: Input, key:
   if (context.kind === "review") {
     const review = await loadReviewQuestion(ctx, group.id, context.attempt_id, context.question_id);
     const sources = await search(review.prompt);
-    return sources.length ? run({ sources, review }) : fixed("no_source", vi.mewmew.noSource);
+    const hints = await loadHints(ctx, group.id, materialsOf(sources), context.question_id);
+    return sources.length || hints.length ? run({ sources, hints, review }) : fixed("no_source", vi.mewmew.noSource);
   }
   const { topic, work, pasted = "" } = context;
   const sources = context.material_id ? await loadPassage(ctx, group.id, context.material_id, context.chunk_index) : await search(`${work.slice(-120)}\n${topic}`);
-  return run({ sources, practice: { mode: context.mode, topic, work, pasted } });
+  const hints = await loadHints(ctx, group.id, context.material_id ? [context.material_id] : materialsOf(sources));
+  return run({ sources, hints, practice: { mode: context.mode, topic, work, pasted } });
 }
 
 /** Best effort: the student already waited for (and paid a daily share for) the reply. Only the words of both sides are kept. */

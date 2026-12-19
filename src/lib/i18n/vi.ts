@@ -186,6 +186,7 @@ export const vi = {
       materials: "Tài liệu",
       tests: "Bài kiểm tra",
       questions: "Câu hỏi",
+      hints: "Mẹo",
       progress: "Tiến độ",
       report: "Báo cáo tuần",
     },
@@ -721,6 +722,26 @@ export const vi = {
     paused: (minutes: number) =>
       `Bạn đã gửi liên tiếp nhiều tin lạc đề, trùng lặp hoặc không rõ nghĩa nên mục này tạm khóa. Bạn gửi lại được sau khoảng ${minutes} phút.`,
     injection: "Mình không đổi vai hay bỏ qua quy tắc của lớp được. Bạn hỏi mình về bài học hoặc ngôn ngữ đang học nhé!",
+  },
+  /** M9-02b: teacher hints. */
+  hints: {
+    label: "Mẹo của giáo viên",
+    sourceLabel: "[Mẹo của giáo viên]",
+    heading: (n: number) => `Mẹo cho Mewmew (${n})`,
+    intro: "Học viên đọc được nguyên văn mẹo. Mẹo của câu hỏi chỉ hiện sau khi bài hết hạn và đã chấm. Đừng ghi đáp án.",
+    body: "Nội dung mẹo (tối đa 500 ký tự)",
+    target: "Gắn vào",
+    wholeClass: "Cả lớp",
+    materials: "Tài liệu",
+    questions: "Câu hỏi kiểm tra",
+    question: (test: string, n: number, prompt: string) => `${test} · Câu ${n}: ${prompt}`,
+    add: "Thêm mẹo",
+    added: "Đã thêm mẹo.",
+    remove: "Xóa",
+    removeLabel: (body: string) => `Xóa mẹo: ${body}`,
+    removed: "Đã xóa mẹo.",
+    empty: "Chưa có mẹo nào. Thêm cách nhớ hoặc lưu ý để Mewmew giải thích theo cách của bạn.",
+    notFound: "Không tìm thấy mẹo này.",
   },
   /** M9-02a: everything Mewmew says without an LLM call, and its panel. */
   mewmew: {

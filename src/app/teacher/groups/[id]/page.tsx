@@ -46,7 +46,7 @@ export default async function GroupPage({
   if (error) throw new Error(vi.groups.errors.groupUnavailable);
   if (!group || group.teacher_id !== user.id) notFound();
 
-  const [aimsRes, filesRes, membersRes, testsRes, escalationsRes] = await Promise.all([
+  const [aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes] = await Promise.all([
     db.from("aims").select("*").eq("group_id", id).order("end_date", { ascending: false }),
     db
       .from("materials")
@@ -69,9 +69,10 @@ export default async function GroupPage({
       .select("id,student_id,question,ai_context,teacher_reply,status,answered_at,created_at")
       .eq("group_id", id)
       .order("created_at", { ascending: false }),
+    db.from("lesson_hints").select("id,body,material_id,question_id").eq("group_id", id).order("created_at", { ascending: false }),
   ]);
 
-  if ([aimsRes, filesRes, membersRes, testsRes, escalationsRes].some((q) => q.error)) {
+  if ([aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes].some((q) => q.error)) {
     throw new Error(vi.groups.errors.groupDataUnavailable);
   }
 
@@ -107,7 +108,7 @@ export default async function GroupPage({
       ? db.storage.from("materials").createSignedUrls(paths, 300)
       : Promise.resolve({ data: null, error: null }),
     testIds.length
-      ? db.from("test_questions").select("test_id").in("test_id", testIds)
+      ? db.from("test_questions").select("id,test_id,prompt,order_index").in("test_id", testIds).order("order_index")
       : Promise.resolve({ data: [], error: null }),
     testIds.length
       ? db.from("test_attempts").select("test_id,student_id").in("test_id", testIds)
@@ -154,6 +155,10 @@ export default async function GroupPage({
   for (const row of questionsRes.data ?? []) {
     questionCounts.set(row.test_id, (questionCounts.get(row.test_id) ?? 0) + 1);
   }
+
+  // Hint targets: grouped by test, prompts cut here so the page does not carry every question in full.
+  const hintQuestions = tests.flatMap((test) => (questionsRes.data ?? []).filter((q) => q.test_id === test.id)
+    .map((q, i) => ({ id: q.id, label: vi.hints.question(test.title, i + 1, q.prompt.replace(/\s+/g, " ").slice(0, 80)) })));
 
   const submissionCounts = new Map<string, number>();
   for (const row of attemptsRes.data ?? []) {
@@ -224,6 +229,8 @@ export default async function GroupPage({
         tests={testItems}
         escalations={sortedEscalations}
         openEscalationCount={openEscalationCount}
+        hints={hintsRes.data ?? []}
+        questions={hintQuestions}
         progressPanel={<Progress aims={aims} students={studentList} early={early} />}
       />
     </main>

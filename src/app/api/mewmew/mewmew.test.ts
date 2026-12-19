@@ -10,6 +10,7 @@ const GROUP = "11111111-1111-4111-8111-111111111111";
 const ATTEMPT = "33333333-3333-4333-8333-333333333333";
 const Q1 = "77777777-7777-4777-8777-777777777771";
 const Q2 = "77777777-7777-4777-8777-777777777772";
+const Q3 = "77777777-7777-4777-8777-777777777773";
 const SESSION = "55555555-5555-4555-8555-555555555555";
 const MATERIAL = "88888888-8888-4888-8888-888888888888";
 const M = copy.mewmew;
@@ -19,7 +20,7 @@ type Chunk = { id: string; material_id: string; chunk_index: number; content: st
 const CHUNK: Chunk = { id: "c1", material_id: "m1", chunk_index: 0, content: "Past simple: finished actions.", page: null, start_ms: null };
 const state = {
   role: "student", locked: false, ai: true, reviewError: null as { code: string; message: string } | null, attempt: { tests: { group_id: GROUP } } as unknown,
-  found: [CHUNK], material: [] as Chunk[], messages: [] as Row[], events: [] as Row[], failSave: false, charged: 0, queries: [] as string[], clock: 0,
+  found: [CHUNK], material: [] as Chunk[], messages: [] as Row[], events: [] as Row[], hints: [] as Row[], failSave: false, charged: 0, queries: [] as string[], clock: 0,
 };
 const llm = vi.fn();
 
@@ -42,12 +43,13 @@ vi.mock("@/lib/supabase/server", () => ({
       const rows = (): unknown[] => {
         if (table === "materials") return [{ id: "m1", title: "Unit 1" }, { id: MATERIAL, title: "Reading 1" }];
         if (table === "material_chunks") return filters.some(([f]) => f === "material_id") ? state.material : [...state.material, CHUNK].filter((c) => (filters.find(([f]) => f === "id")?.[1] as string[]).includes(c.id));
+        if (table === "lesson_hints") return state.hints.filter((hint) => filters.every(([f, v]) => (Array.isArray(v) ? v.includes(hint[f]) : hint[f] === v))).slice(0, max);
         const own = state.messages.filter((row) => filters.every(([field, value]) => row[field] === value));
         return (newestFirst ? [...own].reverse() : own).slice(0, max);
       };
       const c: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }) };
       for (const name of ["select", "range"]) c[name] = () => c;
-      for (const name of ["eq", "in"]) c[name] = (field: string, value: unknown) => { filters.push([field, value]); return c; };
+      for (const name of ["eq", "in", "is"]) c[name] = (field: string, value: unknown) => { filters.push([field, value]); return c; };
       c.order = (_f: string, options?: { ascending: boolean }) => { newestFirst = options?.ascending === false; return c; };
       c.limit = (n: number) => { max = n; return c; };
       for (const name of ["single", "maybeSingle"]) c[name] = async () => ({ data: one[table] ?? null, error: null });
@@ -57,6 +59,7 @@ vi.mock("@/lib/supabase/server", () => ({
       data: state.reviewError ? null : [
         { question_id: Q1, order_index: 1, question_type: "mcq", prompt: "She ___ to school yesterday.", options: ["goes", "went"], my_answer: "goes", is_correct: false },
         { question_id: Q2, order_index: 2, question_type: "mcq", prompt: "Pick a colour.", options: ["red", "blue"], my_answer: "red", is_correct: false },
+        { question_id: Q3, order_index: 3, question_type: "mcq", prompt: "We meet ___ Monday.", options: ["in", "on", "at"], my_answer: "in", is_correct: false },
       ], error: state.reviewError,
     }),
   }),
@@ -88,7 +91,7 @@ beforeEach(() => {
   resetMessageGuard();
   Object.assign(state, {
     role: "student", locked: false, ai: true, reviewError: null, attempt: { tests: { group_id: GROUP } }, found: [CHUNK], material: [], messages: [], events: [],
-    failSave: false, charged: 0, queries: [], clock: Date.parse("2026-12-19T03:00:00Z"),
+    hints: [], failSave: false, charged: 0, queries: [], clock: Date.parse("2026-12-19T03:00:00Z"),
   });
   llm.mockReset().mockResolvedValue(said());
 });
@@ -297,6 +300,54 @@ describe("POST /api/mewmew (M9-02a)", () => {
     expect((await post("x".repeat(2001))).status).toBe(400);
     expect((await post("Gợi ý", review(), { is_correct: true })).status).toBe(400);
     expect(state.charged).toBe(0);
+  });
+});
+
+describe("teacher hints (M9-02b)", () => {
+  const hint = (body: string, target: Row = {}) => ({ group_id: GROUP, id: body, body, material_id: null, question_id: null, ...target });
+
+  it("AC6: hints come first in the LLM input: question, materials in use, class; at most 5", async () => {
+    state.hints = [hint("class 1"), hint("class 2"), hint("class 3"), hint("material", { material_id: "m1" }), hint("other material", { material_id: "m2" }), hint("question", { question_id: Q1 }), hint("other question", { question_id: Q2 }), hint("class 4")];
+    await post("Tại sao câu này sai?");
+    expect(Object.keys(sent())[0]).toBe("teacher_hints");
+    expect(sent().teacher_hints).toEqual(["question", "material", "class 1", "class 2", "class 3"].map((body, i) => ({ id: `H${i + 1}`, body })));
+    state.material = [{ ...CHUNK, id: "p1", material_id: MATERIAL }];
+    state.hints = [hint("class"), hint("mine", { material_id: MATERIAL }), hint("m1", { material_id: "m1" })];
+    await post("Đoạn này nói gì?", practice({ material_id: MATERIAL }));
+    expect(sent(1).teacher_hints.map((h: { body: string }) => h.body)).toEqual(["mine", "class"]);
+  });
+
+  it("labels a point from a hint, alone or with a material", async () => {
+    state.hints = [hint("Thấy yesterday thì nghĩ tới quá khứ.")];
+    llm.mockResolvedValue(said({ parts: [{ text: "Nhìn từ chỉ thời gian.", source_ids: ["H1"] }, { text: "Việc đã xong.", source_ids: ["S1", "H1"] }] }));
+    expect(await (await post("Tại sao câu này sai?")).json()).toMatchObject({
+      answer: "Nhìn từ chỉ thời gian. [Mẹo của giáo viên]\n\nViệc đã xong. [Nguồn: Unit 1 - Đoạn 0] [Mẹo của giáo viên]", citations: [{ title: "Unit 1", chunkIndex: 0 }],
+    });
+    await post("cho thêm ví dụ");
+    expect(JSON.stringify(sent(1).history)).not.toContain("[Mẹo");
+  });
+
+  it("AC7: drops a hint id that is not in this turn, a written label, and an answer a hint gave away", async () => {
+    state.hints = [hint("Đáp án là went")];
+    for (const [i, part] of [{ text: "Nhìn từ chỉ thời gian.", source_ids: ["H2"] }, { text: "Nhìn từ chỉ thời gian.", source_ids: ["hint:x"] }, { text: "Phải dùng went.", source_ids: ["H1"] },
+      { text: "Đáp án là B.", source_ids: ["H1"] }, { text: "Nhớ kỹ [Mẹo của giáo viên].", source_ids: ["H1"] }, { text: "Xem [Nguồn: x].", source_ids: ["H1"] },
+      ...["[Mẹo  của giáo viên]", "【Mẹo của giáo viên】", "(Mẹo của giáo viên)", "[Mẹo của giáo viên]".normalize("NFD")].map((label) => ({ text: `Nhớ kỹ ${label}.`, source_ids: ["H1"] }))].entries()) {
+      llm.mockResolvedValue(said({ parts: [part] }));
+      expect((await (await post(`Câu hỏi thứ ${i} nhé`)).json()).answer, part.text).toBe("");
+    }
+  });
+
+  it("AC7: drops a two-letter option that the cited hint gave away, but keeps other words", async () => {
+    state.hints = [hint("Thứ trong tuần đi với on.")];
+    llm.mockResolvedValue(said({ parts: [{ text: "Với thứ trong tuần thì dùng on.", source_ids: ["H1"] }, { text: "Nhìn xem câu nói về ngày hay tháng.", source_ids: ["H1"] }] }));
+    expect((await (await post("Tại sao câu này sai?", review(Q3))).json()).answer).toBe("Nhìn xem câu nói về ngày hay tháng. [Mẹo của giáo viên]");
+  });
+
+  it("asks the LLM when a hint is the only source", async () => {
+    state.found = [];
+    state.hints = [hint("Thấy yesterday thì nghĩ tới quá khứ.")];
+    llm.mockResolvedValue(said({ parts: [{ text: "Nhìn từ chỉ thời gian.", source_ids: ["H1"] }] }));
+    expect(await (await post("Tại sao câu này sai?")).json()).toMatchObject({ type: "answer", answer: "Nhìn từ chỉ thời gian. [Mẹo của giáo viên]" });
   });
 });
 

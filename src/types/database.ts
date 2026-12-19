@@ -134,6 +134,7 @@ type MewmewMessage = Created & Learner & {
   context_key: string; role: 'user' | 'assistant'; content: string
   response_type: 'chat' | 'answer' | 'refused' | 'offtopic' | 'no_source' | null; citations: Json
 }
+type LessonHint = Created & InGroup & { author_id: string; material_id: string | null; question_id: string | null; body: string }
 type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
@@ -175,6 +176,7 @@ type Tables = {
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
+  lesson_hints: Table<LessonHint,'group_id'|'author_id'|'body',[GroupFK<'lesson_hints'>,PersonFK<'lesson_hints','author_id'>]>
   mewmew_messages: Table<MewmewMessage,keyof Learner|'context_key'|'role'|'content',[GroupFK<'mewmew_messages'>,PersonFK<'mewmew_messages','student_id'>]>
   tutor_messages: Table<TutorMessage,keyof Learner|'role'|'content',[GroupFK<'tutor_messages'>,PersonFK<'tutor_messages','student_id'>]>
 }

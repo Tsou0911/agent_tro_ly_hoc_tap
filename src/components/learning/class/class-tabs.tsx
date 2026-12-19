@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { vi } from "@/lib/i18n/vi";
 import { AimsPanel } from "./aims-panel";
+import { HintsPanel } from "./hints-panel";
 import { MaterialsPanel } from "./materials-panel";
 import { MembersPanel } from "./members-panel";
 import { QuestionsPanel } from "./questions-panel";
@@ -13,8 +14,10 @@ import {
   GROUP_TAB_KEYS,
   type GroupAimItem,
   type GroupEscalationItem,
+  type GroupHintItem,
   type GroupMaterialItem,
   type GroupMemberItem,
+  type GroupQuestionItem,
   type GroupSettingsItem,
   type GroupTabKey,
   type GroupTestItem,
@@ -32,6 +35,8 @@ interface ClassTabsProps {
   tests: GroupTestItem[];
   escalations: GroupEscalationItem[];
   openEscalationCount: number;
+  hints: GroupHintItem[];
+  questions: GroupQuestionItem[];
   progressPanel: ReactNode;
 }
 
@@ -76,6 +81,7 @@ export function ClassTabs(props: ClassTabsProps) {
     materials: <MaterialsPanel groupId={groupId} materials={props.materials} />,
     tests: <TestsPanel groupId={groupId} tests={props.tests} />,
     questions: <QuestionsPanel groupId={groupId} escalations={props.escalations} openCount={openEscalationCount} />,
+    hints: <HintsPanel groupId={groupId} hints={props.hints} materials={props.materials} questions={props.questions} />,
     progress: (
       <section className="learn-box">
         <h2>{t.progressHeading}</h2>

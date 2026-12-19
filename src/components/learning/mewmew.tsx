@@ -12,7 +12,15 @@ export type MewmewContext =
   | { kind: "review"; attempt_id: string; question_id: string; number: number }
   | { kind: "practice"; session_id: string; mode: "listening" | "speaking" | "writing"; topic: string; work: string; pasted?: string; material_id?: string; chunk_index?: number }
 type Message = { role: "user" | "assistant"; content: string }
+export type Hint = { id: string; body: string; material_id: string | null; question_id: string | null }
 type Reply = { answer: string; question: string }
+
+const SHOWN_HINTS = 3
+
+/** M9-02b: the teacher's own words, without an LLM call. `hints` come newest first through the student's RLS. */
+export function Hints({ hints }: { hints: Hint[] }) {
+  return hints.slice(0, SHOWN_HINTS).map(hint => <div key={hint.id} className="learn-quote"><strong>{vi.hints.label}</strong><p className="learn-wrap">{hint.body}</p></div>)
+}
 
 /** What names one conversation on the server; changing it opens another one. */
 function conversation(context: MewmewContext): Record<string, string> {
@@ -24,8 +32,10 @@ function conversation(context: MewmewContext): Record<string, string> {
  * M9-02a: the study companion next to an exercise. Praise and comfort (`mood`) come from the result already on the page,
  * without a request. Rule 12: `locked` comes from the server, and a 423 closes the panel at once.
  */
-export function Mewmew({ groupId, context, mood, locked, blocked, asked = 0 }: {
+export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], onLocked, asked = 0 }: {
   groupId: string; context: MewmewContext | null; mood: Mood | null; locked: boolean; blocked?: string
+  hints?: Hint[]
+  onLocked?: () => void
   /** Goes up on each "ask Mewmew" click: opens the panel and moves the student to it. */
   asked?: number
 }) {
@@ -46,9 +56,11 @@ export function Mewmew({ groupId, context, mood, locked, blocked, asked = 0 }: {
   return <aside ref={panel} tabIndex={-1} className="mewmew" aria-label={t.panel}>
     {closed ? <p className="learn-subtle" role="status">{t.locked}</p> : <>
       {mood && moodLines(mood).length > 0 && <div className="learn-feedback" role="status">{moodLines(mood).map(line => <p key={line}>{line}</p>)}</div>}
+      {/* In the review the hint also sits under its question; below 1024px that scrolls away, so it is repeated here. */}
+      <div className={context?.kind === "review" ? "contents lg:hidden" : "contents"}><Hints hints={hints} /></div>
       <details className="learn-details" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
         <summary><Cat size={18} aria-hidden="true" className="mr-1 inline" />{t.name}</summary>
-        {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} onLocked={() => setLockedNow(true)} />
+        {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} onLocked={() => { setLockedNow(true); onLocked?.() }} />
           : <p className="learn-subtle">{t.pickQuestion}</p>)}
       </details>
     </>}

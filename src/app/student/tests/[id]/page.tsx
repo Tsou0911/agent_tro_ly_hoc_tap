@@ -36,7 +36,11 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
 
   const showReview = Boolean(attempt.data && reviewOpen(attempt.data.status, test.data.due_date))
   const lock = showReview ? await db.rpc("active_test_lock") : null // rule 12: another test may be open
-  if (lock?.error) throw new Error(t.loadError)
+  // RLS opens a question hint only once its test is over for this student.
+  // shortcut: newest 200 of the class, not of this test; filter by question id if a class ever writes more.
+  const hints = showReview ? await db.from("lesson_hints").select("id,body,material_id,question_id").eq("group_id", test.data.group_id)
+    .not("question_id", "is", null).order("created_at", { ascending: false }).limit(200) : null
+  if (lock?.error || hints?.error) throw new Error(t.loadError)
 
   return (
     <main className="learn-page">
@@ -48,7 +52,7 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       {attempt.data ? (
         <>
           <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
-          {showReview ? <MistakeReview attemptId={attempt.data.id} groupId={test.data.group_id} examLocked={Boolean(lock?.data)} />
+          {showReview ? <MistakeReview attemptId={attempt.data.id} groupId={test.data.group_id} examLocked={Boolean(lock?.data)} hints={hints?.data ?? []} />
             : <p className="learn-subtle">{test.data.due_date ? vi.tests.review.notYet : vi.tests.review.noDue}</p>}
         </>
       ) : needsConsent ? (

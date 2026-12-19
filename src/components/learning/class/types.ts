@@ -1,5 +1,5 @@
 import type { AimCadence, JoinMode } from "@/types/database";
-export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "progress", "report"] as const;
+export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "hints", "progress", "report"] as const;
 
 export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
 
@@ -39,6 +39,19 @@ export interface GroupMaterialItem {
   chunkCount: number;
   release_at: string | null;
   prerequisite_id: string | null;
+}
+
+export interface GroupHintItem {
+  id: string;
+  body: string;
+  material_id: string | null;
+  question_id: string | null;
+}
+
+/** A test question a hint can be attached to; the label is already shortened on the server. */
+export interface GroupQuestionItem {
+  id: string;
+  label: string;
 }
 
 export interface GroupTestItem {

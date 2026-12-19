@@ -441,6 +441,20 @@ create table public.mewmew_messages (
   created_at timestamptz not null default now()
 );
 
+-- Teacher hints for Mewmew (M9-02b): for the class, one material or one test question. Students read them as written.
+create table public.lesson_hints (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  author_id uuid not null references public.profiles(id) on delete cascade,
+  material_id uuid,
+  question_id uuid references public.test_questions(id) on delete cascade,
+  body text not null constraint lesson_hints_body_check check (char_length(btrim(body)) between 1 and 500),
+  created_at timestamptz not null default now(),
+  constraint lesson_hints_one_target check (num_nonnulls(material_id, question_id) <= 1),
+  constraint lesson_hints_material_fkey foreign key (material_id, group_id)
+    references public.materials(id, group_id) on delete cascade
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -473,6 +487,7 @@ create index consents_student_idx on public.consents (student_id, kind, created_
 create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index mewmew_messages_owner_idx on public.mewmew_messages (group_id, student_id, context_key, created_at desc);
+create index lesson_hints_group_idx on public.lesson_hints (group_id, created_at);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -503,6 +518,7 @@ alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
 alter table public.tutor_messages enable row level security;
 alter table public.mewmew_messages enable row level security;
+alter table public.lesson_hints enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -595,6 +611,19 @@ language sql stable security definer set search_path = '' as $$
           where c.material_id = m.prerequisite_id and c.student_id = (select auth.uid())
         )))
     )
+  );
+$$;
+
+-- M9-02b: the caller's test with this question is over for them, by the rule of my_test_review (graded and past the due date).
+-- Without it a question hint would be readable before the exam.
+create function learning_private.review_open(p_question_id uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.test_questions q
+    join public.tests t on t.id = q.test_id
+    join public.test_attempts a on a.test_id = t.id
+    where q.id = p_question_id and a.student_id = (select auth.uid()) and learning_private.is_group_student(t.group_id)
+      and a.status = 'graded' and t.due_date is not null and t.due_date <= now()
   );
 $$;
 
@@ -1840,6 +1869,8 @@ grant select on public.tutor_messages, public.mewmew_messages to authenticated;
 revoke all on function public.save_chunk_embeddings(uuid, text, text[]) from public, anon, authenticated, service_role;
 grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to service_role;
 grant select, insert, delete on public.tutor_messages, public.mewmew_messages to service_role;
+revoke all on public.lesson_hints from public, anon, authenticated, service_role;
+grant select, delete, insert (group_id, author_id, material_id, question_id, body) on public.lesson_hints to authenticated;
 revoke all on public.material_completions from public, anon, authenticated, service_role;
 grant select on public.material_completions to authenticated;
 grant select, insert on public.material_completions to service_role;
@@ -1860,7 +1891,7 @@ grant execute on function public.material_visible(uuid) to authenticated;
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
 grant execute on function learning_private.is_group_teacher(uuid), learning_private.is_group_student(uuid),
-  learning_private.is_teacher_of_student(uuid) to authenticated;
+  learning_private.is_teacher_of_student(uuid), learning_private.review_open(uuid) to authenticated;
 grant execute on function learning_private.create_profile() to supabase_auth_admin;
 grant execute on function learning_private.log_practice_completion() to service_role;
 
@@ -1923,6 +1954,26 @@ using (student_id = (select auth.uid()) and learning_private.is_group_student(gr
 
 create policy mewmew_messages_own on public.mewmew_messages for select to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
+
+create policy lesson_hints_read on public.lesson_hints for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (learning_private.is_group_student(group_id) and not (select public.active_test_lock())
+    and (material_id is null or public.material_visible(material_id))
+    and (question_id is null or learning_private.review_open(question_id)))
+);
+
+create policy lesson_hints_create on public.lesson_hints for insert to authenticated
+with check (
+  learning_private.is_group_teacher(group_id) and author_id = (select auth.uid())
+  and (question_id is null or exists (
+    select 1 from public.test_questions q join public.tests t on t.id = q.test_id
+    where q.id = question_id and t.group_id = lesson_hints.group_id
+  ))
+);
+
+create policy lesson_hints_remove on public.lesson_hints for delete to authenticated
+using (learning_private.is_group_teacher(group_id));
 
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));
