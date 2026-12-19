@@ -139,6 +139,12 @@ export function screenQuestion(question: string): { type: "refused" | "offtopic"
   return !mayBeLesson && OFF_TOPIC.test(cleaned) ? { type: "offtopic", answer: refuseOutOfScope(), off_topic: true } : null;
 }
 
+const ABOUT_LANGUAGE = /\b(?:ngu phap|tu vung|phat am|chinh ta|dau cau|qua khu|hien tai (?:don|hoan thanh|tiep dien)|tuong lai (?:don|gan|hoan thanh|tiep dien)|bi dong|chu dong|mao tu|gioi tu|lien tu|dong tu|danh tu|tinh tu|trang tu|dai tu|luong tu|tro tu|mo bai|than bai|ket bai|grammar|vocabulary|pronunciation|tenses?|verbs?|nouns?|adjectives?|adverbs?|prepositions?)\b/;
+/** Names a part of language: never off topic, whatever a fast model says. Three wrong flags would pause the student. */
+export function asksAboutLanguage(message: string): boolean {
+  return ABOUT_LANGUAGE.test(normalizeForGuardrail(message));
+}
+
 /** Kind Vietnamese refusal with Socratic steps/hints (never finished graded work). */
 export function refuseDoMyWork(question?: string): string {
   const normalized = question ? normalizeForGuardrail(question) : "";

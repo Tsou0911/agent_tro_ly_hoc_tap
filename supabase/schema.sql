@@ -455,6 +455,21 @@ create table public.lesson_hints (
     references public.materials(id, group_id) on delete cascade
 );
 
+-- What Mewmew remembers about a student in one class (M9-02c): the explanation style they chose and the question types
+-- they keep getting wrong (computed by code). Written only by the server; no free text.
+create table public.student_memory (
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  explain_style text not null default 'steps'
+    constraint student_memory_style_check check (explain_style in ('short', 'steps', 'examples')),
+  use_weak_points boolean not null default true,
+  weak_points jsonb not null default '[]'
+    constraint student_memory_weak_points_check check (jsonb_typeof(weak_points) = 'array'),
+  weak_points_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (group_id, student_id)
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -519,6 +534,7 @@ alter table public.llm_student_usage enable row level security;
 alter table public.tutor_messages enable row level security;
 alter table public.mewmew_messages enable row level security;
 alter table public.lesson_hints enable row level security;
+alter table public.student_memory enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -1871,6 +1887,9 @@ grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to se
 grant select, insert, delete on public.tutor_messages, public.mewmew_messages to service_role;
 revoke all on public.lesson_hints from public, anon, authenticated, service_role;
 grant select, delete, insert (group_id, author_id, material_id, question_id, body) on public.lesson_hints to authenticated;
+revoke all on table public.student_memory from public, anon, authenticated, service_role;
+grant select on public.student_memory to authenticated;
+grant select, insert, update on public.student_memory to service_role;
 revoke all on public.material_completions from public, anon, authenticated, service_role;
 grant select on public.material_completions to authenticated;
 grant select, insert on public.material_completions to service_role;
@@ -1954,6 +1973,9 @@ using (student_id = (select auth.uid()) and learning_private.is_group_student(gr
 
 create policy mewmew_messages_own on public.mewmew_messages for select to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
+
+create policy student_memory_own on public.student_memory for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
 
 create policy lesson_hints_read on public.lesson_hints for select to authenticated
 using (

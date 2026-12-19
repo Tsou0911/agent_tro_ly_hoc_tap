@@ -20,7 +20,7 @@ type Chunk = { id: string; material_id: string; chunk_index: number; content: st
 const CHUNK: Chunk = { id: "c1", material_id: "m1", chunk_index: 0, content: "Past simple: finished actions.", page: null, start_ms: null };
 const state = {
   role: "student", locked: false, ai: true, reviewError: null as { code: string; message: string } | null, attempt: { tests: { group_id: GROUP } } as unknown,
-  found: [CHUNK], material: [] as Chunk[], messages: [] as Row[], events: [] as Row[], hints: [] as Row[], failSave: false, charged: 0, queries: [] as string[], clock: 0,
+  found: [CHUNK], material: [] as Chunk[], messages: [] as Row[], events: [] as Row[], hints: [] as Row[], memory: null as Row | null, memoryError: null as Row | null, memoryWrites: [] as Row[], attempts: [] as Row[], attemptFilters: null as unknown, memoryFilters: null as unknown, switchedOff: false, reviews: 0, failSave: false, charged: 0, queries: [] as string[], clock: 0,
 };
 const llm = vi.fn();
 
@@ -38,24 +38,25 @@ vi.mock("@/lib/supabase/server", () => ({
       let newestFirst = false;
       let max = Infinity;
       const one: Record<string, unknown> = {
-        profiles: { role: state.role }, test_attempts: state.attempt, groups: { id: GROUP, teacher_id: "t", language: "English" }, memberships: { group_id: GROUP },
+        profiles: { role: state.role }, test_attempts: state.attempt, groups: { id: GROUP, teacher_id: "t", language: "English" }, memberships: { group_id: GROUP }, student_memory: state.memory,
       };
       const rows = (): unknown[] => {
         if (table === "materials") return [{ id: "m1", title: "Unit 1" }, { id: MATERIAL, title: "Reading 1" }];
         if (table === "material_chunks") return filters.some(([f]) => f === "material_id") ? state.material : [...state.material, CHUNK].filter((c) => (filters.find(([f]) => f === "id")?.[1] as string[]).includes(c.id));
         if (table === "lesson_hints") return state.hints.filter((hint) => filters.every(([f, v]) => (Array.isArray(v) ? v.includes(hint[f]) : hint[f] === v))).slice(0, max);
+        if (table === "test_attempts") { state.attemptFilters = { ...Object.fromEntries(filters), limit: max }; return state.attempts; }
         const own = state.messages.filter((row) => filters.every(([field, value]) => row[field] === value));
         return (newestFirst ? [...own].reverse() : own).slice(0, max);
       };
       const c: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }) };
       for (const name of ["select", "range"]) c[name] = () => c;
-      for (const name of ["eq", "in", "is"]) c[name] = (field: string, value: unknown) => { filters.push([field, value]); return c; };
+      for (const name of ["eq", "in", "is", "lte"]) c[name] = (field: string, value: unknown) => { filters.push([field, value]); return c; };
       c.order = (_f: string, options?: { ascending: boolean }) => { newestFirst = options?.ascending === false; return c; };
       c.limit = (n: number) => { max = n; return c; };
-      for (const name of ["single", "maybeSingle"]) c[name] = async () => ({ data: one[table] ?? null, error: null });
+      for (const name of ["single", "maybeSingle"]) c[name] = async () => ({ data: one[table] ?? null, error: table === "student_memory" ? state.memoryError : null });
       return c;
     },
-    rpc: async (name: string) => (name === "active_test_lock" ? { data: state.locked, error: null } : {
+    rpc: async (name: string) => (name === "active_test_lock" ? { data: state.locked, error: null } : (state.reviews += 1) && {
       data: state.reviewError ? null : [
         { question_id: Q1, order_index: 1, question_type: "mcq", prompt: "She ___ to school yesterday.", options: ["goes", "went"], my_answer: "goes", is_correct: false },
         { question_id: Q2, order_index: 2, question_type: "mcq", prompt: "Pick a colour.", options: ["red", "blue"], my_answer: "red", is_correct: false },
@@ -65,7 +66,18 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ from: (table: string) => ({ insert: async (value: Row | Row[]) => {
+  createAdminClient: () => ({ from: (table: string) => ({
+    upsert: async () => ({ error: null }),
+    update: (value: Row) => {
+      state.memoryWrites.push(value);
+      const c: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: state.switchedOff ? [] : [{ group_id: GROUP }], error: null }) };
+      const filters: Row = {};
+      state.memoryFilters = filters;
+      c.eq = (field: string, value: unknown) => { filters[field] = value; return c; };
+      c.select = () => c;
+      return c;
+    },
+    insert: async (value: Row | Row[]) => {
     if (state.failSave) return { error: { code: "XX000", message: "down" } };
     if (table === "mewmew_messages") state.messages.push(...(value as Row[]));
     else state.events.push(value as Row);
@@ -91,7 +103,7 @@ beforeEach(() => {
   resetMessageGuard();
   Object.assign(state, {
     role: "student", locked: false, ai: true, reviewError: null, attempt: { tests: { group_id: GROUP } }, found: [CHUNK], material: [], messages: [], events: [],
-    hints: [], failSave: false, charged: 0, queries: [], clock: Date.parse("2026-12-19T03:00:00Z"),
+    hints: [], memory: null, memoryError: null, memoryWrites: [], attempts: [], attemptFilters: null, memoryFilters: null, switchedOff: false, reviews: 0, failSave: false, charged: 0, queries: [], clock: Date.parse("2026-12-19T03:00:00Z"),
   });
   llm.mockReset().mockResolvedValue(said());
 });
@@ -177,7 +189,7 @@ describe("POST /api/mewmew (M9-02a)", () => {
     await post("Tại sao câu này sai?");
     const body = sent();
     expect(body.exercise).toEqual({ type: "mcq", question: "She ___ to school yesterday.", options: ["goes", "went"], my_answer: "goes", result: "wrong", avoid: ["went"] });
-    expect(Object.keys(body)).toEqual(["language", "sources", "exercise", "history", "question"]);
+    expect(Object.keys(body)).toEqual(["student", "language", "sources", "exercise", "history", "question"]);
     for (const secret of [STUDENT, GROUP, ATTEMPT, "an@example.test", "rubric", "correct_answer"]) expect(JSON.stringify(llm.mock.calls)).not.toContain(secret);
   });
 
@@ -227,7 +239,7 @@ describe("POST /api/mewmew (M9-02a)", () => {
     const text = sent().sources.map((s: { content: string }) => s.content).join("");
     for (const sentence of sentences) expect(text.split(sentence).length, sentence).toBe(2);
     expect(state.queries).toEqual([]);
-    expect(Object.keys(sent())).toEqual(["language", "sources", "pasted", "topic", "history", "work", "question"]);
+    expect(Object.keys(sent())).toEqual(["student", "language", "sources", "pasted", "topic", "history", "work", "question"]);
     expect(llm.mock.calls[0]![1]).toBe("FAST");
   });
 
@@ -359,5 +371,67 @@ describe("GET /api/mewmew", () => {
     expect(body.messages.map((m: { content: string }) => m.content)).toEqual(["Sao câu này sai?", "Câu kể việc đã qua. [Nguồn: Unit 1 - Đoạn 0]\n\nTừ nào cho biết thời gian?"]);
     expect((await (await get({ kind: "practice", mode: "writing", session_id: SESSION })).json()).messages).toEqual([]);
     expect((await get({ kind: "practice", mode: "writing" })).status).toBe(400);
+  });
+});
+
+describe("student memory (M9-02c)", () => {
+  const stored = (extra: Row = {}) => ({ explain_style: "examples", use_weak_points: true, weak_points: [{ question_type: "gap_fill", wrong: 7, total: 10, tests: 3 }], weak_points_at: new Date(state.clock).toISOString(), ...extra });
+
+  it("sends the style and the names of the weak types after the hints, and nothing else about the student", async () => {
+    state.memory = stored();
+    state.hints = [{ group_id: GROUP, id: "h", body: "class", material_id: null, question_id: null }];
+    await post("Tại sao câu này sai?");
+    expect(Object.keys(sent()).slice(0, 2)).toEqual(["teacher_hints", "student"]);
+    expect(sent().student).toEqual({ explain_style: "examples", weak_points: ["điền chỗ trống"] });
+    expect(state.memoryWrites).toEqual([]);
+  });
+
+  it("computes weak points again after 24 hours, from closed tests and without an LLM call", async () => {
+    state.attempts = [{ id: "a1" }, { id: "a2" }];
+    state.memory = stored({ weak_points_at: new Date(state.clock - 23 * 3_600_000).toISOString() });
+    await post("Tại sao câu này sai?", practice());
+    expect([state.memoryWrites.length, state.reviews]).toEqual([0, 0]);
+    state.memory = stored({ weak_points_at: new Date(state.clock - 25 * 3_600_000).toISOString() });
+    await post("Vậy còn câu sau thì sao?", practice());
+    expect(state.memoryWrites).toMatchObject([{ weak_points: [{ question_type: "mcq", wrong: 6, total: 6, tests: 2 }] }]);
+    expect(state.attemptFilters).toEqual({ student_id: STUDENT, status: "graded", "tests.group_id": GROUP, "tests.due_date": new Date(state.clock).toISOString(), limit: 5 });
+    expect(state.memoryFilters).toEqual({ group_id: GROUP, student_id: STUDENT, use_weak_points: true });
+    expect(sent(1).student.weak_points).toEqual(["trắc nghiệm"]);
+    expect(llm).toHaveBeenCalledTimes(2);
+  });
+
+  it("AC5: switched off, nothing is computed or sent", async () => {
+    state.memory = stored({ use_weak_points: false, weak_points: [], weak_points_at: null });
+    state.attempts = [{ id: "a1" }, { id: "a2" }];
+    await post("Tại sao câu này sai?", practice());
+    expect(sent().student).toEqual({ explain_style: "examples", weak_points: [] });
+    expect([state.memoryWrites.length, state.reviews]).toEqual([0, 0]);
+  });
+
+  it("AC5: switched off in another tab while they are computed, they are not sent", async () => {
+    Object.assign(state, { memory: stored({ weak_points: [], weak_points_at: null }), attempts: [{ id: "a1" }, { id: "a2" }], switchedOff: true });
+    await post("Tại sao câu này sai?", practice());
+    expect(sent().student).toEqual({ explain_style: "examples", weak_points: [] });
+  });
+
+  it("is not read when the student has no AI share left", async () => {
+    Object.assign(state, { ai: false, memory: stored({ weak_points_at: null }), attempts: [{ id: "a1" }, { id: "a2" }] });
+    expect(await (await post("Tại sao câu này sai?", practice())).json()).toMatchObject({ type: "no_ai" });
+    expect([state.memoryWrites.length, state.reviews]).toEqual([0, 0]);
+  });
+
+  it("never calls a question about the language off topic, even when the fast model does", async () => {
+    llm.mockResolvedValue(said({ off_topic: true, parts: [], question: "Bạn muốn hỏi chuyện khác không?" }));
+    for (const message of ["Khi nào dùng quá khứ đơn thay cho hiện tại hoàn thành?", "Mạo từ the dùng khi nào?", "How do I use prepositions here?"]) expect(await (await post(message, practice())).json(), message).toMatchObject({ type: "no_source" });
+    expect(await (await post("Mai mình nên ăn gì?", practice())).json()).toMatchObject({ type: "offtopic" });
+  });
+
+  it("AC6: still answers when the memory or the weak points cannot be read", async () => {
+    state.memoryError = { code: "XX000", message: "down" };
+    expect((await post("Tại sao câu này sai?")).status).toBe(200);
+    expect(sent()).not.toHaveProperty("student");
+    Object.assign(state, { memoryError: null, memory: stored({ weak_points: [], weak_points_at: null }), attempts: [{ id: "a1" }], reviewError: { code: "42501", message: "closed" } });
+    expect((await post("Gợi ý cho mình với", practice())).status).toBe(200);
+    expect(sent(1).student).toEqual({ explain_style: "examples", weak_points: [] });
   });
 });

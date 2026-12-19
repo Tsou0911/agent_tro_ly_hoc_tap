@@ -2,7 +2,7 @@ import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
 import { hasQuestionBatch, isGreeting, screenQuestion } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
-import { askMewmew, loadHints, loadPassage, loadReviewQuestion, searchSources, type MewmewAnswer } from "@/lib/ai/mewmew";
+import { askMewmew, loadHints, loadMemory, loadPassage, loadReviewQuestion, searchSources, type Memory, type MewmewAnswer } from "@/lib/ai/mewmew";
 import { trimHistory } from "@/lib/ai/tutor/history";
 import { vi } from "@/lib/i18n/vi";
 import { withLlm } from "@/lib/llm/resolve";
@@ -79,8 +79,12 @@ async function ask(ctx: Session, group: Group, { message, context }: Input, key:
   // the first 20 words, so the student's own words go first.
   const search = (about: string) =>
     searchSources(ctx, group.id, [message, history.findLast((turn) => turn.role === "user")?.content ?? "", about].join("\n"));
-  const run = (turn: Omit<Parameters<typeof askMewmew>[2], "group" | "message" | "history">) =>
-    withLlm<Reply>(group, ctx.user.id, (llm) => askMewmew(ctx, { ...llm, deadlineAt }, { group, message, history, ...turn }), () => fixed("no_ai", vi.mewmew.noAi));
+  let memory: Promise<Memory | null> | undefined; // read only once an LLM call is allowed; withLlm may try a second key
+  const run = (turn: Omit<Parameters<typeof askMewmew>[2], "group" | "message" | "history" | "memory">) =>
+    withLlm<Reply>(group, ctx.user.id, async (llm) => {
+      memory ??= loadMemory(ctx, group.id).catch(() => null); // nice to have, never a reason to fail the answer
+      return askMewmew(ctx, { ...llm, deadlineAt }, { group, message, history, memory: await memory, ...turn });
+    }, () => fixed("no_ai", vi.mewmew.noAi));
 
   if (context.kind === "review") {
     const review = await loadReviewQuestion(ctx, group.id, context.attempt_id, context.question_id);

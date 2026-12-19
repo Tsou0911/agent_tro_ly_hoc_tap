@@ -9,7 +9,7 @@ import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 import { vi } from "@/lib/i18n/vi"
 import { LANGUAGES, SAMPLE_PASSAGES, findLanguage } from "@/lib/languages"
 import { MAX_PART_CHARS } from "@/lib/rag/passage"
-import { Mewmew, type Hint } from "./mewmew"
+import { Mewmew, type Hint, type MewmewMemory } from "./mewmew"
 import { Translatable } from "./translatable"
 import type { PracticePick } from "@/lib/progress/adaptive"
 
@@ -26,7 +26,7 @@ const choices=[
 ]
 const prompts:Record<Mode,string>=P.prompts
 
-export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic,examLocked,hints}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];initialMode?:Mode;initialTopic?:string;examLocked:boolean}) {
+export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic,examLocked,hints,memory}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;initialMode?:Mode;initialTopic?:string;examLocked:boolean}) {
   const [mode,setMode]=useState<Mode>(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
   const [picks,setPicks]=useState(0)
@@ -41,9 +41,9 @@ export function Practice({groupId,language,excerpts,initialMode="listening",init
       setPick(next);setPicks(n=>n+1);setMode(next.mode)
     },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
   </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
-  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints}/></section>
+  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/></section>
 }
-function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
+function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
   const op=useAction()
   const classLang=findLanguage(language)?.code??"en-US"
   const sample=findLanguage(language)?SAMPLE_PASSAGES[classLang]:undefined
@@ -146,7 +146,7 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,
   const fullText=turns.map(t=>(t.role==="user"?P.me:P.partnerPrefix)+t.content).concat(input.trim()?[P.me+input.trim()]:[]).join("\n")
   const material=mode==="listening"?excerpt:undefined
   const ownText=mode==="listening"?(excerpt?"":custom):pasted
-  const mewmew=<Mewmew groupId={groupId} locked={examLocked} onLocked={onLocked} hints={[...hints.filter(h=>h.material_id&&h.material_id===material?.materialId),...hints.filter(h=>!h.material_id)]} mood={recorded?{kind:"practice_done"}:null}
+  const mewmew=<Mewmew groupId={groupId} locked={examLocked} onLocked={onLocked} memory={memory} hints={[...hints.filter(h=>h.material_id&&h.material_id===material?.materialId),...hints.filter(h=>!h.material_id)]} mood={recorded?{kind:"practice_done"}:null}
     blocked={ownText.length>MAX_PART_CHARS?vi.mewmew.pastedTooLong(ownText.length,MAX_PART_CHARS):undefined}
     context={sessionId?{kind:"practice",session_id:sessionId,mode,topic:topic.trim()||prompts[mode],work:mode==="speaking"?fullText.slice(-3500):input,
       ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText})}:null}/>

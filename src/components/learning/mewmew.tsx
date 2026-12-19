@@ -4,7 +4,8 @@ import { Cat } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
 import { moodLines, type Mood } from "@/lib/progress/mood"
-import { Notice, RequestError, request, useAction } from "./client"
+import type { WeakPoint } from "@/lib/progress/weak-points"
+import { Notice, RequestError, request, Submit, useAction } from "./client"
 
 const t = vi.mewmew
 
@@ -13,6 +14,7 @@ export type MewmewContext =
   | { kind: "practice"; session_id: string; mode: "listening" | "speaking" | "writing"; topic: string; work: string; pasted?: string; material_id?: string; chunk_index?: number }
 type Message = { role: "user" | "assistant"; content: string }
 export type Hint = { id: string; body: string; material_id: string | null; question_id: string | null }
+export type MewmewMemory = { explain_style: keyof typeof t.memory.styles; use_weak_points: boolean; weak_points: WeakPoint[] }
 type Reply = { answer: string; question: string }
 
 const SHOWN_HINTS = 3
@@ -32,9 +34,10 @@ function conversation(context: MewmewContext): Record<string, string> {
  * M9-02a: the study companion next to an exercise. Praise and comfort (`mood`) come from the result already on the page,
  * without a request. Rule 12: `locked` comes from the server, and a 423 closes the panel at once.
  */
-export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], onLocked, asked = 0 }: {
+export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], memory, onLocked, asked = 0 }: {
   groupId: string; context: MewmewContext | null; mood: Mood | null; locked: boolean; blocked?: string
   hints?: Hint[]
+  memory?: MewmewMemory
   onLocked?: () => void
   /** Goes up on each "ask Mewmew" click: opens the panel and moves the student to it. */
   asked?: number
@@ -52,6 +55,7 @@ export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], on
     panel.current?.scrollIntoView({ block: window.matchMedia("(min-width:1024px)").matches ? "nearest" : "start" })
   }, [asked, opened]) // opened: the first click mounts the chat, so there is room to scroll only after it
   const closed = locked || lockedNow
+  const lock = () => { setLockedNow(true); onLocked?.() }
   const key = context && new URLSearchParams({ group_id: groupId, ...conversation(context) }).toString()
   return <aside ref={panel} tabIndex={-1} className="mewmew" aria-label={t.panel}>
     {closed ? <p className="learn-subtle" role="status">{t.locked}</p> : <>
@@ -60,11 +64,43 @@ export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], on
       <div className={context?.kind === "review" ? "contents lg:hidden" : "contents"}><Hints hints={hints} /></div>
       <details className="learn-details" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
         <summary><Cat size={18} aria-hidden="true" className="mr-1 inline" />{t.name}</summary>
-        {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} onLocked={() => { setLockedNow(true); onLocked?.() }} />
+        {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} onLocked={lock} />
           : <p className="learn-subtle">{t.pickQuestion}</p>)}
       </details>
+      {memory && <MemorySettings groupId={groupId} memory={memory} onLocked={lock} />}
+      {context?.kind === "review" && <p className="learn-subtle">{t.memory.reviewNote}</p>}
     </>}
   </aside>
+}
+
+/** M9-02c: the student sees and controls what goes to the AI about them. */
+function MemorySettings({ groupId, memory, onLocked }: { groupId: string; memory: MewmewMemory; onLocked: () => void }) {
+  const op = useAction()
+  const m = t.memory
+  return <details className="learn-details"><summary>{m.heading}</summary>
+    <form className="learn-form" onSubmit={e => {
+      e.preventDefault()
+      const data = new FormData(e.currentTarget)
+      void op.run(async () => {
+        try {
+          await request("mewmew/memory", { group_id: groupId, explain_style: data.get("explain_style"), use_weak_points: data.has("use_weak_points") }, "PUT")
+        } catch (err) {
+          if (err instanceof RequestError && err.code === "EXAM_LOCKED") onLocked()
+          throw err
+        }
+      }, m.saved)
+    }}>
+      <p className="learn-subtle">{m.intro}</p>
+      <label>{m.style}<select name="explain_style" defaultValue={memory.explain_style}>{Object.entries(m.styles).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+      <label className="learn-choice"><input type="checkbox" name="use_weak_points" defaultChecked={memory.use_weak_points} />{m.use}</label>
+      {memory.use_weak_points && (memory.weak_points.length
+        ? <div><strong>{m.weak}</strong><ul>{memory.weak_points.map(p => <li key={p.question_type}>{m.point({ ...vi.tests.types, ...vi.tests.examTypes }[p.question_type], p.wrong, p.total, p.tests)}</li>)}</ul></div>
+        : <p className="learn-subtle">{m.none}</p>)}
+      {memory.use_weak_points && <p className="learn-subtle">{m.updated}</p>}
+      <Submit pending={op.pending}>{m.save}</Submit>
+      <Notice notice={op.notice} />
+    </form>
+  </details>
 }
 
 function Chat({ query, groupId, context, blocked, onLocked }: { query: string; groupId: string; context: MewmewContext; blocked?: string; onLocked: () => void }) {

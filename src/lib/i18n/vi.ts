@@ -770,6 +770,21 @@ export const vi = {
     split: "Nhiều câu quá, Mewmew đọc không kịp! Bạn chọn một câu đang vướng nhất rồi gửi riêng câu đó, mình cùng làm từng câu nhé.",
     noSource: "Phần này mình chưa tìm thấy trong tài liệu của lớp nên không dám nói bừa. Bạn hỏi ở mục Gia sư để câu hỏi được chuyển tới giáo viên nhé.",
     noAi: "Hôm nay Mewmew hết lượt rồi. Bạn đọc lại đề, gạch chân từ khóa và ghi chỗ còn vướng để mai mình hỏi tiếp nhé.",
+    /** M9-02c */
+    memory: {
+      heading: "Mewmew nhớ gì về bạn",
+      intro: "Khi bạn hỏi, cách giải thích bạn chọn và tên các dạng câu bạn hay sai được gửi tới AI cùng câu hỏi, kể cả lúc xem lại bài kiểm tra. Giáo viên không xem được mục này trong LinguaCompanion.",
+      style: "Cách giải thích bạn thích",
+      styles: { short: "Ngắn gọn", steps: "Từng bước", examples: "Nhiều ví dụ" },
+      use: "Để ý dạng câu mình hay sai",
+      weak: "Dạng câu bạn hay sai",
+      point: (type: string, wrong: number, total: number, tests: number) => `${type}: sai ${wrong}/${total} câu trong ${tests} bài`,
+      none: "Chưa thấy dạng câu nào sai lặp lại. Mewmew cần ít nhất 2 bài kiểm tra đã hết hạn và đã chấm.",
+      updated: "Danh sách được tính lại mỗi ngày một lần, khi bạn lưu hoặc hỏi Mewmew. Tải lại trang để xem bản mới nhất.",
+      reviewNote: "Mewmew trả lời theo cách giải thích và dạng câu hay sai đã nhớ về bạn. Bạn xem, đổi hoặc tắt ở trang Luyện tập.",
+      save: "Lưu",
+      saved: "Mewmew đã ghi nhớ.",
+    },
     mood: {
       practiceDone: "Xong một lượt luyện tập rồi, giỏi lắm! Bạn đọc phần phản hồi và thử sửa một chỗ nhé.",
       allRight: "Đúng hết các câu chấm tự động luôn! Mewmew tự hào về bạn.",
