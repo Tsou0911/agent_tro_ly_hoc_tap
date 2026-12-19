@@ -8,12 +8,15 @@ import { voiceEnabled } from "@/lib/speech/enabled"
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 import { vi } from "@/lib/i18n/vi"
 import { LANGUAGES, SAMPLE_PASSAGES, findLanguage } from "@/lib/languages"
+import { MAX_PART_CHARS } from "@/lib/rag/passage"
+import { Mewmew } from "./mewmew"
 import { Translatable } from "./translatable"
 import type { PracticePick } from "@/lib/progress/adaptive"
 
 const P = vi.practice
 
 type Mode="listening"|"speaking"|"writing"
+type Excerpt={id:string;materialId:string;content:string;title:string;index:number}
 type Turn={role:"user"|"assistant";content:string}
 
 const choices=[
@@ -23,7 +26,7 @@ const choices=[
 ]
 const prompts:Record<Mode,string>=P.prompts
 
-export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];initialMode?:Mode;initialTopic?:string}) {
+export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic,examLocked}:{groupId:string;language:string;excerpts:Excerpt[];initialMode?:Mode;initialTopic?:string;examLocked:boolean}) {
   const [mode,setMode]=useState<Mode>(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
   const [picks,setPicks]=useState(0)
@@ -37,9 +40,9 @@ export function Practice({groupId,language,excerpts,initialMode="listening",init
       setPick(next);setPicks(n=>n+1);setMode(next.mode)
     },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
   </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
-  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined}/></section>
+  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked}/></section>
 }
-function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:string;language:string;excerpts:{id:string;content:string;title:string;index:number}[];mode:Mode;level?:PracticePick["level"];initialTopic?:string}) {
+function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked}:{groupId:string;language:string;excerpts:Excerpt[];mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
   const op=useAction()
   const classLang=findLanguage(language)?.code??"en-US"
   const sample=findLanguage(language)?SAMPLE_PASSAGES[classLang]:undefined
@@ -58,26 +61,28 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:s
   const [feedbackVi,setFeedbackVi]=useState<string|null>(null)
   const [noAi,setNoAi]=useState(false)
   const [started,setStarted]=useState(false)
+  const [recorded,setRecorded]=useState(false)
+  const [pasted,setPasted]=useState("")
+  const [sessionId,setSessionId]=useState("")
   const capture=useRef<RecognizerHandle|null>(null)
   const segment=useRef<number|null>(null)
   const seconds=useRef(0)
   const since=useRef(0)
-  const session=useRef("")
   const speakingNow=useRef(false)
   const playToken=useRef(0)
   const mounted=useRef(true)
   const excerpt=excerpts.find(e=>e.id===source)
   const passage=excerpt?.content??custom
-  function sessionId(){if(!session.current)session.current=crypto.randomUUID();return session.current}
   useEffect(()=>{
     mounted.current=true
     setSupported({speaker:isSynthesisSupported(),mic:isRecognitionSupported()})
     since.current=Date.now()
+    setSessionId(crypto.randomUUID())
     return ()=>{mounted.current=false;capture.current?.stop();capture.current=null;cancelSpeech()}
   },[])
   async function begin() {
     if(started)return
-    await request("practice",{action:"begin",group_id:groupId,session_id:sessionId()})
+    await request("practice",{action:"begin",group_id:groupId,session_id:sessionId})
     setStarted(true)
   }
   function play(text:string) {
@@ -135,11 +140,17 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:s
   }
   function reset() {
     setFeedback("");setInput("");setTurns([]);setHeard(false);setStarted(false);setVoiceError("")
-    session.current="";since.current=Date.now();seconds.current=0
+    setSessionId(crypto.randomUUID());setRecorded(false);since.current=Date.now();seconds.current=0
   }
-  if(feedback)return <div className="learn-list"><h3>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
   const fullText=turns.map(t=>(t.role==="user"?P.me:P.partnerPrefix)+t.content).concat(input.trim()?[P.me+input.trim()]:[]).join("\n")
-  return <div className="learn-form">
+  const material=mode==="listening"?excerpt:undefined
+  const ownText=mode==="listening"?(excerpt?"":custom):pasted
+  const mewmew=<Mewmew groupId={groupId} locked={examLocked} mood={recorded?{kind:"practice_done"}:null}
+    blocked={ownText.length>MAX_PART_CHARS?vi.mewmew.pastedTooLong(ownText.length,MAX_PART_CHARS):undefined}
+    context={sessionId?{kind:"practice",session_id:sessionId,mode,topic:topic.trim()||prompts[mode],work:mode==="speaking"?fullText.slice(-3500):input,
+      ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText})}:null}/>
+  return <div className="mewmew-layout">{feedback?<div className="learn-list"><h3>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
+  :<div className="learn-form">
     <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
     {mode!=="writing"&&<label>{P.voiceLanguage}<select value={lang} onChange={e=>setLang(e.target.value)}>{LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.native}</option>)}</select></label>}
     {mode==="listening"&&<>
@@ -149,6 +160,8 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:s
       {!supported.speaker&&<p className="learn-subtle">{P.noSynthesis}</p>}
       {excerpt&&<details className="learn-details"><summary>{P.transcript}</summary><p className="learn-quote">{excerpt.content}</p></details>}
     </>}
+    {mode!=="listening"&&!examLocked&&<details className="learn-details"><summary>{vi.mewmew.pasted}</summary><label>{vi.mewmew.pastedHint}<textarea value={pasted} onChange={e=>setPasted(e.target.value)} rows={4} aria-invalid={pasted.length>MAX_PART_CHARS}/></label>
+      {pasted.length>MAX_PART_CHARS&&<p className="learn-msg" data-error="true" role="alert">{vi.mewmew.pastedTooLong(pasted.length,MAX_PART_CHARS)}</p>}</details>}
     {mode==="speaking"&&!started&&<div><Button type="button" disabled={op.pending} onClick={()=>void op.run(begin,"",false)}><AudioLines size={17}/> {P.startConversation}</Button></div>}
     {turns.map((t,i)=><div key={i} className={t.role==="assistant"?"learn-feedback":"learn-quote"}><strong>{t.role==="user"?P.you:P.partner}</strong><p>{t.content}</p>
       {t.role==="assistant"&&supported.speaker&&<button type="button" className="learn-link inline-flex items-center gap-1" onClick={()=>play(t.content)}><Volume2 size={16}/> {P.listenReply}</button>}</div>)}
@@ -162,13 +175,14 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic}:{groupId:s
         },"",false)}>{P.sendLine}</Button></div>
         {voiceEnabled()&&<p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p>}</>}
       <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
-        const result=await request<{feedback:string;feedback_vi?:string|null;no_ai?:boolean}>("practice",{group_id:groupId,session_id:sessionId(),mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
+        const result=await request<{feedback:string;feedback_vi?:string|null;no_ai?:boolean;recorded:boolean}>("practice",{group_id:groupId,session_id:sessionId,mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
         if(!result.feedback)throw new RequestError(P.noFeedback)
         setNoAi(Boolean(result.no_ai))
         setFeedbackVi(result.feedback_vi??null)
+        setRecorded(result.recorded)
         setFeedback(result.feedback)
       })}>{op.pending?P.processing:P.finish}</Button></div>
     </>}
     {voiceError&&<p role="alert" className="learn-msg" data-error="true">{voiceError}</p>}<Notice notice={op.notice}/>
-  </div>
+  </div>}{mewmew}</div>
 }

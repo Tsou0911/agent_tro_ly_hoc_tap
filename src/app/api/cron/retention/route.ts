@@ -5,7 +5,7 @@ export const maxDuration = 60;
 const REMOVE_BATCH = 100;
 
 /**
- * M8-14: daily cron (vercel.json). run_retention finalizes abandoned exams and deletes old telemetry; recordings older
+ * M8-14: daily cron (vercel.json). run_retention finalizes abandoned exams and deletes old telemetry and Mewmew chats; recordings older
  * than a year are removed here through the Storage API. Only Vercel Cron (CRON_SECRET) may call it.
  */
 export async function GET(req: Request) {
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     if (!result.error) removed += batch.length;
   }
   return Response.json(
-    { status: "ok", finalized: run.data.finalized, events_deleted: run.data.events_deleted, recordings_removed: removed },
+    { status: "ok", finalized: run.data.finalized, events_deleted: run.data.events_deleted, mewmew_deleted: run.data.mewmew_deleted, recordings_removed: removed },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

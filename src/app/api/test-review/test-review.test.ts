@@ -117,6 +117,13 @@ describe("POST /api/test-review (M7-08)", () => {
     expect(llm).not.toHaveBeenCalled();
   });
 
+  it("counts graded questions and the best streak, skipping ungraded ones (M9-02a)", async () => {
+    state.rows = [true, true, null, true, false, true, null].map((ok, i) => row(i + 1, ok));
+    expect(await (await post()).json()).toMatchObject({ total_wrong: 1, total_graded: 5, best_streak: 3, mistakes: [{ question_id: "q5", number: 5 }] });
+    state.rows = [row(1, null)];
+    expect(await (await post()).json()).toMatchObject({ total_wrong: 0, total_graded: 0, best_streak: 0 });
+  });
+
   it("explains at most 10 mistakes, 3 per call, and reports the full count", async () => {
     state.rows = Array.from({ length: 12 }, (_, i) => row(i + 1, false));
     llm.mockImplementation(async (_llm, _tier, messages) => ({ items: JSON.parse(messages[1].content).mistakes.map((m: { number: number }) => item(m.number)) }));

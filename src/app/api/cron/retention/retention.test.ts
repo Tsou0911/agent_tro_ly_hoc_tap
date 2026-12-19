@@ -5,7 +5,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     rpc: async (name: string) => {
       state.calls.push(name);
-      return { data: { finalized: 2, events_deleted: 40, old_recordings: state.recordings }, error: null };
+      return { data: { finalized: 2, events_deleted: 40, mewmew_deleted: 7, old_recordings: state.recordings }, error: null };
     },
     storage: { from: () => ({ remove: async (names: string[]) => { state.removed.push(names); return { data: [], error: null }; } }) },
   }),
@@ -33,7 +33,7 @@ describe("GET /api/cron/retention (M8-14)", () => {
     state.recordings = Array.from({ length: 150 }, (_, i) => `g/s/q${i}.webm`);
     const res = await call(`Bearer ${"s".repeat(32)}`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "ok", finalized: 2, events_deleted: 40, recordings_removed: 150 });
+    expect(await res.json()).toEqual({ status: "ok", finalized: 2, events_deleted: 40, mewmew_deleted: 7, recordings_removed: 150 });
     expect(state.calls).toEqual(["run_retention"]);
     expect(state.removed.map((b) => b.length)).toEqual([100, 50]);
   });

@@ -10,7 +10,7 @@ export type LlmUsageSource = 'teacher' | 'trial'
 export type MaterialKind = 'document' | 'audio' | 'video' | 'transcript'
 export type JoinMode = 'auto' | 'approval'
 export type MembershipStatus = 'pending' | 'active' | 'removed'
-type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done'
+type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done' | 'mewmew_question'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
 type InGroup = { group_id: string }
@@ -130,6 +130,10 @@ type TutorMessage = Created & Learner & {
   role: 'user' | 'assistant'; content: string; response_type: 'answer' | 'escalated' | 'refused' | 'offtopic' | 'no_ai' | null
   citations: Json
 }
+type MewmewMessage = Created & Learner & {
+  context_key: string; role: 'user' | 'assistant'; content: string
+  response_type: 'chat' | 'answer' | 'refused' | 'offtopic' | 'no_source' | null; citations: Json
+}
 type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
@@ -171,6 +175,7 @@ type Tables = {
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
+  mewmew_messages: Table<MewmewMessage,keyof Learner|'context_key'|'role'|'content',[GroupFK<'mewmew_messages'>,PersonFK<'mewmew_messages','student_id'>]>
   tutor_messages: Table<TutorMessage,keyof Learner|'role'|'content',[GroupFK<'tutor_messages'>,PersonFK<'tutor_messages','student_id'>]>
 }
 export type Row<T extends keyof Tables> = Tables[T]['Row']
@@ -187,7 +192,7 @@ export type Database = {
         p_group_id: string; p_title: string; p_description: string; p_due_date: string | null; p_time_limit_mins: number | null
         p_is_published: boolean; p_questions: Json; p_sections?: Json; p_settings?: Json
       },string>
-      run_retention: Rpc<Record<string, never>,{ finalized: number; events_deleted: number; old_recordings: string[] }>
+      run_retention: Rpc<Record<string, never>,{ finalized: number; events_deleted: number; mewmew_deleted: number; old_recordings: string[] }>
       record_consent: Rpc<{ p_kind: ConsentKind; p_granted: boolean; p_version: string },null>
       begin_test: Rpc<{ p_test_id: string },string | null>
       begin_practice: Rpc<{ p_id: string; p_group_id: string },string>

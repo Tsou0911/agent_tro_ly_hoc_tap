@@ -266,7 +266,7 @@ create table public.activity_events (
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   event_type text not null constraint activity_events_event_type_check
-    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done')),
+    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done', 'mewmew_question')),
   numeric_value numeric not null default 1,
   metadata jsonb not null default '{}',
   created_at timestamptz not null default now()
@@ -426,6 +426,21 @@ create table public.tutor_messages (
   created_at timestamptz not null default now()
 );
 
+-- Mewmew chat history (M9-02a). Written only by /api/mewmew with the server client; context_key is one exercise, one conversation.
+-- Never holds the exercise text, the student's draft or pasted material. run_retention deletes rows after 30 days.
+create table public.mewmew_messages (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  context_key text not null constraint mewmew_messages_context_key_check check (char_length(context_key) between 1 and 120),
+  role text not null constraint mewmew_messages_role_check check (role in ('user', 'assistant')),
+  content text not null constraint mewmew_messages_content_check check (char_length(content) between 1 and 4000),
+  response_type text constraint mewmew_messages_response_type_check
+    check (response_type in ('chat', 'answer', 'refused', 'offtopic', 'no_source')),
+  citations jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -457,6 +472,7 @@ create index llm_usage_day_idx on public.llm_usage (day, source);
 create index consents_student_idx on public.consents (student_id, kind, created_at desc);
 create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
+create index mewmew_messages_owner_idx on public.mewmew_messages (group_id, student_id, context_key, created_at desc);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -486,6 +502,7 @@ alter table public.teacher_llm_settings enable row level security;
 alter table public.llm_usage enable row level security;
 alter table public.llm_student_usage enable row level security;
 alter table public.tutor_messages enable row level security;
+alter table public.mewmew_messages enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -1686,7 +1703,7 @@ $$;
 
 -- M8-14: daily retention (PLATFORM_DESIGN §2.5), run by /api/cron/retention with the service role.
 -- Finalizes exams left open past their deadline from the answers autosaved in time (submit_attempt grades only those),
--- deletes telemetry older than 180 days, and lists exam recordings older than a year for the route to remove from
+-- deletes telemetry older than 180 days and Mewmew chats older than 30 days, and lists exam recordings older than a year for the route to remove from
 -- Storage (objects must go through the Storage API, not a row delete). Locked sessions wait for the teacher (M8-10).
 create function public.run_retention() returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -1694,6 +1711,7 @@ declare
   open_session record;
   finalized integer := 0;
   events_deleted integer;
+  mewmew_deleted integer;
   old_recordings text[];
 begin
   for open_session in
@@ -1711,12 +1729,15 @@ begin
   end loop;
   delete from public.exam_events e where e.server_at < now() - interval '180 days'; -- destructive: ok (retention policy §2.5; runtime only, running the migration deletes nothing)
   get diagnostics events_deleted = row_count;
+  delete from public.mewmew_messages m where m.created_at < now() - interval '30 days'; -- destructive: ok (M9-02a, approved by the owner 2026-12-19; runtime only)
+  get diagnostics mewmew_deleted = row_count;
   select coalesce(array_agg(o.name), '{}') into old_recordings from (
     select o.name from storage.objects o
     where o.bucket_id = 'exam-recordings' and o.created_at < now() - interval '1 year'
     order by o.created_at limit 1000
   ) o;
-  return jsonb_build_object('finalized', finalized, 'events_deleted', events_deleted, 'old_recordings', to_jsonb(old_recordings));
+  return jsonb_build_object('finalized', finalized, 'events_deleted', events_deleted, 'mewmew_deleted', mewmew_deleted,
+    'old_recordings', to_jsonb(old_recordings));
 end;
 $$;
 
@@ -1789,7 +1810,7 @@ revoke all on table
   public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
   public.tests, public.test_questions, public.test_attempts, public.escalations, public.practice_sessions,
   public.activity_events, public.skill_mastery, public.weekly_reflections,
-  public.teacher_llm_settings, public.llm_usage, public.llm_student_usage, public.tutor_messages,
+  public.teacher_llm_settings, public.llm_usage, public.llm_student_usage, public.tutor_messages, public.mewmew_messages,
   learning_private.test_starts, learning_private.practice_starts
 from public, anon, authenticated, service_role;
 
@@ -1815,10 +1836,10 @@ grant select, delete on public.memberships, public.materials, public.material_ch
 grant update (status) on public.memberships to service_role;
 grant select on public.llm_usage to authenticated;
 grant select, insert, update, delete on public.teacher_llm_settings to service_role;
-grant select on public.tutor_messages to authenticated;
+grant select on public.tutor_messages, public.mewmew_messages to authenticated;
 revoke all on function public.save_chunk_embeddings(uuid, text, text[]) from public, anon, authenticated, service_role;
 grant execute on function public.save_chunk_embeddings(uuid, text, text[]) to service_role;
-grant select, insert, delete on public.tutor_messages to service_role;
+grant select, insert, delete on public.tutor_messages, public.mewmew_messages to service_role;
 revoke all on public.material_completions from public, anon, authenticated, service_role;
 grant select on public.material_completions to authenticated;
 grant select, insert on public.material_completions to service_role;
@@ -1899,6 +1920,9 @@ using (learning_private.is_group_teacher(group_id));
 
 create policy tutor_messages_own on public.tutor_messages for select to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+
+create policy mewmew_messages_own on public.mewmew_messages for select to authenticated
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
 
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));

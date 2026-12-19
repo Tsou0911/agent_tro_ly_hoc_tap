@@ -34,6 +34,10 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
   // M8-01 (rule 13): a proctored exam opens only after the student agreed to the current telemetry text.
   const needsConsent = !attempt.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))
 
+  const showReview = Boolean(attempt.data && reviewOpen(attempt.data.status, test.data.due_date))
+  const lock = showReview ? await db.rpc("active_test_lock") : null // rule 12: another test may be open
+  if (lock?.error) throw new Error(t.loadError)
+
   return (
     <main className="learn-page">
       <PageIntro title={test.data.title}>{test.data.description}</PageIntro>
@@ -44,7 +48,7 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       {attempt.data ? (
         <>
           <p className="learn-feedback" role="status">{vi.tests.taking.alreadySubmitted}</p>
-          {reviewOpen(attempt.data.status, test.data.due_date) ? <MistakeReview attemptId={attempt.data.id} />
+          {showReview ? <MistakeReview attemptId={attempt.data.id} groupId={test.data.group_id} examLocked={Boolean(lock?.data)} />
             : <p className="learn-subtle">{test.data.due_date ? vi.tests.review.notYet : vi.tests.review.noDue}</p>}
         </>
       ) : needsConsent ? (

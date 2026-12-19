@@ -1,4 +1,4 @@
--- M8-14: run_retention finalizes abandoned exams from their drafts, deletes telemetry over 180 days, lists old
+-- M8-14: run_retention finalizes abandoned exams from their drafts, deletes telemetry over 180 days and Mewmew chats over 30 days, lists old
 -- recordings, and leaves running and locked exams alone. Rolled back.
 begin;
 
@@ -23,6 +23,9 @@ insert into public.exam_sessions (id, test_id, student_id, status, client_kind, 
 insert into public.exam_events (session_id, seq, type, server_at) values
   ('00000000-0000-4000-8000-0000000019d1', 1, 'heartbeat', now() - interval '181 days'),
   ('00000000-0000-4000-8000-0000000019d1', 2, 'heartbeat', now() - interval '179 days');
+insert into public.mewmew_messages (group_id, student_id, context_key, role, content, created_at) values
+  ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019ab', 'rt', 'user', 'old', now() - interval '31 days'),
+  ('00000000-0000-4000-8000-0000000019a1', '00000000-0000-4000-8000-0000000019ab', 'rt', 'user', 'kept', now() - interval '29 days');
 insert into storage.objects (bucket_id, name, created_at) values
   ('exam-recordings', 'rt/old.webm', now() - interval '366 days'), ('exam-recordings', 'rt/new.webm', now() - interval '364 days');
 
@@ -56,6 +59,10 @@ begin
   if (select array_agg(e.seq) from public.exam_events e where e.session_id = '00000000-0000-4000-8000-0000000019d1') <> array[2] then
     raise exception 'FAIL telemetry retention is not 180 days';
   end if;
+  if (r ->> 'mewmew_deleted')::integer < 1 or (select array_agg(m.content) from public.mewmew_messages m where m.context_key = 'rt') <> array['kept'] then
+    raise exception 'FAIL Mewmew chat retention is not 30 days';
+  end if;
+  raise notice 'ok   Mewmew chats over 30 days deleted, 29 days kept';
   raise notice 'ok   telemetry over 180 days deleted, 179 days kept; only recordings over a year listed';
   if (select string_agg(s.status, ',' order by s.id) from public.exam_sessions s where s.test_id::text like '00000000-0000-4000-8000-0000000019b_') <> 'submitted,active,locked' then
     raise exception 'FAIL a running or locked exam was touched';

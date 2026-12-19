@@ -21,12 +21,15 @@ export default async function PracticePage({searchParams}:{searchParams:Promise<
   ]):[null,null,null]
   if(chunks?.error||materials?.error||sessions?.error)throw new Error(vi.pages.practice.loadError)
   const {data:{user}}=await db.auth.getUser()
+  // Rule 12: Mewmew stays closed while a test is open, also in another tab.
+  const lock=await db.rpc("active_test_lock")
+  if(lock.error)throw new Error(vi.pages.practice.loadError)
   const styleConsent=group&&user?await hasConsent(db,user.id,"writing_baseline"):false
   const names=new Map(materials?.data?.map(m=>[m.id,m.title]))
-  const examples=(chunks?.data??[]).map(c=>({id:c.id,title:names.get(c.material_id)||vi.pages.practice.material,index:c.chunk_index,content:c.content.slice(0,1200)}))
+  const examples=(chunks?.data??[]).map(c=>({id:c.id,materialId:c.material_id,title:names.get(c.material_id)||vi.pages.practice.material,index:c.chunk_index,content:c.content.slice(0,1200)}))
   return <main className="learn-page"><PageIntro title={vi.pages.practice.heading}>{vi.pages.practice.intro}</PageIntro>
     <GroupTabs groups={groups} active={group?.id} href="/student/practice"/>{group&&<>
-      <Practice key={group.id} groupId={group.id} language={group.language} excerpts={examples} initialMode={initialMode} initialTopic={initialTopic}/>
+      <Practice key={group.id} groupId={group.id} language={group.language} excerpts={examples} initialMode={initialMode} initialTopic={initialTopic} examLocked={Boolean(lock.data)}/>
       <ConsentToggle kind="writing_baseline" granted={styleConsent}/>
       <section className="learn-box"><h2>{vi.pages.practice.recent}</h2>{sessions?.data?.length?sessions.data.map(s=><article key={s.id} className="learn-item">
         <strong>{s.topic}</strong><p className="learn-subtle">{vi.pages.practice.modes[s.mode]} · {dateLabel(s.created_at,true)} · {vi.pages.practice.seconds(s.duration_seconds)}</p>

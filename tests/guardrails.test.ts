@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { classifyQuestion } from "../src/lib/ai/tutor/classify";
-import { isInjection, isJunk, requestsFinishedWork, screenQuestion } from "../src/lib/ai/guardrails";
+import { hasQuestionBatch, isGreeting, isInjection, isJunk, requestsFinishedWork, screenQuestion } from "../src/lib/ai/guardrails";
 import { envLlmConfig } from "../src/lib/llm/client";
 
 vi.mock("server-only", () => ({}));
@@ -142,3 +142,37 @@ it.runIf(process.env.RUN_LLM_TESTS === "1")("evaluates tutor routing with the co
   }
   expect(failures).toEqual([]);
 }, 900_000);
+
+describe("isGreeting (M9-02a)", () => {
+  it.each(["hi", "Hello!", "Xin chào Mewmew", "cảm ơn bạn nhiều nhé ❤️", "Thank you so much!", "你好！", "ありがとう", "안녕하세요"])("greeting: %s", (text) => {
+    expect(isGreeting(text)).toBe(true);
+  });
+  it.each(["cháo", "chảo?", "Hi nghĩa là gì?", "Chào hỏi trong tiếng Nhật thế nào?", "cảm ơn tiếng Đức nói sao", "Hello, my name is An.", "你好吗是什么意思", "ありがとうはどう使いますか"])("not a greeting: %s", (text) => {
+    expect(isGreeting(text)).toBe(false);
+  });
+});
+
+describe("hasQuestionBatch (M9-02a)", () => {
+  it.each([
+    "1. She ___ to school.\n2. He ___ tea.\n3. They ___ late.",
+    "Giúp mình với: 1) What is the main idea? 2) Who wrote it? 3) When?",
+    "Câu 4: Tác giả là ai?\nCâu 5: Ý chính là gì?\nCâu 6: Từ nào đúng?",
+    "Question 1\nWhat is it?\nQuestion 2\nWhere?\nQuestion 3\nWhy?",
+    "第6题 他去哪儿？\n第7题 他吃什么？\n第8题 他是谁？",
+    "問1 何ですか。\n問2 どこですか。\n問3 誰ですか。",
+    "She ___ home. A. go B. goes C. went D. gone\nHe ___ tea. A. drink B. drinks C. drank D. drunk",
+    "(A) go (B) goes (C) went\n(A) in (B) on (C) at",
+    "1. 我___学生。\n2. 他___老师。\n3. 你___谁？",
+  ])("batch: %s", (text) => {
+    expect(hasQuestionBatch(text)).toBe(true);
+  });
+  it.each([
+    "She ___ to school yesterday. A. go B. goes C. went D. gone. Sao không chọn B?",
+    "câu 1 và câu 2 khác gì nhau?", "Câu 1, câu 2 và câu 3 khác gì nhau?", "Tại sao câu này sai?", "Giải thích câu 5 giúp mình.",
+    "昨日、学校へ＿＿。\n1. 行く\n2. 行った\n3. 行って\n4. 行こう", "他昨天___学校。\n1) 去了\n2) 去过\n3) 去着\n4) 去",
+    "昨日、学校へ＿＿。\n1. 行く\n2. 行った\n3. 行って\n4. 行こう\nSao không chọn 1?", "Dàn ý của mình:\n1. Mở bài\n2. Thân bài\n3. Kết bài\nNhư vậy ổn chưa?",
+    "Năm 2024. Giá là 3.5. Tăng 4.5 lần.", "1. Mở bài\n2. Thân bài", "Bài này có 3 phần, phần 2. Mình chưa hiểu.", "Plan A. Plan B. Plan C khác gì nhau?",
+  ])("not a batch: %s", (text) => {
+    expect(hasQuestionBatch(text)).toBe(false);
+  });
+});

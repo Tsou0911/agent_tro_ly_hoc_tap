@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import type { TestReview } from "@/app/api/test-review/route"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, request, useAction } from "../client"
+import { Mewmew } from "../mewmew"
 import { Translatable } from "../translatable"
 
 const t = vi.tests.review
@@ -21,9 +22,11 @@ function answerText(type: string, answer: string | null) {
 }
 
 /** M7-08: the student's wrong questions after the test is over, explained from the class materials. */
-export function MistakeReview({ attemptId }: { attemptId: string }) {
+export function MistakeReview({ attemptId, groupId, examLocked }: { attemptId: string; groupId: string; examLocked: boolean }) {
   const op = useAction()
   const [review, setReview] = useState<TestReview | null>(null)
+  const [asking, setAsking] = useState<TestReview["mistakes"][number] | null>(null)
+  const [asked, setAsked] = useState(0)
   const topics = [...new Set(review?.mistakes.flatMap(m => (m.explanation === null ? [] : [m.topic])) ?? [])]
   return <section className="learn-box">
     <h2>{t.heading}</h2>
@@ -34,7 +37,7 @@ export function MistakeReview({ attemptId }: { attemptId: string }) {
       }, "", false)}>{op.pending ? vi.common.processing : t.button}</Button></div>
     </>}
     <Notice notice={op.notice} />
-    {review && <div className="learn-list" aria-live="polite">
+    {review && <div className="mewmew-layout"><div className="learn-list" aria-live="polite">
       {review.total_wrong === 0 ? <p>{t.noMistakes}</p> : <p>{t.count(review.total_wrong, review.mistakes.length)}</p>}
       {review.no_ai && <p className="learn-subtle" role="note">{t.noAi}</p>}
       {topics.length > 0 && <div className="learn-feedback"><h3>{t.topics}</h3><ul>{topics.map(topic => <li key={topic}>{topic}</li>)}</ul></div>}
@@ -42,8 +45,11 @@ export function MistakeReview({ attemptId }: { attemptId: string }) {
         <strong className="learn-wrap">{t.question(m.number)} {m.prompt}</strong>
         <p className="learn-wrap">{t.yourAnswer} {answerText(m.question_type, m.my_answer)}</p>
         {m.explanation !== null ? <Translatable className="learn-wrap" text={m.explanation} translation={m.explanation_vi} /> : !review.no_ai && <p className="learn-subtle">{t.noSource}</p>}
+        {!examLocked && <div><Button type="button" variant={asking?.question_id === m.question_id ? "default" : "outline"} aria-pressed={asking?.question_id === m.question_id} aria-label={`${vi.mewmew.askAbout}: ${t.question(m.number)}`} onClick={() => { setAsking(m); setAsked(n => n + 1) }}>{vi.mewmew.askAbout}</Button></div>}
       </article>)}
       {topics.length > 0 && <p className="learn-subtle">{t.aiNote}</p>}
-    </div>}
+    </div>
+    <Mewmew asked={asked} groupId={groupId} locked={examLocked} mood={{ kind: "review", total_wrong: review.total_wrong, total_graded: review.total_graded, best_streak: review.best_streak }}
+      context={asking && { kind: "review", attempt_id: attemptId, question_id: asking.question_id, number: asking.number }} /></div>}
   </section>
 }

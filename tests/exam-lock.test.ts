@@ -34,9 +34,20 @@ describe("exam lock on learning/AI routes (M7-07)", () => {
   });
 
   it("covers the tutor and practice reads too", () => {
-    for (const rel of ["chat/route.ts", "practice/route.ts"]) {
+    for (const rel of ["chat/route.ts", "practice/route.ts", "mewmew/route.ts"]) {
       const source = files.find((file) => file.rel === rel)?.source ?? "";
       for (const handler of studentHandlers(source)) expect(handler, rel).toContain("requireNoActiveTest(");
     }
+  });
+
+  it("keeps Mewmew out of the exam routes and exam screens (M9-02a)", () => {
+    expect(studentHandlers(files.find((file) => file.rel === "mewmew/route.ts")?.source ?? "")).toHaveLength(2);
+    const screens = join(process.cwd(), "src", "components", "learning", "tests");
+    const exam = [
+      ...files.filter(({ rel }) => rel.startsWith("exam/")),
+      ...readdirSync(screens).filter((name) => name.startsWith("exam-")).map((rel) => ({ rel, source: readFileSync(join(screens, rel), "utf8") })),
+    ];
+    expect(exam.length).toBeGreaterThan(3);
+    expect(exam.filter(({ source }) => /mewmew/i.test(source)).map(({ rel }) => rel)).toEqual([]);
   });
 });

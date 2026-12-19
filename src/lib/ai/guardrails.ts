@@ -160,3 +160,35 @@ export function refuseOutOfScope(): string {
 export function guidePracticeRequest(): string {
   return vi.ai.practiceGuide;
 }
+
+const GREETING = /^(?:(?:xin )?chao(?: (?:ban|cau|em|meo|mewmew))?|hi|hello|hey|alo|hi mewmew|hello mewmew|hey mewmew|mewmew oi|ok cam on|(?:em |minh |toi )?cam on(?: (?:ban|cau|meo|mewmew|nhieu|nhe|nha|rat nhieu))*|thanks?(?: you)?(?: (?:so|very) much| a lot)?(?: mewmew)?|bye|bye bye|tam biet|hallo|danke(?: schon)?)$/;
+/** Dakuten and Hangul do not survive normalizeForGuardrail, so these are compared as written. */
+const GREETING_UNSPACED = new Set(["你好", "您好", "谢谢", "謝謝", "谢谢你", "再见", "こんにちは", "おはよう", "こんばんは", "ありがとう", "ありがとうございます", "안녕", "안녕하세요", "고마워요", "감사합니다"]);
+
+/** The whole message is a greeting, thanks or goodbye: Mewmew answers it without an LLM call. */
+export function isGreeting(text: string): boolean {
+  if (/ch[áảãạ]o/iu.test(text.normalize("NFC"))) return false; // cháo, chảo: food words once the marks are gone
+  return GREETING.test(normalizeForGuardrail(text)) || GREETING_UNSPACED.has(text.normalize("NFC").replace(/[^\p{L}\p{M}]/gu, ""));
+}
+
+/** "1." "2)" "Câu 3" "Question 4" "Q5" "第6题" "問7" at the start of a line or after the end of a sentence. */
+const NUMBERED = /(?<=^|[\n.!?。！？;:：]\s*)(?:(?:câu(?: hỏi)?|question|q|第|問題|問|问题|问)\s*(\d{1,3})(?![\p{N}.,]\d)|(\d{1,3})\s*[.)．）、](?!\d))/giu;
+const LETTERED = /(?<![\p{L}\p{N}])([abc])\s*[.)．）、:：]/giu;
+const HAS_TASK = /[?？]|_{2,}|…|\.{3,}|[(（]\s*[)）]/u;
+
+/** Three or more numbered questions, or two or more A/B/C groups, pasted in one message. Only for what the student types. */
+export function hasQuestionBatch(message: string): boolean {
+  const text = message.normalize("NFC");
+  const letters = [...text.matchAll(LETTERED)].map((m) => m[1].toLowerCase()).join("");
+  if (letters.split("abc").length > 2) return true;
+
+  const items = [...text.matchAll(NUMBERED)].map((m) => ({ n: Number(m[1] ?? m[2]), named: m[1] !== undefined, at: m.index, end: m.index + m[0].length }));
+  const run = items.findIndex((item, i) => items[i + 1]?.n === item.n + 1 && items[i + 2]?.n === item.n + 2);
+  if (run < 0) return false;
+  // JLPT and HSK number the choices of one question 1–4: a stem first, then up to four short items that ask nothing.
+  // What follows the last choice on a new line is the student's own question.
+  const bodies = items.slice(run).map((item, i, all) => i + 1 < all.length ? text.slice(item.end, all[i + 1].at).trim() : text.slice(item.end).trim().split("\n")[0]);
+  const choices = items[run].n === 1 && !items[run].named && bodies.length <= 4 && text.slice(0, items[run].at).trim() !== ""
+    && bodies.every((body) => body.length <= 60 && !HAS_TASK.test(body));
+  return !choices;
+}

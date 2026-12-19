@@ -64,3 +64,8 @@ details.learn-box[open]>*+*{margin-top:.75rem}
 .learn-wrap{white-space:pre-line;overflow-wrap:anywhere}
 /* Arabic, Hebrew, Persian…: each paragraph takes its own reading direction. */
 .learn-wrap,.learn-feedback,.learn-quote,.learn-form textarea{unicode-bidi:plaintext;text-align:start}
+/* M9-02a: the exercise with Mewmew beside it from 1024px, under it on smaller screens. */
+.mewmew-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-items:start;min-width:0}
+@media(min-width:1024px){.mewmew-layout{grid-template-columns:minmax(0,1fr) 20rem}.mewmew{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto}}
+.mewmew{display:grid;gap:.875rem;min-width:0;padding:1rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface)}
+.mewmew-log{display:grid;gap:.5rem;max-height:24rem;overflow-y:auto}

@@ -58,6 +58,14 @@ export const reflectorStep = z.object({
 }).refine((step) => !step.done || Boolean(step.next_week_action), { path: ["next_week_action"] });
 export type ReflectorStep = z.infer<typeof reflectorStep>;
 
+/** One Mewmew reply (M9-02a): up to three cited points and one guiding question. source_ids are the S1…Sn labels of this turn. */
+export const mewmewReply = z.object({
+  off_topic: z.boolean().default(false),
+  parts: z.array(z.object({ text: z.string().trim().min(1).max(600), source_ids: z.array(z.string()).min(1).max(3) })).max(3),
+  question: z.string().trim().max(300),
+});
+export type MewmewReply = z.infer<typeof mewmewReply>;
+
 /** Intent classification for student questions in the AI tutor pipeline. */
 export const intentSchema = z.object({
   intent: z.enum([
