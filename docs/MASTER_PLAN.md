@@ -118,11 +118,13 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 
 ## Phase 5 (M9) — Bạn đồng hành Mewmew & chặn spam AI
 
-Spec đã được chủ dự án duyệt (18/12/2026), chưa code. Làm lần lượt theo thứ tự trong bảng.
+Spec đã được chủ dự án duyệt (18/12/2026). Riêng `M9-02a` (sửa 19/12/2026) và `M9-03` (mới) **chờ duyệt**. Làm lần lượt theo thứ tự trong bảng.
+Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 token); nội dung AI sinh chỉ sinh một lần ở phía giáo viên, duyệt rồi dùng chung cả lớp.
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [ ] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | |
-| [ ] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi | |
+| [~] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | |
+| [ ] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi. Nhớ hội thoại theo từng bài (`mewmew_messages`, giữ 30 ngày), đọc trọn bài luyện thi tới 16.000 ký tự, chặn chùm câu hỏi bằng code | |
 | [ ] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | |
 | [ ] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | |
+| [ ] | M9-03 | Luyện Đọc từ tài liệu lớp (0 token): bôi từ khóa và ghi chú lưu trên máy, gửi kèm khi hỏi Mewmew. Giáo viên sinh câu hỏi/từ khóa một lần từ tài liệu (kiểm nguồn C-28), duyệt rồi mở cho cả lớp; học viên làm bài 0 token, chấm bằng code | |
