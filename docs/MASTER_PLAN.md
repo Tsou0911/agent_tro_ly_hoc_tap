@@ -128,3 +128,11 @@ Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 tok
 | [x] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | lesson_hints (RLS: mẹo câu hỏi chỉ mở sau khi bài hết hạn và đã chấm, ẩn hết khi đang thi), tab Mẹo của giáo viên, mẹo khớp bài hiện thẳng 0 token, vào đầu prompt khi hỏi. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 872 test (2026-12-19 17:20) |
 | [x] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | student_memory (chỉ học viên đọc dòng của mình, server ghi), điểm yếu theo dạng câu tính bằng code mỗi ngày một lần, 3 cách giải thích, tắt được. Câu hỏi ngữ pháp không còn bị model coi là lạc đề. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 890 test (2026-12-19 17:33) |
 | [~] | M9-03 | Luyện Đọc từ tài liệu lớp (0 token): bôi từ khóa và ghi chú lưu trên máy, gửi kèm khi hỏi Mewmew. Giáo viên sinh câu hỏi/từ khóa một lần từ tài liệu (kiểm nguồn C-28), duyệt rồi mở cho cả lớp; học viên làm bài 0 token, chấm bằng code | M9-03 Phần A+B xong: luyện đọc (0 token), bôi từ khóa/ghi chú, bộ câu hỏi & từ khóa dùng chung (practice_sets, RLS ẩn answers). 927 test, PGlite 20/20, build OK; chờ QA trình duyệt (2026-12-21 10:55) |
+
+## S2 — Trải nghiệm học viên V2 (docs/STUDENT_EXPERIENCE_V2_SPEC.md)
+
+Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [~] | S2-01 | Migration + schema.sql: student_annotations, knowledge_concepts, concept_links (RLS, khóa khi thi, tối đa 100 vết bôi/tài liệu) và RPC student_class_overview | Bảng + RLS + trigger giới hạn + RPC; PGlite connected_data 19/19; lc-reviewer APPROVE + lc-security-auditor PASS; chờ merge sau M9-03 (2026-12-21 15:16) |
