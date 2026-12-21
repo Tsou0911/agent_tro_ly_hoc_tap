@@ -96,6 +96,6 @@
     "M9-02a": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-01"],"passed_at":"2026-12-19T16:49:12+07:00","commit":null,"spec":".agents/tasks/M9-02a.md"},
     "M9-02b": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02a"],"passed_at":"2026-12-19T17:20:13+07:00","commit":null,"spec":".agents/tasks/M9-02b.md"},
     "M9-02c": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b"],"passed_at":"2026-12-19T17:33:33+07:00","commit":null,"spec":".agents/tasks/M9-02c.md"},
-    "M9-03": {"status":"spec_ready","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b","C-28"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-03.md"}
+    "M9-03": {"status":"qa","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b","C-28"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-03.md"}
   }
 }

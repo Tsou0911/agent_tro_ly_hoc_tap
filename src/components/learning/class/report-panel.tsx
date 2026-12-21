@@ -50,7 +50,7 @@ export function ReportPanel({ groupId }: { groupId: string }) {
               <div><dt>{t.active}</dt><dd>{t.ofStudents(f.active_students, f.students)}</dd></div>
               <div><dt>{t.aims(f.aims)}</dt><dd>{t.aimStatus(f.aim_status.done, f.aim_status.on_track, f.aim_status.at_risk, f.aim_status.late)}</dd></div>
               <div><dt>{t.tests}</dt><dd>{f.avg_test_score === null ? t.noScore : t.score(f.avg_test_score, f.tests_graded)}</dd></div>
-              <div><dt>{t.practice}</dt><dd>{t.practiceValue(f.practice.listening, f.practice.speaking, f.practice.writing, f.practice.image)}</dd></div>
+              <div><dt>{t.practice}</dt><dd>{t.practiceValue(f.practice.listening, f.practice.speaking, f.practice.writing, f.practice.image, f.practice.reading)}</dd></div>
               <div><dt>{t.questions}</dt><dd>{t.questionsValue(f.escalations_opened, f.escalations_answered)}</dd></div>
               <div><dt>{t.weakest}</dt><dd>{f.weakest_skill ? vi.mastery.skills[f.weakest_skill] : t.noData}</dd></div>
             </dl>

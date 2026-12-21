@@ -35,12 +35,12 @@ export function planWeek(input: {
   return items;
 }
 
-const EVENT_FOR: Record<PlanSkill, string> = {
-  listening: "listening_done", speaking: "speaking_done", writing: "writing_done", reading: "doc_question",
+const EVENTS_FOR: Record<PlanSkill, string[]> = {
+  listening: ["listening_done"], speaking: ["speaking_done"], writing: ["writing_done"], reading: ["doc_question", "reading_done"],
 };
 
 /** Done = the item's material was marked finished, or the matching practice event happened on that Vietnam day. */
 export function isPlanItemDone(item: PlanItem, events: PlanEvent[], completed: ReadonlySet<string>): boolean {
   if (item.material_id && completed.has(item.material_id)) return true;
-  return events.some((e) => e.event_type === EVENT_FOR[item.skill] && vnDate(e.created_at) === item.day);
+  return events.some((e) => EVENTS_FOR[item.skill].includes(e.event_type) && vnDate(e.created_at) === item.day);
 }

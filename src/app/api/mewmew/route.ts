@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
-import { hasQuestionBatch, isGreeting, screenQuestion } from "@/lib/ai/guardrails";
+import { hasQuestionBatch, isGreeting, isInjection, screenQuestion } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
 import { askMewmew, loadHints, loadMemory, loadPassage, loadReviewQuestion, searchSources, type Memory, type MewmewAnswer } from "@/lib/ai/mewmew";
 import { trimHistory } from "@/lib/ai/tutor/history";
@@ -15,11 +15,12 @@ export const maxDuration = 60;
 const TURN_BUDGET_MS = 50_000;
 
 const uuid = z.string().uuid();
-const mode = z.enum(["listening", "speaking", "writing"]);
+const mode = z.enum(["listening", "speaking", "writing", "reading"]);
 const reviewContext = z.object({ kind: z.literal("review"), attempt_id: uuid, question_id: uuid }).strict();
 const practiceContext = z.object({
   kind: z.literal("practice"), session_id: uuid, mode, topic: z.string().trim().min(1).max(600), work: z.string().max(3500).default(""),
   pasted: z.string().max(MAX_PART_CHARS).optional(), material_id: uuid.optional(), chunk_index: z.number().int().nonnegative().optional(),
+  keywords: z.array(z.string().trim().min(1).max(100)).max(20).optional(), note: z.string().max(2000).optional(),
 }).strict();
 const input = z.object({
   group_id: uuid, message: z.string().trim().min(1).max(2000),
@@ -92,10 +93,15 @@ async function ask(ctx: Session, group: Group, { message, context }: Input, key:
     const hints = await loadHints(ctx, group.id, materialsOf(sources), context.question_id);
     return sources.length || hints.length ? run({ sources, hints, review }) : fixed("no_source", vi.mewmew.noSource);
   }
-  const { topic, work, pasted = "" } = context;
+  // The student's own words next to the exercise; one that tries to give orders is left out, the question still gets its answer.
+  const own = (text = "") => (isInjection(text) ? "" : text);
+  const { topic, pasted = "" } = context;
+  const [work, note] = [own(context.work), own(context.note)];
+  const rawKeywords = (context.keywords ?? []).filter((word) => !isInjection(word));
+  const keywords = isInjection(rawKeywords.join(" ")) ? [] : rawKeywords;
   const sources = context.material_id ? await loadPassage(ctx, group.id, context.material_id, context.chunk_index) : await search(`${work.slice(-120)}\n${topic}`);
   const hints = await loadHints(ctx, group.id, context.material_id ? [context.material_id] : materialsOf(sources));
-  return run({ sources, hints, practice: { mode: context.mode, topic, work, pasted } });
+  return run({ sources, hints, practice: { mode: context.mode, topic, work, pasted, keywords, note } });
 }
 
 /** Best effort: the student already waited for (and paid a daily share for) the reply. Only the words of both sides are kept. */

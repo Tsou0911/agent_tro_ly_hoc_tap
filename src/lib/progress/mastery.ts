@@ -55,6 +55,7 @@ const MODE_TO_SKILL: Record<PracticeMode, Skill> = {
   speaking: "speaking",
   writing: "writing",
   image: "grammar_vocab",
+  reading: "reading",
 };
 
 function clamp(value: number, min: number, max: number): number {

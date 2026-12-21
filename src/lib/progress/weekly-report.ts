@@ -84,7 +84,7 @@ export function weeklyReport(input: WeeklyReportInput): { facts: WeeklyFacts; in
   const scores = input.attempts
     .filter((a) => a.status === 'graded' && inWeek(a.submitted_at))
     .map((a) => Number(a.teacher_score ?? a.auto_score))
-  const practice: Record<PracticeMode, number> = { listening: 0, speaking: 0, writing: 0, image: 0 }
+  const practice: Record<PracticeMode, number> = { listening: 0, speaking: 0, writing: 0, image: 0, reading: 0 }
   for (const p of input.practice) if (inWeek(p.created_at)) practice[p.mode] += 1
 
   const bySkill = new Map<Skill, number[]>()

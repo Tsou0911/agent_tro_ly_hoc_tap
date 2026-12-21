@@ -118,7 +118,7 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 
 ## Phase 5 (M9) — Bạn đồng hành Mewmew & chặn spam AI
 
-Spec đã được chủ dự án duyệt (18/12/2026). Riêng `M9-02a` (sửa 19/12/2026) và `M9-03` (mới) **chờ duyệt**. Làm lần lượt theo thứ tự trong bảng.
+Spec đã được chủ dự án duyệt (18/12/2026). `M9-02a` (sửa) và `M9-03` (mới) duyệt ngày 19/12/2026. Làm lần lượt theo thứ tự trong bảng.
 Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 token); nội dung AI sinh chỉ sinh một lần ở phía giáo viên, duyệt rồi dùng chung cả lớp.
 
 | | ID | Việc | Kết quả |
@@ -127,4 +127,4 @@ Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 tok
 | [x] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi. Nhớ hội thoại theo từng bài (`mewmew_messages`, giữ 30 ngày), đọc trọn bài luyện thi tới 16.000 ký tự, chặn chùm câu hỏi bằng code | Mewmew ở trang luyện tập và xem lại bài: mewmew_messages (RLS, khóa khi thi, xóa sau 30 ngày), passage.ts ghép trọn bài tới 16.000 ký tự, câu mẫu 0 token, kiểm nguồn và chặn lộ đáp án. lc-reviewer 2 vòng, QA Chrome với LLM thật. 859 test (2026-12-19 16:49) |
 | [x] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | lesson_hints (RLS: mẹo câu hỏi chỉ mở sau khi bài hết hạn và đã chấm, ẩn hết khi đang thi), tab Mẹo của giáo viên, mẹo khớp bài hiện thẳng 0 token, vào đầu prompt khi hỏi. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 872 test (2026-12-19 17:20) |
 | [x] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | student_memory (chỉ học viên đọc dòng của mình, server ghi), điểm yếu theo dạng câu tính bằng code mỗi ngày một lần, 3 cách giải thích, tắt được. Câu hỏi ngữ pháp không còn bị model coi là lạc đề. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 890 test (2026-12-19 17:33) |
-| [ ] | M9-03 | Luyện Đọc từ tài liệu lớp (0 token): bôi từ khóa và ghi chú lưu trên máy, gửi kèm khi hỏi Mewmew. Giáo viên sinh câu hỏi/từ khóa một lần từ tài liệu (kiểm nguồn C-28), duyệt rồi mở cho cả lớp; học viên làm bài 0 token, chấm bằng code | |
+| [~] | M9-03 | Luyện Đọc từ tài liệu lớp (0 token): bôi từ khóa và ghi chú lưu trên máy, gửi kèm khi hỏi Mewmew. Giáo viên sinh câu hỏi/từ khóa một lần từ tài liệu (kiểm nguồn C-28), duyệt rồi mở cho cả lớp; học viên làm bài 0 token, chấm bằng code | M9-03 Phần A+B xong: luyện đọc (0 token), bôi từ khóa/ghi chú, bộ câu hỏi & từ khóa dùng chung (practice_sets, RLS ẩn answers). 927 test, PGlite 20/20, build OK; chờ QA trình duyệt (2026-12-21 10:55) |

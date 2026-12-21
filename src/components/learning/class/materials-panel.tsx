@@ -7,6 +7,7 @@ import { vi } from "@/lib/i18n/vi";
 import { Notice, request, useAction } from "../client";
 import { dateLabel, Empty } from "../common";
 import { MaterialUpload } from "../groups";
+import { PracticeSetEditor } from "./practice-set-editor";
 import type { GroupMaterialItem } from "./types";
 
 const t = vi.classTabs;
@@ -63,6 +64,9 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
                 </Button>
               </div>
               <ReleaseForm groupId={groupId} material={material} materials={materials} />
+              {material.chunkCount > 0 && (
+                <PracticeSetEditor groupId={groupId} materialId={material.id} summary={material.practiceSets} />
+              )}
             </article>
           ))
         )}

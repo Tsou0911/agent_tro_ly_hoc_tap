@@ -3,14 +3,16 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export type Role = 'teacher' | 'student'
 export type QuestionType = 'mcq' | 'short_answer' | 'gap_fill' | 'reading' | 'listening' | 'speaking' | 'essay'
 export type ExamSessionStatus = 'active' | 'locked' | 'submitted' | 'expired'
-export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image'
+export type PracticeMode = 'listening' | 'speaking' | 'writing' | 'image' | 'reading'
 export type AimCadence = 'once' | 'daily' | 'weekly'
 export type LlmKeyStatus = 'unverified' | 'ok' | 'invalid' | 'quota_exhausted'
 export type LlmUsageSource = 'teacher' | 'trial'
 export type MaterialKind = 'document' | 'audio' | 'video' | 'transcript'
 export type JoinMode = 'auto' | 'approval'
 export type MembershipStatus = 'pending' | 'active' | 'removed'
-type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done' | 'mewmew_question'
+export type PracticeSetKind = 'questions' | 'keywords'
+export type PracticeSetStatus = 'draft' | 'published'
+type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done' | 'mewmew_question' | 'reading_done'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
 type InGroup = { group_id: string }
@@ -138,6 +140,9 @@ type LessonHint = Created & InGroup & { author_id: string; material_id: string |
 type StudentMemory = Learner & {
   explain_style: 'short' | 'steps' | 'examples'; use_weak_points: boolean; weak_points: Json; weak_points_at: string | null; updated_at: string
 }
+type PracticeSet = Entity & InGroup & {
+  material_id: string; kind: PracticeSetKind; status: PracticeSetStatus; items: Json; answers: Json; updated_at: string
+}
 type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
@@ -181,6 +186,10 @@ type Tables = {
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
   lesson_hints: Table<LessonHint,'group_id'|'author_id'|'body',[GroupFK<'lesson_hints'>,PersonFK<'lesson_hints','author_id'>]>
   student_memory: Table<StudentMemory,keyof Learner,[GroupFK<'student_memory'>,PersonFK<'student_memory','student_id'>]>
+  practice_sets: Table<PracticeSet,'group_id'|'material_id'|'kind',[GroupFK<'practice_sets'>, {
+    foreignKeyName: 'practice_sets_material_fkey'
+    columns: ['material_id','group_id']; isOneToOne: false; referencedRelation: 'materials'; referencedColumns: ['id','group_id']
+  }]>
   mewmew_messages: Table<MewmewMessage,keyof Learner|'context_key'|'role'|'content',[GroupFK<'mewmew_messages'>,PersonFK<'mewmew_messages','student_id'>]>
   tutor_messages: Table<TutorMessage,keyof Learner|'role'|'content',[GroupFK<'tutor_messages'>,PersonFK<'tutor_messages','student_id'>]>
 }

@@ -252,7 +252,7 @@ create table public.practice_sessions (
   id uuid primary key,
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
-  mode text not null check (mode in ('listening', 'speaking', 'writing', 'image')),
+  mode text not null constraint practice_sessions_mode_check check (mode in ('listening', 'speaking', 'writing', 'image', 'reading')),
   topic text not null check (char_length(btrim(topic)) between 1 and 600),
   input_summary text not null check (char_length(btrim(input_summary)) between 1 and 6000),
   ai_feedback jsonb not null default '{}',
@@ -266,7 +266,7 @@ create table public.activity_events (
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   event_type text not null constraint activity_events_event_type_check
-    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done', 'mewmew_question')),
+    check (event_type in ('test_completed', 'listening_done', 'speaking_done', 'writing_done', 'doc_question', 'reflection_done', 'mewmew_question', 'reading_done')),
   numeric_value numeric not null default 1,
   metadata jsonb not null default '{}',
   created_at timestamptz not null default now()
@@ -470,6 +470,21 @@ create table public.student_memory (
   primary key (group_id, student_id)
 );
 
+-- M9-03 B: teacher-generated practice sets (questions & keywords) shared across the class. Written only by service_role.
+create table public.practice_sets (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  material_id uuid not null,
+  kind text not null constraint practice_sets_kind_check check (kind in ('questions', 'keywords')),
+  status text not null default 'draft' constraint practice_sets_status_check check (status in ('draft', 'published')),
+  items jsonb not null default '[]' constraint practice_sets_items_check check (jsonb_typeof(items) = 'array'),
+  answers jsonb not null default '{}' constraint practice_sets_answers_check check (jsonb_typeof(answers) = 'object'),
+  updated_at timestamptz not null default now(),
+  constraint practice_sets_material_kind_key unique (material_id, kind),
+  constraint practice_sets_material_fkey foreign key (material_id, group_id)
+    references public.materials(id, group_id) on delete cascade
+);
+
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -503,6 +518,7 @@ create index writing_baselines_student_idx on public.writing_baselines (student_
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index mewmew_messages_owner_idx on public.mewmew_messages (group_id, student_id, context_key, created_at desc);
 create index lesson_hints_group_idx on public.lesson_hints (group_id, created_at);
+create index practice_sets_group_idx on public.practice_sets (group_id, material_id);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -1162,11 +1178,10 @@ before insert on public.escalations for each row execute function learning_priva
 create function learning_private.log_practice_completion() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if new.mode in ('listening', 'speaking', 'writing') then
+  if new.mode in ('listening', 'speaking', 'writing', 'reading') then
     insert into public.activity_events (group_id, student_id, event_type, numeric_value, metadata, created_at)
     values (
-      new.group_id, new.student_id,
-      case new.mode when 'listening' then 'listening_done' when 'speaking' then 'speaking_done' else 'writing_done' end,
+      new.group_id, new.student_id, new.mode || '_done',
       case when new.mode = 'speaking' then new.duration_seconds::numeric / 60 else 1 end,
       jsonb_build_object('practice_session_id', new.id), new.created_at
     );
@@ -1890,6 +1905,10 @@ grant select, delete, insert (group_id, author_id, material_id, question_id, bod
 revoke all on table public.student_memory from public, anon, authenticated, service_role;
 grant select on public.student_memory to authenticated;
 grant select, insert, update on public.student_memory to service_role;
+alter table public.practice_sets enable row level security;
+revoke all on public.practice_sets from public, anon, authenticated, service_role;
+grant select (id, group_id, material_id, kind, status, items, updated_at) on public.practice_sets to authenticated;
+grant select, insert, update, delete on public.practice_sets to service_role;
 revoke all on public.material_completions from public, anon, authenticated, service_role;
 grant select on public.material_completions to authenticated;
 grant select, insert on public.material_completions to service_role;
@@ -1996,6 +2015,12 @@ with check (
 
 create policy lesson_hints_remove on public.lesson_hints for delete to authenticated
 using (learning_private.is_group_teacher(group_id));
+
+create policy practice_sets_read on public.practice_sets for select to authenticated
+using (
+  learning_private.is_group_teacher(group_id)
+  or (status = 'published' and public.material_visible(material_id))
+);
 
 create policy aims_read on public.aims for select to authenticated
 using (learning_private.is_group_teacher(group_id) or learning_private.is_group_student(group_id));

@@ -1,4 +1,4 @@
-import type { AimCadence, JoinMode } from "@/types/database";
+import type { AimCadence, JoinMode, PracticeSetStatus } from "@/types/database";
 export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "hints", "progress", "report"] as const;
 
 export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
@@ -30,6 +30,13 @@ export interface GroupAimItem {
   target_speaking_mins: number;
 }
 
+export interface PracticeSetSummary {
+  questionsCount: number;
+  questionsStatus: PracticeSetStatus | null;
+  keywordsCount: number;
+  keywordsStatus: PracticeSetStatus | null;
+}
+
 export interface GroupMaterialItem {
   id: string;
   title: string;
@@ -39,6 +46,7 @@ export interface GroupMaterialItem {
   chunkCount: number;
   release_at: string | null;
   prerequisite_id: string | null;
+  practiceSets?: PracticeSetSummary;
 }
 
 export interface GroupHintItem {

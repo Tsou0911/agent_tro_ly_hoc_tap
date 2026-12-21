@@ -25,6 +25,7 @@ const base: WeeklyReportInput = {
   practice: [
     { student_id: 'a', mode: 'listening', duration_seconds: 60, created_at: '2026-12-14T02:00:00Z' },
     { student_id: 'a', mode: 'listening', duration_seconds: 60, created_at: '2026-12-15T02:00:00Z' },
+    { student_id: 'a', mode: 'reading', duration_seconds: 900, created_at: '2026-12-15T02:30:00Z' },
     // Sunday 23:30 VN still belongs to the week; Monday 00:30 VN does not.
     { student_id: 'a', mode: 'speaking', duration_seconds: 300, created_at: '2026-12-20T16:30:00Z' },
     { student_id: 'a', mode: 'writing', duration_seconds: 300, created_at: '2026-12-20T17:30:00Z' },
@@ -71,7 +72,7 @@ describe('weeklyReport', () => {
       aim_status: { done: 1, on_track: 0, at_risk: 2, late: 0 },
       tests_graded: 2,
       avg_test_score: 72.5,
-      practice: { listening: 2, speaking: 1, writing: 0, image: 0 },
+      practice: { listening: 2, speaking: 1, writing: 0, image: 0, reading: 1 },
       escalations_opened: 1,
       escalations_answered: 1,
       weakest_skill: 'speaking',

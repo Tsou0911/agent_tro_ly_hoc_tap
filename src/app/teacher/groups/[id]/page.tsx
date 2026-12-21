@@ -46,7 +46,7 @@ export default async function GroupPage({
   if (error) throw new Error(vi.groups.errors.groupUnavailable);
   if (!group || group.teacher_id !== user.id) notFound();
 
-  const [aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes] = await Promise.all([
+  const [aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes, practiceSetsRes] = await Promise.all([
     db.from("aims").select("*").eq("group_id", id).order("end_date", { ascending: false }),
     db
       .from("materials")
@@ -70,9 +70,10 @@ export default async function GroupPage({
       .eq("group_id", id)
       .order("created_at", { ascending: false }),
     db.from("lesson_hints").select("id,body,material_id,question_id").eq("group_id", id).order("created_at", { ascending: false }),
+    db.from("practice_sets").select("material_id,kind,status,items").eq("group_id", id),
   ]);
 
-  if ([aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes].some((q) => q.error)) {
+  if ([aimsRes, filesRes, membersRes, testsRes, escalationsRes, hintsRes, practiceSetsRes].some((q) => q.error)) {
     throw new Error(vi.groups.errors.groupDataUnavailable);
   }
 
@@ -140,6 +141,25 @@ export default async function GroupPage({
       .map((item) => [item.path, item.signedUrl]),
   );
 
+  const setSummaryByMaterial = new Map<string, { questionsCount: number; questionsStatus: "draft" | "published" | null; keywordsCount: number; keywordsStatus: "draft" | "published" | null }>();
+  for (const row of practiceSetsRes.data ?? []) {
+    const entry = setSummaryByMaterial.get(row.material_id) ?? {
+      questionsCount: 0,
+      questionsStatus: null,
+      keywordsCount: 0,
+      keywordsStatus: null,
+    };
+    const count = Array.isArray(row.items) ? row.items.length : 0;
+    if (row.kind === "questions") {
+      entry.questionsCount = count;
+      entry.questionsStatus = row.status;
+    } else {
+      entry.keywordsCount = count;
+      entry.keywordsStatus = row.status;
+    }
+    setSummaryByMaterial.set(row.material_id, entry);
+  }
+
   const materialItems = files.map((f, index) => ({
     id: f.id,
     title: f.title,
@@ -149,6 +169,7 @@ export default async function GroupPage({
     chunkCount: chunkCounts[index]?.count ?? 0,
     release_at: f.release_at,
     prerequisite_id: f.prerequisite_id,
+    practiceSets: setSummaryByMaterial.get(f.id),
   }));
 
   const questionCounts = new Map<string, number>();

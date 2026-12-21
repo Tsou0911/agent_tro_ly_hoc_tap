@@ -11,7 +11,7 @@ const t = vi.mewmew
 
 export type MewmewContext =
   | { kind: "review"; attempt_id: string; question_id: string; number: number }
-  | { kind: "practice"; session_id: string; mode: "listening" | "speaking" | "writing"; topic: string; work: string; pasted?: string; material_id?: string; chunk_index?: number }
+  | { kind: "practice"; session_id: string; mode: "listening" | "speaking" | "writing" | "reading"; topic: string; work: string; pasted?: string; material_id?: string; chunk_index?: number; keywords?: string[]; note?: string }
 type Message = { role: "user" | "assistant"; content: string }
 export type Hint = { id: string; body: string; material_id: string | null; question_id: string | null }
 export type MewmewMemory = { explain_style: keyof typeof t.memory.styles; use_weak_points: boolean; weak_points: WeakPoint[] }
@@ -153,5 +153,6 @@ function Chat({ query, groupId, context, blocked, onLocked }: { query: string; g
       <label>{t.message}<textarea rows={2} required maxLength={2000} value={text} onChange={e => setText(e.target.value)} /></label>
       <div><Button type="submit" disabled={off || !text.trim()}>{op.pending ? vi.common.processing : t.send}</Button></div>
     </form>
+    {context.kind === "practice" && <p className="learn-subtle">{context.mode === "reading" ? t.readsMarks : t.readsNote}</p>}
   </div>
 }

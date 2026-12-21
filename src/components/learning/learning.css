@@ -69,3 +69,14 @@ details.learn-box[open]>*+*{margin-top:.75rem}
 @media(min-width:1024px){.mewmew-layout{grid-template-columns:minmax(0,1fr) 20rem}.mewmew{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto}}
 .mewmew{display:grid;gap:.875rem;min-width:0;padding:1rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface)}
 .mewmew-log{display:grid;gap:.5rem;max-height:24rem;overflow-y:auto}
+/* M9-03: reading passage. Each colour also has its own underline, so colour is never the only sign. */
+.reading-box{min-width:0;border:1px solid var(--line);border-radius:.5rem;background:var(--surface)}
+.reading-text{padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-weight:400;unicode-bidi:plaintext}
+@media(min-width:1024px){.reading-text{max-height:70vh;overflow-y:auto}}
+.reading-tools{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.5rem;padding:.625rem;border-top:1px solid var(--line);border-radius:0 0 .5rem .5rem;background:var(--surface)}
+.reading-marks{display:grid;gap:.5rem;padding:0;list-style:none}
+.reading-marks li{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;overflow-wrap:anywhere}
+.reading-text mark,.reading-marks mark,.reading-swatch{color:inherit;text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;padding:0 .0625rem}
+[data-color=yellow]{background:#fff3a6;text-decoration-style:solid}
+[data-color=green]{background:#cdeed6;text-decoration-style:dashed}
+[data-color=pink]{background:#fbd5e3;text-decoration-style:double}

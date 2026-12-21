@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { vi as copy } from "../../../lib/i18n/vi";
 
 const STUDENT = "33333333-3333-4333-8333-333333333333";
 const GROUP = "44444444-4444-4444-8444-444444444444";
@@ -13,7 +14,12 @@ const completeMock = vi.fn();
 const jsonMock = vi.fn();
 const withLlmMock = vi.fn((_g: unknown, _s: unknown, run: (llm: unknown) => unknown) => run({}));
 const inserted: Record<string, unknown>[] = [];
-const db = { saved: null as unknown };
+const db = {
+  saved: null as unknown,
+  material: { id: "m" } as unknown,
+  practiceSet: null as { id: string; items: unknown[] } | null,
+  practiceAnswers: {} as Record<string, string>,
+};
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: () => {} }));
@@ -24,14 +30,17 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: (tabl
   for (const name of ["select", "eq", "upsert"]) c[name] = () => c;
   c.insert = (value: Record<string, unknown>) => { if (table === "practice_sessions") inserted.push(value); return c; };
   c.single = async () => ({ data: { id: SESSION }, error: null });
-  c.maybeSingle = async () => ({ data: null, error: null });
+  c.maybeSingle = async () => ({ data: table === "practice_sets" ? { answers: db.practiceAnswers } : null, error: null });
   return c;
 } }) }));
 
 function chain(rows: unknown[], table = "") {
   const c: Record<string, unknown> = {};
   for (const name of ["select", "eq", "lte", "gte", "order", "limit"]) c[name] = () => c;
-  c.maybeSingle = async () => ({ data: table === "practice_sessions" ? db.saved : { id: GROUP, teacher_id: "t", language: "Tiếng Nhật" }, error: null });
+  c.maybeSingle = async () => ({
+    data: table === "practice_sessions" ? db.saved : table === "materials" ? db.material : table === "practice_sets" ? db.practiceSet : { id: GROUP, teacher_id: "t", language: "Tiếng Nhật" },
+    error: null,
+  });
   c.single = async () => ({ data: { role: "student" }, error: null });
   c.then = (resolve: (v: unknown) => void) => resolve({ data: rows, error: null });
   return c;
@@ -56,6 +65,9 @@ beforeEach(() => {
   jsonMock.mockReset();
   inserted.length = 0;
   db.saved = null;
+  db.material = { id: "m" };
+  db.practiceSet = null;
+  db.practiceAnswers = {};
   withLlmMock.mockClear();
   resetMessageGuard();
   vi.useRealTimers();
@@ -166,5 +178,83 @@ describe("/api/practice message guard (M9-01)", () => {
   it("AC9: 423 during a test, before the guard", async () => {
     state.locked = true;
     expect(await send({ ...work, input_summary: "???" })).toMatchObject({ status: 423, body: { code: "EXAM_LOCKED" } });
+  });
+});
+
+describe("POST /api/practice reading (M9-03)", () => {
+  const MATERIAL = "88888888-8888-4888-8888-888888888888";
+  const read = { mode: "reading", group_id: GROUP, session_id: SESSION, material_id: MATERIAL, topic: "IELTS Reading 1", duration_seconds: 900 };
+
+  it("AC1: records a finished reading with a fixed sentence and no LLM call", async () => {
+    const res = await post(read);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: SESSION, recorded: true, feedback: copy.reading.feedback, feedback_vi: null, no_ai: false });
+    expect(inserted).toEqual([{ id: SESSION, group_id: GROUP, student_id: STUDENT, mode: "reading", topic: "IELTS Reading 1", input_summary: copy.reading.summary, duration_seconds: 900, ai_feedback: { feedback: copy.reading.feedback }, score: null }]);
+    expect((await post({ ...read, material_id: undefined, topic: "Bài đọc tự dán" })).status).toBe(200);
+    expect(withLlmMock).not.toHaveBeenCalled();
+  });
+
+  it("returns the saved result when the same session is sent again", async () => {
+    db.saved = { id: SESSION, group_id: GROUP, mode: "reading", ai_feedback: { feedback: "Đã lưu." } };
+    expect(await (await post(read)).json()).toMatchObject({ feedback: "Đã lưu.", recorded: true });
+    expect(inserted).toEqual([]);
+  });
+
+  it("404 for a material the student cannot see, 423 during an exam, 400 when notes are sent along", async () => {
+    db.material = null;
+    expect((await post(read)).status).toBe(404);
+    state.locked = true;
+    expect((await post(read)).status).toBe(423);
+    expect((await post({ ...read, input_summary: "ghi chú của em" })).status).toBe(400);
+    expect(inserted).toEqual([]);
+  });
+
+  it("AC12: grades published practice-set answers by code, saves score, never returns expected answers", async () => {
+    db.practiceSet = {
+      id: "set-1",
+      items: [
+        { id: "q1", question_type: "mcq", prompt: "Q1", options: ["A", "B"], chunk_index: 2 },
+        { id: "q2", question_type: "short_answer", prompt: "Q2", options: [], chunk_index: 4 },
+      ],
+    };
+    db.practiceAnswers = { q1: "A", q2: "secret_answer" };
+    const res = await post({ ...read, answers: { q1: "A", q2: "wrong" } });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({
+      id: SESSION,
+      recorded: true,
+      score: 50,
+      results: [
+        { id: "q1", correct: true, chunk_index: 2 },
+        { id: "q2", correct: false, chunk_index: 4 },
+      ],
+    });
+    expect(JSON.stringify(body)).not.toContain("secret_answer");
+    expect(inserted[0].score).toBe(50);
+    expect(withLlmMock).not.toHaveBeenCalled();
+  });
+
+  it("replays saved results on duplicate session_id and still records reading if set was unpublished mid-session", async () => {
+    db.saved = {
+      id: SESSION,
+      group_id: GROUP,
+      mode: "reading",
+      ai_feedback: { feedback: copy.reading.feedback, results: [{ id: "q1", correct: true, chunk_index: 1 }], score: 100 },
+    };
+    expect(await (await post({ ...read, answers: { q1: "A" } })).json()).toMatchObject({
+      recorded: true,
+      score: 100,
+      results: [{ id: "q1", correct: true, chunk_index: 1 }],
+    });
+
+    db.saved = null;
+    db.practiceSet = null; // unpublished between open and submit
+    const res = await post({ ...read, answers: { q1: "A" } });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.recorded).toBe(true);
+    expect(body.results).toBeUndefined();
+    expect(inserted[0].score).toBeNull();
   });
 });

@@ -13,6 +13,8 @@ import { isInjection, requestsFinishedWork, socraticReply } from "@/lib/ai/guard
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { computeNextMastery, practiceModeToSkill } from "@/lib/progress/mastery";
+import { gradePracticeAnswers, type PracticeAnswerResult, type PracticeQuestionItem } from "@/lib/ai/practice-set";
+import type { PracticeMode } from "@/types/database";
 
 // LLM routes: tutor runs up to 4 model calls with a 30 s timeout each (Vercel default is lower).
 export const maxDuration = 60;
@@ -32,9 +34,15 @@ const practice = base.extend({
 }).strict();
 /** Feedback in the class language plus its Vietnamese version, from one call, so translating costs nothing more. */
 const practiceFeedback = z.object({ feedback: z.string().trim().min(1).max(4000), feedback_vi: z.string().trim().min(1).max(4000).refine(isVietnamese) });
+/** M9-03: a finished reading. No LLM call; nothing the student wrote is stored (optional objective answers are graded by code). */
+const reading = z.object({
+  mode: z.literal("reading"), group_id: z.string().uuid(), session_id: z.string().uuid(), material_id: z.string().uuid().optional(),
+  topic: z.string().trim().min(1).max(600), duration_seconds: z.number().int().nonnegative().max(14400),
+  answers: z.record(z.string().min(1).max(40), z.string().max(500)).refine((a) => Object.keys(a).length <= 20).optional(),
+}).strict();
 const begin = z.object({ action: z.literal("begin"), group_id: z.string().uuid(), session_id: z.string().uuid() }).strict();
 
-async function previousResult(ctx: Session, input: z.infer<typeof practice>) {
+async function previousResult(ctx: Session, input: Pick<z.infer<typeof practice>, "session_id" | "group_id"> & { mode: PracticeMode }) {
   const result = await ctx.db.from("practice_sessions").select("id,group_id,mode,ai_feedback")
     .eq("id", input.session_id).eq("student_id", ctx.user.id).maybeSingle();
   checkDb(result.error);
@@ -42,8 +50,21 @@ async function previousResult(ctx: Session, input: z.infer<typeof practice>) {
   if (result.data.group_id !== input.group_id || result.data.mode !== input.mode) {
     throw new HttpError(409, vi.serverErrors.practiceSessionReused);
   }
-  const saved = z.object({ feedback: z.string(), feedback_vi: z.string().optional(), no_ai: z.boolean().optional() }).parse(result.data.ai_feedback);
-  return { id: result.data.id, feedback: saved.feedback, feedback_vi: saved.feedback_vi ?? null, recorded: true, no_ai: saved.no_ai ?? false };
+  const saved = z.object({
+    feedback: z.string(),
+    feedback_vi: z.string().optional(),
+    no_ai: z.boolean().optional(),
+    results: z.array(z.object({ id: z.string(), correct: z.boolean(), chunk_index: z.number() })).optional(),
+    score: z.number().optional(),
+  }).parse(result.data.ai_feedback);
+  return {
+    id: result.data.id,
+    feedback: saved.feedback,
+    feedback_vi: saved.feedback_vi ?? null,
+    recorded: true,
+    no_ai: saved.no_ai ?? false,
+    ...(saved.results ? { results: saved.results, score: saved.score ?? null } : {}),
+  };
 }
 
 /** C-35: the student's next adaptive practice { mode, level, topic, reason_code }; no LLM, no write. */
@@ -90,11 +111,22 @@ async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup
     () => ({ feedback: vi.practice.noAiChecklist[input.mode] }));
   // Only the fixed checklist comes without a translation (it is Vietnamese already).
   const noAi = feedback_vi === undefined;
+  return record(ctx, input, { feedback, ...(feedback_vi && { feedback_vi }), ...(noAi && { no_ai: true }) });
+}
+
+type Finished = { session_id: string; group_id: string; mode: PracticeMode; topic: string; input_summary: string; duration_seconds: number };
+
+/** Saves a finished exercise (its trigger logs the activity event) and moves the skill's mastery. The same session sent twice is saved once. */
+async function record(
+  ctx: Session,
+  input: Finished,
+  ai_feedback: { feedback: string; feedback_vi?: string; no_ai?: boolean; results?: PracticeAnswerResult[]; score?: number },
+  score: number | null = null,
+) {
   const admin = createAdminClient();
   const result = await admin.from("practice_sessions").insert({
     id: input.session_id, group_id: input.group_id, student_id: ctx.user.id, mode: input.mode,
-    topic: input.topic, input_summary: input.input_summary, duration_seconds: input.duration_seconds,
-    ai_feedback: { feedback, ...(feedback_vi && { feedback_vi }), ...(noAi && { no_ai: true }) }, score: null,
+    topic: input.topic, input_summary: input.input_summary, duration_seconds: input.duration_seconds, ai_feedback, score,
   }).select("id").single();
   if (result.error?.code === "23505") {
     const winner = await previousResult(ctx, input);
@@ -118,7 +150,7 @@ async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup
   checkDb(masteryResult.error);
   const nextProb = computeNextMastery(
     masteryResult.data ? Number(masteryResult.data.mastery_prob) : undefined,
-    { completed: true, durationSeconds: input.duration_seconds },
+    { completed: true, durationSeconds: input.duration_seconds, ...(score !== null ? { scorePct: score } : {}) },
   );
   const masteryUpsert = await admin
     .from("skill_mastery")
@@ -133,16 +165,53 @@ async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup
       { onConflict: "group_id,student_id,skill" },
     );
   checkDb(masteryUpsert.error);
-  return { id: result.data?.id, feedback, feedback_vi: feedback_vi ?? null, recorded: true, no_ai: noAi };
+  return {
+    id: result.data?.id,
+    feedback: ai_feedback.feedback,
+    feedback_vi: ai_feedback.feedback_vi ?? null,
+    recorded: true,
+    no_ai: ai_feedback.no_ai ?? false,
+    ...(ai_feedback.results ? { results: ai_feedback.results, score } : {}),
+  };
 }
 
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     enforceRateLimit(guardKeyOf(ctx));
-    const input = z.union([begin, turn, practice]).parse(await jsonBody(req));
+    const input = z.union([begin, turn, reading, practice]).parse(await jsonBody(req));
     const group = await requireGroup(ctx, input.group_id);
     await requireNoActiveTest(ctx);
+    if ("mode" in input && input.mode === "reading") {
+      const saved = await previousResult(ctx, input);
+      if (saved) return saved;
+      if (input.material_id) {
+        const material = await ctx.db.from("materials").select("id").eq("id", input.material_id).eq("group_id", input.group_id).maybeSingle();
+        checkDb(material.error);
+        if (!material.data) throw new HttpError(404, vi.api.notFound); // not released to this student, or another class
+      }
+      let graded: { results: PracticeAnswerResult[]; score: number } | null = null;
+      if (input.material_id && input.answers && Object.keys(input.answers).length > 0) {
+        // Read through student RLS first so a newly unpublished or locked set is ignored cleanly.
+        const visibleSet = await ctx.db.from("practice_sets").select("id,items")
+          .eq("group_id", input.group_id).eq("material_id", input.material_id).eq("kind", "questions").eq("status", "published").maybeSingle();
+        checkDb(visibleSet.error);
+        if (visibleSet.data && Array.isArray(visibleSet.data.items)) {
+          const keyRow = await createAdminClient().from("practice_sets").select("answers").eq("id", visibleSet.data.id).maybeSingle();
+          checkDb(keyRow.error);
+          const answerMap = keyRow.data?.answers && typeof keyRow.data.answers === "object" && !Array.isArray(keyRow.data.answers)
+            ? (keyRow.data.answers as Record<string, string>)
+            : {};
+          graded = gradePracticeAnswers(visibleSet.data.items as PracticeQuestionItem[], answerMap, input.answers);
+        }
+      }
+      return record(
+        ctx,
+        { ...input, input_summary: vi.reading.summary },
+        { feedback: vi.reading.feedback, ...(graded ? { results: graded.results, score: graded.score } : {}) },
+        graded ? graded.score : null,
+      );
+    }
     if (input.action === "begin") {
       const result = await ctx.db.rpc("begin_practice", { p_id: input.session_id, p_group_id: input.group_id });
       checkDb(result.error);

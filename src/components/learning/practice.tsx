@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { AudioLines, Headphones, Mic, PencilLine, Sparkles, Volume2 } from "lucide-react"
+import { AudioLines, BookOpen, Headphones, Mic, PencilLine, Sparkles, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
 import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from "@/lib/speech/recognize"
@@ -10,6 +10,8 @@ import { vi } from "@/lib/i18n/vi"
 import { LANGUAGES, SAMPLE_PASSAGES, findLanguage } from "@/lib/languages"
 import { MAX_PART_CHARS } from "@/lib/rag/passage"
 import { Mewmew, type Hint, type MewmewMemory } from "./mewmew"
+import { noteKey, Notes, useNote } from "./notes"
+import { Reading, type ReadingMaterial, type ReadingPracticeSets } from "./reading"
 import { Translatable } from "./translatable"
 import type { PracticePick } from "@/lib/progress/adaptive"
 
@@ -22,12 +24,13 @@ type Turn={role:"user"|"assistant";content:string}
 const choices=[
   {id:"listening" as const,label:P.modes.listening,icon:Headphones},
   {id:"speaking" as const,label:P.modes.speaking,icon:Mic},
+  {id:"reading" as const,label:P.modes.reading,icon:BookOpen},
   {id:"writing" as const,label:P.modes.writing,icon:PencilLine}
 ]
 const prompts:Record<Mode,string>=P.prompts
 
-export function Practice({groupId,language,excerpts,initialMode="listening",initialTopic,examLocked,hints,memory}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;initialMode?:Mode;initialTopic?:string;examLocked:boolean}) {
-  const [mode,setMode]=useState<Mode>(initialMode)
+export function Practice({groupId,userId,materials,practiceSets,language,excerpts,initialMode="listening",initialTopic,examLocked,hints,memory}:{groupId:string;userId:string;materials:ReadingMaterial[];practiceSets?:ReadingPracticeSets;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;initialMode?:Mode|"reading";initialTopic?:string;examLocked:boolean}) {
+  const [mode,setMode]=useState<Mode|"reading">(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
   const [picks,setPicks]=useState(0)
   const suggestOp=useAction()
@@ -41,9 +44,10 @@ export function Practice({groupId,language,excerpts,initialMode="listening",init
       setPick(next);setPicks(n=>n+1);setMode(next.mode)
     },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
   </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
-  <Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/></section>
+  {mode==="reading"?<Reading groupId={groupId} userId={userId} language={language} materials={materials} practiceSets={practiceSets} locked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>
+  :<Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} userId={userId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>}</section>
 }
-function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
+function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;userId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
   const op=useAction()
   const classLang=findLanguage(language)?.code??"en-US"
   const sample=findLanguage(language)?SAMPLE_PASSAGES[classLang]:undefined
@@ -145,11 +149,12 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,
   }
   const fullText=turns.map(t=>(t.role==="user"?P.me:P.partnerPrefix)+t.content).concat(input.trim()?[P.me+input.trim()]:[]).join("\n")
   const material=mode==="listening"?excerpt:undefined
+  const notes=useNote(noteKey(userId,groupId,mode,material?.materialId))
   const ownText=mode==="listening"?(excerpt?"":custom):pasted
   const mewmew=<Mewmew groupId={groupId} locked={examLocked} onLocked={onLocked} memory={memory} hints={[...hints.filter(h=>h.material_id&&h.material_id===material?.materialId),...hints.filter(h=>!h.material_id)]} mood={recorded?{kind:"practice_done"}:null}
     blocked={ownText.length>MAX_PART_CHARS?vi.mewmew.pastedTooLong(ownText.length,MAX_PART_CHARS):undefined}
     context={sessionId?{kind:"practice",session_id:sessionId,mode,topic:topic.trim()||prompts[mode],work:mode==="speaking"?fullText.slice(-3500):input,
-      ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText})}:null}/>
+      ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText}),...(notes.note.trim()&&{note:notes.note.slice(-2000)})}:null}/>
   return <div className="mewmew-layout">{feedback?<div className="learn-list"><h3>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
   :<div className="learn-form">
     <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
@@ -184,6 +189,7 @@ function Exercise({groupId,language,excerpts,mode,level,initialTopic,examLocked,
         setFeedback(result.feedback)
       })}>{op.pending?P.processing:P.finish}</Button></div>
     </>}
+    {!examLocked&&<Notes {...notes}/>}
     {voiceError&&<p role="alert" className="learn-msg" data-error="true">{voiceError}</p>}<Notice notice={op.notice}/>
   </div>}{mewmew}</div>
 }
