@@ -12,7 +12,7 @@
     "M7": {"name":"Khảo thí 4 kỹ năng","tasks":["M7-01","M7-02","M7-03","M7-04","M7-05","M7-06","M7-07","M7-08","M7-09","M7-10"],"status":"pending","tag":null},
     "M8": {"name":"Anti-cheat & proctoring","tasks":["M8-01","M8-02","M8-03","M8-04","M8-05","M8-06","M8-07","M8-08","M8-09","M8-10","M8-11","M8-12","M8-13","M8-14"],"status":"pending","tag":null},
     "M9": {"name":"Mewmew & chặn spam AI","tasks":["M9-01","M9-02a","M9-02b","M9-02c","M9-03"],"status":"pending","tag":null},
-    "S2": {"name":"Trải nghiệm học viên V2","tasks":["S2-01"],"status":"pending","tag":null}
+    "S2": {"name":"Trải nghiệm học viên V2","tasks":["S2-01","S2-06","S2-07","S2-08","S2-09","S2-10"],"status":"pending","tag":null}
   },
   "tasks": {
     "C-01": {"status":"passed","passed_at":"2026-11-26T14:43:05+07:00","commit":"4068a98","owner":"AI Engineer (Opus)"},
@@ -98,6 +98,11 @@
     "M9-02b": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02a"],"passed_at":"2026-12-19T17:20:13+07:00","commit":null,"spec":".agents/tasks/M9-02b.md"},
     "M9-02c": {"status":"passed","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b"],"passed_at":"2026-12-19T17:33:33+07:00","commit":null,"spec":".agents/tasks/M9-02c.md"},
     "M9-03": {"status":"qa","milestone":"M9","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["M9-02b","C-28"],"passed_at":null,"commit":null,"spec":".agents/tasks/M9-03.md"},
-    "S2-01": {"status":"ready_to_merge","milestone":"S2","owner":"Antigravity","reviewer":"lc-reviewer","qa":"none","depends":["M9-03"],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-01.md"}
+    "S2-01": {"status":"ready_to_merge","milestone":"S2","owner":"Antigravity","reviewer":"lc-reviewer","qa":"none","depends":["M9-03"],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-01.md"},
+    "S2-06": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-06.md"},
+    "S2-07": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-06"],"passed_at":null,"commit":null},
+    "S2-08": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-07"],"passed_at":null,"commit":null},
+    "S2-09": {"status":"pending","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null},
+    "S2-10": {"status":"pending","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-06"],"passed_at":null,"commit":null}
   }
 }

@@ -8,7 +8,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 **Vòng lặp mỗi task:** đánh `[~]` → code + test → `typecheck`, `lint`, `test`, `build` đều qua → đánh `[x]` → task tiếp theo.
 **Không đổi:** không agent nào merge vào `main`, gắn tag, sửa `.env*` hay chạy SQL lên Supabase thật. Đó là việc của chủ dự án.
 
-## Quyết định đã chốt (D1–D10)
+## Quyết định đã chốt (D1–D13)
 
 | # | Quyết định |
 |---|---|
@@ -22,6 +22,9 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | D8 | **Tạm chưa triển khai tính năng giọng nói** (18/12/2026): ghi âm câu nói trong bài thi, mẫu giọng (`READ_ALOUD`), micro ở luyện nói. Tắt mặc định, bật lại bằng `NEXT_PUBLIC_VOICE_ENABLED=on` rồi build lại. `VOICE_MISMATCH` (M8-07) hoãn |
 | D9 | **Chấm bài không dùng AI** (18/12/2026): câu khách quan chấm bằng code, câu tự luận/nói do GV chấm. AI chỉ giải thích lỗi sai và gợi ý kiến thức cần ôn sau khi bài hết hạn và đã chấm (M7-08) |
 | D10 | **Năm ngôn ngữ trước** (18/12/2026): Anh, Trung, Nhật, Hàn, Đức (`src/lib/languages.ts`); mở thêm sau. AI chữa bài bằng ngôn ngữ đang học, kèm bản tiếng Việt hiện khi bấm nút dịch. Hai bản sinh trong cùng một lần gọi, không có endpoint dịch tự do |
+| D11 | **Tự học ngang hàng với Lớp học** (22/12/2026): giáo viên vẫn giao bài và quản lớp; học viên tự ôn thêm; cả hai góp được tài liệu. Kho chung: giáo viên được chủ dự án xác nhận tài khoản một lần rồi đăng không cần duyệt; tài liệu của học viên phải được giáo viên duyệt (STUDENT_EXPERIENCE_V2_SPEC.md mục 5.5) |
+| D12 | **Kho ôn luyện kiểu Study4** (22/12/2026): nền trắng chữ đen, bôi vàng, dịch nghĩa; mỗi lần mở ra một đề khác (đảo câu hoặc rút câu mới). Có nút dịch nghĩa cho đoạn được chọn, nên phần "không có endpoint dịch tự do" của D10 không áp dụng cho trang ôn luyện |
+| D13 | **File gốc của lớp học lưu trên Cloudflare R2** (22/12/2026), cấp link tạm sau khi server kiểm quyền. Database vẫn là Supabase Free |
 
 ---
 
@@ -136,3 +139,8 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 | | ID | Việc | Kết quả |
 |---|---|---|---|
 | [~] | S2-01 | Migration + schema.sql: student_annotations, knowledge_concepts, concept_links (RLS, khóa khi thi, tối đa 100 vết bôi/tài liệu) và RPC student_class_overview | Bảng + RLS + trigger giới hạn + RPC; PGlite connected_data 19/19; lc-reviewer APPROVE + lc-security-auditor PASS; chờ merge sau M9-03 (2026-12-21 15:16) |
+| [~] | S2-06 | Đề khác nhau mỗi lần mở: rút câu chưa làm, đảo câu và lựa chọn, làm lại (0 token, không đổi DB) | drawExam rút câu chưa gặp trước, giữ nguyên nhóm bài đọc; làm lại đề này / đề khác; chỉ chấm câu đã rút. lc-reviewer APPROVE, 998 test, build OK, đạt với Supabase local (2026-12-22 11:50) |
+| [~] | S2-07 | Trang ôn luyện kiểu Study4: hai cột, bảng số câu, bôi vàng và ghi chú | Hai cột, bảng số câu, đồng hồ, đánh dấu xem lại, bôi màu và ghi chú trên máy. QA Chrome 360/390/1280 và với Supabase local (2026-12-22 11:50) |
+| [~] | S2-08 | Dịch nghĩa đoạn được chọn: từ vựng đã duyệt → bản dịch đã lưu → AI | POST /api/self-learn/translate + translation_cache (migration 202612220101, cần áp lên DB thật); chỉ dịch chữ có trong câu hỏi. Đạt với Supabase local và LLM thật (2026-12-22 11:50) |
+| [ ] | S2-09 | File gốc của lớp học chuyển sang Cloudflare R2 (tải lên, link tạm, xóa, chuyển file cũ) | |
+| [ ] | S2-10 | Đóng góp đề và tài liệu vào kho ôn luyện: chuyển đổi, xem lại, soạn nháp câu bằng AI. | |

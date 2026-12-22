@@ -1,0 +1,185 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { gradeExerciseAttempt, gradeQuestion, type PrivateAnswerItem } from "./grader";
+import { normalizeAnswer, normalizeEnUs, normalizeZhCn, stripPinyinTones } from "./normalizer";
+import { selfLearnSeedFileSchema } from "./schemas";
+import { defaultCefrLevel, isValidDisplayLevel, levelSystemFor } from "./taxonomy";
+
+describe("exercise taxonomy", () => {
+  it("maps language to native level system without forcing HSK <-> CEFR equivalence", () => {
+    expect(levelSystemFor("en-US")).toBe("CEFR");
+    expect(levelSystemFor("zh-CN")).toBe("HSK");
+    expect(defaultCefrLevel("CEFR", "B1")).toBe("B1");
+    expect(defaultCefrLevel("HSK", "HSK1")).toBeNull();
+    expect(defaultCefrLevel("HSK", "HSK3")).toBeNull();
+    expect(isValidDisplayLevel("CEFR", "A2")).toBe(true);
+    expect(isValidDisplayLevel("CEFR", "HSK1")).toBe(false);
+    expect(isValidDisplayLevel("HSK", "HSK2")).toBe(true);
+  });
+});
+
+describe("exercise normalizers (en-US & zh-CN)", () => {
+  it("normalizes en-US case, whitespace, punctuation and safe contractions", () => {
+    expect(normalizeEnUs("  I'm   NOT  tired!! ")).toBe("i am not tired");
+    expect(normalizeEnUs("Don’t drink coffee.")).toBe("do not drink coffee");
+    expect(normalizeEnUs("We can't go, won't stay.")).toBe("we cannot go will not stay");
+    expect(normalizeAnswer("She'll stay", "en-US")).toBe("she will stay");
+  });
+
+  it("normalizes zh-CN stray Hanzi spaces and full-width/half-width punctuation", () => {
+    expect(normalizeZhCn("我 很 好！")).toBe("我很好");
+    expect(normalizeZhCn("你 喝 茶 吗 ？")).toBe("你喝茶吗");
+    expect(normalizeZhCn("今天比昨天热。")).toBe("今天比昨天热");
+    expect(normalizeAnswer("  我 很 好 ", "zh-CN")).toBe("我很好");
+    expect(stripPinyinTones("Nǐ hǎo, lǚxíng")).toBe("ni hao, lvxing");
+  });
+});
+
+describe("deterministic grader", () => {
+  it("grades mcq, fill_in_blank, reading and listening deterministically", () => {
+    expect(
+      gradeQuestion({
+        questionType: "mcq",
+        submittedAnswer: "is",
+        acceptedAnswers: ["is"],
+        normalizerProfile: "en-US",
+      }),
+    ).toMatchObject({ status: "correct", scoreRatio: 1 });
+
+    expect(
+      gradeQuestion({
+        questionType: "fill_in_blank",
+        submittedAnswer: "don't drink",
+        acceptedAnswers: ["do not drink"],
+        normalizerProfile: "en-US",
+      }),
+    ).toMatchObject({ status: "correct", scoreRatio: 1 });
+
+    expect(
+      gradeQuestion({
+        questionType: "reading",
+        submittedAnswer: "学 生。",
+        acceptedAnswers: ["学生"],
+        normalizerProfile: "zh-CN",
+      }),
+    ).toMatchObject({ status: "correct", scoreRatio: 1 });
+
+    expect(
+      gradeQuestion({
+        questionType: "listening",
+        submittedAnswer: "wrong",
+        acceptedAnswers: ["by bicycle"],
+        normalizerProfile: "en-US",
+      }),
+    ).toMatchObject({ status: "incorrect", scoreRatio: 0 });
+  });
+
+  it("grades sentence_ordering strictly by explicit token arrays (never whitespace-splitting Chinese)", () => {
+    const exactZh = gradeQuestion({
+      questionType: "sentence_ordering",
+      submittedAnswer: ["请", "把", "书", "放在", "桌子上"],
+      acceptedAnswers: ["请", "把", "书", "放在", "桌子上"],
+      normalizerProfile: "zh-CN",
+    });
+    expect(exactZh).toMatchObject({ status: "correct", scoreRatio: 1 });
+
+    // 3 of 5 tokens in correct position with same multiset → partially_correct (0.6)
+    const partialZh = gradeQuestion({
+      questionType: "sentence_ordering",
+      submittedAnswer: ["请", "把", "放在", "书", "桌子上"],
+      acceptedAnswers: ["请", "把", "书", "放在", "桌子上"],
+      normalizerProfile: "zh-CN",
+    });
+    expect(partialZh).toMatchObject({ status: "partially_correct", scoreRatio: 0.6 });
+
+    // A raw concatenated string (not an array) must NOT be whitespace-split into tokens
+    const rawStringZh = gradeQuestion({
+      questionType: "sentence_ordering",
+      submittedAnswer: "请把书放在桌子上",
+      acceptedAnswers: ["请", "把", "书", "放在", "桌子上"],
+      normalizerProfile: "zh-CN",
+    });
+    expect(rawStringZh).toMatchObject({ status: "incorrect", scoreRatio: 0 });
+  });
+
+  it("aggregates attempt score and attaches distractor notes post-submission", () => {
+    const questions = [
+      { id: "q1", question_type: "mcq" as const, points: 1, version: 1 },
+      { id: "q2", question_type: "sentence_ordering" as const, points: 1, version: 2 },
+    ];
+    const answers = new Map<string, PrivateAnswerItem>([
+      [
+        "q1",
+        {
+          question_id: "q1",
+          accepted_answers: ["is"],
+          normalizer_profile: "en-US",
+          static_explanation_vi: "Dùng is cho ngôi thứ 3 số ít.",
+          distractor_notes_vi: { are: "'are' dùng cho số nhiều." },
+        },
+      ],
+      [
+        "q2",
+        {
+          question_id: "q2",
+          accepted_answers: ["我", "是", "越南", "人"],
+          normalizer_profile: "zh-CN",
+          static_explanation_vi: "Trật tự chuẩn.",
+          distractor_notes_vi: {},
+        },
+      ],
+    ]);
+    const submitted = new Map<string, string | string[]>([
+      ["q1", "are"],
+      ["q2", ["我", "是", "越南", "人"]],
+    ]);
+
+    const summary = gradeExerciseAttempt(questions, answers, submitted);
+    expect(summary.score).toBe(50);
+    expect(summary.correctCount).toBe(1);
+    expect(summary.totalCount).toBe(2);
+    expect(summary.results[0]).toMatchObject({
+      grade_status: "incorrect",
+      distractor_note_vi: "'are' dùng cho số nhiều.",
+    });
+    expect(summary.results[1]).toMatchObject({
+      grade_status: "correct",
+      question_version: 2,
+    });
+  });
+});
+
+describe("generated open-source ETL seed files (EN & ZH)", () => {
+  for (const [file, expectedLang, expectedSystem] of [
+    ["self-learn-en.json", "en-US", "CEFR"],
+    ["self-learn-zh.json", "zh-CN", "HSK"],
+  ] as const) {
+    it(`validates supabase/seeds/${file} against selfLearnSeedFileSchema and referential integrity`, () => {
+      const raw = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));
+      const parsed = selfLearnSeedFileSchema.parse(raw);
+      expect(parsed.language).toBe(expectedLang);
+      expect(parsed.level_system).toBe(expectedSystem);
+
+      const kbSlugs = new Set(parsed.knowledge_items.map((k) => k.slug));
+      const setSlugs = new Set(parsed.exercise_sets.map((s) => s.slug));
+      expect(kbSlugs.size).toBe(parsed.knowledge_items.length);
+      expect(setSlugs.size).toBe(parsed.exercise_sets.length);
+
+      for (const item of parsed.knowledge_items) {
+        if (expectedSystem === "HSK") expect(item.cefr_level).toBeNull();
+        else expect(item.cefr_level).toBe(item.display_level);
+      }
+
+      for (const q of parsed.questions) {
+        expect(setSlugs.has(q.exercise_set_slug), q.slug).toBe(true);
+        if (q.knowledge_item_slug) {
+          expect(kbSlugs.has(q.knowledge_item_slug), q.slug).toBe(true);
+        }
+        if (q.question_type === "sentence_ordering") {
+          expect(q.answer.accepted_answers.length, q.slug).toBeGreaterThanOrEqual(2);
+        }
+      }
+    });
+  }
+});

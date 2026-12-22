@@ -1,0 +1,250 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Flag, RotateCcw, Shuffle, Timer } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MAX_NOTE, noteKey, Notes, useNote } from "@/components/learning/notes";
+import { examSections } from "@/lib/exercise/sections";
+import { vi } from "@/lib/i18n/vi";
+import { QuestionCard, type Answer } from "./question-card";
+import { StudyText } from "./study-text";
+import type { ExerciseSetView, QuestionView, SubmitAttemptResponse } from "./types";
+
+function formatElapsed(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+const isAnswered = (answer: Answer | undefined) => (Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim()));
+
+interface QuestionRunnerProps {
+  set: ExerciseSetView;
+  questions: QuestionView[];
+  /** Questions of this set the student never met and that are not in this exam. */
+  unseenLeft: number;
+  userId: string;
+  /** Another exam is being fetched. */
+  restarting: boolean;
+  restartError: string;
+  /** With an attempt id: the same questions again; without: a newly drawn exam. The parent remounts this component. */
+  onRestart: (attemptId?: string) => void;
+  onBack: () => void;
+  onLocked: () => void;
+  onInspectKnowledge: (knowledgeItemId: string) => void;
+}
+
+/** One exam (S2-06, S2-07): passage beside its questions, question palette, timer, marks and notes. */
+export function QuestionRunner({
+  set, questions, unseenLeft, userId, restarting, restartError, onRestart, onBack, onLocked, onInspectKnowledge,
+}: QuestionRunnerProps) {
+  const S = vi.selfLearn;
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [part, setPart] = useState(0);
+  const [view, setView] = useState<"passage" | "questions">("questions");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [graded, setGraded] = useState<SubmitAttemptResponse | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [target, setTarget] = useState<{ id: string } | null>(null); // a new object per click, so the same question scrolls again
+  const notes = useNote(noteKey(userId, "self-learn", set.id));
+
+  const sections = useMemo(() => examSections(questions), [questions]);
+  const ordered = useMemo(() => sections.flatMap((s) => s.questions), [sections]);
+  const numberOf = useMemo(() => new Map(ordered.map((q, i) => [q.id, i + 1])), [ordered]);
+  const resultOf = useMemo(() => new Map((graded?.results ?? []).map((r) => [r.question_id, r])), [graded]);
+  const blank = ordered.filter((q) => !isAnswered(answers[q.id])).length;
+  const canTranslate = set.mode !== "mock_test" || Boolean(graded);
+  const markKey = (id: string) => `lc:hl:${userId}:self-learn:${id}`;
+
+  useEffect(() => {
+    if (graded) return;
+    const id = setInterval(() => setElapsed((sec) => sec + 1), 1000);
+    return () => clearInterval(id);
+  }, [graded]);
+
+  // After the part of the chosen question is on screen.
+  useEffect(() => {
+    const card = target && document.getElementById(target.id);
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: "start" });
+  }, [target]);
+
+  function open(section: number, questionId = sections[section].questions[0].id) {
+    setTarget({ id: `q-${questionId}` });
+    setPart(section);
+    setView("questions");
+  }
+
+  function addNote(phrase: string) {
+    const next = `${notes.note}${notes.note && !notes.note.endsWith("\n") ? "\n" : ""}- ${phrase}`;
+    if (next.length > MAX_NOTE) return false;
+    notes.setNote(next);
+    return true;
+  }
+
+  function leave() {
+    if (graded || blank === ordered.length || window.confirm(S.confirmLeave)) onBack();
+  }
+
+  async function handleSubmit() {
+    if (blank > 0 && !window.confirm(S.confirmBlank(blank))) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/self-learn/attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          exercise_set_id: set.id,
+          responses: ordered.map((q) => ({
+            question_id: q.id,
+            answer: answers[q.id] ?? (q.question_type === "sentence_ordering" ? [] : ""),
+          })),
+        }),
+      });
+      if (res.status === 423) {
+        onLocked();
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || S.loadError);
+        return;
+      }
+      setGraded(data as SubmitAttemptResponse);
+      setTarget({ id: "exam-score" });
+    } catch {
+      setError(S.loadError);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function stateOf(q: QuestionView) {
+    const result = resultOf.get(q.id);
+    if (result) return { key: result.grade_status, label: S.gradeLabels[result.grade_status] };
+    return isAnswered(answers[q.id]) ? { key: "answered", label: S.answered } : { key: "blank", label: S.blank };
+  }
+
+  return (
+    <section className="study-exam">
+      <div className="learn-row">
+        <Button type="button" variant="outline" size="sm" className="min-h-[44px]" onClick={leave}>
+          <ArrowLeft size={16} aria-hidden="true" /> {S.backToSets}
+        </Button>
+        <span className="learn-badge">{set.display_level}</span>
+      </div>
+      <div>
+        <h2>{set.title_vi}</h2>
+        {set.description_vi && <p className="learn-subtle">{set.description_vi}</p>}
+      </div>
+
+      <div className="study-bar">
+        <span className="inline-flex items-center gap-1"><Timer size={16} aria-hidden="true" /> {S.timerLabel(formatElapsed(elapsed))}</span>
+        <span>{S.answeredCount(ordered.length - blank, ordered.length)}</span>
+        {!graded && ordered.length > 0 && (
+          <Button type="button" className="min-h-[44px]" disabled={submitting} onClick={() => void handleSubmit()}>
+            {submitting ? S.submitting : S.submitAnswers}
+          </Button>
+        )}
+      </div>
+      {(error || restartError) && <p className="learn-msg" data-error="true" role="alert">{error || restartError}</p>}
+
+      {graded && (
+        <div id="exam-score" tabIndex={-1} className="learn-feedback study-score space-y-2" role="status">
+          <strong className="text-base">{S.scoreBanner(graded.score, graded.correct_count, graded.total_count)}</strong>
+          <div className="learn-actions">
+            <Button type="button" variant="outline" size="sm" className="min-h-[44px]" disabled={restarting} onClick={() => onRestart(graded.attempt_id)}>
+              <RotateCcw size={15} aria-hidden="true" /> {S.retryExam}
+            </Button>
+            <Button type="button" size="sm" className="min-h-[44px]" disabled={restarting} onClick={() => onRestart()}>
+              <Shuffle size={15} aria-hidden="true" /> {S.newExam}
+            </Button>
+          </div>
+          {unseenLeft === 0 && <p>{S.poolSeen}</p>}
+        </div>
+      )}
+
+      <nav className="study-palette" aria-label={S.palette}>
+        {sections.map((section, i) => section.questions.map((q) => {
+          const state = stateOf(q);
+          const flagged = Boolean(flags[q.id]) && !graded;
+          return (
+            <button
+              key={q.id}
+              type="button"
+              data-state={state.key}
+              aria-current={i === part ? "true" : undefined}
+              aria-label={S.paletteItem(numberOf.get(q.id)!, state.label, flagged)}
+              onClick={() => open(i, q.id)}
+            >
+              {numberOf.get(q.id)}
+              {flagged && <Flag size={12} aria-hidden="true" />}
+            </button>
+          );
+        }))}
+      </nav>
+
+      {/* Every part stays mounted, so typed answers, replies and marks survive moving between parts. */}
+      {sections.map((section, i) => (
+        <div key={section.questions[0].id} hidden={i !== part}>
+          {section.passage && (
+            <div className="study-switch" role="group" aria-label={S.viewLabel}>
+              {(["passage", "questions"] as const).map((v) => (
+                <Button key={v} type="button" size="sm" className="min-h-[44px]" variant={view === v ? "default" : "outline"} aria-pressed={view === v} onClick={() => setView(v)}>
+                  {S.views[v]}
+                </Button>
+              ))}
+            </div>
+          )}
+          <div className="study-panes" data-split={Boolean(section.passage)} data-view={view}>
+            {section.passage && (
+              <div className="study-passage">
+                <StudyText
+                  passage
+                  text={section.passage}
+                  lang={section.questions[0].language}
+                  label={S.views.passage}
+                  storageKey={markKey(`passage:${section.questions[0].id}`)}
+                  onNote={addNote}
+                  translate={canTranslate ? { questionId: section.questions[0].id, onLocked } : undefined}
+                />
+              </div>
+            )}
+            <div className="study-questions">
+              {section.questions.map((q) => (
+                <QuestionCard
+                  key={q.id}
+                  question={q}
+                  number={numberOf.get(q.id)!}
+                  answer={answers[q.id]}
+                  flagged={Boolean(flags[q.id])}
+                  result={resultOf.get(q.id)}
+                  locked={submitting || Boolean(graded)}
+                  storageKey={markKey(q.id)}
+                  canTranslate={canTranslate}
+                  onAnswer={(answer) => setAnswers((prev) => ({ ...prev, [q.id]: answer }))}
+                  onFlag={() => setFlags((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                  onNote={addNote}
+                  onLocked={onLocked}
+                  onInspectKnowledge={onInspectKnowledge}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {sections.length > 1 && (
+        <div className="learn-row">
+          <Button type="button" variant="outline" size="sm" className="min-h-[44px]" disabled={part === 0} onClick={() => open(part - 1)}>{S.prevPart}</Button>
+          <span className="learn-subtle">{vi.reading.part(part + 1, sections.length)}</span>
+          <Button type="button" variant="outline" size="sm" className="min-h-[44px]" disabled={part === sections.length - 1} onClick={() => open(part + 1)}>{S.nextPart}</Button>
+        </div>
+      )}
+      <Notes {...notes} />
+    </section>
+  );
+}
