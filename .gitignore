@@ -6,4 +6,7 @@ node_modules/
 *.log
 .vercel/
 out/
+.cache/
 scripts/load/students.csv
+supabase/.temp/
+supabase/.branches/

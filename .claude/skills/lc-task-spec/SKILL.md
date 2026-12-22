@@ -2,7 +2,7 @@
 name: lc-task-spec
 description: >-
   Claude (tech lead) writes or refreshes the spec for a lang-companion task in
-  .agents/tasks/<ID>.md so Codex, Antigravity or Claude can implement it without
+  .agents/tasks/<ID>.md so Antigravity or Claude can implement it without
   shared context. Use for "/lc-task-spec <ID>", "write the spec for C-xx", or
   when a task must be split.
 ---

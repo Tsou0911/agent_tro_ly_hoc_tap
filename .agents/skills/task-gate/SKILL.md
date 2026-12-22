@@ -2,7 +2,7 @@
 name: task-gate
 description: >-
   Shared quality gate for the lang-companion project, used by every agent
-  (Codex, Antigravity, Claude). Use it BEFORE starting any coding task and
+  (Antigravity, Claude). Use it BEFORE starting any coding task and
   BEFORE handing a task off. Defines the task lifecycle, the gates a task must
   pass, the dependency rules and the commit convention. Do not move to another
   task until the current one passes.

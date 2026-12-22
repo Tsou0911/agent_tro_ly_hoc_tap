@@ -18,9 +18,9 @@ Dữ liệu đúng, mỗi dòng chỉ người được phép mới đọc hoặ
 ## Kế hoạch
 | # | Mốc | Việc | Bắt đầu khi |
 |---|---|---|---|
-| 1 | M3 | **C-19**: sửa theo review của Codex, rồi merge | Đang chờ review |
+| 1 | M3 | **C-19**: sửa theo review của `lc-reviewer`, rồi merge | Đang chờ review |
 | 2 | M1 | **C-13**: bảng key mã hóa + bảng đếm lượt, RLS, test trên Supabase local | Merge spec C-13 (không làm song song với C-19) |
-| 3 | M1 | Review phần SQL của **C-14** (RPC `bump_llm_usage`) | Codex xong C-14 |
+| 3 | M1 | Review phần SQL của **C-14** (RPC `bump_llm_usage`) | Claude xong C-14 |
 | 4 | M3 | **FIX-02** *(đề xuất)*: RPC `complete_practice`, chặn khai khống thời gian | Sau M1 |
 | 5 | M3 | **FIX-03** *(đề xuất)*: thu hồi quyền INSERT `escalations`, tạo qua server | Cùng FIX-02 |
 | 6 | M3 | **DATA-01** *(đề xuất)*: RPC thống kê người dùng hoạt động, lượt AI, token, tỉ lệ chuyển GV | Sau C-14 (đã có dữ liệu token) |

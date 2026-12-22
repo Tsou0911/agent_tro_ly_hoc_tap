@@ -5,7 +5,7 @@ description: >-
   task owned by Antigravity: pages, components, Vietnamese strings in vi.ts,
   responsive layout (360/390px), accessibility, teacher "Kết nối AI" settings
   page. Use when Antigravity is asked to "do/implement task <ID>" or "/ag-frontend <ID>".
-  Codex and Claude must not use this skill.
+  Claude must not use this skill.
 ---
 
 # Antigravity — Frontend

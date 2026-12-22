@@ -1,4 +1,4 @@
-# Backend — Codex
+# Backend — Claude
 
 ## Mục tiêu
 Mọi thao tác đi qua một đường an toàn: kiểm tra đăng nhập → kiểm tra dữ liệu vào → kiểm tra quyền → xử lý → trả JSON. Route gọi AI có giới hạn lượt.
