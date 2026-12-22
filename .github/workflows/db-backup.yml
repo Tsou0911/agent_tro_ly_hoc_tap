@@ -1,0 +1,62 @@
+name: Daily Database Backup
+
+on:
+  schedule:
+    # Run daily at 19:00 UTC (02:00 ICT)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check SUPABASE_DB_URL and BACKUP_ENCRYPTION_KEY secrets
+        id: check
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_ENCRYPTION_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SUPABASE_DB_URL or BACKUP_ENCRYPTION_KEY secret is not configured; skipping encrypted pg_dump."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL client and OpenSSL
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client openssl
+
+      - name: Dump and encrypt Supabase database (public + learning_private)
+        if: steps.check.outputs.configured == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -o pipefail
+          STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+          mkdir -p backups
+          pg_dump "$SUPABASE_DB_URL" \
+            --no-owner \
+            --no-privileges \
+            --schema=public \
+            --schema=learning_private \
+            --format=plain \
+            | gzip -9 \
+            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY \
+              -out "backups/lang-companion-${STAMP}.sql.gz.enc"
+          ls -lh "backups/lang-companion-${STAMP}.sql.gz.enc"
+
+      - name: Upload encrypted backup artifact
+        if: steps.check.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backups/*.sql.gz.enc
+          retention-days: 14
+          if-no-files-found: error
