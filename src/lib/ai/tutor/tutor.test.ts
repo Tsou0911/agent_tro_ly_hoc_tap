@@ -236,16 +236,15 @@ describe("orchestrator — tutor pipeline", () => {
       score: 2,
     };
 
-    completeJsonMock
-      .mockResolvedValueOnce({ intent: "in_materials", reason: "Hỏi cấu trúc lời đề nghị trong bài" })
-      .mockResolvedValueOnce({
-        parts: [
-          {
-            text: "Tài liệu hướng dẫn dùng 'Would you like...' hoặc 'How about...' để đưa ra lời đề nghị lịch sự.",
-            source_ids: [CHUNK_ID],
-          },
-        ],
-      });
+    completeJsonMock.mockResolvedValueOnce({
+      outcome: "answer",
+      parts: [
+        {
+          text: "Tài liệu hướng dẫn dùng 'Would you like...' hoặc 'How about...' để đưa ra lời đề nghị lịch sự.",
+          source_ids: [CHUNK_ID],
+        },
+      ],
+    });
     retrieveMock.mockResolvedValueOnce([retrievedChunk]);
 
     const res = await tutor(ctx, {
@@ -256,15 +255,12 @@ describe("orchestrator — tutor pipeline", () => {
     expect(res.type).toBe("answer");
     expect(res.citations).toEqual([{ title: "Unit 3 - Polite Offers.pdf", chunkIndex: 2 }]);
     expect(res.answer).toContain("[Nguồn: Unit 3 - Polite Offers.pdf - Đoạn 2]");
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
     expect(insertedEscalations).toHaveLength(0);
   });
 
-  it("auto-escalates to teacher when retrieval returns empty chunks", async () => {
+  it("auto-escalates to teacher with 0 LLM calls when retrieval returns empty chunks", async () => {
     const { ctx, insertedEscalations } = makeSession({ hasMaterials: false });
-    completeJsonMock.mockResolvedValueOnce({
-      intent: "in_scope_no_source",
-      reason: "Lớp chưa có tài liệu cho chủ đề này",
-    });
     retrieveMock.mockResolvedValueOnce([]);
 
     const res = await tutor(ctx, {
@@ -276,6 +272,7 @@ describe("orchestrator — tutor pipeline", () => {
     expect(res.escalation_id).toBe(ESCALATION_ID);
     expect(res.citations).toEqual([]);
     expect(res.answer).toContain("giáo viên");
+    expect(completeJsonMock).not.toHaveBeenCalled();
     expect(insertedEscalations).toHaveLength(1);
     expect(insertedEscalations[0]).toMatchObject({
       group_id: GROUP_ID,
@@ -296,9 +293,7 @@ describe("orchestrator — tutor pipeline", () => {
       score: 1,
     };
 
-    completeJsonMock
-      .mockResolvedValueOnce({ intent: "in_materials", reason: "Câu hỏi ngữ pháp" })
-      .mockResolvedValueOnce({ parts: [] });
+    completeJsonMock.mockResolvedValueOnce({ outcome: "escalate", reason: "Nguồn không đề cập đảo ngữ", parts: [] });
     retrieveMock.mockResolvedValueOnce([retrievedChunk]);
 
     const res = await tutor(ctx, {
@@ -308,14 +303,19 @@ describe("orchestrator — tutor pipeline", () => {
 
     expect(res.type).toBe("escalated");
     expect(res.escalation_id).toBe(ESCALATION_ID);
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
     expect(insertedEscalations).toHaveLength(1);
   });
 
-  it("returns offtopic refusal without escalating when classified out_of_scope", async () => {
+  it("returns offtopic refusal without escalating when single-call outcome is out_of_scope", async () => {
     const { ctx, insertedEscalations } = makeSession();
+    retrieveMock.mockResolvedValueOnce([
+      { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, content: "Polite offers", score: 1 },
+    ]);
     completeJsonMock.mockResolvedValueOnce({
-      intent: "out_of_scope",
-      reason: "Câu hỏi lập trình không thuộc môn ngoại ngữ",
+      outcome: "out_of_scope",
+      reason: "Câu hỏi nấu ăn không thuộc môn ngoại ngữ",
+      parts: [],
     });
 
     const res = await tutor(ctx, {
@@ -326,15 +326,19 @@ describe("orchestrator — tutor pipeline", () => {
     expect(res.type).toBe("offtopic");
     expect(res.off_topic).toBe(true);
     expect(res.citations).toEqual([]);
-    expect(retrieveMock).not.toHaveBeenCalled();
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
     expect(insertedEscalations).toHaveLength(0);
   });
 
-  it("returns refused with Socratic hints when classifier detects subtle do_my_work", async () => {
+  it("returns refused with Socratic hints when single-call outcome detects subtle do_my_work", async () => {
     const { ctx, insertedEscalations } = makeSession();
+    retrieveMock.mockResolvedValueOnce([
+      { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, content: "Essay outline", score: 1 },
+    ]);
     completeJsonMock.mockResolvedValueOnce({
-      intent: "do_my_work",
+      outcome: "do_my_work",
       reason: "Người học nhờ viết sẵn đoạn văn hoàn chỉnh để nộp",
+      parts: [],
     });
 
     const res = await tutor(ctx, {
@@ -344,17 +348,20 @@ describe("orchestrator — tutor pipeline", () => {
 
     expect(res.type).toBe("refused");
     expect(res.citations).toEqual([]);
-    expect(retrieveMock).not.toHaveBeenCalled();
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
     expect(insertedEscalations).toHaveLength(0);
   });
 
-  it("guides practice_request to Practice tab without spamming teacher escalations when no chunks match", async () => {
+  it("guides practice_request to Practice tab without spamming teacher escalations", async () => {
     const { ctx, insertedEscalations } = makeSession();
+    retrieveMock.mockResolvedValueOnce([
+      { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, content: "Speaking tips", score: 1 },
+    ]);
     completeJsonMock.mockResolvedValueOnce({
-      intent: "practice_request",
+      outcome: "practice_request",
       reason: "Yêu cầu mở buổi luyện nói chung chung",
+      parts: [],
     });
-    retrieveMock.mockResolvedValueOnce([]);
 
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
@@ -364,6 +371,7 @@ describe("orchestrator — tutor pipeline", () => {
     expect(res.type).toBe("offtopic");
     expect(res.off_topic).toBeUndefined();
     expect(res.answer).toContain("Luyện tập");
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
     expect(insertedEscalations).toHaveLength(0);
   });
 
@@ -379,16 +387,15 @@ describe("orchestrator — tutor pipeline", () => {
       score: 2,
     };
 
-    completeJsonMock
-      .mockResolvedValueOnce({ intent: "in_materials", reason: "Câu hỏi bài học" })
-      .mockResolvedValueOnce({
-        parts: [
-          {
-            text: "Ý trả lời bịa nguồn.",
-            source_ids: ["99999999-9999-4999-8999-999999999999"],
-          },
-        ],
-      });
+    completeJsonMock.mockResolvedValueOnce({
+      outcome: "answer",
+      parts: [
+        {
+          text: "Ý trả lời bịa nguồn.",
+          source_ids: ["99999999-9999-4999-8999-999999999999"],
+        },
+      ],
+    });
     retrieveMock.mockResolvedValueOnce([retrievedChunk]);
 
     await expect(
@@ -399,12 +406,13 @@ describe("orchestrator — tutor pipeline", () => {
     ).rejects.toMatchObject({ status: 422 });
   });
 
-  it("passes the caller's LlmConfig to vision, classify and answer calls", async () => {
+  it("passes budgeted LlmConfig (<= 2 calls/turn) to vision and single answer call without classifyQuestion", async () => {
     const { ctx } = makeSession();
     completeMock.mockResolvedValueOnce("Would you like some tea?");
-    completeJsonMock
-      .mockResolvedValueOnce({ intent: "in_materials", reason: "Hỏi về câu trong ảnh" })
-      .mockResolvedValueOnce({ parts: [{ text: "Đây là lời đề nghị lịch sự.", source_ids: [CHUNK_ID] }] });
+    completeJsonMock.mockResolvedValueOnce({
+      outcome: "answer",
+      parts: [{ text: "Đây là lời đề nghị lịch sự.", source_ids: [CHUNK_ID] }],
+    });
     retrieveMock.mockResolvedValueOnce([
       { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, content: "Use 'Would you like...' or 'How about...' to make polite offers in English.", score: 2 },
     ]);
@@ -416,9 +424,11 @@ describe("orchestrator — tutor pipeline", () => {
     }, llm);
 
     expect(res.type).toBe("answer");
-    expect(completeMock.mock.calls[0][0]).toBe(llm);
+    expect(completeMock).toHaveBeenCalledTimes(1);
+    expect(completeMock.mock.calls[0][0]).toMatchObject({ ...llm, budget: { maxCalls: 2, used: 0 } });
     expect(completeMock.mock.calls[0][1]).toBe("VISION");
-    expect(completeJsonMock).toHaveBeenCalledTimes(2);
-    for (const call of completeJsonMock.mock.calls) expect(call[0]).toBe(llm);
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
+    expect(completeJsonMock.mock.calls[0][0]).toMatchObject({ ...llm, budget: { maxCalls: 2, used: 0 } });
+    expect(completeMock.mock.calls.length + completeJsonMock.mock.calls.length).toBeLessThanOrEqual(2);
   });
 });

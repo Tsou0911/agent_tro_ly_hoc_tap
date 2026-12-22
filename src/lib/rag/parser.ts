@@ -284,7 +284,7 @@ export async function readPdf(file: File): Promise<string[]> {
   return pages;
 }
 
-export async function parseDocument(file: File): Promise<ParsedMaterial> {
+export async function parseDocument(file: File, opts?: { groupId?: string }): Promise<ParsedMaterial> {
   if (!file.size || file.size > MAX_DOCUMENT_BYTES) {
     throw new HttpError(413, vi.serverErrors.parseTooLarge);
   }
@@ -295,7 +295,7 @@ export async function parseDocument(file: File): Promise<ParsedMaterial> {
   if (ext === "mp3" || ext === "wav") {
     // Transcribed once here; students get the text chunks with timestamps, never a new STT call.
     if (!sttModel()) throw new HttpError(422, vi.serverErrors.sttOff);
-    const result = await transcribe(file, file.name);
+    const result = await transcribe(file, file.name, opts?.groupId ? { groupId: opts.groupId } : undefined);
     if (!result) throw new HttpError(502, vi.serverErrors.sttFailed);
     const { chunks, meta } = chunkTimed(result.segments);
     if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);

@@ -1,15 +1,20 @@
 import { vi } from "./i18n/vi";
 
-type Entry = { code: keyof typeof vi.languages; native: string; aliases: string[]; ocr: string };
+type Entry = { code: keyof typeof vi.languages; native: string; aliases: string[]; ocr: string; selfLearnEnabled: boolean };
 
 /** Languages a class can be created in (D10), with their voice and OCR model. Add a row here and in vi.languages to open another. */
 export const LANGUAGES: readonly Entry[] = [
-  { code: "en-US", native: "English", aliases: ["english"], ocr: "eng" },
-  { code: "zh-CN", native: "中文", aliases: ["chinese", "mandarin", "hoa", "汉语", "漢語", "普通话"], ocr: "chi_sim" },
-  { code: "ja-JP", native: "日本語", aliases: ["japanese"], ocr: "jpn" },
-  { code: "ko-KR", native: "한국어", aliases: ["korean"], ocr: "kor" },
-  { code: "de-DE", native: "Deutsch", aliases: ["german"], ocr: "deu" },
+  { code: "en-US", native: "English", aliases: ["english"], ocr: "eng", selfLearnEnabled: true },
+  { code: "zh-CN", native: "中文", aliases: ["chinese", "mandarin", "hoa", "汉语", "漢語", "普通话"], ocr: "chi_sim", selfLearnEnabled: true },
+  { code: "ja-JP", native: "日本語", aliases: ["japanese"], ocr: "jpn", selfLearnEnabled: false },
+  { code: "ko-KR", native: "한국어", aliases: ["korean"], ocr: "kor", selfLearnEnabled: false },
+  { code: "de-DE", native: "Deutsch", aliases: ["german"], ocr: "deu", selfLearnEnabled: false },
 ];
+
+export type SelfLearnLanguageCode = "en-US" | "zh-CN";
+export const SELF_LEARN_LANGUAGES = LANGUAGES.filter((l) => l.selfLearnEnabled);
+export const isSelfLearnLanguage = (code: string): code is SelfLearnLanguageCode =>
+  SELF_LEARN_LANGUAGES.some((l) => l.code === code);
 
 /** Scripts written without spaces (or, for Korean, with particles glued on): match by substring, not by word. */
 export const UNSPACED_SCRIPT =

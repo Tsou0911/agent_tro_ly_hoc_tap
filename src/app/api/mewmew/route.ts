@@ -128,7 +128,7 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     const guardKey = `mewmew:${ctx.user.id}`;
-    enforceRateLimit(guardKey, { limit: 10 });
+    enforceRateLimit(guardKey, { limit: 6, windowMs: 60_000 });
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
     await requireNoActiveTest(ctx);

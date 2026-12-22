@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-/** Tutor answer: every part must cite 1-5 retrieved chunk ids; empty parts signals insufficient source. */
+/** Tutor answer: single-call discriminated outcome (answer/escalate/refuse/offtopic/practice) with verified citations. */
 export const sourceAnswer = z.object({
+  outcome: z.enum(["answer", "escalate", "do_my_work", "out_of_scope", "practice_request"]).default("answer"),
+  reason: z.string().trim().max(300).optional(),
   parts: z
     .array(
       z.object({

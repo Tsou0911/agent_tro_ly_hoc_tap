@@ -4,6 +4,8 @@ import { JoinClass } from "@/components/learning/groups"
 import { PageIntro } from "@/components/learning/common"
 import { joinDestination } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
+import { LanguageSwitcher } from "@/lib/i18n/client"
 import { configured } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 
@@ -43,13 +45,15 @@ async function Invitation({ path }: { path: string }) {
 }
 
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
+  return withRequestLocale(async () => {
   const { code } = await params
   const path = joinDestination("/join/" + code)
   return <main className="mx-auto grid min-h-screen max-w-xl content-center gap-6 p-5">
-    <Brand/>
+    <div className="learn-row"><Brand/><LanguageSwitcher compact/></div>
     <section className="learn-box">
       <PageIntro title={vi.groups.join}/>
       {path ? <Invitation path={path}/> : <p role="alert">{vi.groups.invalidCode}</p>}
     </section>
   </main>
+  })
 }

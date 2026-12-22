@@ -3,8 +3,9 @@ import { daysLeft } from "@/lib/progress/aims";
 import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { CreateClass } from "@/components/learning/groups";
 import { PageIntro, Empty } from "@/components/learning/common";
-import { ClassCard, LateList, OpenQuestions } from "@/components/learning/teacher-overview";
+import { ClassCard, TeacherStats } from "@/components/learning/teacher-overview";
 import { vi } from "@/lib/i18n/vi";
+import { withRequestLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -12,6 +13,7 @@ const t = vi.teacherGroups;
 const none = Promise.resolve({ data: [], error: null });
 
 export default async function TeacherPage() {
+  return withRequestLocale(async () => {
   const { db, groups } = await classContext();
   const { data: { user } } = await db.auth.getUser();
   const ids = groups.map((g) => g.id);
@@ -67,12 +69,11 @@ export default async function TeacherPage() {
   const aimCount = countBy(activeAims, (r) => r.group_id);
   const questionCount = countBy(openEscalations, (r) => r.group_id);
 
-  const metrics = [
-    { value: groups.length, label: t.classes },
-    { value: new Set(memberRows.map((m) => m.student_id)).size, label: t.students },
-    { value: openEscalations.length, label: t.openQuestions },
-    { value: late.length, label: t.overdue },
-  ];
+  const openQuestionItems = openEscalations.map((item) => ({
+    ...item,
+    studentName: nameOf(item.student_id),
+    groupName: groupNames.get(item.group_id) || t.classes,
+  }));
 
   return (
     <main className="learn-page">
@@ -84,9 +85,7 @@ export default async function TeacherPage() {
         </p>
       )}
 
-      <dl className="learn-box learn-stats">
-        {metrics.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-      </dl>
+      <TeacherStats classCount={groups.length} questions={openQuestionItems} late={late} />
 
       <div className="learn-two">
         <section className="learn-box">
@@ -110,17 +109,7 @@ export default async function TeacherPage() {
           <CreateClass />
         </section>
       </div>
-
-      <div className="learn-grid">
-        <OpenQuestions
-          items={openEscalations.map((item) => ({
-            ...item,
-            studentName: nameOf(item.student_id),
-            groupName: groupNames.get(item.group_id) || t.classes,
-          }))}
-        />
-        <LateList items={late} />
-      </div>
     </main>
   );
+  });
 }

@@ -6,6 +6,7 @@ import { completeJson, type LlmConfig } from "../llm/client";
 import { passageParts, type PassageRow } from "../rag/passage";
 import { matchesShortAnswer } from "../tests/grading";
 import { draftTest, type DraftSource } from "./test-draft";
+import { withLocalePrompt } from "./prompts";
 
 export const MAX_PRACTICE_QUESTIONS = 20;
 export const MAX_PRACTICE_KEYWORDS = 40;
@@ -139,7 +140,7 @@ export async function draftPracticeKeywords(
 ): Promise<{ items: PracticeKeywordItem[]; dropped: number }> {
   const count = Math.min(DRAFT_KEYWORDS_PER_CALL, opts.remaining);
   const raw = await completeJson(llm, "SMART", [
-    { role: "system", content: keywordDraftPrompt },
+    { role: "system", content: withLocalePrompt(keywordDraftPrompt) },
     {
       role: "user",
       content: JSON.stringify({

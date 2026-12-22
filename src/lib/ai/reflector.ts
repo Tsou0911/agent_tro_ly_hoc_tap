@@ -4,6 +4,7 @@ import { completeJson, type LlmConfig } from "../llm/client";
 import { reflectorStep } from "../llm/schemas";
 import { practiceModeToSkill } from "../progress/mastery";
 import { getMyProgress } from "./tutor/tools";
+import { withLocalePrompt } from "./prompts";
 import { knownNumbers, numbersIn } from "./weekly-report";
 
 /** The student's 5th message always ends the session (about 3–5 minutes). */
@@ -87,7 +88,7 @@ Chỉ trả về JSON {"reply":"...","done":false} hoặc {"reply":"...","done":
 export async function reflect(llm: LlmConfig, facts: ReflectionFacts, history: Turn[], message: string): Promise<ReflectorResult> {
   const final = userTurns(history) >= MAX_USER_TURNS;
   const step = await completeJson(llm, "FAST", [
-    { role: "system", content: PROMPT },
+    { role: "system", content: withLocalePrompt(PROMPT) },
     { role: "user", content: JSON.stringify({ facts, history, message, final }) },
   ], final ? reflectorStep.refine((s) => s.done) : reflectorStep); // last turn: the retry enforces done + the saved fields
   const said = [...history.filter((turn) => turn.role === "user").map((turn) => turn.content), message];

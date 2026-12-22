@@ -2,6 +2,7 @@ import "server-only";
 import type { ZodType } from "zod";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
+import { createAdminClient } from "../supabase/admin";
 import { LLM_PRESETS } from "./presets";
 import { chatCompletionResponse, embeddingResponse, providerErrorBody, transcriptionResponse } from "./schemas";
 
@@ -23,6 +24,8 @@ export type LlmConfig = {
   backups?: LlmConfig[];
   /** Epoch ms after which no new provider call starts and running calls are cut (route time budget). */
   deadlineAt?: number;
+  /** Optional hard cap on provider HTTP calls within one turn (e.g. maxCalls = 2 for /api/chat). */
+  budget?: { maxCalls: number; used: number };
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
   onUsage?: (usage: LlmUsage) => void | Promise<void>;
 };
@@ -40,9 +43,12 @@ export class LlmProviderError extends HttpError {
   }
 }
 
-const TIMEOUT_MS = 30_000;
-/** Reasoning models spend this on thinking too: with 1100 some replies came back empty. */
-const MAX_REPLY_TOKENS = 3000;
+const TIMEOUT_MS = 25_000;
+/** Non-reasoning models cap at 1200 tokens to control cost; reasoning models keep 3000 so thinking fits. */
+export const MAX_REPLY_TOKENS = 1200;
+export const MAX_REASONING_REPLY_TOKENS = 3000;
+const REASONING_MODEL_RE = /(?:^|[/:-])(o1|o3|o4|r1|qwq|thinking|reasoner|gpt-oss)(?:$|[/:-])/i;
+export const maxReplyTokensFor = (model: string) => (REASONING_MODEL_RE.test(model) ? MAX_REASONING_REPLY_TOKENS : MAX_REPLY_TOKENS);
 const MAX_ERROR_BODY = 16 * 1024;
 
 const splitModels = (value: string | undefined) =>
@@ -117,6 +123,10 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
   const baseUrl = config.baseUrl.replace(/\/+$/, "");
   const remaining = Math.min(TIMEOUT_MS, (config.deadlineAt ?? Infinity) - Date.now());
   if (remaining <= 0) return { kind: "busy" };
+  if (config.budget) {
+    if (config.budget.used >= config.budget.maxCalls) return { kind: "busy" };
+    config.budget.used += 1;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), remaining);
   try {
@@ -124,7 +134,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model, messages, temperature: 0.25, max_tokens: MAX_REPLY_TOKENS,
+        model, messages, temperature: 0.25, max_tokens: maxReplyTokensFor(model),
         ...(json && { response_format: { type: "json_object" } }),
       }),
       redirect: "error",
@@ -156,9 +166,9 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
 
 /** Chat completion; when the provider fails for any reason its backups are tried, and the first error is the one reported. */
 export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
-  const { backups = [], deadlineAt, onUsage } = config;
+  const { backups = [], deadlineAt, budget, onUsage } = config;
   let firstError: unknown;
-  for (const provider of [config, ...backups.map((backup) => ({ ...backup, deadlineAt, onUsage }))]) {
+  for (const provider of [config, ...backups.map((backup) => ({ ...backup, deadlineAt, budget, onUsage }))]) {
     try {
       return await completeWith(provider, tier, messages, json);
     } catch (error) {
@@ -193,6 +203,7 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
 /** JSON-mode completion validated with zod; retries the call once on parse/validation failure. */
 export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && config.budget && config.budget.used >= config.budget.maxCalls) break;
     const raw = await complete(config, tier, messages, true);
     try {
       const parsed = schema.safeParse(JSON.parse(raw));
@@ -244,12 +255,39 @@ export const sttModel = () => process.env.LLM_MODEL_STT?.trim() || null;
 const STT_TIMEOUT_MS = 45_000;
 export type TimedText = { start_ms: number; end_ms: number; text: string };
 
+export type SttUsage = { calls: number; seconds: number };
+export type TranscribeOptions = {
+  /** When set, meters the successful STT call into public.llm_usage via add_stt_usage. */
+  groupId?: string;
+  /** Optional metering callback (takes precedence over groupId; useful for tests/custom sinks). */
+  onSttUsage?: (usage: SttUsage) => void | Promise<void>;
+};
+
+async function reportSttUsage(opts: TranscribeOptions | undefined, seconds: number) {
+  const safeSeconds = Math.max(0, Math.round(seconds));
+  try {
+    if (opts?.onSttUsage) {
+      await opts.onSttUsage({ calls: 1, seconds: safeSeconds });
+      return;
+    }
+    if (opts?.groupId) {
+      await createAdminClient().rpc("add_stt_usage", { p_group_id: opts.groupId, p_seconds: safeSeconds });
+    }
+  } catch {
+    console.warn("stt usage hook failed");
+  }
+}
+
 /**
- * One transcription per uploaded audio material, with the platform key (like embed: one cost per upload, not per student).
- * shortcut: not counted in llm_usage; count it if audio uploads become a real cost.
+ * One transcription per uploaded audio material or speaking clip, with the platform key.
+ * Meters stt_calls and stt_seconds into public.llm_usage when groupId (or onSttUsage) is supplied.
  * Returns null on any provider failure; the upload then fails with a friendly message and nothing is stored.
  */
-export async function transcribe(audio: Blob, filename: string): Promise<{ segments: TimedText[]; durationSeconds: number | null } | null> {
+export async function transcribe(
+  audio: Blob,
+  filename: string,
+  opts?: TranscribeOptions,
+): Promise<{ segments: TimedText[]; durationSeconds: number | null } | null> {
   const model = sttModel();
   if (!model) return null;
   const config = envLlmConfig();
@@ -276,7 +314,10 @@ export async function transcribe(audio: Blob, filename: string): Promise<{ segme
       return { start_ms, end_ms: Math.max(start_ms, Math.round(seg.end * 1000)), text: seg.text.trim() };
     }).filter((seg) => seg.text);
     const duration = parsed.data.duration;
-    return { segments, durationSeconds: duration === undefined ? null : Math.round(duration) };
+    const durationSeconds = duration === undefined ? null : Math.round(duration);
+    const meteredSeconds = durationSeconds ?? Math.ceil((segments.at(-1)?.end_ms ?? 0) / 1000);
+    await reportSttUsage(opts, meteredSeconds);
+    return { segments, durationSeconds };
   } catch {
     return null;
   } finally {

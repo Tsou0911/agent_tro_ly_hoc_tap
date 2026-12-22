@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+const adminRpcMock = vi.fn().mockResolvedValue({ data: null, error: null });
 vi.mock("server-only", () => ({}));
+vi.mock("../supabase/admin", () => ({
+  createAdminClient: () => ({ rpc: (...args: unknown[]) => adminRpcMock(...args) }),
+}));
 vi.mock("../api", () => ({
   HttpError: class HttpError extends Error {
     constructor(readonly status: number, message: string, readonly code?: string) {
@@ -10,7 +14,7 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson, embed, envLlmConfig, LlmProviderError, transcribe } = await import("./client");
+const { complete, completeJson, embed, envLlmConfig, LlmProviderError, MAX_REASONING_REPLY_TOKENS, MAX_REPLY_TOKENS, maxReplyTokensFor, transcribe } = await import("./client");
 type LlmConfig = ReturnType<typeof envLlmConfig>;
 
 const ok = (content: string, usage?: object) =>
@@ -305,5 +309,35 @@ describe("transcribe (M6-04)", () => {
     fetchMock.mockResolvedValueOnce(status(500)).mockResolvedValueOnce(new Response(JSON.stringify({ text: "no segments" })));
     expect(await transcribe(audio, "a.mp3")).toBeNull();
     expect(await transcribe(audio, "a.mp3")).toBeNull();
+  });
+
+  it("meters stt_calls and stt_seconds via add_stt_usage RPC when groupId is provided", async () => {
+    adminRpcMock.mockClear();
+    process.env.LLM_MODEL_STT = "whisper-1";
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({
+      duration: 14.4,
+      segments: [{ start: 0, end: 14.4, text: "Test audio" }],
+    })));
+    const result = await transcribe(audio, "a.mp3", { groupId: "group-stt-1" });
+    expect(result?.durationSeconds).toBe(14);
+    expect(adminRpcMock).toHaveBeenCalledWith("add_stt_usage", { p_group_id: "group-stt-1", p_seconds: 14 });
+  });
+});
+
+describe("Phase B cost controls (max_tokens + per-turn call budget)", () => {
+  it("caps non-reasoning models at 1200 tokens and keeps 3000 for reasoning models", () => {
+    expect(MAX_REPLY_TOKENS).toBe(1200);
+    expect(MAX_REASONING_REPLY_TOKENS).toBe(3000);
+    expect(maxReplyTokensFor("gemini-2.5-flash")).toBe(1200);
+    expect(maxReplyTokensFor("openai/gpt-oss-120b")).toBe(3000);
+    expect(maxReplyTokensFor("deepseek-r1")).toBe(3000);
+  });
+
+  it("enforces hard <= 2 provider calls per turn even when completeJson retries", async () => {
+    fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok("still not json")).mockResolvedValueOnce(ok('{"a":1}'));
+    const budgeted = { ...envLlmConfig(), budget: { maxCalls: 2, used: 0 } };
+    await expect(completeJson(budgeted, "SMART", msgs, z.object({ a: z.number() }))).rejects.toMatchObject({ status: 502 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(budgeted.budget.used).toBe(2);
   });
 });

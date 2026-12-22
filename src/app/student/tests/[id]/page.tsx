@@ -10,6 +10,7 @@ import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
 import { clientIp, studentCode } from "@/lib/exam/watermark"
 import { hasConsent } from "@/lib/consent"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { reviewOpen } from "@/lib/tests/grading"
 import { createClient } from "@/lib/supabase/server"
 
@@ -18,6 +19,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** M7-04: every published test is taken here (exam session, sections, autosave). RLS limits tests to the student's groups. */
 export default async function StudentExam({ params }: { params: Promise<{ id: string }> }) {
+  return withRequestLocale(async () => {
   const { id } = await params
   if (!UUID_RE.test(id)) notFound()
   const db = await createClient()
@@ -70,4 +72,5 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       </Link>
     </main>
   )
+  })
 }

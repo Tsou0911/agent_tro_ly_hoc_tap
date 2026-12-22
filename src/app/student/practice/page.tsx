@@ -1,7 +1,9 @@
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { Empty, GroupTabs, PageIntro, dateLabel } from "@/components/learning/common"
 import { Practice } from "@/components/learning/practice"
+import { ClassSubNav } from "@/components/learning/student-dashboard"
 import { ConsentToggle } from "@/components/learning/consent"
 import { hasConsent } from "@/lib/consent"
 import type { PracticeKeywordItem, PracticeQuestionItem } from "@/lib/ai/practice-set"
@@ -11,6 +13,7 @@ const MODES=["listening","speaking","reading","writing"] as const
 type Mode=(typeof MODES)[number]
 
 export default async function PracticePage({searchParams}:{searchParams:Promise<{group?:string;mode?:string;topic?:string}>}) {
+  return withRequestLocale(async () => {
   const params=await searchParams
   const {db,groups,group}=await classContext(params.group)
   // From a tutor practice card (C-26): only known modes, topic capped at 120 characters.
@@ -40,11 +43,13 @@ export default async function PracticePage({searchParams}:{searchParams:Promise<
     if(row.kind==="keywords"&&Array.isArray(row.items))bucket.keywords=row.items as PracticeKeywordItem[]
   }
   return <main className="learn-page"><PageIntro title={vi.pages.practice.heading}>{vi.pages.practice.intro}</PageIntro>
-    <GroupTabs groups={groups} active={group?.id} href="/student/practice"/>{group&&<>
+    {group && <ClassSubNav groupId={group.id} current="practice" />}
+    {groups.length > 1 && <GroupTabs groups={groups} active={group?.id} href="/student/practice"/>}{group&&<>
       <Practice key={group.id} groupId={group.id} userId={user?.id??""} materials={(materials?.data??[]).filter(m=>m.kind!=="audio").map(({id,title})=>({id,title}))} practiceSets={practiceSets} language={group.language} excerpts={examples} initialMode={initialMode} initialTopic={initialTopic} examLocked={Boolean(lock.data)} hints={hints?.data??[]}
         memory={memory?.error?undefined:memory?.data?{...memory.data,weak_points:memory.data.weak_points as WeakPoint[]}:{explain_style:"steps",use_weak_points:true,weak_points:[]}}/>
       <ConsentToggle kind="writing_baseline" granted={styleConsent}/>
       <section className="learn-box"><h2>{vi.pages.practice.recent}</h2>{sessions?.data?.length?sessions.data.map(s=><article key={s.id} className="learn-item">
         <strong>{s.topic}</strong><p className="learn-subtle">{vi.pages.practice.modes[s.mode]} · {dateLabel(s.created_at,true)} · {vi.pages.practice.seconds(s.duration_seconds)}</p>
       </article>):<Empty title={vi.pages.practice.empty}/>}</section></>}</main>
+  })
 }

@@ -69,7 +69,9 @@ function setupSecurityDb(opts: SecurityMockOpts = {}) {
     }),
   }));
 
-  const rpcMock = vi.fn().mockResolvedValue({ data: rpcData, error: null });
+  const rpcMock = vi.fn((fn: string) =>
+    Promise.resolve({ data: fn === "active_test_lock" ? false : rpcData, error: null }),
+  );
 
   const fromMock = vi.fn((table: string) => {
     if (table === "profiles") {

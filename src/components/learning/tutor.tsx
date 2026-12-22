@@ -75,7 +75,19 @@ function AgentCard({card}:{card:Card}) {
 
 const TURN_TONE: Partial<Record<TurnType, "ok" | "warn">> = { answer: "ok", escalated: "warn", refused: "warn" }
 
-export function TutorChat({groupId,language}:{groupId:string;language:string}) {
+export function TutorChat({
+  groupId,
+  language,
+  compact = false,
+  onLocked,
+  onAskMewmew,
+}: {
+  groupId: string
+  language: string
+  compact?: boolean
+  onLocked?: () => void
+  onAskMewmew?: () => void
+}) {
   const chat=useAction()
   const escalation=useAction()
   const [messages,setMessages]=useState<Exchange[]>([])
@@ -85,13 +97,32 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
   useEffect(()=>{
     let live=true
     fetch(`/api/chat?group_id=${encodeURIComponent(groupId)}`).then(async res=>{
+      if (res.status===423) {onLocked?.();throw new Error("423")}
       if (!res.ok) throw new Error(String(res.status))
       const body=await res.json() as {messages:StoredMessage[]}
       if (live) setMessages(prev=>[...pairMessages(body.messages),...prev])
     }).catch(()=>{if (live) setHistoryError(true)})
     return ()=>{live=false}
-  },[groupId])
-  return <section className="learn-box"><h2>{T.heading}</h2>
+  },[groupId,onLocked])
+  const content = <>
+    {!compact&&<h2>{T.heading}</h2>}
+    <div className="flex flex-wrap items-center gap-2" aria-label={T.quickActionsLabel}>
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/student/materials?group_id=${encodeURIComponent(groupId)}`}>{T.quickMaterials}</Link>
+      </Button>
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/student/practice?group_id=${encodeURIComponent(groupId)}`}>{T.quickPractice}</Link>
+      </Button>
+      {onAskMewmew ? (
+        <Button type="button" variant="secondary" size="sm" onClick={onAskMewmew}>
+          {T.askMewmew}
+        </Button>
+      ) : (
+        <Button asChild variant="secondary" size="sm">
+          <Link href={`/student/materials?group_id=${encodeURIComponent(groupId)}&mewmew=1`}>{T.askMewmew}</Link>
+        </Button>
+      )}
+    </div>
     {historyError&&<p role="status" className="learn-subtle">{A.historyError}</p>}
     {messages.map((turn,i)=>{
       const tone=TURN_TONE[turn.type]
@@ -127,6 +158,7 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
           let res:ChatApiResult
           try {res=await request<ChatApiResult>("chat",{group_id:groupId,question,image})}
           catch (err) {
+            if (err instanceof RequestError&&err.code==="EXAM_LOCKED") {onLocked?.();throw err}
             if (!(err instanceof RequestError)||err.code!=="OCR_REQUIRED"||!image) throw err
             setPhase(T.ocrRunning)
             const {createWorker}=await import("tesseract.js")
@@ -153,11 +185,14 @@ export function TutorChat({groupId,language}:{groupId:string;language:string}) {
         } finally {setPhase("")}
       },"",false)
     }}>
-      <label>{T.question}<textarea name="question" rows={3} required maxLength={1600} placeholder={T.placeholder}/></label>
+      <label>{T.question}<textarea name="question" rows={compact?2:3} required maxLength={1600} placeholder={T.placeholder}/></label>
       <label>{T.attach}<input type="file" name="image" accept="image/jpeg,image/png,image/webp"/></label>
       <Submit pending={chat.pending}>{T.send}</Submit>{phase&&<p role="status" className="learn-subtle">{phase}</p>}
       <Notice notice={chat.notice}/>
-    </form></section>
+    </form>
+    {compact&&<details className="learn-details"><summary>{vi.pages.tutor.newQuestion}</summary><EscalationForm groupId={groupId}/></details>}
+  </>
+  return compact ? <div className="learn-form">{content}</div> : <section className="learn-box">{content}</section>
 }
 
 export function EscalationForm({groupId}:{groupId:string}) {

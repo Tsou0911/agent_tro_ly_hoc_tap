@@ -1,11 +1,13 @@
 import Link from "next/link"
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
 import { TestBuilder } from "@/components/learning/tests/test-builder"
 import { Grade, Publish } from "@/components/learning/tests/teacher-actions"
 
 export default async function TeacherTests({searchParams}:{searchParams:Promise<{group?:string}>}) {
+  return withRequestLocale(async () => {
   const {db,groups,group}=await classContext((await searchParams).group)
   const tests=group?await db.from("tests").select("*").eq("group_id",group.id).order("created_at",{ascending:false}):null
   const ids=tests?.data?.map(t=>t.id)??[]
@@ -40,4 +42,5 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
             <Grade id={a.id} score={a.teacher_score}/></div></details>
         })}</section>
     })}</>}</main>
+  })
 }

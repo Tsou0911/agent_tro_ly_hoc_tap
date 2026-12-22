@@ -72,15 +72,16 @@ export function POST(req: Request) {
       .upload(target.data, file, { contentType: type, upsert: true });
     if (stored.error) throw new HttpError(502, e.storeFailed);
 
+    const groupId = target.data.split("/")[0];
     // Rule 9: without a transcript the recording stays for the teacher and the student types the answer.
     if (!sttModel()) throw new HttpError(422, e.sttOff, "STT_OFF");
-    const result = await transcribe(file, `answer.${ext}`);
+    const result = await transcribe(file, `answer.${ext}`, { groupId });
     const transcript = result?.segments.map((s) => s.text).join(" ").trim().slice(0, 10000);
     if (!transcript) throw new HttpError(502, e.sttFailed, "STT_FAILED");
     const saved = await admin.rpc("save_exam_recording", { ...args, p_transcript: transcript });
     checkDb(saved.error);
     // The object path starts with the group id (save_exam_recording).
-    await keepSpeechSample(ctx, admin, input, target.data.split("/")[0], speechFeatures(result!.segments));
+    await keepSpeechSample(ctx, admin, input, groupId, speechFeatures(result!.segments));
     return { transcript };
   });
 }

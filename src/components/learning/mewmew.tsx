@@ -1,11 +1,13 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { Cat } from "lucide-react"
+import { Cat, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
 import { moodLines, type Mood } from "@/lib/progress/mood"
 import type { WeakPoint } from "@/lib/progress/weak-points"
 import { Notice, RequestError, request, Submit, useAction } from "./client"
+import type { PinnedAiLog } from "./highlight-ai"
+import { TutorChat } from "./tutor"
 
 const t = vi.mewmew
 
@@ -16,6 +18,14 @@ type Message = { role: "user" | "assistant"; content: string }
 export type Hint = { id: string; body: string; material_id: string | null; question_id: string | null }
 export type MewmewMemory = { explain_style: keyof typeof t.memory.styles; use_weak_points: boolean; weak_points: WeakPoint[] }
 type Reply = { answer: string; question: string }
+
+export interface PinnedSelection {
+  quote: string
+  savedLog: PinnedAiLog | null
+  keywords: { id: string; term: string; meaning_vi: string }[]
+  onClear: () => void
+  onSaveReply: (question: string, answer: string) => void
+}
 
 const SHOWN_HINTS = 3
 
@@ -31,44 +41,68 @@ function conversation(context: MewmewContext): Record<string, string> {
 }
 
 /**
- * M9-02a: the study companion next to an exercise. Praise and comfort (`mood`) come from the result already on the page,
- * without a request. Rule 12: `locked` comes from the server, and a 423 closes the panel at once.
+ * M9-02a + Student V2: Unified study companion & class AI tutor beside the exercise/material.
+ * Combines contextual Mewmew (with pinned highlight explanations) and class-wide TutorChat + Teacher escalation in one panel.
+ * Rule 12: `locked` comes from the server, and a 423 closes the panel at once.
  */
-export function Mewmew({ groupId, context, mood, locked, blocked, hints = [], memory, onLocked, asked = 0 }: {
-  groupId: string; context: MewmewContext | null; mood: Mood | null; locked: boolean; blocked?: string
+export function Mewmew({ groupId, language, context, mood, locked, blocked, hints = [], memory, pinned = null, onLocked, asked = 0 }: {
+  groupId: string; language?: string; context: MewmewContext | null; mood: Mood | null; locked: boolean; blocked?: string
   hints?: Hint[]
   memory?: MewmewMemory
+  pinned?: PinnedSelection | null
   onLocked?: () => void
   /** Goes up on each "ask Mewmew" click: opens the panel and moves the student to it. */
   asked?: number
 }) {
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false) // once opened the chat stays mounted, so closing the panel loses nothing
+  const [tab, setTab] = useState<"context" | "tutor">("context")
   const panel = useRef<HTMLElement>(null)
   const [lockedNow, setLockedNow] = useState(false)
+  const a = vi.studentV2.assistant
+
   useEffect(() => { if (window.matchMedia("(min-width:1024px)").matches) setOpen(true) }, [])
   useEffect(() => { if (open) setOpened(true) }, [open])
   useEffect(() => {
     if (!asked) return
+    setTab("context")
     setOpen(true)
     panel.current?.focus({ preventScroll: true })
     panel.current?.scrollIntoView({ block: window.matchMedia("(min-width:1024px)").matches ? "nearest" : "start" })
-  }, [asked, opened]) // opened: the first click mounts the chat, so there is room to scroll only after it
+  }, [asked, opened])
   const closed = locked || lockedNow
   const lock = () => { setLockedNow(true); onLocked?.() }
   const key = context && new URLSearchParams({ group_id: groupId, ...conversation(context) }).toString()
+
   return <aside ref={panel} tabIndex={-1} className="mewmew" aria-label={t.panel}>
     {closed ? <p className="learn-subtle" role="status">{t.locked}</p> : <>
-      {mood && moodLines(mood).length > 0 && <div className="learn-feedback" role="status">{moodLines(mood).map(line => <p key={line}>{line}</p>)}</div>}
-      {/* In the review the hint also sits under its question; below 1024px that scrolls away, so it is repeated here. */}
-      <div className={context?.kind === "review" ? "contents lg:hidden" : "contents"}><Hints hints={hints} /></div>
-      <details className="learn-details" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
-        <summary><Cat size={18} aria-hidden="true" className="mr-1 inline" />{t.name}</summary>
-        {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} onLocked={lock} />
-          : <p className="learn-subtle">{t.pickQuestion}</p>)}
-      </details>
-      {memory && <MemorySettings groupId={groupId} memory={memory} onLocked={lock} />}
-      {context?.kind === "review" && <p className="learn-subtle">{t.memory.reviewNote}</p>}
+      {language && (
+        <div role="tablist" aria-label={a.drawerLabel} className="class-tabs">
+          <button type="button" role="tab" aria-selected={tab === "context"} onClick={() => { setTab("context"); setOpen(true) }}>
+            <Cat size={16} aria-hidden="true" /> {a.tabContext}
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "tutor"} onClick={() => { setTab("tutor"); setOpen(true) }}>
+            <Sparkles size={16} aria-hidden="true" /> {a.tabClassTutor}
+          </button>
+        </div>
+      )}
+
+      {tab === "tutor" && language ? (
+        <TutorChat compact groupId={groupId} language={language} onLocked={lock} />
+      ) : (
+        <>
+          {mood && moodLines(mood).length > 0 && <div className="learn-feedback" role="status">{moodLines(mood).map(line => <p key={line}>{line}</p>)}</div>}
+          {/* In the review the hint also sits under its question; below 1024px that scrolls away, so it is repeated here. */}
+          <div className={context?.kind === "review" ? "contents lg:hidden" : "contents"}><Hints hints={hints} /></div>
+          <details className="learn-details" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+            <summary><Cat size={18} aria-hidden="true" className="mr-1 inline" />{t.name}</summary>
+            {opened && (context && key ? <Chat key={key} query={key} groupId={groupId} context={context} blocked={blocked} pinned={pinned} onLocked={lock} />
+              : <p className="learn-subtle">{t.pickQuestion}</p>)}
+          </details>
+          {memory && <MemorySettings groupId={groupId} memory={memory} onLocked={lock} />}
+          {context?.kind === "review" && <p className="learn-subtle">{t.memory.reviewNote}</p>}
+        </>
+      )}
     </>}
   </aside>
 }
@@ -103,14 +137,17 @@ function MemorySettings({ groupId, memory, onLocked }: { groupId: string; memory
   </details>
 }
 
-function Chat({ query, groupId, context, blocked, onLocked }: { query: string; groupId: string; context: MewmewContext; blocked?: string; onLocked: () => void }) {
+function Chat({ query, groupId, context, blocked, pinned, onLocked }: {
+  query: string; groupId: string; context: MewmewContext; blocked?: string; pinned?: PinnedSelection | null; onLocked: () => void
+}) {
   const op = useAction()
   const [messages, setMessages] = useState<Message[]>([])
   const [text, setText] = useState("")
-  const [ready, setReady] = useState(false) // history first: a reply sent before it arrives would show twice
+  const [ready, setReady] = useState(false)
   const [historyError, setHistoryError] = useState(false)
   const log = useRef<HTMLDivElement>(null)
   const lock = useRef(onLocked)
+  const r = vi.studentV2.reader
   useEffect(() => { lock.current = onLocked })
   useEffect(() => {
     let live = true
@@ -123,12 +160,16 @@ function Chat({ query, groupId, context, blocked, onLocked }: { query: string; g
   }, [query])
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight }, [messages])
 
-  function send(message: string, typed: boolean) {
+  function send(message: string, typed: boolean, saveToPin = false) {
     void op.run(async () => {
       try {
         const body = context.kind === "review" ? conversation(context) : context
         const reply = await request<Reply>("mewmew", { group_id: groupId, message, context: body })
-        setMessages(list => [...list, { role: "user", content: message }, { role: "assistant", content: [reply.answer, reply.question].filter(Boolean).join("\n\n") }])
+        const fullReply = [reply.answer, reply.question].filter(Boolean).join("\n\n")
+        setMessages(list => [...list, { role: "user", content: message }, { role: "assistant", content: fullReply }])
+        if (saveToPin && pinned && fullReply) {
+          pinned.onSaveReply(message, fullReply)
+        }
         if (typed) setText("")
       } catch (err) {
         if (err instanceof RequestError && err.code === "EXAM_LOCKED") lock.current()
@@ -138,7 +179,48 @@ function Chat({ query, groupId, context, blocked, onLocked }: { query: string; g
   }
   const quick = context.kind === "review" ? t.quickReview : t.quickPractice
   const off = op.pending || !ready || Boolean(blocked)
+
   return <div className="learn-form">
+    {pinned && (
+      <div className="learn-question" role="region" aria-label={r.pinnedHeading}>
+        <div className="learn-row">
+          <strong>{r.pinnedHeading}</strong>
+          <Button type="button" size="sm" variant="outline" onClick={pinned.onClear}>{r.clearPin}</Button>
+        </div>
+        <p className="learn-wrap"><mark data-color="yellow">{pinned.quote}</mark></p>
+        {pinned.keywords.length > 0 && (
+          <div>
+            <strong>{r.tierZeroKeywords}</strong>
+            <ul className="learn-list">
+              {pinned.keywords.map(k => <li key={k.id}><strong>{k.term}</strong> — {k.meaning_vi}</li>)}
+            </ul>
+          </div>
+        )}
+        {pinned.savedLog ? (
+          <div className="learn-feedback">
+            <strong>{r.savedLogHeading}</strong>
+            <p className="learn-wrap">{pinned.savedLog.answer}</p>
+          </div>
+        ) : (
+          <p className="learn-subtle">{r.noSavedLog}</p>
+        )}
+        <div className="learn-actions">
+          {[r.quickExplain, r.quickExample, r.quickConnect].map(promptLabel => (
+            <Button
+              key={promptLabel}
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={off}
+              onClick={() => send(r.askPrompt(pinned.quote.slice(0, 200), promptLabel), false, true)}
+            >
+              {promptLabel}
+            </Button>
+          ))}
+        </div>
+      </div>
+    )}
+
     {context.kind === "review" && <p><span className="learn-badge">{t.asking(context.number)}</span></p>}
     {historyError && <p role="status" className="learn-subtle">{t.historyError}</p>}
     <div ref={log} className="mewmew-log" role="log" aria-live="polite" aria-label={t.logLabel} tabIndex={0}>
@@ -148,8 +230,16 @@ function Chat({ query, groupId, context, blocked, onLocked }: { query: string; g
     </div>
     <Notice notice={op.notice} />
     {blocked && <p className="learn-msg" data-error="true">{blocked}</p>}
-    <div><Button type="button" variant="outline" disabled={off} onClick={() => send(quick, false)}>{quick}</Button></div>
-    <form className="learn-form" onSubmit={e => { e.preventDefault(); if (text.trim()) send(text.trim(), true) }}>
+    {!pinned && <div><Button type="button" variant="outline" disabled={off} onClick={() => send(quick, false)}>{quick}</Button></div>}
+    <form className="learn-form" onSubmit={e => {
+      e.preventDefault()
+      const clean = text.trim()
+      if (!clean) return
+      const prompt = pinned && !clean.includes(pinned.quote.slice(0, 24))
+        ? r.askPrompt(pinned.quote.slice(0, 200), clean)
+        : clean
+      send(prompt, true, Boolean(pinned))
+    }}>
       <label>{t.message}<textarea rows={2} required maxLength={2000} value={text} onChange={e => setText(e.target.value)} /></label>
       <div><Button type="submit" disabled={off || !text.trim()}>{op.pending ? vi.common.processing : t.send}</Button></div>
     </form>

@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { vi } from "@/lib/i18n/vi";
+import { withRequestLocale } from "@/lib/i18n/server";
 
 export class HttpError extends Error {
   constructor(readonly status: number, message: string, readonly code?: string) {
@@ -89,14 +90,16 @@ export async function jsonBody(req: Request) {
 }
 
 export async function respond(action: () => Promise<unknown>) {
-  try {
-    return Response.json(await action(), { headers: { "Cache-Control": "private, no-store" } });
-  } catch (err) {
-    if (err instanceof ZodError) {
-      const field = err.issues[0]?.path.join(".");
-      return Response.json({ error: field ? vi.api.invalidField.replace("{field}", field) : vi.api.invalidData }, { status: 400 });
+  return withRequestLocale(async () => {
+    try {
+      return Response.json(await action(), { headers: { "Cache-Control": "private, no-store" } });
+    } catch (err) {
+      if (err instanceof ZodError) {
+        const field = err.issues[0]?.path.join(".");
+        return Response.json({ error: field ? vi.api.invalidField.replace("{field}", field) : vi.api.invalidData }, { status: 400 });
+      }
+      const failure = err instanceof HttpError ? err : new HttpError(500, vi.api.serviceUnavailable);
+      return Response.json({ error: failure.message, code: failure.code }, { status: failure.status });
     }
-    const failure = err instanceof HttpError ? err : new HttpError(500, vi.api.serviceUnavailable);
-    return Response.json({ error: failure.message, code: failure.code }, { status: failure.status });
-  }
+  });
 }

@@ -9,10 +9,9 @@ import { noAiTutor } from "@/lib/ai/tutor/no-ai";
 import { trimHistory } from "@/lib/ai/tutor/history";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
-// LLM routes: a tutor turn makes up to ~9 provider calls (classifier, planner steps, JSON retries), each with a
-// 30 s timeout, so every call is also cut at TURN_BUDGET_MS from the start of the request.
+// LLM routes: a tutor turn is hard-capped at <= 2 provider calls, cut at TURN_BUDGET_MS from request start.
 export const maxDuration = 60;
-const TURN_BUDGET_MS = 50_000;
+const TURN_BUDGET_MS = 25_000;
 
 const input = z.object({
   group_id: z.string().uuid(), question: z.string().trim().min(1).max(3000),
@@ -94,7 +93,7 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     const guardKey = `chat:${ctx.user.id}`;
-    enforceRateLimit(guardKey);
+    enforceRateLimit(guardKey, { limit: 6, windowMs: 60_000 });
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
     await requireNoActiveTest(ctx);

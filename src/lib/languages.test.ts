@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findLanguage, isVietnamese, languageName, LANGUAGES } from "./languages";
+import { findLanguage, isSelfLearnLanguage, isVietnamese, languageName, LANGUAGES, SELF_LEARN_LANGUAGES } from "./languages";
 import { vi as strings } from "./i18n/vi";
 
 it("isVietnamese tells a translation from text left in the class language", () => {
@@ -27,5 +27,15 @@ describe("findLanguage", () => {
       expect(findLanguage(strings.languages[code])?.code).toBe(code);
       expect(findLanguage(native)?.code).toBe(code);
     }
+  });
+
+  it("gates self-learning strictly to en-US and zh-CN while keeping all 5 classroom languages", () => {
+    expect(LANGUAGES).toHaveLength(5);
+    expect(SELF_LEARN_LANGUAGES.map((l) => l.code)).toEqual(["en-US", "zh-CN"]);
+    expect(isSelfLearnLanguage("en-US")).toBe(true);
+    expect(isSelfLearnLanguage("zh-CN")).toBe(true);
+    expect(isSelfLearnLanguage("ja-JP")).toBe(false);
+    expect(isSelfLearnLanguage("ko-KR")).toBe(false);
+    expect(isSelfLearnLanguage("de-DE")).toBe(false);
   });
 });

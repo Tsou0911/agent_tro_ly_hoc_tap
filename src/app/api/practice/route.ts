@@ -5,7 +5,8 @@ import { checkDb, HttpError, jsonBody, respond, requireGroup, requireNoActiveTes
 import { createAdminClient } from "@/lib/supabase/admin";
 import { vi } from "@/lib/i18n/vi";
 import { complete, completeJson, type ChatMessage } from "@/lib/llm/client";
-import { isVietnamese, languageName } from "@/lib/languages";
+import { languageName } from "@/lib/languages";
+import { getActiveLocale, matchesLocaleScript } from "@/lib/i18n";
 import { withLlm } from "@/lib/llm/resolve";
 import { practiceLevelHint, practicePrompt } from "@/lib/ai/prompts";
 import { getPracticePick } from "@/lib/ai/tutor/tools";
@@ -32,8 +33,12 @@ const practice = base.extend({
   session_id: z.string().uuid(),
   duration_seconds: z.number().int().nonnegative().max(14400),
 }).strict();
-/** Feedback in the class language plus its Vietnamese version, from one call, so translating costs nothing more. */
-const practiceFeedback = z.object({ feedback: z.string().trim().min(1).max(4000), feedback_vi: z.string().trim().min(1).max(4000).refine(isVietnamese) });
+/** Feedback in the class language plus its translation in the user's UI language, from one call, so translating costs nothing more. */
+const practiceFeedback = (locale = getActiveLocale()) =>
+  z.object({
+    feedback: z.string().trim().min(1).max(4000),
+    feedback_vi: z.string().trim().min(1).max(4000).refine((text) => matchesLocaleScript(text, locale)),
+  });
 /** M9-03: a finished reading. No LLM call; nothing the student wrote is stored (optional objective answers are graded by code). */
 const reading = z.object({
   mode: z.literal("reading"), group_id: z.string().uuid(), session_id: z.string().uuid(), material_id: z.string().uuid().optional(),
@@ -102,12 +107,14 @@ async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup
   }
   if (guarded) return { feedback: socraticReply, recorded: false };
   if (injection) return { feedback: vi.guard.injection, recorded: false };
+  const locale = getActiveLocale();
   const messages: ChatMessage[] = [
-    { role: "system", content: practicePrompt(languageName(group.language)) },
+    { role: "system", content: practicePrompt(languageName(group.language), locale) },
     { role: "user", content: JSON.stringify({ language: group.language, mode: input.mode, level: input.level, topic: input.topic, work: input.input_summary }) },
   ];
-  const { feedback, feedback_vi } = await withLlm<z.infer<typeof practiceFeedback> | { feedback: string; feedback_vi?: undefined }>(group, ctx.user.id,
-    (llm) => completeJson(llm, "FAST", messages, practiceFeedback),
+  const schema = practiceFeedback(locale);
+  const { feedback, feedback_vi } = await withLlm<z.infer<typeof schema> | { feedback: string; feedback_vi?: undefined }>(group, ctx.user.id,
+    (llm) => completeJson(llm, "FAST", messages, schema),
     () => ({ feedback: vi.practice.noAiChecklist[input.mode] }));
   // Only the fixed checklist comes without a translation (it is Vietnamese already).
   const noAi = feedback_vi === undefined;
@@ -178,7 +185,7 @@ async function record(
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
-    enforceRateLimit(guardKeyOf(ctx));
+    enforceRateLimit(guardKeyOf(ctx), { limit: 6, windowMs: 60_000 });
     const input = z.union([begin, turn, reading, practice]).parse(await jsonBody(req));
     const group = await requireGroup(ctx, input.group_id);
     await requireNoActiveTest(ctx);

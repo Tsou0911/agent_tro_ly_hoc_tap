@@ -10,36 +10,46 @@ vi.mock("../api", () => ({
   },
 }));
 
-type Source = "teacher" | "trial" | "student";
+type Source = "teacher" | "trial" | "student" | "self_learning";
 const state = {
   row: null as Record<string, unknown> | null,
-  allow: { teacher: true, trial: true, student: true } as Record<Source, boolean>,
+  allow: { teacher: true, trial: true, student: true, self_learning: true } as Record<Source, boolean>,
   bumps: [] as Source[],
   ownerCaps: [] as unknown[],
+  selfCaps: [] as unknown[],
+  fromTables: [] as string[],
   marks: [] as string[],
   tokens: [] as Record<string, unknown>[],
 };
 vi.mock("../supabase/admin", () => ({
   createAdminClient: () => ({
-    from: () => ({
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }) }),
-      update: (values: { status: string }) => {
-        state.marks.push(values.status);
-        const filter = { eq: () => filter, then: (resolve: (v: unknown) => void) => resolve({ error: null }) };
-        return filter;
-      },
-    }),
+    from: (table: string) => {
+      state.fromTables.push(table);
+      return {
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: state.row, error: null }) }) }),
+        update: (values: { status: string }) => {
+          state.marks.push(values.status);
+          const filter = { eq: () => filter, then: (resolve: (v: unknown) => void) => resolve({ error: null }) };
+          return filter;
+        },
+      };
+    },
     rpc: async (name: string, args: Record<string, unknown>) => {
       if (name === "bump_student_llm_usage") {
         state.bumps.push("student");
         return { data: state.allow.student, error: null };
+      }
+      if (name === "bump_self_learn_llm_usage") {
+        state.bumps.push("self_learning");
+        state.selfCaps.push(args.p_student_cap, args.p_global_cap);
+        return { data: state.allow.self_learning, error: null };
       }
       if (name === "bump_llm_usage") {
         state.bumps.push(args.p_source as Source);
         if (args.p_source === "trial") state.ownerCaps.push(args.p_owner_cap, args.p_global_cap);
         return { data: state.allow[args.p_source as Source], error: null };
       }
-      state.tokens.push(args);
+      state.tokens.push({ _rpc: name, ...args });
       return { data: null, error: null };
     },
   }),
@@ -72,7 +82,18 @@ beforeEach(() => {
   vi.stubEnv("LLM_ALLOWED_HOSTS", "api.example.com");
   vi.stubEnv("LLM_TRIAL_TEACHER_DAILY_CAP", "");
   vi.stubEnv("LLM_STUDENT_DAILY_CAP", "");
-  Object.assign(state, { row: null, allow: { teacher: true, trial: true, student: true }, bumps: [], ownerCaps: [], marks: [], tokens: [] });
+  vi.stubEnv("LLM_SELF_LEARN_STUDENT_DAILY_CAP", "");
+  vi.stubEnv("LLM_SELF_LEARN_GLOBAL_DAILY_CAP", "");
+  Object.assign(state, {
+    row: null,
+    allow: { teacher: true, trial: true, student: true, self_learning: true },
+    bumps: [],
+    ownerCaps: [],
+    selfCaps: [],
+    fromTables: [],
+    marks: [],
+    tokens: [],
+  });
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -183,7 +204,40 @@ describe("withLlm tiers", () => {
 
   it("records tokens for the tier that answered", async () => {
     await withLlm<unknown>(group, async (llm) => llm.onUsage?.({ source: llm.source, model: "m", promptTokens: 12, completionTokens: 3 }), noAi);
-    expect(state.tokens).toEqual([{ p_group_id: "group-1", p_source: "trial", p_prompt: 12, p_completion: 3 }]);
+    expect(state.tokens).toEqual([{ _rpc: "add_llm_tokens", p_group_id: "group-1", p_source: "trial", p_prompt: 12, p_completion: 3 }]);
+  });
+
+  it("self_learning policy uses llm_self_usage (10/student, 500/global), never reads teacher_llm_settings, and falls back to noAi", async () => {
+    state.row = teacherRow();
+    await expect(
+      withLlmFor({ kind: "self_learning", studentId: "student-self-1" }, async (llm) => {
+        await llm.onUsage?.({ source: llm.source, model: "m", promptTokens: 20, completionTokens: 15 });
+        return `${llm.source}:${llm.apiKey}`;
+      }, noAi),
+    ).resolves.toBe("trial:platform-key");
+    expect(state.fromTables).toEqual([]);
+    expect(state.bumps).toEqual(["self_learning"]);
+    expect(state.selfCaps).toEqual([10, 500]);
+    expect(state.tokens).toEqual([{ _rpc: "add_self_llm_tokens", p_student_id: "student-self-1", p_prompt: 20, p_completion: 15 }]);
+
+    state.allow.self_learning = false;
+    await expect(withLlmFor({ kind: "self_learning", studentId: "student-self-1" }, source, noAi)).resolves.toBe("no-ai");
+
+    state.allow.self_learning = true;
+    await expect(
+      withLlmFor({ kind: "self_learning", studentId: "student-self-1" }, async () => {
+        throw new LlmProviderError("quota_exhausted", "trial");
+      }, noAi),
+    ).resolves.toBe("no-ai");
+    expect(state.fromTables).toEqual([]);
+  });
+
+  it("classroom discriminated policy routes through teacher -> trial -> noAi", async () => {
+    state.row = teacherRow();
+    await expect(
+      withLlmFor({ kind: "classroom", group, studentId: "student-1" }, source, noAi),
+    ).resolves.toBe("teacher:sk-teacher-key-1234");
+    expect(state.bumps).toEqual(["student", "teacher"]);
   });
 
   it("reads LLM_TRIAL_DAILY_CAP with a safe default", () => {

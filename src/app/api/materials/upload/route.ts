@@ -82,7 +82,7 @@ export function POST(req: Request) {
     // Audio costs one platform STT call per upload (M6-04).
     // shortcut: audio is capped at the 4 MiB upload limit (~4 min MP3); longer files need a direct Storage upload + queued STT.
     if (/\.(mp3|wav)$/i.test(file.name)) enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
-    const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file);
+    const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file, { groupId });
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
     const bucket = ctx.db.storage.from("materials");
     const upload = await bucket.upload(key, file, { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });

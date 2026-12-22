@@ -31,6 +31,7 @@ const reflection = z.object({
 export function GET(req: Request) {
   return respond(async () => {
     const ctx = await session();
+    await requireNoActiveTest(ctx);
     const groupId = z.string().uuid().parse(new URL(req.url).searchParams.get("group_id"));
     await requireGroup(ctx, groupId);
     const result = await ctx.db.rpc("group_aim_progress", { p_group_id: groupId });

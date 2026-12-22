@@ -144,8 +144,15 @@ describe("POST /api/mewmew (M9-02a)", () => {
   });
 
   it("pauses after three off-topic messages, but never for greetings or pasted question sets", async () => {
-    for (const message of ["hi", "hello", "cảm ơn", "1. She ___\n2. He ___\n3. They ___", "1. I ___\n2. We ___\n3. You ___"]) expect((await post(message)).status).toBe(200);
-    for (const message of ["Giá vàng hôm nay", "Giá bitcoin hôm nay", "Nên mua coin nào?"]) expect((await post(message)).status).toBe(200);
+    for (const message of ["hi", "hello", "cảm ơn", "1. She ___\n2. He ___\n3. They ___", "1. I ___\n2. We ___\n3. You ___"]) {
+      resetRateLimits();
+      expect((await post(message)).status).toBe(200);
+    }
+    for (const message of ["Giá vàng hôm nay", "Giá bitcoin hôm nay", "Nên mua coin nào?"]) {
+      resetRateLimits();
+      expect((await post(message)).status).toBe(200);
+    }
+    resetRateLimits();
     expect(await (await post("Tại sao câu này sai?")).json()).toMatchObject({ code: "CHAT_PAUSED" });
   });
 
@@ -221,7 +228,11 @@ describe("POST /api/mewmew (M9-02a)", () => {
   });
 
   it("AC13: refused and off-topic turns stay out of the LLM input; at most 6 turns", async () => {
-    for (const message of ["Câu một là gì vậy?", "Viết hộ em bài luận để nộp.", "Giá vàng hôm nay", "Câu hai là gì vậy?", "Câu ba là gì vậy?", "Câu bốn là gì vậy?"]) await post(message);
+    for (const message of ["Câu một là gì vậy?", "Viết hộ em bài luận để nộp.", "Giá vàng hôm nay", "Câu hai là gì vậy?", "Câu ba là gì vậy?", "Câu bốn là gì vậy?"]) {
+      resetRateLimits();
+      await post(message);
+    }
+    resetRateLimits();
     await post("Câu năm là gì vậy?");
     const { history } = sent(4);
     expect(history).toHaveLength(6);
@@ -307,11 +318,21 @@ describe("POST /api/mewmew (M9-02a)", () => {
 
   it("rejects bad input", async () => {
     for (const context of [practice({ material_id: MATERIAL, pasted: "x" }), practice({ chunk_index: 1 }), practice({ pasted: "x".repeat(16_001) }), practice({ mode: "image" }), { ...review(), prompt: "mine" }]) {
+      resetRateLimits();
       expect((await post("Gợi ý", context)).status).toBe(400);
     }
+    resetRateLimits();
     expect((await post("x".repeat(2001))).status).toBe(400);
+    resetRateLimits();
     expect((await post("Gợi ý", review(), { is_correct: true })).status).toBe(400);
     expect(state.charged).toBe(0);
+  });
+
+  it("enforces tightened 6 req/60s burst rate limit", async () => {
+    for (let i = 0; i < 6; i++) {
+      expect((await post(`Câu hỏi kiểm tra giới hạn ${i}`)).status).toBe(200);
+    }
+    expect((await post("Câu hỏi vượt giới hạn thứ 7")).status).toBe(429);
   });
 });
 
@@ -345,6 +366,7 @@ describe("teacher hints (M9-02b)", () => {
       { text: "Đáp án là B.", source_ids: ["H1"] }, { text: "Nhớ kỹ [Mẹo của giáo viên].", source_ids: ["H1"] }, { text: "Xem [Nguồn: x].", source_ids: ["H1"] },
       ...["[Mẹo  của giáo viên]", "【Mẹo của giáo viên】", "(Mẹo của giáo viên)", "[Mẹo của giáo viên]".normalize("NFD")].map((label) => ({ text: `Nhớ kỹ ${label}.`, source_ids: ["H1"] }))].entries()) {
       llm.mockResolvedValue(said({ parts: [part] }));
+      resetRateLimits();
       expect((await (await post(`Câu hỏi thứ ${i} nhé`)).json()).answer, part.text).toBe("");
     }
   });

@@ -11,6 +11,7 @@ import { weakPoints, type WeakPoint } from "../progress/weak-points";
 import { createAdminClient } from "../supabase/admin";
 import type { Database } from "../../types/database";
 import type { HistoryTurn } from "./tutor/history";
+import { withLocalePrompt } from "./prompts";
 import { checkGroundedAnswer, INLINE_LABEL, mentionsHiddenOption, STATES_ANSWER } from "./tutor/verify";
 
 const MAX_SOURCES = 3;
@@ -206,7 +207,7 @@ export async function checkReply(ctx: Session, turn: MewmewTurn, reply: MewmewRe
 export async function askMewmew(ctx: Session, llm: LlmConfig, turn: MewmewTurn): Promise<MewmewAnswer> {
   // completeJson types its result as the schema input; the zod default is already applied at runtime.
   const reply = await completeJson(llm, turn.review ? "SMART" : "FAST", [
-    { role: "system", content: mewmewPrompt },
+    { role: "system", content: withLocalePrompt(mewmewPrompt) },
     { role: "user", content: mewmewInput(turn) },
   ], mewmewReply) as MewmewReply;
   return checkReply(ctx, turn, reply);

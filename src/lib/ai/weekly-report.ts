@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { completeJson, type LlmConfig } from "../llm/client";
+import { withLocalePrompt } from "./prompts";
 import type { WeeklyFacts } from "../progress/weekly-report";
 
 export const reportPrompt = `Bạn viết nhận xét ngắn về một tuần học của lớp cho giáo viên. Đầu vào là JSON số liệu do hệ thống tính.
@@ -31,7 +32,7 @@ export function groundedSentences(sentences: string[], facts: unknown): string[]
 /** LLM commentary on code-computed facts; zod-validated with one retry (completeJson), then number-checked. */
 export async function weeklyCommentary(llm: LlmConfig, facts: WeeklyFacts): Promise<string[]> {
   const { sentences } = await completeJson(llm, "SMART", [
-    { role: "system", content: reportPrompt },
+    { role: "system", content: withLocalePrompt(reportPrompt) },
     { role: "user", content: JSON.stringify(facts) },
   ], commentary);
   return groundedSentences(sentences, facts);

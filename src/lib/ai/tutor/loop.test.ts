@@ -77,7 +77,7 @@ describe("runTutorAgent", () => {
     expect(result.citations).toEqual([{ title: "grammar-tenses.md", chunkIndex: 4 }]);
     expect(result.trace.map((step) => step.action)).toEqual(["search", "search", "answer"]);
     expect(retrieveMock.mock.calls.map((call) => call[2])).toEqual(["Thì hiện tại hoàn thành dùng khi nào?", "present perfect usage"]);
-    expect(plannerInput(0)).toMatchObject({ intent: "in_materials", remaining: { llm_calls: 2, searches: 2 } });
+    expect(plannerInput(0)).toMatchObject({ intent: "in_materials", remaining: { llm_calls: 1, searches: 1 } });
     expect(escalations).toHaveLength(0);
   });
 
@@ -107,13 +107,13 @@ describe("runTutorAgent", () => {
     await expect(run(makeCtx().ctx)).rejects.toMatchObject({ status: 503 });
   });
 
-  it("AC5: a planner that always searches stops after 3 searches", async () => {
+  it("AC5: a planner that always searches stops after 2 searches (hard <= 2 LLM call cap)", async () => {
     retrieveMock.mockResolvedValue([]);
     completeJsonMock.mockResolvedValue({ action: "search", query: "again" });
     const result = await run(makeCtx().ctx);
     expect(result.type).toBe("escalated");
-    expect(retrieveMock).toHaveBeenCalledTimes(3);
-    expect(completeJsonMock).toHaveBeenCalledTimes(3);
+    expect(retrieveMock).toHaveBeenCalledTimes(2);
+    expect(completeJsonMock).toHaveBeenCalledTimes(2);
   });
 
   it("AC5: the deadline is checked before every planner call", async () => {

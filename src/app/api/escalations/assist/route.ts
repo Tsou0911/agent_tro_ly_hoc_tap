@@ -28,7 +28,7 @@ export function POST(req: Request) {
       if (!found.data) throw new HttpError(404, vi.api.notFound);
       const { group_id, question } = found.data;
       const group = await requireGroup(ctx, group_id);
-      enforceRateLimit(`teacher-assist:${ctx.user.id}`);
+      enforceRateLimit(`teacher-assist:${ctx.user.id}`, { limit: 6, windowMs: 60_000 });
       const chunks = await retrieve(ctx, group.id, question);
       return withLlm(group, null,
         (llm) => draftReply(ctx, { ...llm, deadlineAt }, group.id, question, chunks),
@@ -36,7 +36,7 @@ export function POST(req: Request) {
     }
 
     const group = await requireGroup(ctx, data.group_id);
-    enforceRateLimit(`teacher-assist:${ctx.user.id}`);
+    enforceRateLimit(`teacher-assist:${ctx.user.id}`, { limit: 6, windowMs: 60_000 });
     const open = await ctx.db.from("escalations").select("id,question").eq("group_id", group.id).eq("status", "open")
       .order("created_at", { ascending: false }).limit(MAX_GROUPED);
     checkDb(open.error);

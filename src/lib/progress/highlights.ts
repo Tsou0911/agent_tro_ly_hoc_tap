@@ -68,6 +68,16 @@ export function trimRange(text: string, start: number, end: number): { start: nu
   return end > start ? { start, end } : null;
 }
 
+/** The part of `text` a browser selection covers, when it lies inside `box` (whose text content is `text`). */
+export function rangeWithin(box: Node, range: Range, text: string): { start: number; end: number } | null {
+  if (range.collapsed || !box.contains(range.commonAncestorContainer)) return null;
+  const before = document.createRange();
+  before.selectNodeContents(box);
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length;
+  return trimRange(text, start, start + range.toString().length);
+}
+
 /** First occurrence of `term` (any case) that touches no highlight yet, for marking with the keyboard. */
 export function findUnmarked(text: string, list: Highlight[], term: string): { start: number; end: number } | null {
   if (!term.trim()) return null;

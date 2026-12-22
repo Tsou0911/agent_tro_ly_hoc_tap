@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { configured } from "@/lib/supabase/config";
 import { joinDestination, roleDestination } from "@/lib/auth-path";
 import { vi } from "@/lib/i18n/vi";
+import { LanguageSwitcher } from "@/lib/i18n/client";
 import type { Role } from "@/types/database";
 
 export function AuthForm({register=false,next,initialRole,confirm=false}: {register?:boolean; next?:string; initialRole?:string;confirm?:boolean}) {
@@ -55,7 +56,7 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
     finally { setBusy(false); }
   }
 
-  return <main className="auth-screen"><div className="auth-brand"><Brand/></div><section className="auth-card">
+  return <main className="auth-screen"><div className="auth-brand"><Brand/><LanguageSwitcher compact/></div><section className="auth-card">
     <h1>{register?vi.auth.registerHeading:vi.auth.loginHeading}</h1><p>{register?vi.auth.registerIntro:vi.auth.loginIntro}</p>
     <form method="post" onSubmit={submit} className="stack">
       {register && <><fieldset><legend>{vi.auth.roleLabel}</legend><div className="choose-role">

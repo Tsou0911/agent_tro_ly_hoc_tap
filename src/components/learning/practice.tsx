@@ -21,15 +21,13 @@ type Mode="listening"|"speaking"|"writing"
 type Excerpt={id:string;materialId:string;content:string;title:string;index:number}
 type Turn={role:"user"|"assistant";content:string}
 
-const choices=[
-  {id:"listening" as const,label:P.modes.listening,icon:Headphones},
-  {id:"speaking" as const,label:P.modes.speaking,icon:Mic},
-  {id:"reading" as const,label:P.modes.reading,icon:BookOpen},
-  {id:"writing" as const,label:P.modes.writing,icon:PencilLine}
-]
-const prompts:Record<Mode,string>=P.prompts
-
 export function Practice({groupId,userId,materials,practiceSets,language,excerpts,initialMode="listening",initialTopic,examLocked,hints,memory}:{groupId:string;userId:string;materials:ReadingMaterial[];practiceSets?:ReadingPracticeSets;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;initialMode?:Mode|"reading";initialTopic?:string;examLocked:boolean}) {
+  const choices=[
+    {id:"listening" as const,label:P.modes.listening,icon:Headphones},
+    {id:"speaking" as const,label:P.modes.speaking,icon:Mic},
+    {id:"reading" as const,label:P.modes.reading,icon:BookOpen},
+    {id:"writing" as const,label:P.modes.writing,icon:PencilLine}
+  ]
   const [mode,setMode]=useState<Mode|"reading">(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
   const [picks,setPicks]=useState(0)
@@ -48,6 +46,7 @@ export function Practice({groupId,userId,materials,practiceSets,language,excerpt
   :<Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} userId={userId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>}</section>
 }
 function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;userId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
+  const prompts:Record<Mode,string>=P.prompts
   const op=useAction()
   const classLang=findLanguage(language)?.code??"en-US"
   const sample=findLanguage(language)?SAMPLE_PASSAGES[classLang]:undefined
@@ -151,7 +150,7 @@ function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,exam
   const material=mode==="listening"?excerpt:undefined
   const notes=useNote(noteKey(userId,groupId,mode,material?.materialId))
   const ownText=mode==="listening"?(excerpt?"":custom):pasted
-  const mewmew=<Mewmew groupId={groupId} locked={examLocked} onLocked={onLocked} memory={memory} hints={[...hints.filter(h=>h.material_id&&h.material_id===material?.materialId),...hints.filter(h=>!h.material_id)]} mood={recorded?{kind:"practice_done"}:null}
+  const mewmew=<Mewmew groupId={groupId} language={language} locked={examLocked} onLocked={onLocked} memory={memory} hints={[...hints.filter(h=>h.material_id&&h.material_id===material?.materialId),...hints.filter(h=>!h.material_id)]} mood={recorded?{kind:"practice_done"}:null}
     blocked={ownText.length>MAX_PART_CHARS?vi.mewmew.pastedTooLong(ownText.length,MAX_PART_CHARS):undefined}
     context={sessionId?{kind:"practice",session_id:sessionId,mode,topic:topic.trim()||prompts[mode],work:mode==="speaking"?fullText.slice(-3500):input,
       ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText}),...(notes.note.trim()&&{note:notes.note.slice(-2000)})}:null}/>

@@ -3,8 +3,11 @@ import { ConsentToggle } from "@/components/learning/consent"
 import { hasConsent } from "@/lib/consent"
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { voiceEnabled } from "@/lib/speech/enabled"
+import { AssistantDrawer } from "@/components/learning/assistant-drawer"
 import { GroupTabs, PageIntro, Empty } from "@/components/learning/common"
+import { ClassSubNav } from "@/components/learning/student-dashboard"
 import {
   StudentTestCard,
   StudentTestStats,
@@ -26,6 +29,7 @@ export default async function StudentTests({
 }: {
   searchParams: Promise<{ group?: string; filter?: string }>
 }) {
+  return withRequestLocale(async () => {
   const params = await searchParams
   const { db, groups, group } = await classContext(params.group)
   const activeFilter = resolveFilter(params.filter)
@@ -52,8 +56,11 @@ export default async function StudentTests({
           .eq("student_id", user.id)
       : null
 
-  const voiceConsent = group && user ? await hasConsent(db, user.id, "voice_baseline") : false
-  if (tests?.error || attempts?.error) throw new Error(t.loadError)
+  const [voiceConsent, lock] =
+    group && user
+      ? await Promise.all([hasConsent(db, user.id, "voice_baseline"), db.rpc("active_test_lock")])
+      : [false, null]
+  if (tests?.error || attempts?.error || lock?.error) throw new Error(t.loadError)
 
   const attemptRows = attempts?.data ?? []
   const now = new Date()
@@ -79,7 +86,8 @@ export default async function StudentTests({
   return (
     <main className="learn-page">
       <PageIntro title={t.heading}>{t.intro}</PageIntro>
-      <GroupTabs groups={groups} active={group?.id} href="/student/tests" />
+      {group && <ClassSubNav groupId={group.id} current="tests" />}
+      {groups.length > 1 && <GroupTabs groups={groups} active={group?.id} href="/student/tests" />}
 
       {group && (
         <>
@@ -100,8 +108,10 @@ export default async function StudentTests({
             ))
           )}
           {(voiceEnabled() || voiceConsent) && <ConsentToggle kind="voice_baseline" granted={voiceConsent} />}
+          <AssistantDrawer groupId={group.id} language={group.language} locked={Boolean(lock?.data)} />
         </>
       )}
     </main>
   )
+  })
 }

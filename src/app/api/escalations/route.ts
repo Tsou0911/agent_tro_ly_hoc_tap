@@ -16,6 +16,7 @@ const reply = z.object({
 export function GET(req: Request) {
   return respond(async () => {
     const ctx = await session();
+    await requireNoActiveTest(ctx);
     const groupId = new URL(req.url).searchParams.get("group_id");
     if (groupId !== null) {
       const parsedGroupId = uuid.parse(groupId);

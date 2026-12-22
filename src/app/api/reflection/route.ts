@@ -21,7 +21,7 @@ const input = z.object({
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
-    enforceRateLimit(`reflection:${ctx.user.id}`);
+    enforceRateLimit(`reflection:${ctx.user.id}`, { limit: 6, windowMs: 60_000 });
     const data = input.parse(await jsonBody(req));
     const group = await requireGroup(ctx, data.group_id);
     await requireNoActiveTest(ctx);

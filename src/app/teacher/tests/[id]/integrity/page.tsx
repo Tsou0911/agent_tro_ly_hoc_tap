@@ -4,6 +4,7 @@ import { Empty, PageIntro, dateLabel } from "@/components/learning/common"
 import { Decide, Explain, Resume } from "@/components/learning/tests/integrity-actions"
 import { HttpError, requireGroup, session } from "@/lib/api"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { examReports, examTimeline, TIMELINE_LIMIT } from "@/lib/integrity/compute"
 import type { Signal, SignalCode } from "@/lib/integrity/score"
 
@@ -47,6 +48,7 @@ async function ownExam(id: string) {
 export default async function ExamIntegrity({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ session?: string }>
 }) {
+  return withRequestLocale(async () => {
   const { id } = await params
   const { session: wanted } = await searchParams
   const { db, exam } = await ownExam(id)
@@ -113,4 +115,5 @@ export default async function ExamIntegrity({ params, searchParams }: {
       </section>
     })}
   </main>
+  })
 }

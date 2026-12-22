@@ -1,9 +1,11 @@
 import { classContext } from "@/lib/learning-data"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
 import { ReplyForm } from "@/components/learning/tutor"
 
 export default async function InboxPage({searchParams}:{searchParams:Promise<{group?:string}>}) {
+  return withRequestLocale(async () => {
   const {db,groups,group}=await classContext((await searchParams).group)
   const [threads,profiles]=group?await Promise.all([
     db.from("escalations").select("*").eq("group_id",group.id).order("status",{ascending:false}).order("created_at",{ascending:false}),
@@ -19,4 +21,5 @@ export default async function InboxPage({searchParams}:{searchParams:Promise<{gr
       {t.ai_context&&<details className="learn-details"><summary>{vi.pages.inbox.aiThread}</summary><p className="learn-quote learn-wrap">{t.ai_context}</p></details>}
       {t.status==="open"?<ReplyForm id={t.id}/>:<p className="learn-feedback">{t.teacher_reply}</p>}
     </article>):<Empty title={vi.pages.inbox.emptyTitle}>{vi.pages.inbox.empty}</Empty>)}</main>
+  })
 }

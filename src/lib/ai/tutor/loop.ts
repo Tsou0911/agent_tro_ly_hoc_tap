@@ -2,7 +2,7 @@ import { HttpError, type Session } from "../../api";
 import { vi } from "../../i18n/vi";
 import { completeJson, type LlmConfig } from "../../llm/client";
 import { agentStep, type AgentStep, type TutorIntent } from "../../llm/schemas";
-import { plannerPrompt } from "../prompts";
+import { plannerPrompt, withLocalePrompt } from "../prompts";
 import { escalateToTeacher } from "./escalate";
 import type { HistoryTurn } from "./history";
 import type { TutorResponse } from "./orchestrator";
@@ -15,7 +15,7 @@ import { checkGroundedAnswer, mentionsHiddenOption, type ReviewItem } from "./ve
 export type AgentBudget = { maxLlmCalls: number; maxSearches: number; deadlineMs: number };
 export type AgentTrace = { action: "search" | "tool" | "answer" | "escalate" | "repair"; detail: string }[];
 
-const DEFAULT_BUDGET: AgentBudget = { maxLlmCalls: 3, maxSearches: 3, deadlineMs: 40_000 };
+const DEFAULT_BUDGET: AgentBudget = { maxLlmCalls: 2, maxSearches: 2, deadlineMs: 25_000 };
 
 /**
  * Tutor agent (C-23): code searches the original question, then a planner picks search / answer / escalate
@@ -70,7 +70,7 @@ export async function runTutorAgent(
     let step: AgentStep;
     try {
       step = await completeJson(llm, "SMART", [
-        { role: "system", content: plannerPrompt },
+        { role: "system", content: withLocalePrompt(plannerPrompt) },
         {
           role: "user",
           content: JSON.stringify({

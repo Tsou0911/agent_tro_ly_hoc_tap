@@ -5,6 +5,7 @@ import { ClassTabs } from "@/components/learning/class/class-tabs";
 import { GROUP_TAB_KEYS, type GroupTabKey } from "@/components/learning/class/types";
 import { Progress } from "@/components/learning/progress";
 import { vi } from "@/lib/i18n/vi";
+import { withRequestLocale } from "@/lib/i18n/server";
 import { INACTIVE_DAYS } from "@/lib/progress/early-warning";
 import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export default async function GroupPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string }>;
 }) {
+  return withRequestLocale(async () => {
   const { id } = await params;
   const { tab } = await searchParams;
   if (!UUID_RE.test(id)) notFound();
@@ -256,4 +258,5 @@ export default async function GroupPage({
       />
     </main>
   );
+  });
 }
