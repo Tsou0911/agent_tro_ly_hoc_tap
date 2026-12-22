@@ -3,6 +3,7 @@ begin;
 
 create schema learning_private;
 create extension if not exists vector with schema extensions;
+create extension if not exists pg_trgm with schema extensions;
 revoke all on schema learning_private from public, anon, authenticated;
 
 create table public.profiles (
@@ -401,6 +402,8 @@ create table public.llm_usage (
   calls integer not null default 0 check (calls >= 0),
   prompt_tokens bigint not null default 0 check (prompt_tokens >= 0),
   completion_tokens bigint not null default 0 check (completion_tokens >= 0),
+  stt_calls integer not null default 0 constraint llm_usage_stt_calls_check check (stt_calls >= 0),
+  stt_seconds integer not null default 0 constraint llm_usage_stt_seconds_check check (stt_seconds >= 0),
   primary key (group_id, day, source)
 );
 
@@ -411,6 +414,16 @@ create table public.llm_student_usage (
   day date not null,
   calls integer not null default 0 check (calls >= 0),
   primary key (group_id, student_id, day)
+);
+
+-- Isolated self-learning daily AI quota (Phase B). Written only by bump_self_learn_llm_usage / add_self_llm_tokens.
+create table public.llm_self_usage (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  calls integer not null default 0 check (calls >= 0),
+  prompt_tokens bigint not null default 0 check (prompt_tokens >= 0),
+  completion_tokens bigint not null default 0 check (completion_tokens >= 0),
+  primary key (student_id, day)
 );
 
 -- Tutor chat history (C-24). Written only by /api/chat with the server client; each student reads only their own.
@@ -574,6 +587,7 @@ create index exam_sessions_student_idx on public.exam_sessions (student_id, stat
 create index escalations_group_id_idx on public.escalations (group_id, student_id, created_at);
 create index practice_sessions_progress_idx on public.practice_sessions (group_id, student_id, created_at);
 create index llm_usage_day_idx on public.llm_usage (day, source);
+create index llm_self_usage_day_idx on public.llm_self_usage (day);
 create index consents_student_idx on public.consents (student_id, kind, created_at desc);
 create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
@@ -1964,6 +1978,51 @@ returns void language sql security definer set search_path = '' as $$
   where group_id = p_group_id and source = p_source and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 $$;
 
+create or replace function public.add_stt_usage(p_group_id uuid, p_seconds integer)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  secs integer := greatest(coalesce(p_seconds, 0), 0);
+begin
+  insert into public.llm_usage as u (group_id, day, source, calls, stt_calls, stt_seconds)
+  values (p_group_id, today, 'trial', 0, 1, secs)
+  on conflict (group_id, day, source) do update
+    set stt_calls = u.stt_calls + 1,
+        stt_seconds = u.stt_seconds + secs;
+end;
+$$;
+
+create or replace function public.bump_self_learn_llm_usage(
+  p_student_id uuid, p_student_cap integer, p_global_cap integer
+)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  bumped integer;
+begin
+  if p_student_cap is null or p_student_cap < 1 or p_global_cap is null or p_global_cap < 1 then
+    return false;
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('llm_self_usage:global', 0));
+  if (select coalesce(sum(u.calls), 0) from public.llm_self_usage u where u.day = today) >= p_global_cap then
+    return false;
+  end if;
+  insert into public.llm_self_usage as u (student_id, day, calls)
+  values (p_student_id, today, 1)
+  on conflict (student_id, day) do update set calls = u.calls + 1 where u.calls < p_student_cap
+  returning u.calls into bumped;
+  return bumped is not null;
+end;
+$$;
+
+create or replace function public.add_self_llm_tokens(p_student_id uuid, p_prompt bigint, p_completion bigint)
+returns void language sql security definer set search_path = '' as $$
+  update public.llm_self_usage
+  set prompt_tokens = prompt_tokens + greatest(coalesce(p_prompt, 0), 0),
+      completion_tokens = completion_tokens + greatest(coalesce(p_completion, 0), 0)
+  where student_id = p_student_id and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+$$;
+
 -- S2-01: dashboard of the calling student: one row per active class with deadline and "new" counts (rule 6: plain SQL).
 -- security definer only to read the teacher's name; every row is scoped to auth.uid()'s active memberships and repeats
 -- the read rules of tests (published), test_attempts (own), materials (material_visible) and escalations (own).
@@ -2118,11 +2177,18 @@ grant execute on function
   public.match_chunks(uuid, text, text, integer), public.active_test_lock()
 to authenticated;
 
+alter table public.llm_self_usage enable row level security;
+revoke all on table public.llm_self_usage from public, anon, authenticated, service_role;
+
 revoke all on function public.bump_llm_usage(uuid, text, integer, integer, integer),
-  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
+  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint),
+  public.add_stt_usage(uuid, integer), public.bump_self_learn_llm_usage(uuid, integer, integer),
+  public.add_self_llm_tokens(uuid, bigint, bigint)
 from public, anon, authenticated, service_role;
 grant execute on function public.bump_llm_usage(uuid, text, integer, integer, integer),
-  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint)
+  public.bump_student_llm_usage(uuid, uuid, integer), public.add_llm_tokens(uuid, text, bigint, bigint),
+  public.add_stt_usage(uuid, integer), public.bump_self_learn_llm_usage(uuid, integer, integer),
+  public.add_self_llm_tokens(uuid, bigint, bigint)
 to service_role;
 
 create policy profiles_read on public.profiles for select to authenticated
@@ -2154,13 +2220,13 @@ create policy llm_usage_read on public.llm_usage for select to authenticated
 using (learning_private.is_group_teacher(group_id));
 
 create policy tutor_messages_own on public.tutor_messages for select to authenticated
-using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
 
 create policy mewmew_messages_own on public.mewmew_messages for select to authenticated
 using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
 
 create policy student_memory_own on public.student_memory for select to authenticated
-using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id));
+using (student_id = (select auth.uid()) and learning_private.is_group_student(group_id) and not (select public.active_test_lock()));
 
 create policy lesson_hints_read on public.lesson_hints for select to authenticated
 using (
@@ -2380,5 +2446,336 @@ create policy learning_materials_upload on storage.objects for insert to authent
 with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_remove on storage.objects for delete to authenticated
 using (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+
+-- Phase C: Additive Self-Learning Knowledge Base, Questions, Private Answers, Exercise Sets, Attempts & Responses.
+create table public.knowledge_items (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  domain text not null default 'self_learning'
+    constraint knowledge_items_domain_check check (domain in ('self_learning', 'classroom')),
+  group_id uuid references public.groups(id) on delete cascade,
+  language text not null
+    constraint knowledge_items_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
+  level_system text not null
+    constraint knowledge_items_level_system_check check (level_system in ('CEFR', 'HSK')),
+  display_level text not null,
+  cefr_level text
+    constraint knowledge_items_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  kind text not null
+    constraint knowledge_items_kind_check check (kind in ('theory', 'grammar', 'vocab', 'sentence_pattern')),
+  topic text not null default '',
+  title_vi text not null,
+  title_target text not null default '',
+  summary_vi text not null default '',
+  body_vi text not null default '',
+  examples jsonb not null default '[]'
+    constraint knowledge_items_examples_check check (jsonb_typeof(examples) = 'array'),
+  search_keywords text not null default '',
+  search_text text generated always as (
+    trim(
+      coalesce(title_vi, '') || ' ' ||
+      coalesce(title_target, '') || ' ' ||
+      coalesce(topic, '') || ' ' ||
+      coalesce(summary_vi, '') || ' ' ||
+      coalesce(search_keywords, '')
+    )
+  ) stored,
+  status text not null default 'draft'
+    constraint knowledge_items_status_check check (status in ('draft', 'pending_review', 'verified', 'rejected', 'archived')),
+  author_id uuid not null,
+  reviewed_by uuid,
+  reviewed_at timestamptz,
+  source_attribution text not null default '',
+  version integer not null default 1 check (version >= 1),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint knowledge_items_domain_group_check check (
+    (domain = 'self_learning' and group_id is null) or (domain = 'classroom' and group_id is not null)
+  ),
+  constraint knowledge_items_verified_review_check check (
+    status <> 'verified' or (reviewed_by is not null and reviewed_by <> author_id)
+  )
+);
+
+create index knowledge_items_filter_idx
+  on public.knowledge_items (domain, language, level_system, display_level, status);
+create index knowledge_items_fts_idx
+  on public.knowledge_items using gin (to_tsvector('simple', search_text));
+create index knowledge_items_trgm_idx
+  on public.knowledge_items using gin (search_text extensions.gin_trgm_ops);
+
+create table public.exercise_sets (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  domain text not null default 'self_learning'
+    constraint exercise_sets_domain_check check (domain in ('self_learning', 'classroom')),
+  group_id uuid references public.groups(id) on delete cascade,
+  language text not null
+    constraint exercise_sets_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
+  level_system text not null
+    constraint exercise_sets_level_system_check check (level_system in ('CEFR', 'HSK')),
+  display_level text not null,
+  cefr_level text
+    constraint exercise_sets_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  skill text not null
+    constraint exercise_sets_skill_check check (skill in ('reading', 'listening', 'writing', 'speaking', 'grammar', 'vocab', 'mixed')),
+  mode text not null default 'practice'
+    constraint exercise_sets_mode_check check (mode in ('practice', 'mock_test')),
+  title_vi text not null,
+  description_vi text not null default '',
+  estimated_minutes integer not null default 5 check (estimated_minutes between 1 and 180),
+  status text not null default 'draft'
+    constraint exercise_sets_status_check check (status in ('draft', 'pending_review', 'verified', 'rejected', 'archived')),
+  author_id uuid not null,
+  reviewed_by uuid,
+  reviewed_at timestamptz,
+  source_attribution text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint exercise_sets_domain_group_check check (
+    (domain = 'self_learning' and group_id is null) or (domain = 'classroom' and group_id is not null)
+  ),
+  constraint exercise_sets_verified_review_check check (
+    status <> 'verified' or (reviewed_by is not null and reviewed_by <> author_id)
+  )
+);
+
+create index exercise_sets_filter_idx
+  on public.exercise_sets (domain, language, level_system, display_level, status);
+
+create table public.questions (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  exercise_set_id uuid not null references public.exercise_sets(id) on delete cascade,
+  knowledge_item_id uuid references public.knowledge_items(id) on delete set null,
+  domain text not null default 'self_learning'
+    constraint questions_domain_check check (domain in ('self_learning', 'classroom')),
+  group_id uuid references public.groups(id) on delete cascade,
+  language text not null
+    constraint questions_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
+  level_system text not null
+    constraint questions_level_system_check check (level_system in ('CEFR', 'HSK')),
+  display_level text not null,
+  cefr_level text
+    constraint questions_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  question_type text not null
+    constraint questions_type_check check (question_type in ('mcq', 'fill_in_blank', 'sentence_ordering', 'reading', 'listening')),
+  order_index integer not null default 0 check (order_index >= 0),
+  prompt_vi text not null,
+  prompt_target text not null default '',
+  passage text,
+  audio_url text,
+  options jsonb not null default '[]'
+    constraint questions_options_check check (jsonb_typeof(options) = 'array'),
+  points integer not null default 1 check (points between 1 and 100),
+  version integer not null default 1 check (version >= 1),
+  status text not null default 'draft'
+    constraint questions_status_check check (status in ('draft', 'pending_review', 'verified', 'rejected', 'archived')),
+  author_id uuid not null,
+  reviewed_by uuid,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint questions_domain_group_check check (
+    (domain = 'self_learning' and group_id is null) or (domain = 'classroom' and group_id is not null)
+  ),
+  constraint questions_verified_review_check check (
+    status <> 'verified' or (reviewed_by is not null and reviewed_by <> author_id)
+  )
+);
+
+create index questions_set_order_idx
+  on public.questions (exercise_set_id, order_index);
+
+create table learning_private.question_answers (
+  question_id uuid primary key references public.questions(id) on delete cascade,
+  version integer not null default 1 check (version >= 1),
+  accepted_answers text[] not null default '{}',
+  normalizer_profile text not null
+    constraint question_answers_normalizer_check check (normalizer_profile in ('en-US', 'zh-CN', 'exact')),
+  static_explanation_vi text not null default '',
+  distractor_notes_vi jsonb not null default '{}'
+    constraint question_answers_distractor_check check (jsonb_typeof(distractor_notes_vi) = 'object'),
+  updated_at timestamptz not null default now()
+);
+
+create table public.exercise_attempts (
+  id uuid primary key default gen_random_uuid(),
+  exercise_set_id uuid not null references public.exercise_sets(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  domain text not null default 'self_learning'
+    constraint exercise_attempts_domain_check check (domain in ('self_learning', 'classroom')),
+  group_id uuid references public.groups(id) on delete cascade,
+  score numeric(5,2) not null default 0 check (score between 0 and 100),
+  correct_count integer not null default 0 check (correct_count >= 0),
+  total_count integer not null default 0 check (total_count >= 0),
+  started_at timestamptz not null default now(),
+  submitted_at timestamptz not null default now(),
+  constraint exercise_attempts_domain_group_check check (
+    (domain = 'self_learning' and group_id is null) or (domain = 'classroom' and group_id is not null)
+  )
+);
+
+create index exercise_attempts_student_idx
+  on public.exercise_attempts (student_id, domain, submitted_at desc);
+
+create table public.exercise_responses (
+  id uuid primary key default gen_random_uuid(),
+  attempt_id uuid not null references public.exercise_attempts(id) on delete cascade,
+  question_id uuid not null references public.questions(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  domain text not null default 'self_learning'
+    constraint exercise_responses_domain_check check (domain in ('self_learning', 'classroom')),
+  group_id uuid references public.groups(id) on delete cascade,
+  question_version integer not null default 1 check (question_version >= 1),
+  submitted_answer jsonb not null,
+  grade_status text not null
+    constraint exercise_responses_grade_status_check check (grade_status in ('correct', 'incorrect', 'partially_correct')),
+  score_ratio numeric(4,3) not null default 0 check (score_ratio between 0 and 1),
+  graded_snapshot jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  unique (attempt_id, question_id),
+  constraint exercise_responses_domain_group_check check (
+    (domain = 'self_learning' and group_id is null) or (domain = 'classroom' and group_id is not null)
+  )
+);
+
+create index exercise_responses_attempt_idx
+  on public.exercise_responses (attempt_id);
+
+alter table public.knowledge_items enable row level security;
+alter table public.exercise_sets enable row level security;
+alter table public.questions enable row level security;
+alter table learning_private.question_answers enable row level security;
+alter table public.exercise_attempts enable row level security;
+alter table public.exercise_responses enable row level security;
+
+revoke all on table public.knowledge_items, public.exercise_sets, public.questions,
+  public.exercise_attempts, public.exercise_responses
+from public, anon, authenticated, service_role;
+
+grant select on table public.knowledge_items, public.exercise_sets, public.questions,
+  public.exercise_attempts, public.exercise_responses
+to authenticated;
+
+grant select, insert, update, delete on table public.knowledge_items, public.exercise_sets, public.questions,
+  public.exercise_attempts, public.exercise_responses
+to service_role;
+
+revoke all on table learning_private.question_answers from public, anon, authenticated, service_role;
+grant select, insert, update, delete on table learning_private.question_answers to service_role;
+
+create or replace function public.upsert_question_answers(p_rows jsonb)
+returns integer language plpgsql security definer set search_path = '' as $$
+declare
+  affected integer := 0;
+begin
+  if p_rows is null or jsonb_typeof(p_rows) <> 'array' then
+    return 0;
+  end if;
+  insert into learning_private.question_answers (
+    question_id, version, accepted_answers, normalizer_profile, static_explanation_vi, distractor_notes_vi, updated_at
+  )
+  select
+    (r->>'question_id')::uuid,
+    coalesce((r->>'version')::integer, 1),
+    coalesce(array(select jsonb_array_elements_text(coalesce(r->'accepted_answers', '[]'::jsonb))), '{}'::text[]),
+    r->>'normalizer_profile',
+    coalesce(r->>'static_explanation_vi', ''),
+    coalesce(r->'distractor_notes_vi', '{}'::jsonb),
+    coalesce((r->>'updated_at')::timestamptz, now())
+  from jsonb_array_elements(p_rows) as r
+  on conflict (question_id) do update set
+    version = excluded.version,
+    accepted_answers = excluded.accepted_answers,
+    normalizer_profile = excluded.normalizer_profile,
+    static_explanation_vi = excluded.static_explanation_vi,
+    distractor_notes_vi = excluded.distractor_notes_vi,
+    updated_at = excluded.updated_at;
+  get diagnostics affected = row_count;
+  return affected;
+end;
+$$;
+
+create or replace function public.get_question_answers(p_question_ids uuid[])
+returns table (
+  question_id uuid,
+  version integer,
+  accepted_answers text[],
+  normalizer_profile text,
+  static_explanation_vi text,
+  distractor_notes_vi jsonb
+) language sql security definer set search_path = '' as $$
+  select qa.question_id, qa.version, qa.accepted_answers, qa.normalizer_profile, qa.static_explanation_vi, qa.distractor_notes_vi
+  from learning_private.question_answers qa
+  where qa.question_id = any(coalesce(p_question_ids, '{}'::uuid[]));
+$$;
+
+revoke all on function
+  public.upsert_question_answers(jsonb),
+  public.get_question_answers(uuid[])
+from public, anon, authenticated, service_role;
+
+grant execute on function
+  public.upsert_question_answers(jsonb),
+  public.get_question_answers(uuid[])
+to service_role;
+
+-- S2-08: Vietnamese meanings made by AI for text of verified practice questions, shared by every student. Server only;
+-- holds no student id. Writes are bounded by the self-learning AI caps.
+-- To correct a wrong meaning the owner edits or removes its row in the SQL editor; the next request asks AI again.
+create table public.translation_cache (
+  language text not null
+    constraint translation_cache_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
+  source_text text not null
+    constraint translation_cache_source_check check (char_length(source_text) between 1 and 300),
+  meaning_vi text not null
+    constraint translation_cache_meaning_check check (char_length(meaning_vi) between 1 and 1000),
+  created_at timestamptz not null default now(),
+  primary key (language, source_text)
+);
+
+alter table public.translation_cache enable row level security;
+revoke all on table public.translation_cache from public, anon, authenticated, service_role;
+grant select, insert on table public.translation_cache to service_role;
+
+create policy knowledge_items_read on public.knowledge_items for select to authenticated
+using (
+  (status = 'verified' and domain = 'self_learning' and not (select public.active_test_lock()))
+  or (domain = 'classroom' and (
+    learning_private.is_group_teacher(group_id)
+    or (status = 'verified' and learning_private.is_group_student(group_id) and not (select public.active_test_lock()))
+  ))
+);
+
+create policy exercise_sets_read on public.exercise_sets for select to authenticated
+using (
+  (status = 'verified' and domain = 'self_learning' and not (select public.active_test_lock()))
+  or (domain = 'classroom' and (
+    learning_private.is_group_teacher(group_id)
+    or (status = 'verified' and learning_private.is_group_student(group_id) and not (select public.active_test_lock()))
+  ))
+);
+
+create policy questions_read on public.questions for select to authenticated
+using (
+  (status = 'verified' and domain = 'self_learning' and not (select public.active_test_lock()))
+  or (domain = 'classroom' and (
+    learning_private.is_group_teacher(group_id)
+    or (status = 'verified' and learning_private.is_group_student(group_id) and not (select public.active_test_lock()))
+  ))
+);
+
+create policy exercise_attempts_read on public.exercise_attempts for select to authenticated
+using (
+  (student_id = (select auth.uid()) and not (select public.active_test_lock()))
+  or (domain = 'classroom' and group_id is not null and learning_private.is_group_teacher(group_id))
+);
+
+create policy exercise_responses_read on public.exercise_responses for select to authenticated
+using (
+  (student_id = (select auth.uid()) and not (select public.active_test_lock()))
+  or (domain = 'classroom' and group_id is not null and learning_private.is_group_teacher(group_id))
+);
 
 commit;

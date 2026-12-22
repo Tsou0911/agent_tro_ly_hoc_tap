@@ -6,10 +6,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 
 const filter = process.argv[2] ?? "";
 const sqlFiles = (dir) => readdirSync(dir).filter((f) => f.endsWith(".sql")).sort().map((f) => `${dir}/${f}`);
-const db = await PGlite.create({ extensions: { vector, pgcrypto } });
+const db = await PGlite.create({ extensions: { vector, pgcrypto, pg_trgm } });
 
 await db.exec(`
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;

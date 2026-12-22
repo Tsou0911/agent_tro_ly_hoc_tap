@@ -1,0 +1,1784 @@
+{
+  "version": 1,
+  "language": "en-US",
+  "level_system": "CEFR",
+  "generated_at": "2026-12-21T11:10:49.446Z",
+  "knowledge_items": [
+    {
+      "slug": "en-a1-grammar-present-simple-be",
+      "display_level": "A1",
+      "topic": "Present Simple (be)",
+      "title_vi": "Thì hiện tại đơn với động từ 'to be'",
+      "title_target": "Present Simple: am / is / are",
+      "summary_vi": "Dùng am (I), is (he/she/it), are (you/we/they) để giới thiệu tên, nghề nghiệp, trạng thái ở hiện tại.",
+      "body_vi": "Cấu trúc khẳng định: S + am/is/are + N/Adj. Phủ định thêm 'not' sau to be (is not = isn't, are not = aren't). Câu hỏi đảo am/is/are lên đầu câu.",
+      "examples": [
+        {
+          "target": "I am a student.",
+          "vi": "Tôi là sinh viên."
+        },
+        {
+          "target": "She is not tired today.",
+          "vi": "Hôm nay cô ấy không mệt."
+        }
+      ],
+      "search_keywords": "to be am is are hien tai don present simple a1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A1",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-grammar-present-simple-verbs",
+      "display_level": "A1",
+      "topic": "Present Simple (habits)",
+      "title_vi": "Thì hiện tại đơn diễn tả thói quen",
+      "title_target": "Present Simple: daily routines",
+      "summary_vi": "Diễn tả thói quen lặp lại hằng ngày. Chủ ngữ ngôi thứ 3 số ít (he/she/it) thêm -s/-es vào động từ.",
+      "body_vi": "Khẳng định: I/You/We/They + V; He/She/It + V-s/es. Phủ định dùng do not (don't) hoặc does not (doesn't) + V nguyên mẫu.",
+      "examples": [
+        {
+          "target": "He goes to school by bus every morning.",
+          "vi": "Cậu ấy đi học bằng xe buýt mỗi sáng."
+        },
+        {
+          "target": "They do not drink coffee at night.",
+          "vi": "Họ không uống cà phê vào buổi tối."
+        }
+      ],
+      "search_keywords": "present simple thoi quen does not do not hien tai don a1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A1",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-grammar-past-simple",
+      "display_level": "A2",
+      "topic": "Past Simple",
+      "title_vi": "Thì quá khứ đơn (Past Simple)",
+      "title_target": "Past Simple: V-ed / irregular verbs",
+      "summary_vi": "Diễn tả hành động đã xảy ra và kết thúc tại một thời điểm xác định trong quá khứ (yesterday, last week, ago).",
+      "body_vi": "Động từ có quy tắc thêm -ed (visited, watched); động từ bất quy tắc dùng cột 2 (go → went, buy → bought). Phủ định và nghi vấn dùng did + V nguyên mẫu.",
+      "examples": [
+        {
+          "target": "We visited Da Nang last summer.",
+          "vi": "Chúng tôi đã đi Đà Nẵng mùa hè năm ngoái."
+        },
+        {
+          "target": "She did not buy that jacket.",
+          "vi": "Cô ấy đã không mua chiếc áo khoác đó."
+        }
+      ],
+      "search_keywords": "past simple qua khu don yesterday last week did went a2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A2",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-grammar-comparatives",
+      "display_level": "A2",
+      "topic": "Comparatives",
+      "title_vi": "Câu so sánh hơn với tính từ",
+      "title_target": "Comparatives: -er than / more ... than",
+      "summary_vi": "So sánh hai người hoặc hai vật: tính từ ngắn thêm -er + than, tính từ dài dùng more + adj + than.",
+      "body_vi": "Tính từ ngắn (1 âm tiết): tall → taller, big → bigger. Tính từ dài (2+ âm tiết): expensive → more expensive. Bất quy tắc: good → better, bad → worse.",
+      "examples": [
+        {
+          "target": "This train is faster than the bus.",
+          "vi": "Chuyến tàu này nhanh hơn xe buýt."
+        },
+        {
+          "target": "English is more useful than I thought.",
+          "vi": "Tiếng Anh hữu ích hơn tôi nghĩ."
+        }
+      ],
+      "search_keywords": "comparative so sanh hon taller more than better a2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A2",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-grammar-present-perfect",
+      "display_level": "B1",
+      "topic": "Present Perfect",
+      "title_vi": "Thì hiện tại hoàn thành (Present Perfect)",
+      "title_target": "Present Perfect: have/has + V3",
+      "summary_vi": "Diễn tả trải nghiệm trong đời hoặc hành động bắt đầu trong quá khứ và kéo dài đến hiện tại (for, since, already, yet).",
+      "body_vi": "Cấu trúc: S + have/has + V3/ed. Dùng 'for' với khoảng thời gian (for three years) và 'since' với mốc thời gian (since 2022).",
+      "examples": [
+        {
+          "target": "I have lived in Hanoi for five years.",
+          "vi": "Tôi đã sống ở Hà Nội được năm năm."
+        },
+        {
+          "target": "Have you ever visited Japan?",
+          "vi": "Bạn đã từng đến Nhật Bản chưa?"
+        }
+      ],
+      "search_keywords": "present perfect hien tai hoan thanh have has since for ever b1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "B1",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-grammar-first-conditional",
+      "display_level": "B1",
+      "topic": "First Conditional",
+      "title_vi": "Câu điều kiện loại 1 (First Conditional)",
+      "title_target": "If + Present Simple, will + V",
+      "summary_vi": "Diễn tả tình huống có thật và có khả năng xảy ra ở tương lai nếu điều kiện được đáp ứng.",
+      "body_vi": "Mệnh đề điều kiện (If) chia thì hiện tại đơn; mệnh đề chính dùng will/can/may + động từ nguyên mẫu.",
+      "examples": [
+        {
+          "target": "If it rains tomorrow, we will stay at home.",
+          "vi": "Nếu ngày mai trời mưa, chúng ta sẽ ở nhà."
+        },
+        {
+          "target": "You will pass the exam if you practice every day.",
+          "vi": "Bạn sẽ đỗ kỳ thi nếu bạn luyện tập mỗi ngày."
+        }
+      ],
+      "search_keywords": "first conditional cau dieu kien loai 1 if will b1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "B1",
+      "kind": "grammar",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-about",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: about (adverb)",
+      "title_target": "about",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"about\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"about\" (adverb) in A1 English.",
+          "vi": "Từ \"about\" (adverb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "about adverb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-above",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: above (adverb)",
+      "title_target": "above",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"above\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"above\" (adverb) in A1 English.",
+          "vi": "Từ \"above\" (adverb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "above adverb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-action",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: action (noun)",
+      "title_target": "action",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"action\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"action\" (noun) in A1 English.",
+          "vi": "Từ \"action\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "action noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-activity",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: activity (noun)",
+      "title_target": "activity",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"activity\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"activity\" (noun) in A1 English.",
+          "vi": "Từ \"activity\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "activity noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-actor",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: actor (noun)",
+      "title_target": "actor",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"actor\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"actor\" (noun) in A1 English.",
+          "vi": "Từ \"actor\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "actor noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-add",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: add (verb)",
+      "title_target": "add",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"add\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"add\" (verb) in A1 English.",
+          "vi": "Từ \"add\" (verb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "add verb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-address",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: address (noun)",
+      "title_target": "address",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"address\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"address\" (noun) in A1 English.",
+          "vi": "Từ \"address\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "address noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-afraid",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: afraid (adjective)",
+      "title_target": "afraid",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"afraid\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"afraid\" (adjective) in A1 English.",
+          "vi": "Từ \"afraid\" (adjective) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "afraid adjective a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-after",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: after (preposition)",
+      "title_target": "after",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: preposition.",
+      "body_vi": "Mục từ \"after\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: preposition). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"after\" (preposition) in A1 English.",
+          "vi": "Từ \"after\" (preposition) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "after preposition a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-afternoon",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: afternoon (noun)",
+      "title_target": "afternoon",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"afternoon\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"afternoon\" (noun) in A1 English.",
+          "vi": "Từ \"afternoon\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "afternoon noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-again",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: again (adverb)",
+      "title_target": "again",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"again\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"again\" (adverb) in A1 English.",
+          "vi": "Từ \"again\" (adverb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "again adverb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-age",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: age (noun)",
+      "title_target": "age",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"age\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"age\" (noun) in A1 English.",
+          "vi": "Từ \"age\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "age noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-ago",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: ago (adverb)",
+      "title_target": "ago",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"ago\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"ago\" (adverb) in A1 English.",
+          "vi": "Từ \"ago\" (adverb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "ago adverb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-agree",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: agree (verb)",
+      "title_target": "agree",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"agree\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"agree\" (verb) in A1 English.",
+          "vi": "Từ \"agree\" (verb) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "agree verb a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-vocab-airplane",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "vocab",
+      "topic": "CEFR-J A1 Vocabulary",
+      "title_vi": "Từ vựng A1: airplane (noun)",
+      "title_target": "airplane",
+      "summary_vi": "Từ cốt lõi mức A1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"airplane\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"airplane\" (noun) in A1 English.",
+          "vi": "Từ \"airplane\" (noun) thường gặp ở trình độ tiếng Anh A1."
+        }
+      ],
+      "search_keywords": "airplane noun a1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-ability",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: ability (noun)",
+      "title_target": "ability",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"ability\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"ability\" (noun) in A2 English.",
+          "vi": "Từ \"ability\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "ability noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-abroad",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: abroad (adverb)",
+      "title_target": "abroad",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"abroad\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abroad\" (adverb) in A2 English.",
+          "vi": "Từ \"abroad\" (adverb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "abroad adverb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-accept",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: accept (verb)",
+      "title_target": "accept",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"accept\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"accept\" (verb) in A2 English.",
+          "vi": "Từ \"accept\" (verb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "accept verb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-acceptable",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: acceptable (adjective)",
+      "title_target": "acceptable",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"acceptable\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"acceptable\" (adjective) in A2 English.",
+          "vi": "Từ \"acceptable\" (adjective) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "acceptable adjective a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-accident",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: accident (noun)",
+      "title_target": "accident",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"accident\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"accident\" (noun) in A2 English.",
+          "vi": "Từ \"accident\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "accident noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-account",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: account (noun)",
+      "title_target": "account",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"account\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"account\" (noun) in A2 English.",
+          "vi": "Từ \"account\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "account noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-achieve",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: achieve (verb)",
+      "title_target": "achieve",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"achieve\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"achieve\" (verb) in A2 English.",
+          "vi": "Từ \"achieve\" (verb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "achieve verb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-across",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: across (adverb)",
+      "title_target": "across",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"across\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"across\" (adverb) in A2 English.",
+          "vi": "Từ \"across\" (adverb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "across adverb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-act",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: act (noun)",
+      "title_target": "act",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"act\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"act\" (noun) in A2 English.",
+          "vi": "Từ \"act\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "act noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-actually",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: actually (adverb)",
+      "title_target": "actually",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"actually\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"actually\" (adverb) in A2 English.",
+          "vi": "Từ \"actually\" (adverb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "actually adverb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-addition",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: addition (noun)",
+      "title_target": "addition",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"addition\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"addition\" (noun) in A2 English.",
+          "vi": "Từ \"addition\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "addition noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-additional",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: additional (adjective)",
+      "title_target": "additional",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"additional\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"additional\" (adjective) in A2 English.",
+          "vi": "Từ \"additional\" (adjective) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "additional adjective a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-adjective",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: adjective (noun)",
+      "title_target": "adjective",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"adjective\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"adjective\" (noun) in A2 English.",
+          "vi": "Từ \"adjective\" (noun) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "adjective noun a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-adjust",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: adjust (verb)",
+      "title_target": "adjust",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"adjust\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"adjust\" (verb) in A2 English.",
+          "vi": "Từ \"adjust\" (verb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "adjust verb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-vocab-admire",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "vocab",
+      "topic": "CEFR-J A2 Vocabulary",
+      "title_vi": "Từ vựng A2: admire (verb)",
+      "title_target": "admire",
+      "summary_vi": "Từ cốt lõi mức A2 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"admire\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ A2 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"admire\" (verb) in A2 English.",
+          "vi": "Từ \"admire\" (verb) thường gặp ở trình độ tiếng Anh A2."
+        }
+      ],
+      "search_keywords": "admire verb a2 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-abandon",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: abandon (verb)",
+      "title_target": "abandon",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"abandon\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abandon\" (verb) in B1 English.",
+          "vi": "Từ \"abandon\" (verb) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "abandon verb b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-able",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: able (adjective)",
+      "title_target": "able",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"able\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"able\" (adjective) in B1 English.",
+          "vi": "Từ \"able\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "able adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-abnormal",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: abnormal (adjective)",
+      "title_target": "abnormal",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"abnormal\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abnormal\" (adjective) in B1 English.",
+          "vi": "Từ \"abnormal\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "abnormal adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-aboard",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: aboard (adverb)",
+      "title_target": "aboard",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"aboard\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"aboard\" (adverb) in B1 English.",
+          "vi": "Từ \"aboard\" (adverb) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "aboard adverb b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-aborigine",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: aborigine (noun)",
+      "title_target": "aborigine",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"aborigine\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"aborigine\" (noun) in B1 English.",
+          "vi": "Từ \"aborigine\" (noun) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "aborigine noun b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-above",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: above (adjective)",
+      "title_target": "above",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"above\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"above\" (adjective) in B1 English.",
+          "vi": "Từ \"above\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "above adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-absence",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: absence (noun)",
+      "title_target": "absence",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"absence\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"absence\" (noun) in B1 English.",
+          "vi": "Từ \"absence\" (noun) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "absence noun b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-absent",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: absent (adjective)",
+      "title_target": "absent",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"absent\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"absent\" (adjective) in B1 English.",
+          "vi": "Từ \"absent\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "absent adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-absolute",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: absolute (adjective)",
+      "title_target": "absolute",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"absolute\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"absolute\" (adjective) in B1 English.",
+          "vi": "Từ \"absolute\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "absolute adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-absolutely",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: absolutely (adverb)",
+      "title_target": "absolutely",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adverb.",
+      "body_vi": "Mục từ \"absolutely\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adverb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"absolutely\" (adverb) in B1 English.",
+          "vi": "Từ \"absolutely\" (adverb) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "absolutely adverb b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-absorb",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: absorb (verb)",
+      "title_target": "absorb",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: verb.",
+      "body_vi": "Mục từ \"absorb\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: verb). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"absorb\" (verb) in B1 English.",
+          "vi": "Từ \"absorb\" (verb) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "absorb verb b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-abstract",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: abstract (adjective)",
+      "title_target": "abstract",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"abstract\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abstract\" (adjective) in B1 English.",
+          "vi": "Từ \"abstract\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "abstract adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-abundance",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: abundance (noun)",
+      "title_target": "abundance",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: noun.",
+      "body_vi": "Mục từ \"abundance\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: noun). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abundance\" (noun) in B1 English.",
+          "vi": "Từ \"abundance\" (noun) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "abundance noun b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-abundant",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: abundant (adjective)",
+      "title_target": "abundant",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"abundant\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"abundant\" (adjective) in B1 English.",
+          "vi": "Từ \"abundant\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "abundant adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-vocab-academic",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "topic": "CEFR-J B1 Vocabulary",
+      "title_vi": "Từ vựng B1: academic (adjective)",
+      "title_target": "academic",
+      "summary_vi": "Từ cốt lõi mức B1 theo chuẩn CEFR-J, từ loại: adjective.",
+      "body_vi": "Mục từ \"academic\" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ B1 (từ loại: adjective). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.",
+      "examples": [
+        {
+          "target": "We use \"academic\" (adjective) in B1 English.",
+          "vi": "Từ \"academic\" (adjective) thường gặp ở trình độ tiếng Anh B1."
+        }
+      ],
+      "search_keywords": "academic adjective b1 cefr vocab tu vung",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-cefrj-gp-i-am-1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A1: I am",
+      "title_target": "I am",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: I am. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A1.",
+      "examples": [
+        {
+          "target": "I am",
+          "vi": "Mẫu câu trọng tâm cấp độ A1 (Grammar)."
+        }
+      ],
+      "search_keywords": "i am grammar a1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-cefrj-gp-i-am-not-2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A1: I am not",
+      "title_target": "I am not",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: I am not. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A1.",
+      "examples": [
+        {
+          "target": "I am not",
+          "vi": "Mẫu câu trọng tâm cấp độ A1 (Grammar)."
+        }
+      ],
+      "search_keywords": "i am not grammar a1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-cefrj-gp-you-are-1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp B1: You are",
+      "title_target": "You are",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (B1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: You are. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ B1.",
+      "examples": [
+        {
+          "target": "You are",
+          "vi": "Mẫu câu trọng tâm cấp độ B1 (Grammar)."
+        }
+      ],
+      "search_keywords": "you are grammar b1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-cefrj-gp-are-you-3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A1: Are you ...?",
+      "title_target": "Are you ...?",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: Are you ...?. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A1.",
+      "examples": [
+        {
+          "target": "Are you ...?",
+          "vi": "Mẫu câu trọng tâm cấp độ A1 (Grammar)."
+        }
+      ],
+      "search_keywords": "are you ...? grammar a1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a1-cefrj-gp-he-she-is-4",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A1: he/she is",
+      "title_target": "he/she is",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: he/she is. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A1.",
+      "examples": [
+        {
+          "target": "he/she is",
+          "vi": "Mẫu câu trọng tâm cấp độ A1 (Grammar)."
+        }
+      ],
+      "search_keywords": "he/she is grammar a1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-cefrj-gp-this-that-n-1",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A2: This/That N",
+      "title_target": "This/That N",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A2) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: This/That N. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A2.",
+      "examples": [
+        {
+          "target": "This/That N",
+          "vi": "Mẫu câu trọng tâm cấp độ A2 (Grammar)."
+        }
+      ],
+      "search_keywords": "this/that n grammar a2 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-cefrj-gp-these-those-n-2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp B1: These/Those N",
+      "title_target": "These/Those N",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (B1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: These/Those N. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ B1.",
+      "examples": [
+        {
+          "target": "These/Those N",
+          "vi": "Mẫu câu trọng tâm cấp độ B1 (Grammar)."
+        }
+      ],
+      "search_keywords": "these/those n grammar b1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-cefrj-gp-determiner-another-2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A2: DETERMINER: another",
+      "title_target": "DETERMINER: another",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A2) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: DETERMINER: another. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A2.",
+      "examples": [
+        {
+          "target": "DETERMINER: another",
+          "vi": "Mẫu câu trọng tâm cấp độ A2 (Grammar)."
+        }
+      ],
+      "search_keywords": "determiner: another grammar a2 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-cefrj-gp-much-uncountable-noun-3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A2: much UNCOUNTABLE NOUN",
+      "title_target": "much UNCOUNTABLE NOUN",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A2) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: much UNCOUNTABLE NOUN. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A2.",
+      "examples": [
+        {
+          "target": "much UNCOUNTABLE NOUN",
+          "vi": "Mẫu câu trọng tâm cấp độ A2 (Grammar)."
+        }
+      ],
+      "search_keywords": "much uncountable noun grammar a2 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-cefrj-gp-possessive-pronouns-except-for-his-and-its-3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp B1: POSSESSIVE PRONOUNS (except for 'his' and 'its')",
+      "title_target": "POSSESSIVE PRONOUNS (except for 'his' and 'its')",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (B1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: POSSESSIVE PRONOUNS (except for 'his' and 'its'). Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ B1.",
+      "examples": [
+        {
+          "target": "POSSESSIVE PRONOUNS (except for 'his' and 'its')",
+          "vi": "Mẫu câu trọng tâm cấp độ B1 (Grammar)."
+        }
+      ],
+      "search_keywords": "possessive pronouns (except for 'his' and 'its') grammar b1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-cefrj-gp-reflexive-pronouns-4",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp B1: REFLEXIVE PRONOUNS",
+      "title_target": "REFLEXIVE PRONOUNS",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (B1) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: REFLEXIVE PRONOUNS. Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ B1.",
+      "examples": [
+        {
+          "target": "REFLEXIVE PRONOUNS",
+          "vi": "Mẫu câu trọng tâm cấp độ B1 (Grammar)."
+        }
+      ],
+      "search_keywords": "reflexive pronouns grammar b1 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-cefrj-gp-indefinite-pronoun-prop-words-ones-except-for-one-4",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Grammar",
+      "title_vi": "Mẫu ngữ pháp A2: INDEFINITE PRONOUN/PROP-WORDS: ones (except for 'one')",
+      "title_target": "INDEFINITE PRONOUN/PROP-WORDS: ones (except for 'one')",
+      "summary_vi": "Điểm ngữ pháp chuẩn CEFR-J (A2) thuộc nhóm Grammar.",
+      "body_vi": "Cấu trúc: INDEFINITE PRONOUN/PROP-WORDS: ones (except for 'one'). Nhóm: Grammar. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ A2.",
+      "examples": [
+        {
+          "target": "INDEFINITE PRONOUN/PROP-WORDS: ones (except for 'one')",
+          "vi": "Mẫu câu trọng tâm cấp độ A2 (Grammar)."
+        }
+      ],
+      "search_keywords": "indefinite pronoun/prop-words: ones (except for 'one') grammar a2 cefr grammar ngu phap",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "en-a1-practice-core",
+      "display_level": "A1",
+      "skill": "mixed",
+      "mode": "practice",
+      "title_vi": "Luyện tập tiếng Anh A1 — Giao tiếp & Hiện tại đơn",
+      "description_vi": "Ôn động từ to be, thói quen hằng ngày, sắp xếp câu và đọc hiểu ngắn trình độ A1.",
+      "estimated_minutes": 6,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A1",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-a2-practice-core",
+      "display_level": "A2",
+      "skill": "mixed",
+      "mode": "practice",
+      "title_vi": "Luyện tập tiếng Anh A2 — Quá khứ đơn & So sánh",
+      "description_vi": "Luyện chia động từ quá khứ đơn, câu so sánh hơn, sắp xếp câu và đọc hiểu trình độ A2.",
+      "estimated_minutes": 7,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "A2",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    },
+    {
+      "slug": "en-b1-mock-core",
+      "display_level": "B1",
+      "skill": "mixed",
+      "mode": "mock_test",
+      "title_vi": "Đề luyện nhanh tiếng Anh B1 — Hiện tại hoàn thành & Điều kiện",
+      "description_vi": "Kiểm tra nhanh ngữ pháp, sắp xếp câu và đọc hiểu trình độ CEFR B1.",
+      "estimated_minutes": 8,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "cefr_level": "B1",
+      "source_attribution": "CEFR-J Vocabulary & Grammar Profile (openlanguageprofiles/olp-en-cefrj)"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "en-a1-q1-mcq",
+      "exercise_set_slug": "en-a1-practice-core",
+      "knowledge_item_slug": "en-a1-grammar-present-simple-be",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn dạng đúng của động từ 'to be':",
+      "prompt_target": "My brother ___ a doctor in Hue.",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "is"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chủ ngữ 'My brother' là ngôi thứ 3 số ít (tương đương 'he'), nên dùng 'is'.",
+        "distractor_notes_vi": {
+          "am": "'am' chỉ đi với chủ ngữ 'I'.",
+          "are": "'are' dùng cho you/we/they hoặc danh từ số nhiều.",
+          "be": "'be' là dạng nguyên mẫu, chưa chia theo thì hiện tại đơn."
+        }
+      }
+    },
+    {
+      "slug": "en-a1-q2-fib",
+      "exercise_set_slug": "en-a1-practice-core",
+      "knowledge_item_slug": "en-a1-grammar-present-simple-verbs",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền dạng phủ định phù hợp của động từ 'drink' (không uống):",
+      "prompt_target": "I ___ coffee in the evening. (not drink)",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "do not drink",
+          "don't drink"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Với chủ ngữ 'I' ở thì hiện tại đơn, phủ định là 'do not drink' (viết tắt: 'don't drink').",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-q3-order",
+      "exercise_set_slug": "en-a1-practice-core",
+      "knowledge_item_slug": "en-a1-grammar-present-simple-verbs",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp các từ thành câu đúng nghĩa ('Cô ấy đi học mỗi sáng'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "school",
+        "every",
+        "morning",
+        "She",
+        "goes",
+        "to"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "She",
+          "goes",
+          "to",
+          "school",
+          "every",
+          "morning"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Trật tự câu chuẩn: Chủ ngữ (She) + Động từ (goes) + Nơi chốn (to school) + Thời gian (every morning).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-q4-reading",
+      "exercise_set_slug": "en-a1-practice-core",
+      "knowledge_item_slug": "en-a1-grammar-present-simple-verbs",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn ngắn và trả lời: Minh đi đến thư viện bằng phương tiện gì?",
+      "prompt_target": "How does Minh go to the library?",
+      "passage": "Minh lives near the city park. Every Saturday morning, he rides his bicycle to the library and reads English books for two hours.",
+      "audio_url": null,
+      "options": [
+        "by bicycle",
+        "by bus",
+        "by train",
+        "on foot"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "by bicycle",
+          "bicycle"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đoạn văn nêu rõ: 'he rides his bicycle to the library'.",
+        "distractor_notes_vi": {
+          "by bus": "Đoạn văn không nhắc đến xe buýt.",
+          "by train": "Đoạn văn không nhắc đến tàu hỏa.",
+          "on foot": "Minh đi xe đạp (rides his bicycle), không phải đi bộ."
+        }
+      }
+    },
+    {
+      "slug": "en-a2-q1-mcq",
+      "exercise_set_slug": "en-a2-practice-core",
+      "knowledge_item_slug": "en-a2-grammar-past-simple",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn đáp án đúng cho câu thì quá khứ đơn:",
+      "prompt_target": "Last Sunday, we ___ to the museum together.",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "go",
+        "goes",
+        "went",
+        "going"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "went"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "'Last Sunday' là dấu hiệu quá khứ đơn; dạng quá khứ bất quy tắc của 'go' là 'went'.",
+        "distractor_notes_vi": {
+          "go": "'go' là dạng hiện tại/nguyên mẫu.",
+          "goes": "'goes' dùng cho ngôi thứ 3 số ít ở hiện tại đơn.",
+          "going": "'going' là V-ing, không đứng một mình làm động từ chính."
+        }
+      }
+    },
+    {
+      "slug": "en-a2-q2-fib",
+      "exercise_set_slug": "en-a2-practice-core",
+      "knowledge_item_slug": "en-a2-grammar-comparatives",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền dạng so sánh hơn của tính từ 'fast':",
+      "prompt_target": "The train is ___ than the local bus.",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "faster"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "'fast' là tính từ ngắn (1 âm tiết), nên so sánh hơn thêm '-er' → 'faster'.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-q3-order",
+      "exercise_set_slug": "en-a2-practice-core",
+      "knowledge_item_slug": "en-a2-grammar-past-simple",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp các từ thành câu hoàn chỉnh ('Hôm qua cô ấy không mua chiếc túi đó'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "that",
+        "bag",
+        "yesterday",
+        "She",
+        "did",
+        "not",
+        "buy"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "She",
+          "did",
+          "not",
+          "buy",
+          "that",
+          "bag",
+          "yesterday"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Phủ định quá khứ đơn: S + did not + V nguyên mẫu (buy) + tân ngữ + trạng ngữ thời gian.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-q4-reading",
+      "exercise_set_slug": "en-a2-practice-core",
+      "knowledge_item_slug": "en-a2-grammar-comparatives",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn văn và chọn đáp án đúng: Vì sao Lan chọn học ở quán cà phê mới?",
+      "prompt_target": "Why did Lan choose the new cafe?",
+      "passage": "Lan tried two study cafes last week. The old cafe was cheaper, but the new cafe was quieter and closer to her university, so she decided to study there.",
+      "audio_url": null,
+      "options": [
+        "It was quieter and closer",
+        "It was cheaper",
+        "It opened earlier",
+        "It served free tea"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "It was quieter and closer"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đoạn văn viết: 'the new cafe was quieter and closer to her university, so she decided to study there'.",
+        "distractor_notes_vi": {
+          "It was cheaper": "Quán cũ (the old cafe) mới rẻ hơn."
+        }
+      }
+    },
+    {
+      "slug": "en-b1-q1-mcq",
+      "exercise_set_slug": "en-b1-mock-core",
+      "knowledge_item_slug": "en-b1-grammar-present-perfect",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn giới từ đúng trong thì hiện tại hoàn thành:",
+      "prompt_target": "I have studied English ___ 2021.",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "for",
+        "since",
+        "during",
+        "ago"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "since"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "'2021' là một mốc thời gian cụ thể, nên dùng 'since' (còn 'for' đi với khoảng thời gian).",
+        "distractor_notes_vi": {
+          "for": "'for' dùng với khoảng thời gian (ví dụ: for 3 years).",
+          "ago": "'ago' dùng trong thì quá khứ đơn."
+        }
+      }
+    },
+    {
+      "slug": "en-b1-q2-fib",
+      "exercise_set_slug": "en-b1-mock-core",
+      "knowledge_item_slug": "en-b1-grammar-first-conditional",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền dạng đúng của động từ 'stay' trong câu điều kiện loại 1:",
+      "prompt_target": "If it rains this afternoon, we ___ at home.",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "will stay",
+          "'ll stay"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu điều kiện loại 1: If + hiện tại đơn, S + will + V nguyên mẫu → 'will stay'.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-q3-order",
+      "exercise_set_slug": "en-b1-mock-core",
+      "knowledge_item_slug": "en-b1-grammar-present-perfect",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp thành câu hỏi đúng ('Bạn đã từng đi Nhật Bản chưa?'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "visited",
+        "Japan",
+        "Have",
+        "you",
+        "ever"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Have",
+          "you",
+          "ever",
+          "visited",
+          "Japan"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu hỏi hiện tại hoàn thành về trải nghiệm: Have/Has + S + ever + V3/ed?",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-q4-reading",
+      "exercise_set_slug": "en-b1-mock-core",
+      "knowledge_item_slug": "en-b1-grammar-first-conditional",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn ngắn: Điều gì sẽ xảy ra nếu học viên ôn tập 15 phút mỗi ngày?",
+      "prompt_target": "What happens if learners review for 15 minutes every day?",
+      "passage": "Short daily practice works better than cramming once a week. If learners review new words for 15 minutes every day, they will remember them much longer.",
+      "audio_url": null,
+      "options": [
+        "They will remember new words much longer",
+        "They will finish the course in one week",
+        "They will not need grammar books",
+        "They will forget old lessons"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "They will remember new words much longer"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu cuối nêu rõ: 'If learners review new words for 15 minutes every day, they will remember them much longer.'",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

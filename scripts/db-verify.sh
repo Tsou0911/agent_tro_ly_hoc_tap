@@ -10,9 +10,9 @@ DB="${1:-$(docker ps --format '{{.Names}}' | grep -m1 '^supabase_db_')}"
 strip() { sed -E '/^(begin|commit|rollback);[[:space:]]*$/d' "$1"; }
 {
   echo "begin;"
-  # Storage blocks direct deletes; replica mode skips that trigger for the bucket row only.
+  # Storage blocks direct deletes; replica mode skips that trigger for these rows only.
   echo "set local session_replication_role = replica;"
-  echo "delete from storage.objects where bucket_id = 'materials'; delete from storage.buckets where id = 'materials';"
+  echo "delete from storage.objects; delete from storage.buckets;"
   echo "set local session_replication_role = origin;"
   echo "drop schema if exists learning_private cascade;"
   echo "drop schema public cascade; create schema public;"

@@ -12,6 +12,12 @@ export type JoinMode = 'auto' | 'approval'
 export type MembershipStatus = 'pending' | 'active' | 'removed'
 export type PracticeSetKind = 'questions' | 'keywords'
 export type PracticeSetStatus = 'draft' | 'published'
+export type LearningDomain = 'self_learning' | 'classroom'
+export type ContentLifecycleStatus = 'draft' | 'pending_review' | 'verified' | 'rejected' | 'archived'
+export type LevelSystem = 'CEFR' | 'HSK'
+export type KnowledgeItemKind = 'theory' | 'grammar' | 'vocab' | 'sentence_pattern'
+export type ExerciseQuestionType = 'mcq' | 'fill_in_blank' | 'sentence_ordering' | 'reading' | 'listening'
+export type ExerciseGradeStatus = 'correct' | 'incorrect' | 'partially_correct'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done' | 'mewmew_question' | 'reading_done'
 type Entity = { id: string }
 type Created = Entity & { created_at: string }
@@ -143,13 +149,43 @@ type StudentMemory = Learner & {
 type PracticeSet = Entity & InGroup & {
   material_id: string; kind: PracticeSetKind; status: PracticeSetStatus; items: Json; answers: Json; updated_at: string
 }
-type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number }
+type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: number; prompt_tokens: number; completion_tokens: number; stt_calls: number; stt_seconds: number }
+type LlmSelfUsageRow = { student_id: string; day: string; calls: number; prompt_tokens: number; completion_tokens: number }
+export type KnowledgeItemRow = Created & {
+  slug: string; domain: LearningDomain; group_id: string | null; language: string; level_system: LevelSystem;
+  display_level: string; cefr_level: string | null; kind: KnowledgeItemKind; topic: string;
+  title_vi: string; title_target: string; summary_vi: string; body_vi: string; examples: Json;
+  search_keywords: string; search_text: string; status: ContentLifecycleStatus; author_id: string;
+  reviewed_by: string | null; reviewed_at: string | null; source_attribution: string; version: number; updated_at: string;
+}
+export type ExerciseSetRow = Created & {
+  slug: string; domain: LearningDomain; group_id: string | null; language: string; level_system: LevelSystem;
+  display_level: string; cefr_level: string | null; skill: string; mode: 'practice' | 'mock_test';
+  title_vi: string; description_vi: string; estimated_minutes: number; status: ContentLifecycleStatus;
+  author_id: string; reviewed_by: string | null; reviewed_at: string | null; source_attribution: string; updated_at: string;
+}
+export type QuestionRow = Created & {
+  slug: string; exercise_set_id: string; knowledge_item_id: string | null; domain: LearningDomain; group_id: string | null;
+  language: string; level_system: LevelSystem; display_level: string; cefr_level: string | null;
+  question_type: ExerciseQuestionType; order_index: number; prompt_vi: string; prompt_target: string;
+  passage: string | null; audio_url: string | null; options: Json; points: number; version: number;
+  status: ContentLifecycleStatus; author_id: string; reviewed_by: string | null; reviewed_at: string | null; updated_at: string;
+}
+export type ExerciseAttemptRow = Entity & {
+  exercise_set_id: string; student_id: string; domain: LearningDomain; group_id: string | null;
+  score: number; correct_count: number; total_count: number; started_at: string; submitted_at: string;
+}
+export type ExerciseResponseRow = Created & {
+  attempt_id: string; question_id: string; student_id: string; domain: LearningDomain; group_id: string | null;
+  question_version: number; submitted_answer: Json; grade_status: ExerciseGradeStatus; score_ratio: number; graded_snapshot: Json;
+}
 export type AimProgress = { tests: number; listening: number; writing: number; speaking_mins: number; percent: number }
 /** Kỳ hiện tại (ngày VN, YYYY-MM-DD) và lịch sử kỳ của một aim. Với cadence 'once': periods_total = 1. */
 export type AimPeriodSummary = {
   period_start: string; period_end: string; periods_done: number; periods_elapsed: number; periods_total: number; streak: number
 }
 type Tables = {
+  translation_cache: Table<{ language: string; source_text: string; meaning_vi: string; created_at: string },'language'|'source_text'|'meaning_vi'>
   profiles: Table<Profile,'id'|'role'>
   groups: Table<Group,'teacher_id'|'name'|'language',[PersonFK<'groups','teacher_id'>]>
   memberships: Table<Learner & { joined_at: string; status: MembershipStatus }, keyof Learner,[GroupFK<'memberships'>,PersonFK<'memberships','student_id'>]>
@@ -184,6 +220,18 @@ type Tables = {
   teacher_llm_settings: Table<TeacherLlmSettings,'teacher_id'|'preset'|'base_url'|'model_smart'|'model_fast'|'key_ciphertext'|'key_iv'|'key_tag'|'key_version'|'key_last4',[PersonFK<'teacher_llm_settings','teacher_id'>]>
   llm_usage: Table<LlmUsageRow,'group_id'|'day'|'source',[GroupFK<'llm_usage'>]>
   llm_student_usage: Table<Learner & { day: string; calls: number },keyof Learner|'day',[GroupFK<'llm_student_usage'>,PersonFK<'llm_student_usage','student_id'>]>
+  llm_self_usage: Table<LlmSelfUsageRow,'student_id'|'day',[PersonFK<'llm_self_usage','student_id'>]>
+  knowledge_items: Table<KnowledgeItemRow,'slug'|'language'|'level_system'|'display_level'|'kind'|'title_vi'|'author_id'>
+  exercise_sets: Table<ExerciseSetRow,'slug'|'language'|'level_system'|'display_level'|'skill'|'title_vi'|'author_id'>
+  questions: Table<QuestionRow,'slug'|'exercise_set_id'|'language'|'level_system'|'display_level'|'question_type'|'prompt_vi'|'author_id'>
+  exercise_attempts: Table<ExerciseAttemptRow,'exercise_set_id'|'student_id'>
+  exercise_responses: Table<ExerciseResponseRow,'attempt_id'|'question_id'|'student_id'|'submitted_answer'|'grade_status',[{
+    foreignKeyName: 'exercise_responses_attempt_id_fkey'
+    columns: ['attempt_id']
+    isOneToOne: false
+    referencedRelation: 'exercise_attempts'
+    referencedColumns: ['id']
+  }]>
   lesson_hints: Table<LessonHint,'group_id'|'author_id'|'body',[GroupFK<'lesson_hints'>,PersonFK<'lesson_hints','author_id'>]>
   student_memory: Table<StudentMemory,keyof Learner,[GroupFK<'student_memory'>,PersonFK<'student_memory','student_id'>]>
   practice_sets: Table<PracticeSet,'group_id'|'material_id'|'kind',[GroupFK<'practice_sets'>, {
@@ -225,6 +273,14 @@ export type Database = {
       bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number; p_owner_cap?: number | null; p_global_cap?: number | null },boolean>
       bump_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string; p_cap: number },boolean>
       add_llm_tokens: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_prompt: number; p_completion: number },undefined>
+      add_stt_usage: Rpc<{ p_group_id: string; p_seconds: number },undefined>
+      bump_self_learn_llm_usage: Rpc<{ p_student_id: string; p_student_cap: number; p_global_cap: number },boolean>
+      add_self_llm_tokens: Rpc<{ p_student_id: string; p_prompt: number; p_completion: number },undefined>
+      upsert_question_answers: Rpc<{ p_rows: Json },number>
+      get_question_answers: Rpc<{ p_question_ids: string[] },{
+        question_id: string; version: number; accepted_answers: string[]; normalizer_profile: 'en-US' | 'zh-CN' | 'exact'
+        static_explanation_vi: string; distractor_notes_vi: Json
+      }[]>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
       active_test_lock: Rpc<Record<string, never>,boolean>
       match_chunks: Rpc<{ p_group_id: string; p_embedding: string; p_model: string; p_limit?: number },{
