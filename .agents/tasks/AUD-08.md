@@ -9,6 +9,7 @@ Requested by the owner on 2026-12-23: run the test cases and fix what fails.
 ## Fixed
 - `PATCH /api/materials` always answered 403: service_role had no UPDATE on `materials`. Migration `202612230301_material_release_grant.sql`, `schema.sql`, check in `supabase/tests/material_drip.sql`.
 - `supabase/tests/storage_quota.sql` failed on real Supabase (direct Storage deletes are blocked there; PGlite has no such guard).
+- The user name in the sidebar broke letter by letter (`account.css`).
 - Home page header overflowed on phones (`globals.css`); "Tùy chỉnh" was not translated on `/teacher/ai`; `/favicon.ico` 404 (new `src/app/icon.svg`).
 
 ## Checked (local Supabase, Postgres 17, `next start`, fake AI server, Chrome)
