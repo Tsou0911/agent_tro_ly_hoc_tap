@@ -6,55 +6,69 @@ on:
     - cron: "0 19 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+# No checkout. The repository check only needs metadata, which every token can read.
+permissions: {}
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Check SUPABASE_DB_URL and BACKUP_ENCRYPTION_KEY secrets
-        id: check
+      - name: Check that the repository is private and the secrets are usable
         env:
+          GH_TOKEN: ${{ github.token }}
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_ENCRYPTION_KEY" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::SUPABASE_DB_URL or BACKUP_ENCRYPTION_KEY secret is not configured; skipping encrypted pg_dump."
-          else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          stop() { echo "::error::NO BACKUP WAS MADE: $1 See docs/OPS_MONITORING.md section 1."; exit 1; }
+          # Any signed-in GitHub user can download the artifacts of a public repository. An API error also stops here.
+          [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ] \
+            || stop "the repository is not private, or its visibility could not be read."
+          [ -n "$SUPABASE_DB_URL" ] || stop "secret SUPABASE_DB_URL is not configured."
+          [ -n "$BACKUP_ENCRYPTION_KEY" ] || stop "secret BACKUP_ENCRYPTION_KEY is not configured."
+          [ "${#BACKUP_ENCRYPTION_KEY}" -ge 43 ] \
+            || stop "BACKUP_ENCRYPTION_KEY is shorter than 43 characters; use the output of: openssl rand -base64 32."
+          # Checked here because libpq echoes the part of a URI it cannot parse, which could be a piece of the password.
+          part='([^]:/?#@%[:space:][]|%[0-9A-Fa-f]{2})+'
+          [[ "$SUPABASE_DB_URL" =~ ^postgres(ql)?://$part:$part@[A-Za-z0-9.-]+:5432/[A-Za-z0-9_-]+$ ]] \
+            || stop "SUPABASE_DB_URL must be postgresql://USER:PASSWORD@HOST:5432/postgres (Session pooler, not port 6543), without ? parameters, special characters in the password percent-encoded."
 
-      - name: Install PostgreSQL client and OpenSSL
-        if: steps.check.outputs.configured == 'true'
+      - name: Install the PostgreSQL 17 client
         run: |
+          set -euo pipefail
+          # Ubuntu's own client is older than the Postgres 17 server, and pg_dump refuses a newer server.
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client openssl
+          sudo apt-get install -y -qq postgresql-common openssl
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
 
-      - name: Dump and encrypt Supabase database (public + learning_private)
-        if: steps.check.outputs.configured == 'true'
+      - name: Dump and encrypt the database
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          PGSSLMODE: require
         run: |
-          set -o pipefail
+          set -euo pipefail
           STAMP=$(date -u +"%Y%m%dT%H%M%SZ")
           mkdir -p backups
-          pg_dump "$SUPABASE_DB_URL" \
-            --no-owner \
-            --no-privileges \
-            --schema=public \
-            --schema=learning_private \
-            --format=plain \
-            | gzip -9 \
-            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY \
-              -out "backups/lang-companion-${STAMP}.sql.gz.enc"
-          ls -lh "backups/lang-companion-${STAMP}.sql.gz.enc"
+          # Plain text only ever exists inside the pipe; pipefail makes a pg_dump failure fail the job.
+          dump() {
+            local out="backups/lang-companion-${STAMP}.$1.sql.gz.enc"
+            shift
+            /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --no-owner --format=plain --strict-names "$@" \
+              | gzip -9 \
+              | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_ENCRYPTION_KEY -out "$out"
+          }
+          # Reference copy of the live structure (grants included).
+          dump schema --schema-only --schema=public --schema=learning_private
+          # One pg_dump call, so accounts and app rows come from the same snapshot.
+          dump data --data-only --table='public.*' --table='learning_private.*' --table=auth.users --table=auth.identities
+          ls -lh backups
+          (cd backups && sha256sum -- *.enc)
 
       - name: Upload encrypted backup artifact
-        if: steps.check.outputs.configured == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-backup-${{ github.run_id }}
           path: backups/*.sql.gz.enc
