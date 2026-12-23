@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, GraduationCap, LoaderCircle, School } from "lucide-react";
-import { z } from "zod";
+import { regexes } from "zod/v4/core";
 import { Brand } from "./brand";
 import { Button } from "./ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -31,7 +31,7 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
     const name=String(form.get("name")||"").trim();
     setMessage("");
     if (!configured()) { setMessage(vi.auth.setupSupabase); return; }
-    if (!z.string().email().safeParse(email).success || (register && (!name || password.length<8))) {
+    if (!regexes.email.test(email) || (register && (!name || password.length<8))) {
       setMessage(vi.auth.invalidDetails); return;
     }
     setBusy(true);

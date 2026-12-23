@@ -97,4 +97,4 @@ Không còn task code nào làm được ngay. Thứ tự đề xuất: (1) bậ
 - `retrieve()` gọi `embed()` bằng khóa nền tảng ngoài `withLlm` (giống P1-01), không tính vào quota.
 - Bộ lọc số không bắt số viết bằng chữ ("ba học viên").
 - Câu hỏi bài kiểm tra chưa có nhãn kỹ năng nên "lỗi lặp lại" trong phản tư đếm theo bài.
-- Agent chạy song song: worktree của tool Agent tạo từ `origin/main`, phải `git reset --hard <HEAD hiện tại>` trước; lint trong worktree lồng dùng `npx eslint --no-eslintrc -c .eslintrc.json …`.
+- Agent chạy song song: worktree của tool Agent tạo từ `origin/main`, phải `git reset --hard <HEAD hiện tại>` trước; lint trong worktree lồng dùng `npx eslint -c eslint.config.mjs …`.
