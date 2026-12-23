@@ -1,13 +1,20 @@
 import "server-only";
 import { createAdminClient } from "../supabase/admin";
 import { SecretBoxError, openSecret, teacherKeyContext } from "../crypto/secret-box";
-import { envLlmConfig, LlmProviderError, type LlmConfig, type LlmSource } from "./client";
+import { envLlmConfig, LlmProviderError, LlmUnavailableError, type LlmConfig, type LlmSource } from "./client";
 import { safeLlmBaseUrl } from "./presets";
 
 export type LlmGroup = { id: string; teacher_id: string };
 export type LlmPolicy =
   | { kind: "classroom"; group: LlmGroup; studentId: string | null }
   | { kind: "self_learning"; studentId: string };
+
+/** Classroom time budget over all tiers, for routes that set no deadlineAt of their own (their maxDuration is 60 s). */
+const TURN_BUDGET_MS = 50_000;
+/** Time the teacher tier leaves for the trial, so a teacher model that hangs does not use up the whole turn (25 s in /api/chat). */
+const TRIAL_RESERVE_MS = 8_000;
+/** With less time than this a trial run could only fail, and would still use up the group's trial cap. */
+const MIN_TRIAL_MS = 3_000;
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -129,8 +136,8 @@ async function runSelfLearningPolicy<T>(
   try {
     return await run(llm);
   } catch (err) {
-    if (!(err instanceof LlmProviderError)) throw err;
-    console.warn(`platform LLM key failed (self_learning): ${err.failure}`);
+    if (!(err instanceof LlmProviderError || err instanceof LlmUnavailableError)) throw err;
+    console.warn(`platform LLM failed (self_learning): ${err.failure}`);
     return noAi();
   }
 }
@@ -148,33 +155,50 @@ async function runClassroomPolicy<T>(
     if (error) throw new Error("bump_student_llm_usage failed");
     if (data !== true) return noAi();
   }
+  const deadlineAt = Date.now() + TURN_BUDGET_MS;
+  // No tier could answer: after a vision outage OCR in the browser still works, noAi() would lose the image.
+  let ocrRequired: LlmUnavailableError | undefined;
+  const giveUp = () => {
+    if (ocrRequired) throw ocrRequired;
+    return noAi();
+  };
   const teacher = await teacherTier(admin, group);
   if (teacher) {
     try {
-      return await run(teacher.config);
+      return await run({ ...teacher.config, deadlineAt, reserveMs: trialDailyCap() > 0 ? TRIAL_RESERVE_MS : 0 });
     } catch (err) {
-      if (!(err instanceof LlmProviderError) || err.source !== "teacher") throw err;
-      if (err.failure !== "rejected") {
+      if (err instanceof LlmUnavailableError) {
+        console.warn(`teacher LLM unavailable: ${err.failure}`);
+        if (err.vision) ocrRequired = err;
+      } else if (!(err instanceof LlmProviderError) || err.source !== "teacher") {
+        throw err;
+      } else if (err.failure !== "rejected") {
         await markTeacherKey(admin, group.teacher_id, teacher.ciphertext, err.failure === "invalid_key" ? "invalid" : "quota_exhausted");
       }
+      if (err.deadlineAt - Date.now() < MIN_TRIAL_MS) return giveUp();
     }
   }
   const trial = await trialTier(admin, group);
   if (trial) {
     try {
-      return await run(trial);
+      return await run({ ...trial, deadlineAt });
     } catch (err) {
-      if (!(err instanceof LlmProviderError)) throw err;
-      console.warn(`platform LLM key failed: ${err.failure}`);
+      if (!(err instanceof LlmProviderError || err instanceof LlmUnavailableError)) throw err;
+      console.warn(`platform LLM failed: ${err.failure}`);
+      if (err instanceof LlmUnavailableError && err.vision) ocrRequired = err;
     }
   }
-  return noAi();
+  return giveUp();
 }
 
 /**
  * Dual-policy AI gateway:
  * - `classroom`: Teacher key → Platform Trial → `noAi()`
  * - `self_learning`: Platform Trial (`llm_self_usage`, 10/student/day, 500/global/day) → `noAi()`
+ *
+ * A tier is left when its key fails (LlmProviderError) or its provider is down (LlmUnavailableError); any other error is
+ * thrown to the caller. A vision outage that no tier could make up for ends in 422 OCR_REQUIRED instead of `noAi()`.
+ * `run` may be called once per tier, so it must have no side effect before its last LLM call.
  *
  * Also supports the legacy `(group, studentId, run, noAi)` classroom signature for existing routes.
  */

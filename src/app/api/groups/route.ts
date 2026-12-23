@@ -22,10 +22,10 @@ const settings = z.object({
 }).strict().refine((input) => Object.keys(input).length > 1);
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 // join_group raises these (P0001); each maps to a status and a code the join UI can show.
-const joinErrors = new Map<string, [number, string, string]>([
-  ["invalid join code", [404, vi.groups.errors.invalidJoinCode, "INVALID_CODE"]],
-  ["class locked", [403, vi.groups.errors.classLocked, "CLASS_LOCKED"]],
-  ["invite expired", [410, vi.groups.errors.inviteExpired, "INVITE_EXPIRED"]],
+const joinErrors = new Map<string, [number, keyof typeof vi.groups.errors, string]>([
+  ["invalid join code", [404, "invalidJoinCode", "INVALID_CODE"]],
+  ["class locked", [403, "classLocked", "CLASS_LOCKED"]],
+  ["invite expired", [410, "inviteExpired", "INVITE_EXPIRED"]],
 ]);
 
 function generateJoinCode() {
@@ -51,7 +51,7 @@ export function POST(req: Request) {
       if (ctx.role !== "student") throw new HttpError(403, vi.groups.errors.unauthorizedJoin);
       const result = await ctx.db.rpc("join_group", { p_code: input.join_code }).single();
       const known = result.error?.code === "P0001" ? joinErrors.get(result.error.message) : undefined;
-      if (known) throw new HttpError(...known);
+      if (known) throw new HttpError(known[0], vi.groups.errors[known[1]], known[2]);
       checkDb(result.error);
       return { id: result.data!.group_id, status: result.data!.status };
     }

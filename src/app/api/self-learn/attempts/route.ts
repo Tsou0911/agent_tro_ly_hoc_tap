@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { gradeExerciseAttempt, type PrivateAnswerItem, type SubmittedAnswer } from "@/lib/exercise/grader";
 import { submitExerciseAttemptSchema } from "@/lib/exercise/schemas";
 import type { NormalizerProfile } from "@/lib/exercise/normalizer";
-import type { Json } from "@/types/database";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 const detailQuery = z.object({ attempt_id: z.string().uuid() }).strict();
 
@@ -20,54 +20,38 @@ export function GET(req: Request) {
 
     if (mistakesOnly) {
       const language = searchParams.get("language");
-      const respRes = await ctx.db
+      let query = ctx.db
         .from("exercise_responses")
-        .select("id,attempt_id,question_id,submitted_answer,grade_status,score_ratio,graded_snapshot,created_at")
+        .select("id,attempt_id,question_id,submitted_answer,grade_status,score_ratio,graded_snapshot,created_at,questions!inner(id,exercise_set_id,knowledge_item_id,language,display_level,question_type,prompt_vi,prompt_target)")
         .eq("domain", "self_learning")
         .eq("student_id", ctx.user.id)
         .in("grade_status", ["incorrect", "partially_correct"])
-        .order("created_at", { ascending: false })
-        .limit(40);
-      checkDb(respRes.error);
-      const rows = respRes.data ?? [];
-      if (rows.length === 0) return { mistakes: [] };
-
-      const qIds = [...new Set(rows.map((r) => r.question_id))];
-      let qQuery = ctx.db
-        .from("questions")
-        .select("id,exercise_set_id,knowledge_item_id,language,display_level,question_type,prompt_vi,prompt_target")
-        .in("id", qIds)
-        .eq("domain", "self_learning")
-        .eq("status", "verified");
+        .eq("questions.domain", "self_learning")
+        .eq("questions.status", "verified");
       if (language === "en-US" || language === "zh-CN") {
-        qQuery = qQuery.eq("language", language);
+        query = query.eq("questions.language", language);
       }
-      const qRes = await qQuery;
-      checkDb(qRes.error);
-      const qById = new Map((qRes.data ?? []).map((q) => [q.id, q]));
+      // shortcut: looks at the 400 newest wrong answers; de-duplicate in SQL if students repeat the same questions more than that.
+      const respRes = await query.order("created_at", { ascending: false }).order("id").limit(400);
+      checkDb(respRes.error);
+      // The most recent mistake per question, at most 40 questions.
+      const seen = new Set<string>();
+      const rows = (respRes.data ?? []).filter((r) => !seen.has(r.question_id) && seen.add(r.question_id)).slice(0, 40);
 
-      const setIds = [...new Set((qRes.data ?? []).map((q) => q.exercise_set_id))];
+      const setIds = [...new Set(rows.map((r) => r.questions.exercise_set_id))];
       const setRes = setIds.length > 0
         ? await ctx.db.from("exercise_sets").select("id,title_vi").in("id", setIds)
         : { data: [], error: null };
       checkDb(setRes.error);
       const setTitleById = new Map((setRes.data ?? []).map((s) => [s.id, s.title_vi]));
 
-      // Deduplicate by question_id (keep most recent mistake per question).
-      const seen = new Set<string>();
-      const mistakes = [];
-      for (const r of rows) {
-        if (seen.has(r.question_id)) continue;
-        const q = qById.get(r.question_id);
-        if (!q) continue;
-        seen.add(r.question_id);
-        mistakes.push({
+      return {
+        mistakes: rows.map(({ questions: q, ...r }) => ({
           ...r,
           question: q,
           exercise_set_title: setTitleById.get(q.exercise_set_id) ?? "",
-        });
-      }
-      return { mistakes };
+        })),
+      };
     }
 
     if (attemptId) {
@@ -115,6 +99,7 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     await requireNoActiveTest(ctx);
+    enforceRateLimit(`self-learn-attempt:${ctx.user.id}`, { limit: 10 });
     const input = submitExerciseAttemptSchema.parse(await jsonBody(req));
 
     const setRes = await ctx.db
@@ -168,48 +153,29 @@ export function POST(req: Request) {
 
     const graded = gradeExerciseAttempt(questions, answersMap, submittedMap);
 
-    const now = new Date().toISOString();
-    const attemptInsert = await admin
-      .from("exercise_attempts")
-      .insert({
-        exercise_set_id: input.exercise_set_id,
-        student_id: ctx.user.id,
-        domain: "self_learning",
-        group_id: null,
-        score: graded.score,
-        correct_count: graded.correctCount,
-        total_count: graded.totalCount,
-        started_at: now,
-        submitted_at: now,
-      })
-      .select("id")
-      .single();
-    checkDb(attemptInsert.error);
-    if (!attemptInsert.data) throw new HttpError(500, vi.api.queryFailed);
-
-    const attemptId = attemptInsert.data.id;
-    const responseRows = graded.results.map((r) => ({
-      attempt_id: attemptId,
-      question_id: r.question_id,
-      student_id: ctx.user.id,
-      domain: "self_learning" as const,
-      group_id: null,
-      question_version: r.question_version,
-      submitted_answer: r.submitted_answer as unknown as Json,
-      grade_status: r.grade_status,
-      score_ratio: r.score_ratio,
-      graded_snapshot: {
-        accepted_answers: r.accepted_answers,
-        static_explanation_vi: r.static_explanation_vi,
-        distractor_note_vi: r.distractor_note_vi,
-      } as unknown as Json,
-    }));
-
-    const respInsert = await admin.from("exercise_responses").insert(responseRows);
-    checkDb(respInsert.error);
+    const saved = await admin.rpc("save_self_learn_attempt", {
+      p_student_id: ctx.user.id,
+      p_exercise_set_id: input.exercise_set_id,
+      p_score: graded.score,
+      p_correct_count: graded.correctCount,
+      p_total_count: graded.totalCount,
+      p_responses: graded.results.map((r) => ({
+        question_id: r.question_id,
+        question_version: r.question_version,
+        submitted_answer: r.submitted_answer,
+        grade_status: r.grade_status,
+        score_ratio: r.score_ratio,
+        graded_snapshot: {
+          accepted_answers: r.accepted_answers,
+          static_explanation_vi: r.static_explanation_vi,
+          distractor_note_vi: r.distractor_note_vi,
+        },
+      })),
+    });
+    checkDb(saved.error);
 
     return {
-      attempt_id: attemptId,
+      attempt_id: saved.data,
       score: graded.score,
       correct_count: graded.correctCount,
       total_count: graded.totalCount,

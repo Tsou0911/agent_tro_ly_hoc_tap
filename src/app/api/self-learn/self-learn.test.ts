@@ -9,27 +9,34 @@ const question = (n: number) => uuid(3, n);
 
 type Row = Record<string, unknown>;
 type Filter = [field: string, value: unknown];
-const state = { locked: false, tables: {} as Record<string, Row[]>, columns: [] as string[], ai: true, charged: 0 };
+const state = { locked: false, tables: {} as Record<string, Row[]>, columns: [] as string[], ai: true, charged: 0, saves: [] as Row[], saveError: null as { code: string; message: string } | null };
 const llm = vi.fn();
 
-/** Small in-memory PostgREST: eq / in / order / range over plain rows; "exercise_attempts.x" follows attempt_id. */
+/** Small in-memory PostgREST: eq / in / order / range / limit over plain rows; "exercise_attempts.x" and "questions.x" follow the foreign key. */
 function from(table: string) {
   const filters: Filter[] = [];
   let window: [number, number] = [0, 999];
   const value = (row: Row, field: string) => {
     const [parent, column] = field.split(".");
     if (!column) return row[field];
-    return state.tables[parent]?.find((p) => p.id === row.attempt_id)?.[column];
+    return state.tables[parent]?.find((p) => p.id === row[parent === "questions" ? "question_id" : "attempt_id"])?.[column];
   };
+  const sort: [field: string, up: boolean][] = [];
+  let embed = false;
   const rows = () =>
     (state.tables[table] ?? [])
       .filter((row) => filters.every(([f, v]) => (Array.isArray(v) ? v.includes(value(row, f)) : value(row, f) === v)))
-      .slice(window[0], window[1] + 1);
+      .sort((a, b) => {
+        for (const [f, up] of sort) if (a[f] !== b[f]) return String(a[f]) < String(b[f]) === up ? -1 : 1;
+        return 0;
+      })
+      .slice(window[0], window[1] + 1)
+      .map((row) => (embed ? { ...row, questions: state.tables.questions.find((q) => q.id === row.question_id) } : row));
   const c: Record<string, unknown> = {
     then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }),
-    select: (columns: string) => { state.columns.push(columns); return c; },
-    order: () => c,
-    limit: () => c,
+    select: (columns: string) => { state.columns.push(columns); embed = columns.includes("questions!inner("); return c; },
+    order: (f: string, opts?: { ascending?: boolean }) => { sort.push([f, opts?.ascending ?? true]); return c; },
+    limit: (n: number) => { window = [0, n - 1]; return c; },
     range: (a: number, b: number) => { window = [a, b]; return c; },
     insert: (input: Row | Row[]) => {
       const added = [input].flat().map((row, i) => ({ id: uuid(4, (state.tables[table]?.length ?? 0) + i + 1), created_at: "2026-12-22T00:00:00Z", ...row }));
@@ -61,12 +68,23 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from,
-    rpc: async (_name: string, { p_question_ids }: { p_question_ids: string[] }) => ({
-      data: p_question_ids.map((question_id) => ({
-        question_id, version: 1, accepted_answers: ["a"], normalizer_profile: "exact", static_explanation_vi: "vì a", distractor_notes_vi: {},
-      })),
-      error: null,
-    }),
+    rpc: async (name: string, args: Row) => {
+      if (name === "save_self_learn_attempt") {
+        state.saves.push(args);
+        if (state.saveError) return { data: null, error: state.saveError };
+        const id = uuid(4, state.tables.exercise_attempts.length + 1);
+        const own = { student_id: args.p_student_id, domain: "self_learning", created_at: "2026-12-22T00:00:00Z" };
+        state.tables.exercise_attempts.push({ id, exercise_set_id: args.p_exercise_set_id, ...own });
+        state.tables.exercise_responses.push(...(args.p_responses as Row[]).map((r) => ({ attempt_id: id, ...own, ...r })));
+        return { data: id, error: null };
+      }
+      return {
+        data: (args.p_question_ids as string[]).map((question_id) => ({
+          question_id, version: 1, accepted_answers: ["a"], normalizer_profile: "exact", static_explanation_vi: "vì a", distractor_notes_vi: {},
+        })),
+        error: null,
+      };
+    },
   }),
 }));
 
@@ -88,6 +106,8 @@ beforeEach(() => {
   llm.mockReset().mockResolvedValue({ meaning_vi: "(danh từ) cây cầu" });
   state.ai = true;
   state.charged = 0;
+  state.saves = [];
+  state.saveError = null;
   state.locked = false;
   state.columns = [];
   state.tables = {
@@ -141,6 +161,71 @@ describe("self-learn exam draw (S2-06)", () => {
     state.locked = true;
     expect((await open()).status).toBe(423);
     expect((await submit([question(0)])).status).toBe(423);
+  });
+});
+
+describe("self-learn attempts (AUD-04)", () => {
+  it("saves attempt and responses in one RPC call", async () => {
+    expect((await submit([question(0), question(1)])).status).toBe(200);
+    expect(state.saves).toHaveLength(1);
+    expect(state.saves[0]).toMatchObject({ p_student_id: STUDENT, p_exercise_set_id: SET, p_score: 50, p_correct_count: 1, p_total_count: 2 });
+    expect(state.tables.exercise_responses).toMatchObject([
+      { question_id: question(0), student_id: STUDENT, submitted_answer: "a", grade_status: "correct", score_ratio: 1, graded_snapshot: { accepted_answers: ["a"] } },
+      { question_id: question(1), student_id: STUDENT, submitted_answer: "", grade_status: "incorrect", score_ratio: 0 },
+    ]);
+  });
+
+  it("answers 429 after 10 submissions in a minute and saves nothing more", async () => {
+    for (let i = 0; i < 10; i++) expect((await submit([question(0)])).status).toBe(200);
+    expect((await submit([question(0)])).status).toBe(429);
+    expect(state.saves).toHaveLength(10);
+  });
+
+  it("reports a failed save instead of a score", async () => {
+    state.saveError = { code: "XX000", message: "boom" };
+    const res = await submit([question(0)]);
+    expect(res.status).toBe(500);
+    expect(await res.json()).not.toHaveProperty("score");
+  });
+
+  describe("mistakes", () => {
+    /** One wrong answer to question n, `age` minutes old. */
+    const wrong = (n: number, age: number, row: Row = {}) => ({
+      id: uuid(6, age), question_id: question(n), student_id: STUDENT, domain: "self_learning", grade_status: "incorrect",
+      created_at: new Date(Date.UTC(2026, 11, 22) - age * 60_000).toISOString(), ...row,
+    });
+    const get = async (language?: string) =>
+      ((await (await attempts.GET(new Request(`http://x/api/self-learn/attempts?mistakes=1${language ? `&language=${language}` : ""}`))).json()) as { mistakes: Row[] }).mistakes;
+    const asked = (mistakes: Row[]) => mistakes.map((m) => m.question_id);
+
+    beforeEach(() => {
+      state.tables.questions.forEach((q, i) => { q.language = i < 38 ? "en-US" : "zh-CN"; });
+      state.tables.exercise_sets[0].title_vi = "Bộ đề";
+    });
+
+    it("finds one language behind more than 40 newer mistakes of another", async () => {
+      state.tables.exercise_responses = [...Array.from({ length: 60 }, (_, i) => wrong(i % 38, i)), wrong(39, 60)];
+      const zh = await get("zh-CN");
+      expect(zh).toMatchObject([{ question_id: question(39), question: { id: question(39), language: "zh-CN" }, exercise_set_title: "Bộ đề" }]);
+      expect(zh[0]).not.toHaveProperty("questions");
+      expect(await get("en-US")).toHaveLength(38);
+      expect(await get()).toHaveLength(39);
+    });
+
+    it("keeps the newest mistake per question, newest first, and counts 40 questions rather than 40 answers", async () => {
+      // Question 0 was missed 50 times, then 41 other questions once each; rows arrive in no useful order.
+      state.tables.questions.push(...[40, 41].map((n) => ({ ...state.tables.questions[0], id: question(n) })));
+      state.tables.exercise_responses = [...Array.from({ length: 41 }, (_, i) => wrong(i + 1, 100 + i)), ...Array.from({ length: 50 }, (_, i) => wrong(0, 49 - i))];
+      const all = await get();
+      expect(asked(all)).toEqual(Array.from({ length: 40 }, (_, i) => question(i)));
+      expect(all[0].id).toBe(uuid(6, 0));
+    });
+
+    it("leaves out correct answers, other students and questions that are no longer verified", async () => {
+      state.tables.questions[1].status = "archived";
+      state.tables.exercise_responses = [wrong(1, 1), wrong(2, 2, { grade_status: "correct" }), wrong(3, 3, { student_id: OTHER }), wrong(4, 4, { grade_status: "partially_correct" })];
+      expect(asked(await get("en-US"))).toEqual([question(4)]);
+    });
   });
 });
 

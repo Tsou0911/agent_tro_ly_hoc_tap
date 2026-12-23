@@ -126,7 +126,7 @@ export function buildSkillMasterySummary(
     bySkill.set(row.skill, row);
   }
 
-  return SKILLS.map(({ skill, label }) => {
+  return SKILLS.map(({ skill }) => {
     const record = bySkill.get(skill);
     const parsedProb = record !== undefined ? Number(record.mastery_prob) : Number.NaN;
     const prob =
@@ -136,7 +136,7 @@ export function buildSkillMasterySummary(
     const { level, label: levelLabel, pct } = masteryLevelLabel(prob);
     return {
       skill,
-      label,
+      label: vi.mastery.skills[skill], // not SKILLS' copy, taken before the active dictionary is loaded
       prob,
       pct,
       level,

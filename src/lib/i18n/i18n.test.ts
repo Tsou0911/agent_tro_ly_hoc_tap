@@ -1,8 +1,9 @@
-import { describe, expect, it, vi as vitestVi } from "vitest";
+import { afterEach, describe, expect, it, vi as vitestVi } from "vitest";
 
 vitestVi.mock("server-only", () => ({}));
 
-const { DICTS, LOCALES, matchesLocaleScript, parseLocale } = await import("./index");
+const { DICTS } = await import("./dicts");
+const { LOCALES, matchesLocaleScript, parseLocale } = await import("./index");
 const { runWithLocale } = await import("./server");
 const { vi } = await import("./vi");
 const { withLocalePrompt } = await import("../ai/prompts");
@@ -37,6 +38,46 @@ describe("multi-language i18n (vi, en, zh, ja, ko, de)", () => {
     expect(runWithLocale("de", () => t.heading)).toBe(DICTS.de.teacherGroups.heading);
     expect(runWithLocale("zh", () => t.heading)).toBe(DICTS.zh.teacherGroups.heading);
     expect(t.heading).toBe(DICTS.vi.teacherGroups.heading);
+  });
+
+  describe("browser dictionaries (server.ts not loaded)", () => {
+    afterEach(() => {
+      vitestVi.useRealTimers();
+      vitestVi.doUnmock("./de");
+      vitestVi.restoreAllMocks();
+      vitestVi.resetModules();
+    });
+
+    it("holds only Vietnamese until loadDict brings in the active locale", async () => {
+      vitestVi.resetModules();
+      const i18n = await import("./index");
+      expect(i18n.loadDict("vi")).toBeUndefined();
+      expect(i18n.getDict("de").auth.loginHeading).toBe(DICTS.vi.auth.loginHeading);
+      const loading = i18n.loadDict("de");
+      expect(i18n.loadDict("de")).toBe(loading);
+      await loading;
+      expect(i18n.loadDict("de")).toBeUndefined();
+      expect(i18n.getDict("de").auth.loginHeading).toBe(DICTS.de.auth.loginHeading);
+      expect(i18n.getDict("en").auth.loginHeading).toBe(DICTS.vi.auth.loginHeading);
+    });
+
+    it("stays Vietnamese when the download fails", async () => {
+      vitestVi.resetModules();
+      vitestVi.useFakeTimers();
+      let tries = 0;
+      vitestVi.doMock("./de", () => { tries++; throw new Error("offline"); });
+      const logged = vitestVi.spyOn(console, "error").mockImplementation(() => {});
+      const i18n = await import("./index");
+      const failed = i18n.loadDict("de");
+      await expect(failed).resolves.toBeUndefined();
+      expect(tries).toBe(2);
+      expect(logged).toHaveBeenCalledOnce();
+      expect(i18n.loadDict("de")).toBe(failed);
+      vitestVi.advanceTimersByTime(30_000);
+      expect(i18n.loadDict("de")).not.toBe(failed);
+      await i18n.loadDict("de");
+      expect(i18n.getDict("de").auth.loginHeading).toBe(DICTS.vi.auth.loginHeading);
+    });
   });
 
   it("matchesLocaleScript validates each locale script and withLocalePrompt overrides non-vi prompts", () => {

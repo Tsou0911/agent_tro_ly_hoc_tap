@@ -231,6 +231,12 @@ type Tables = {
     isOneToOne: false
     referencedRelation: 'exercise_attempts'
     referencedColumns: ['id']
+  }, {
+    foreignKeyName: 'exercise_responses_question_id_fkey'
+    columns: ['question_id']
+    isOneToOne: false
+    referencedRelation: 'questions'
+    referencedColumns: ['id']
   }]>
   lesson_hints: Table<LessonHint,'group_id'|'author_id'|'body',[GroupFK<'lesson_hints'>,PersonFK<'lesson_hints','author_id'>]>
   student_memory: Table<StudentMemory,keyof Learner,[GroupFK<'student_memory'>,PersonFK<'student_memory','student_id'>]>
@@ -276,6 +282,10 @@ export type Database = {
       add_stt_usage: Rpc<{ p_group_id: string; p_seconds: number },undefined>
       bump_self_learn_llm_usage: Rpc<{ p_student_id: string; p_student_cap: number; p_global_cap: number },boolean>
       add_self_llm_tokens: Rpc<{ p_student_id: string; p_prompt: number; p_completion: number },undefined>
+      storage_quota_left: Rpc<{ p_group_id: string; p_bytes: number },boolean | null>
+      save_self_learn_attempt: Rpc<{
+        p_student_id: string; p_exercise_set_id: string; p_score: number; p_correct_count: number; p_total_count: number; p_responses: Json
+      },string>
       upsert_question_answers: Rpc<{ p_rows: Json },number>
       get_question_answers: Rpc<{ p_question_ids: string[] },{
         question_id: string; version: number; accepted_answers: string[]; normalizer_profile: 'en-US' | 'zh-CN' | 'exact'

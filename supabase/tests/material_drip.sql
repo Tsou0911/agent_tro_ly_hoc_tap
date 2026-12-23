@@ -119,4 +119,18 @@ begin
   raise notice 'ok   match_chunks without a user returns 0 rows';
 end $$;
 
+-- PATCH /api/materials runs as service_role: these two columns, nothing else.
+do $$
+begin
+  if not (has_column_privilege('service_role', 'public.materials', 'release_at', 'update')
+    and has_column_privilege('service_role', 'public.materials', 'prerequisite_id', 'update')) then
+    raise exception 'FAIL the server cannot save the opening date or the prerequisite';
+  end if;
+  if has_column_privilege('service_role', 'public.materials', 'group_id', 'update')
+    or has_column_privilege('authenticated', 'public.materials', 'release_at', 'update') then
+    raise exception 'FAIL update on materials is granted too widely';
+  end if;
+  raise notice 'ok   only the server updates the opening date and the prerequisite';
+end $$;
+
 rollback;

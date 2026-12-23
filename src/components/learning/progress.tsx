@@ -36,24 +36,20 @@ export interface ProgressStudent {
   name: string;
 }
 
-const STATUS_META: Record<AimStatus, { label: string; tone: string; priority: number }> = {
+const STATUS_META: Record<AimStatus, { tone: string; priority: number }> = {
   late: {
-    label: P.status.late,
     tone: "bad",
     priority: 0,
   },
   at_risk: {
-    label: P.status.at_risk,
     tone: "warn",
     priority: 1,
   },
   on_track: {
-    label: P.status.on_track,
     tone: "ok",
     priority: 2,
   },
   done: {
-    label: P.status.done,
     tone: "ok",
     priority: 3,
   },
@@ -259,7 +255,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
                       <div className="learn-actions">
                         <strong>{student.name}</strong>
                         <span className="learn-badge" data-tone={statusMeta.tone}>
-                          {statusMeta.label}
+                          {P.status[result.status]}
                         </span>
                       </div>
                       <div className="learn-actions">

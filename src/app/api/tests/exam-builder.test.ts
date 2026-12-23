@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimits } from "@/lib/rate-limit";
 
 const TEACHER = "11111111-1111-4111-8111-111111111111";
 const GROUP = "44444444-4444-4444-8444-444444444444";
 const state = {
   role: "teacher",
   rpcs: [] as { name: string; args: Record<string, unknown> }[],
-  uploads: [] as { bucket: string; path: string; contentType?: string }[],
+  uploads: [] as { bucket: string; path: string; contentType?: string; bytes: boolean }[],
+  uploadError: null as { message: string } | null,
+  room: true as boolean | null,
+  usedAudio: [] as string[],
+  removed: [] as string[],
 };
 
 vi.mock("server-only", () => ({}));
@@ -31,20 +36,31 @@ vi.mock("@/lib/supabase/server", () => ({
       state.rpcs.push({ name, args });
       return { data: "test-id", error: null };
     },
-    storage: {
-      from: (bucket: string) => ({
-        upload: async (path: string, _file: unknown, opts: { contentType?: string }) => {
-          state.uploads.push({ bucket, path, contentType: opts.contentType });
-          return { data: { path }, error: null };
-        },
-      }),
-    },
   }),
 }));
 
 const sebKeys: unknown[] = [];
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ from: (table: string) => ({ insert: async (row: unknown) => { sebKeys.push([table, row]); return { error: null }; } }) }),
+  createAdminClient: () => ({
+    from: (table: string) => ({
+      insert: async (row: unknown) => { sebKeys.push([table, row]); return { error: null }; },
+      select: () => ({ in: async (_col: string, paths: string[]) => ({ data: paths.filter((p) => state.usedAudio.includes(p)).map((audio_path) => ({ audio_path })), error: null }) }),
+    }),
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      state.rpcs.push({ name, args });
+      return { data: state.room, error: null };
+    },
+    storage: {
+      from: (bucket: string) => ({
+        upload: async (path: string, file: unknown, opts: { contentType?: string }) => {
+          if (state.uploadError) return { data: null, error: state.uploadError };
+          state.uploads.push({ bucket, path, contentType: opts.contentType, bytes: file instanceof ArrayBuffer });
+          return { data: { path }, error: null };
+        },
+        remove: async (paths: string[]) => { state.removed.push(...paths); return { error: null }; },
+      }),
+    },
+  }),
 }));
 
 const { POST } = await import("./route");
@@ -62,9 +78,14 @@ const exam = {
 };
 
 beforeEach(() => {
+  resetRateLimits();
   state.role = "teacher";
   state.rpcs = [];
   state.uploads = [];
+  state.uploadError = null;
+  state.room = true;
+  state.usedAudio = [];
+  state.removed = [];
 });
 
 describe("POST /api/tests exam builder (M7-03)", () => {
@@ -115,10 +136,10 @@ describe("POST /api/tests with Safe Exam Browser (M8-08)", () => {
 });
 
 describe("POST /api/tests/audio (M7-03)", () => {
-  const upload = (name: string, role = "teacher") => {
+  const upload = (name: string, role = "teacher", groupId = GROUP) => {
     state.role = role;
     const form = new FormData();
-    form.append("group_id", GROUP);
+    form.append("group_id", groupId);
     form.append("file", new File([new Uint8Array([1, 2, 3])], name));
     return audio.POST(new Request("http://x/api/tests/audio", { method: "POST", body: form }));
   };
@@ -130,6 +151,58 @@ describe("POST /api/tests/audio (M7-03)", () => {
     expect(res.status).toBe(200);
     const { path } = await res.json();
     expect(path).toMatch(new RegExp(`^${GROUP}/[0-9a-f-]{36}\\.wav$`));
-    expect(state.uploads).toEqual([{ bucket: "exam-audio", path, contentType: "audio/wav" }]);
+    expect(state.uploads).toEqual([{ bucket: "exam-audio", path, contentType: "audio/wav", bytes: true }]);
+  });
+
+  it("checks the quota with the file size before storing: 413 when full, 502 when Storage fails (AUD-04)", async () => {
+    state.room = false;
+    const full = await upload("nghe.mp3");
+    expect(full.status).toBe(413);
+    expect(await full.json()).toMatchObject({ code: "STORAGE_QUOTA" });
+    expect(state.rpcs).toEqual([{ name: "storage_quota_left", args: { p_group_id: GROUP, p_bytes: 3 } }]);
+    expect(state.uploads).toEqual([]);
+    state.room = true;
+    state.uploadError = { message: "Bad gateway" };
+    expect((await upload("nghe.mp3")).status).toBe(502);
+  });
+
+  it("stores under the group id of the database, however the request spells it (AUD-04)", async () => {
+    expect((await upload("nghe.mp3", "teacher", "ABCDEFAB-4444-4444-8444-444444444444")).status).toBe(200);
+    expect(state.uploads[0].path.startsWith(`${GROUP}/`)).toBe(true);
+  });
+});
+
+describe("upload limit (AUD-04)", () => {
+  it("lets a test with 20 audio sections be saved twice in a minute, then answers 429", async () => {
+    const send = () => {
+      const form = new FormData();
+      form.append("group_id", GROUP);
+      form.append("file", new File([new Uint8Array([1])], "a.mp3"));
+      return audio.POST(new Request("http://x/api/tests/audio", { method: "POST", body: form }));
+    };
+    for (let i = 0; i < 40; i++) expect((await send()).status).toBe(200);
+    expect((await send()).status).toBe(429);
+    expect(state.uploads).toHaveLength(40);
+  });
+});
+
+describe("DELETE /api/tests/audio (AUD-04)", () => {
+  const file = (n: number, group = GROUP) => `${group}/0f0e0d0c-0b0a-4908-8706-05040302010${n}.mp3`;
+  const remove = (paths: string[]) => audio.DELETE(new Request("http://x/api/tests/audio", { method: "DELETE", body: JSON.stringify({ group_id: GROUP, paths }) }));
+
+  it("removes unused audio and keeps what a test section references", async () => {
+    state.usedAudio = [file(1)];
+    const res = await remove([file(1), file(2)]);
+    expect(await res.json()).toEqual({ removed: 1 });
+    expect(state.removed).toEqual([file(2)]);
+    expect(await (await remove([file(1)])).json()).toEqual({ removed: 0 });
+    expect(state.removed).toEqual([file(2)]);
+  });
+
+  it("is for the group's teacher and this group's folder only", async () => {
+    for (const path of [file(1, "55555555-5555-4555-8555-555555555555"), `${GROUP}/../x.mp3`]) expect((await remove([path])).status).toBe(400);
+    state.role = "student";
+    expect((await remove([file(1)])).status).toBe(403);
+    expect(state.removed).toEqual([]);
   });
 });

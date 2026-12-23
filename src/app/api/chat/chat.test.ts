@@ -188,6 +188,15 @@ describe("/api/chat message guard (M9-01)", () => {
     expect((await post({ ...body, ocr_text: "Would you like some tea?" })).status).toBe(200);
   });
 
+  it("AUD-03: after a no-AI answer the same question goes through at once, without a strike; an answered one stays guarded", async () => {
+    tutorMock.mockResolvedValue({ type: "no_ai", answer: "x", citations: [] });
+    const body = { group_id: GROUP, question: "Present perfect là gì?" };
+    for (let i = 0; i < 4; i++) expect((await post(body)).status).toBe(200);
+    tutorMock.mockResolvedValue(answered);
+    expect((await ask(body.question)).status).toBe(200);
+    expect((await ask(body.question)).body.code).toBe("MESSAGE_DUPLICATE");
+  });
+
   it("a failed save does not count a strike, so sending again counts once", async () => {
     state.failSave = true;
     for (let i = 0; i < 4; i++) expect((await ask("Kể chuyện cười đi")).status).toBe(500);

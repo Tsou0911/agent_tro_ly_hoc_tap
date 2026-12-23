@@ -15,6 +15,19 @@ const save = z.object({
   answers: z.record(uuid, z.string().max(10000)).refine((obj) => Object.keys(obj).length <= 80),
 }).strict();
 
+/** checkDb plus a stable code for the page: EXAM_EXPIRED (time is up, a submit is still accepted) or EXAM_CLOSED (submitted, locked, expired). */
+async function checkExam(error: Parameters<typeof checkDb>[0], admin: ReturnType<typeof createAdminClient>, testId: string, studentId: string) {
+  if (error?.code === "23505") throw new HttpError(409, vi.tests.taking.alreadySubmitted, "EXAM_CLOSED");
+  if (error?.code === "P0001") {
+    const found = await admin.from("exam_sessions").select("status,deadline").eq("test_id", testId).eq("student_id", studentId).maybeSingle();
+    const now = found.data;
+    if (now && now.status !== "active") throw new HttpError(400, error.message, "EXAM_CLOSED");
+    // Active with time left: the teacher resumed it after the refusal. No code, so the page asks again instead of submitting.
+    if (now?.deadline && Date.parse(now.deadline) <= Date.now()) throw new HttpError(400, error.message, "EXAM_EXPIRED");
+  }
+  checkDb(error);
+}
+
 /** Starts or resumes the caller's exam: session, sections in order, seeded questions (no answer keys) and autosaved answers. */
 export function POST(req: Request) {
   return respond(async () => {
@@ -25,14 +38,14 @@ export function POST(req: Request) {
     await requireExamAccess(req, ctx, { testId: input.test_id });
     const admin = createAdminClient();
     const started = await admin.rpc("start_exam", { p_test_id: input.test_id, p_client_kind: "web", p_student_id: user.id });
-    checkDb(started.error);
+    await checkExam(started.error, admin, input.test_id, user.id);
     if (!started.data) throw new HttpError(404, vi.api.notFound);
     const exam = started.data;
     const [rows, plays] = await Promise.all([
       admin.rpc("exam_questions", { p_session_id: exam.id, p_student_id: user.id }),
       db.from("exam_audio_plays").select("section_id,plays_used").eq("session_id", exam.id),
     ]);
-    checkDb(rows.error);
+    await checkExam(rows.error, admin, input.test_id, user.id);
     checkDb(plays.error);
     const questions: ExamQuestionView[] = (rows.data ?? []).map((q) => ({
       id: q.id,
@@ -44,7 +57,10 @@ export function POST(req: Request) {
     }));
     return {
       // last_seq: M8-04 telemetry continues its seq numbers after a reload.
-      session: { id: exam.id, deadline: exam.deadline, last_seq: exam.last_seq },
+      // server_now: the page counts down in server time; unlocked_at: it gives a section the locked time back (AUD-01).
+      session: {
+        id: exam.id, deadline: exam.deadline, last_seq: exam.last_seq, unlocked_at: exam.unlocked_at, server_now: new Date().toISOString(),
+      },
       sections: examSections(rows.data ?? [], plays.data ?? []),
       questions,
       answers: exam.draft_answers ?? {},

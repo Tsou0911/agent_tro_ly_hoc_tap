@@ -2113,6 +2113,7 @@ grant select (id) on public.practice_sessions to service_role;
 grant select, insert, update on public.skill_mastery to service_role;
 grant select, delete on public.memberships, public.materials, public.material_chunks to service_role;
 grant update (status) on public.memberships to service_role;
+grant update (release_at, prerequisite_id) on public.materials to service_role;
 grant select on public.llm_usage to authenticated;
 grant select, insert, update, delete on public.teacher_llm_settings to service_role;
 grant select on public.tutor_messages, public.mewmew_messages to authenticated;
@@ -2419,6 +2420,25 @@ $$;
 revoke all on function learning_private.material_path_group(text) from public, anon, authenticated, service_role;
 grant execute on function learning_private.material_path_group(text) to authenticated;
 
+-- AUD-04: a teacher may store 100 MB over all their groups (materials + exam-audio), so one account cannot fill the shared
+-- 1 GB. True when p_bytes more still fit for the teacher of p_group_id. Every file counts as at least 64 KiB, also when
+-- its size is missing or malformed, so the number of files is bounded too.
+-- There is no INSERT policy for these buckets: upload links and resumable sessions are authorised once, so a policy
+-- cannot bound them. Only the server uploads, after it has checked the teacher, the group and this function.
+-- shortcut: parallel uploads can overshoot by the files in flight; reserve bytes in a table if that is ever abused.
+create function public.storage_quota_left(p_group_id uuid, p_bytes bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((
+    select sum(greatest(case when o.metadata ->> 'size' ~ '^[0-9]{1,15}$' then (o.metadata ->> 'size')::bigint end, 64 * 1024))
+    from storage.objects o
+    join public.groups g on g.id = learning_private.material_path_group(o.name)
+    where o.bucket_id in ('materials', 'exam-audio') and g.teacher_id = target.teacher_id
+  ), 0) + greatest(p_bytes, 64 * 1024) <= 100 * 1024 * 1024
+  from public.groups target where target.id = p_group_id;
+$$;
+revoke all on function public.storage_quota_left(uuid, bigint) from public, anon, authenticated, service_role;
+grant execute on function public.storage_quota_left(uuid, bigint) to service_role;
+
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('materials', 'materials', false, 4 * 1024 * 1024);
 
@@ -2428,13 +2448,11 @@ using (bucket_id = 'materials' and (
   learning_private.is_group_teacher(learning_private.material_path_group(name))
   or exists (select 1 from public.materials m where m.file_url = objects.name and public.material_visible(m.id))
 ));
--- M7-03: listening audio for exams. Only the group teacher touches it; students get a 60 s signed URL from the server (M7-04).
+-- M7-03: listening audio for exams. The server uploads, the group teacher reads and deletes; students get a 60 s signed URL from the server (M7-04).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('exam-audio', 'exam-audio', false, 4 * 1024 * 1024, array['audio/mpeg', 'audio/wav', 'audio/x-wav']);
 create policy exam_audio_teacher_read on storage.objects for select to authenticated
 using (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
-create policy exam_audio_teacher_upload on storage.objects for insert to authenticated
-with check (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy exam_audio_teacher_remove on storage.objects for delete to authenticated
 using (bucket_id = 'exam-audio' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 -- M7-05: spoken exam answers. Only the server (service role, after save_exam_recording) writes; the group teacher reads.
@@ -2442,8 +2460,6 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('exam-recordings', 'exam-recordings', false, 10 * 1024 * 1024, array['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg']);
 create policy exam_recordings_teacher_read on storage.objects for select to authenticated
 using (bucket_id = 'exam-recordings' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
-create policy learning_materials_upload on storage.objects for insert to authenticated
-with check (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 create policy learning_materials_remove on storage.objects for delete to authenticated
 using (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
 
@@ -2720,6 +2736,37 @@ grant execute on function
   public.upsert_question_answers(jsonb),
   public.get_question_answers(uuid[])
 to service_role;
+
+-- AUD-04: one graded self-learning attempt and all its responses, saved whole or not at all. Server only: the route has
+-- checked the student, the exam lock and the questions, and graded in TypeScript. Runs with the caller's own rights.
+create or replace function public.save_self_learn_attempt(
+  p_student_id uuid, p_exercise_set_id uuid, p_score numeric, p_correct_count integer, p_total_count integer, p_responses jsonb
+)
+returns uuid language plpgsql set search_path = '' as $$
+declare
+  v_attempt_id uuid;
+  saved integer;
+begin
+  insert into public.exercise_attempts (exercise_set_id, student_id, score, correct_count, total_count)
+  values (p_exercise_set_id, p_student_id, p_score, p_correct_count, p_total_count)
+  returning id into v_attempt_id;
+  insert into public.exercise_responses (
+    attempt_id, question_id, student_id, question_version, submitted_answer, grade_status, score_ratio, graded_snapshot
+  )
+  select v_attempt_id, r.question_id, p_student_id, r.question_version, r.submitted_answer, r.grade_status, r.score_ratio, r.graded_snapshot
+  from jsonb_to_recordset(p_responses) as r(
+    question_id uuid, question_version integer, submitted_answer jsonb, grade_status text, score_ratio numeric, graded_snapshot jsonb
+  );
+  get diagnostics saved = row_count;
+  if saved = 0 or saved is distinct from p_total_count then
+    raise exception 'responses do not match total_count' using errcode = '22023';
+  end if;
+  return v_attempt_id;
+end;
+$$;
+revoke all on function public.save_self_learn_attempt(uuid, uuid, numeric, integer, integer, jsonb)
+from public, anon, authenticated, service_role;
+grant execute on function public.save_self_learn_attempt(uuid, uuid, numeric, integer, integer, jsonb) to service_role;
 
 -- S2-08: Vietnamese meanings made by AI for text of verified practice questions, shared by every student. Server only;
 -- holds no student id. Writes are bounded by the self-learning AI caps.

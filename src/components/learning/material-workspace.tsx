@@ -66,16 +66,17 @@ export function MaterialsBrowser({
   const locked = examLocked || lockedNow
 
   const activeItem = openId ? items.find(i => i.id === openId && i.unlocked) ?? null : null
+  const activeId = activeItem?.id // The item object is new after every router.refresh(); only another material may reset the view.
   const activeIsPdf = Boolean(activeItem && activeItem.signedUrl && isPdfMaterial(activeItem))
 
   useEffect(() => {
-    if (!activeItem) return
+    if (!activeId) return
     if (activeIsPdf && typeof window !== "undefined" && window.matchMedia("(min-width:1100px)").matches) {
       setViewMode("split")
     } else {
       setViewMode("read")
     }
-  }, [activeItem, activeIsPdf])
+  }, [activeId, activeIsPdf])
 
   if (!items.length) {
     return (

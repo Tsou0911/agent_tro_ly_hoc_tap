@@ -103,6 +103,14 @@
     "S2-07": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-06"],"passed_at":null,"commit":null},
     "S2-08": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-07"],"passed_at":null,"commit":null},
     "S2-09": {"status":"pending","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null},
-    "S2-10": {"status":"pending","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-06"],"passed_at":null,"commit":null}
+    "S2-10": {"status":"pending","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-06"],"passed_at":null,"commit":null},
+    "AUD-01": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-01.md"},
+    "AUD-02": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-02.md"},
+    "AUD-03": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-03.md"},
+    "AUD-04": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer, lc-security-auditor","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-04.md"},
+    "AUD-05": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer, lc-security-auditor","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-05.md"},
+    "AUD-06": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-06.md"},
+    "AUD-07": {"status":"ready_to_merge","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["AUD-01","AUD-02","AUD-03","AUD-04","AUD-05","AUD-06"],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-07.md"},
+    "AUD-08": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"none","qa":"Claude","depends":["AUD-07"],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-08.md"}
   }
 }

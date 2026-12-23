@@ -9,7 +9,7 @@ import { noAiTutor } from "@/lib/ai/tutor/no-ai";
 import { trimHistory } from "@/lib/ai/tutor/history";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
-// LLM routes: a tutor turn is hard-capped at <= 2 provider calls, cut at TURN_BUDGET_MS from request start.
+// LLM routes: a tutor turn makes <= 2 provider calls per tier (teacher key, then trial), cut at TURN_BUDGET_MS from request start.
 export const maxDuration = 60;
 const TURN_BUDGET_MS = 25_000;
 
@@ -100,7 +100,10 @@ export function POST(req: Request) {
     const deadlineAt = Date.now() + TURN_BUDGET_MS;
     const guard = guardMessage(guardKey, data.question, { scope: `${data.group_id}:${data.ocr_text?.length ?? 0}:${data.image?.length ?? 0}` });
     try {
-      return await turn(ctx, group, data, guardKey, deadlineAt);
+      const result = await turn(ctx, group, data, guardKey, deadlineAt);
+      // No AI this time (used up or down): asking again later is not spam. Strikes and the rate limit stay.
+      if (result.type === "no_ai") guard.release();
+      return result;
     } catch (error) {
       guard.release(); // e.g. 422 OCR_REQUIRED: the browser sends the same question again with ocr_text
       throw error;

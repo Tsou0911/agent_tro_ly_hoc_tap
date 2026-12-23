@@ -144,3 +144,16 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 | [~] | S2-08 | Dịch nghĩa đoạn được chọn: từ vựng đã duyệt → bản dịch đã lưu → AI | POST /api/self-learn/translate + translation_cache (migration 202612220101, cần áp lên DB thật); chỉ dịch chữ có trong câu hỏi. Đạt với Supabase local và LLM thật (2026-12-22 11:50) |
 | [ ] | S2-09 | File gốc của lớp học chuyển sang Cloudflare R2 (tải lên, link tạm, xóa, chuyển file cũ) | |
 | [ ] | S2-10 | Đóng góp đề và tài liệu vào kho ôn luyện: chuyển đổi, xem lại, soạn nháp câu bằng AI. | |
+
+## AUD — Sửa lỗi từ đợt đánh giá 23/12/2026
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [~] | AUD-01 | Exam timer uses server time, not the student's clock | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-02 | Server errors are logged and reported | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-03 | A busy or broken teacher model falls through to the next AI tier | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-04 | Storage quota per teacher; self-learn attempts saved whole; mistakes filtered by language | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-05 | CI runs the database tests; the backup can really be restored | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-06 | The browser loads only the dictionary it needs | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-07 | Upgrade zod and next past their security advisories | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
+| [~] | AUD-08 | Bugs found by running the real app | Live run on local Supabase passes; not reviewed independently (uncommitted) (2026-12-24 00:01) |

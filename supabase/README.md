@@ -3,7 +3,7 @@
 | File | Dùng khi | Cách chạy |
 |---|---|---|
 | `schema.sql` | **Project mới** (Supabase trống) | Chạy một lần trong SQL Editor, trước khi đăng ký tài khoản |
-| `migrations/<version>_<slug>.sql` | **Project đang chạy** cần lên bản mới | Chạy lần lượt theo thứ tự tên file. Mọi file đều chạy lại được, nên chạy lại file đã áp cũng không sao |
+| `migrations/<version>_<slug>.sql` | **Project đang chạy** cần lên bản mới | Chạy lần lượt theo thứ tự tên file. Mọi file đều chạy lại được, nên chạy lại file đã áp cũng không sao, miễn là chạy tiếp **mọi file sau nó**: chỉ chạy lại một file cũ có thể đưa trạng thái cũ trở lại (ví dụ `202612171101` tạo lại policy tải audio mà `202612230101` đã bỏ) |
 
 `schema.sql` luôn là trạng thái cuối cùng (nguồn sự thật). Chạy `schema.sql` trên DB trống phải cho cùng kết quả với chạy bản cũ rồi chạy hết migration.
 

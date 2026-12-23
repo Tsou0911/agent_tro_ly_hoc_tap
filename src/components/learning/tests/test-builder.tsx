@@ -13,7 +13,6 @@ import type { QuestionKind } from "./types"
 const t = vi.tests
 const ex = t.exam
 type Kind = QuestionKind | keyof typeof t.examTypes
-const KINDS = { ...t.types, ...t.examTypes } as Record<Kind, string>
 const RUBRIC_KINDS: readonly Kind[] = ["essay", "speaking"]
 type Filled = Pick<DraftQuestion, "prompt" | "options" | "correct_answer" | "rubric" | "sources"> & { section?: number; ai?: boolean }
 interface Draft { id: number; kind: Kind; value?: Filled }
@@ -23,6 +22,7 @@ const FIRST: Draft[] = [{ id: 0, kind: "mcq" }]
 const lines = (text: string) => text.split("\n").map(s => s.trim()).filter(Boolean)
 
 export function TestBuilder({ groupId }: { groupId: string }) {
+  const kinds = { ...t.types, ...t.examTypes } as Record<Kind, string>
   const op = useAction()
   const [drafts, setDrafts] = useState<Draft[]>(FIRST)
   // Stable ids, so removing a section never re-points a question's "Thuộc phần" choice (M7-03).
@@ -66,7 +66,10 @@ export function TestBuilder({ groupId }: { groupId: string }) {
         const section = sections.findIndex(s => s.id === Number(val(data, "sec" + id))) + 1
         return { question_type: kind, prompt: val(data, "q" + id), options, correct_answer: RUBRIC_KINDS.includes(kind) ? undefined : answer, rubric: val(data, "rubric" + id) || undefined, points: Number(val(data, "pts" + id)), section: section || undefined }
       })
-      // shortcut: audio is uploaded before the test is saved; a failed save leaves the file in exam-audio. Sweep with the M8-14 retention cron.
+      // shortcut: audio is uploaded before the test is saved. After a network error or 5xx the test may exist, so the files stay; sweep unused ones once the owner approves automatic deletion.
+      const uploaded: string[] = []
+      // Best effort: the teacher must see why saving failed, not that the cleanup failed too.
+      const discardAudio = async () => { if (uploaded.length) await request("tests/audio", { group_id: groupId, paths: uploaded }, "DELETE").catch(() => {}) }
       const sectionData = []
       for (const { id: sid, value } of sections) {
         const picked = data.get("audio" + sid)
@@ -74,19 +77,26 @@ export function TestBuilder({ groupId }: { groupId: string }) {
         let audio_path: string | undefined
         if (file) {
           const upload = new FormData(); upload.append("group_id", groupId); upload.append("file", file)
-          audio_path = (await request<{ path: string }>("tests/audio", upload)).path
+          try { audio_path = (await request<{ path: string }>("tests/audio", upload)).path } catch (err) { await discardAudio(); throw err }
+          uploaded.push(audio_path)
         }
         const minutes = val(data, "stime" + sid)
         sectionData.push({ title: val(data, "stitle" + sid), time_limit_mins: minutes ? Number(minutes) : undefined, passage: val(data, "passage" + sid) || undefined, audio_path, max_plays: audio_path ? Number(val(data, "plays" + sid) || 2) : undefined })
       }
       const due = val(data, "due_date")
       const limit = val(data, "time_limit_mins")
-      await request("tests", {
+      // Not request(): the status decides whether the audio may go.
+      const saved = await fetch("/api/tests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         group_id: groupId, title: val(data, "title"), description: val(data, "description"), due_date: due ? new Date(due).toISOString() : undefined, time_limit_mins: limit ? Number(limit) : undefined, is_published: data.has("publish"), questions,
         sections: sectionData, shuffle_questions: data.has("shuffle_questions"), shuffle_options: data.has("shuffle_options"),
         lockdown: val(data, "lockdown"), violation_policy: val(data, "violation_policy"), max_violations: Number(val(data, "max_violations")),
         seb_config_key: val(data, "seb_config_key") || undefined,
-      })
+      }) })
+      if (!saved.ok) {
+        if (saved.status < 500) await discardAudio()
+        const { error } = await saved.json().catch(() => ({}))
+        throw new Error(error || vi.common.requestFailed)
+      }
       form.reset(); setDrafts(FIRST); setSections([]); setLockdown("off")
     }, t.saved)
   }}>
@@ -117,7 +127,7 @@ export function TestBuilder({ groupId }: { groupId: string }) {
       {value?.ai && <p className="learn-subtle">{t.import.aiNote}</p>}
       {!!value?.sources.length && <p className="learn-subtle">{t.draft.source(value.sources.map(s => t.draft.chunk(s.title, s.chunk_index)).join(", "))}</p>}
       <div className="learn-columns"><label>{t.questionType}<select value={kind} onChange={ev => { const type = ev.target.value as Kind; setDrafts(list => list.map(q => q.id === id ? { ...q, kind: type } : q)) }}>
-        {(Object.keys(KINDS) as Kind[]).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}</select></label>
+        {(Object.keys(kinds) as Kind[]).map(k => <option key={k} value={k}>{kinds[k]}</option>)}</select></label>
         <label>{t.maxPoints}<input name={"pts" + id} type="number" step=".1" min=".1" max={100} defaultValue={1} required /></label></div>
       <label>{t.prompt}<textarea name={"q" + id} required maxLength={2000} defaultValue={value?.prompt} /></label>
       {sections.length > 0 && <label>{ex.inSection}<select name={"sec" + id} defaultValue={value?.section ?? ""}><option value="">{ex.noSection}</option>{sections.map(({ id: sid }, i) => <option key={sid} value={sid}>{ex.sectionN(i + 1)}</option>)}</select></label>}

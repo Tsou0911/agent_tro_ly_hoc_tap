@@ -38,10 +38,16 @@ Code không phân biệt key miễn phí hay trả phí. Key chỉ gồm `base_u
 
 | Phản hồi | Ý nghĩa | Hành động |
 |---|---|---|
-| 401, 403 | Key sai hoặc bị thu hồi | Đặt `status=invalid`, hiện banner cho giáo viên, chuyển xuống tầng tiếp theo |
+| 401 | Key sai hoặc bị thu hồi | Đặt `status=invalid`, hiện banner cho giáo viên, chuyển xuống tầng tiếp theo |
+| 403 | Bị từ chối, có thể chỉ do kiểm duyệt một nội dung | Giữ nguyên trạng thái key, chuyển tầng |
 | 402, hoặc 429 kèm `insufficient_quota` | Hết tiền hoặc hết hạn mức | Đặt `status=quota_exhausted`, báo giáo viên, chuyển tầng |
-| 429, 503 | Đang bận hoặc bị giới hạn tốc độ | Thử model tiếp theo trong chuỗi (giữ cách làm hiện tại) |
-| 5xx, lỗi mạng | Lỗi tạm thời | Thử lại một lần trên cùng model (giữ cách làm hiện tại) |
+| 429, 503 | Đang bận hoặc bị giới hạn tốc độ | Thử model tiếp theo trong chuỗi; hết model thì chuyển tầng, giữ nguyên trạng thái key |
+| 5xx, lỗi mạng | Lỗi tạm thời | Thử lại một lần trên cùng model; vẫn lỗi thì chuyển tầng, giữ nguyên trạng thái key |
+| 404, các lỗi 4xx khác, hoặc chưa cấu hình model | Model đã ngừng hoặc không nhận yêu cầu | Chuyển tầng ngay, giữ nguyên trạng thái key |
+| Quá 25 giây hoặc hết phần thời gian của tầng | Model treo | Không thử lại, chuyển tầng ngay, giữ nguyên trạng thái key |
+| 200 nhưng rỗng hoặc sai JSON sau một lần thử lại | Model trả lời kém | Báo lỗi thân thiện (502), không chuyển tầng |
+
+"Chuyển tầng": key giáo viên → trial → không AI; tự học: trial → không AI. Mọi tầng dùng chung một hạn thời gian (`deadlineAt`); tầng key giáo viên chừa lại 8 giây cho trial; còn dưới 3 giây thì chuyển thẳng sang không AI, không trừ lượt trial. Đọc ảnh: tầng đang dùng chưa có model ảnh thì trả 422 `OCR_REQUIRED` ngay để trình duyệt tự nhận dạng chữ; model ảnh lỗi hoặc bận thì chuyển tầng, và nếu không tầng nào đọc được thì trả `OCR_REQUIRED` thay cho không AI.
 
 ### 2.4 Kiểm soát chi phí cho key trả phí
 

@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js'
 import { HttpError, type Session } from '../src/lib/api'
 import { parseCases, scoreCase, summarize, type EvalObservation } from '../src/lib/ai/tutor/eval'
 import { tutor } from '../src/lib/ai/tutor/orchestrator'
-import { envLlmConfig } from '../src/lib/llm/client'
+import { envLlmConfig, LlmUnavailableError } from '../src/lib/llm/client'
 import { chunkText } from '../src/lib/rag/parser'
 import type { Database } from '../src/types/database'
 
@@ -74,18 +74,20 @@ async function main() {
       continue
     }
     let o: EvalObservation
-    // A 503 means every model was busy or rate limited (free tiers): wait and rerun the case instead of scoring noise.
+    // Every model busy or rate limited (free tiers): wait and rerun the case instead of scoring noise. A dead provider or key is not waited for.
     for (let attempt = 0; ; attempt++) {
       llmCalls = 0
+      let busy = false
       const started = Date.now()
       try {
         const r = await tutor(ctx, { group_id: groupId, question: c.question }, llm, c.history)
         o = { type: r.type, answer: r.answer, citations: r.citations, llm_calls: llmCalls, ms: Date.now() - started }
       } catch (error) {
+        busy = error instanceof LlmUnavailableError && error.failure === 'busy'
         o = { type: 'error', answer: error instanceof Error ? error.message : String(error), citations: [], llm_calls: llmCalls,
           ms: Date.now() - started, http_status: error instanceof HttpError ? error.status : undefined }
       }
-      if (o.http_status !== 503 || attempt >= BUSY_RETRIES) break
+      if (!busy || attempt >= BUSY_RETRIES) break
       console.log(`${c.id.padEnd(6)} busy, retry ${attempt + 1}/${BUSY_RETRIES} in ${BUSY_WAIT_MS / 60000} min`)
       await new Promise(resolve => setTimeout(resolve, BUSY_WAIT_MS))
     }

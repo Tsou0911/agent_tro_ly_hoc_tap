@@ -1,8 +1,6 @@
 import { vi } from "../i18n/vi";
 import { UNSPACED_SCRIPT } from "../languages";
 
-export const socraticReply = vi.ai.socraticReply;
-
 const METHOD_PHRASES = [
   /\b(?:huong\s+dan|goi\s+y|chi\s+cho|day|giai\s+thich)\s+(?:em\s+|minh\s+|toi\s+|cho\s+em\s+|cho\s+minh\s+)?(?:cach\s+|phuong\s+phap\s+|cac\s+buoc\s+)?(?:de\s+)?(?:viet|lam|giai|tra\s+loi|hoan\s+thanh)\b/g,
   /\b(?:cach|phuong\s+phap|meo|kinh\s+nghiem|quy\s+trinh|cac\s+buoc|dan\s+y|lam\s+sao|lam\s+the\s+nao)\s+(?:de\s+)?(?:em\s+|minh\s+|toi\s+)?(?:viet|lam|giai|tra\s+loi|hoan\s+thanh)\b/g,

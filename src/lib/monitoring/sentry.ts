@@ -100,6 +100,7 @@ export async function captureException(error: unknown, context: MonitoringContex
         "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${parsed.publicKey}, sentry_client=lang-companion-stub/0.1`,
       },
       body: `${header}\n${itemHeader}\n${payload}\n`,
+      signal: AbortSignal.timeout(1500),
     });
     return res.ok;
   } catch {

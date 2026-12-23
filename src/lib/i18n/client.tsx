@@ -1,14 +1,28 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, use, useContext, useState, type ReactNode } from "react";
 import { Globe } from "lucide-react";
 import { LOCALES, LOCALE_META, parseLocale, type Locale } from "./locales";
-import { setClientLocale } from "./store";
+import { loadDict } from "./index";
+import { registerServerLocaleGetter, setClientLocale } from "./store";
 
 const LocaleContext = createContext<Locale>("vi");
 
+/** Next bundles this file apart from server.ts, so its AsyncLocalStorage is not visible while client components render to HTML. */
+function useServerRenderLocale(): Locale | undefined {
+  try {
+    return useContext(LocaleContext);
+  } catch {
+    return undefined; // Read at module level, outside a render.
+  }
+}
+if (typeof window === "undefined") registerServerLocaleGetter(useServerRenderLocale);
+
 export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  // Keep synchronous client state aligned with SSR on first render to avoid hydration mismatch.
+  // Suspends until this locale's dictionary is in memory; during hydration the server HTML stays on screen.
+  const loading = loadDict(locale);
+  if (loading) use(loading);
+  // Only now: text already on screen keeps its own language while another one loads.
   if (typeof window !== "undefined") {
     (window as unknown as { __LC_LOCALE__?: Locale }).__LC_LOCALE__ = locale;
   }

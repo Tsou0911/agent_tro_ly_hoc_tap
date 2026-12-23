@@ -3,6 +3,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { countBlanks, isAnswered, packBlanks, unpackBlanks, type ExamQuestionView, type ExamSectionView } from "@/lib/exam/answers"
+import { autoAction, clockDrift, clockJumped, clockOffset, restoreStep, secondsLeft, serverNow, syncDue, type SessionTimes, type Step } from "@/lib/exam/clock"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, RequestError, request, useAction } from "../client"
 import { SpeakingAnswer } from "./speaking-answer"
@@ -10,11 +11,8 @@ import { ExamStartedContext } from "./exam-lockdown"
 
 const t = vi.tests
 const x = vi.tests.taking
-const TYPES = { ...t.types, ...t.examTypes }
 const STEP_KEY = "lingua:exam-step:"
-type Exam = { session: { id: string; deadline: string | null }; sections: ExamSectionView[]; questions: ExamQuestionView[] }
-type Step = { index: number; startedAt: number }
-const secondsLeft = (endMs: number, now: number) => Math.max(0, Math.ceil((endMs - now) / 1000))
+type Exam = { session: SessionTimes & { id: string; server_now: string }; sections: ExamSectionView[]; questions: ExamQuestionView[] }
 
 function Answer({ q, sessionId, value, onChange }: { q: ExamQuestionView; sessionId: string; value: string | undefined; onChange: (v: string) => void }) {
   if (q.options.length > 0 && (q.question_type === "mcq" || q.question_type === "reading" || q.question_type === "listening")) {
@@ -42,19 +40,88 @@ export function ExamAttempt({ testId }: { testId: string }) {
   const lockdown = useContext(ExamStartedContext) // M8-02: set only for proctored exams
   const [exam, setExam] = useState<Exam | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [step, setStep] = useState<Step>({ index: 0, startedAt: 0 })
+  const [step, setStep] = useState<Step>({ index: 0, startedAt: 0, deadline: null, seenAt: 0 })
   const [now, setNow] = useState(0)
   const [saveNote, setSaveNote] = useState("")
   const [confirmBlank, setConfirmBlank] = useState(false)
+  const [closed, setClosed] = useState("")
   const sessionId = useRef("")
+  const offset = useRef(0)
+  const stepNow = useRef(step)
+  const drift = useRef(0)
+  const needSync = useRef(false)
+  const syncing = useRef(false)
+  const lastSync = useRef(-Infinity)
+  const lastSubmit = useRef(-Infinity)
   const latest = useRef<Record<string, string>>({})
   const dirty = useRef(false)
   const saving = useRef(false)
   const finished = useRef(false)
-  const autoSubmitted = useRef(false)
   const advancedFrom = useRef(-1)
 
-  useEffect(() => { setNow(Date.now()); const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer) }, [])
+  const running = exam !== null && !closed
+
+  const keepStep = useCallback((next: Step) => {
+    stepNow.current = next
+    try { sessionStorage.setItem(STEP_KEY + sessionId.current, JSON.stringify(next)) } catch { /* Storage is optional. */ }
+  }, [])
+
+  // Reads the session's times again. Never touches the answers: what the student typed here is newer than the server's draft.
+  const resync = useCallback(async () => {
+    needSync.current = false
+    syncing.current = true
+    lastSync.current = performance.now()
+    try {
+      const { session } = await request<Exam>("exam", { test_id: testId })
+      if (finished.current) return
+      offset.current = Math.max(offset.current, clockOffset(session.server_now))
+      const next = restoreStep(stepNow.current, Infinity, session, serverNow(offset.current))
+      keepStep(next)
+      setStep(next)
+      setExam(e => e && { ...e, session })
+    } catch (err) {
+      if (finished.current) return
+      const code = err instanceof RequestError ? err.code : undefined
+      if (code === "EXAM_EXPIRED" && stepNow.current.deadline) {
+        offset.current = Math.max(offset.current, clockOffset(stepNow.current.deadline))
+      } else if (code === "EXAM_CLOSED") {
+        finished.current = true
+        setClosed((err as RequestError).message)
+        router.refresh()
+      } else needSync.current = true // Offline or rate limited: the tick tries again after RETRY_MS.
+    } finally {
+      syncing.current = false
+      setNow(serverNow(offset.current))
+    }
+  }, [keepStep, router, testId])
+
+  useEffect(() => {
+    if (!running) return
+    drift.current = clockDrift()
+    const tick = () => {
+      const before = drift.current
+      drift.current = clockDrift()
+      if (clockJumped(before, drift.current)) needSync.current = true
+      const time = serverNow(offset.current)
+      if (!needSync.current && !syncing.current && !finished.current) keepStep({ ...stepNow.current, seenAt: time })
+      setNow(time)
+      if (syncDue({
+        needed: needSync.current, running: syncing.current, finished: finished.current, sinceSyncMs: performance.now() - lastSync.current,
+      })) void resync()
+    }
+    const back = () => { needSync.current = true; tick() }
+    const shown = () => { if (!document.hidden) back() }
+    const timer = setInterval(tick, 1000)
+    document.addEventListener("visibilitychange", shown)
+    window.addEventListener("pageshow", back)
+    window.addEventListener("online", back)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", shown)
+      window.removeEventListener("pageshow", back)
+      window.removeEventListener("online", back)
+    }
+  }, [running, keepStep, resync])
 
   const save = useCallback(async () => {
     if (!sessionId.current || !dirty.current || saving.current || finished.current) return
@@ -63,16 +130,21 @@ export function ExamAttempt({ testId }: { testId: string }) {
     setSaveNote(x.saving)
     try {
       const result = await request<{ saved_at: string }>("exam", { session_id: sessionId.current, answers: latest.current }, "PUT")
+      // performance.now() can pause while the computer sleeps: a save only ever moves the clock forward.
+      offset.current = Math.max(offset.current, clockOffset(result.saved_at))
       setSaveNote(x.savedAt(new Date(result.saved_at).toLocaleTimeString("vi-VN")))
     } catch (err) {
       dirty.current = true
       // A save racing the submit is refused once the session closes; the submit carries the answers.
-      if (!finished.current) setSaveNote(err instanceof RequestError ? err.message : x.saveFailed)
+      if (!finished.current) {
+        setSaveNote(err instanceof RequestError ? err.message : x.saveFailed)
+        if (err instanceof RequestError) needSync.current = true // Refused: the session may be over.
+      }
     } finally {
       saving.current = false
     }
   }, [])
-  useEffect(() => { if (!exam) return; const timer = setInterval(() => void save(), 10_000); return () => clearInterval(timer) }, [exam, save])
+  useEffect(() => { if (!running) return; const timer = setInterval(() => void save(), 10_000); return () => clearInterval(timer) }, [running, save])
 
   function change(id: string, value: string) {
     latest.current = { ...latest.current, [id]: value }
@@ -81,17 +153,24 @@ export function ExamAttempt({ testId }: { testId: string }) {
     setConfirmBlank(false)
   }
   function goTo(next: Step) {
+    keepStep(next)
     setStep(next)
     setConfirmBlank(false)
-    try { sessionStorage.setItem(STEP_KEY + sessionId.current, JSON.stringify(next)) } catch { /* Storage is optional. */ }
+  }
+  function nextSection() {
+    const time = serverNow(offset.current)
+    void save()
+    goTo({ ...stepNow.current, index: step.index + 1, startedAt: time, seenAt: time })
   }
   function submit() {
     void op.run(async () => {
       finished.current = true
+      lastSubmit.current = performance.now()
       try {
         await request("tests", { test_id: testId, answers: latest.current }, "PUT")
       } catch (err) {
         finished.current = false
+        needSync.current = true // Submitted already, locked or just offline? The sync tells, then the page retries.
         throw err
       }
       try { sessionStorage.removeItem(STEP_KEY + sessionId.current) } catch { /* Nothing to clean. */ }
@@ -106,36 +185,40 @@ export function ExamAttempt({ testId }: { testId: string }) {
   const sectionLeft = section?.time_limit_mins && now ? secondsLeft(step.startedAt + section.time_limit_mins * 60_000, now) : null
   const expired = remaining === 0
 
-  // Deadline or last section over → submit once (late, the server keeps only autosaved answers); an earlier section over → move on once.
+  // Deadline or last section over → submit, again after RETRY_MS if it failed (late, the server keeps only autosaved answers);
+  // an earlier section over → move on once.
   useEffect(() => {
     if (!exam || finished.current) return
-    if (expired || (sectionLeft === 0 && last)) {
-      if (!autoSubmitted.current) { autoSubmitted.current = true; submit() }
-    }
-    else if (sectionLeft === 0 && advancedFrom.current !== step.index) {
+    const action = autoAction({
+      expired, sectionOver: sectionLeft === 0, last, pending: op.pending,
+      syncPending: needSync.current || syncing.current, sinceSubmitMs: performance.now() - lastSubmit.current,
+    })
+    if (action === "submit") submit()
+    else if (action === "advance" && advancedFrom.current !== step.index) {
       advancedFrom.current = step.index
-      void save()
-      goTo({ index: step.index + 1, startedAt: Date.now() })
+      nextSection()
     }
   })
 
+  if (closed) return <p className="learn-msg" data-error="true" role="alert">{closed}</p>
   if (!exam || !section) {
     return <div className="learn-list"><div><Button type="button" disabled={op.pending} onClick={() => void op.run(async () => {
       const result = await request<Exam & { answers: Record<string, string> }>("exam", { test_id: testId })
       sessionId.current = result.session.id
+      offset.current = clockOffset(result.session.server_now)
       latest.current = result.answers ?? {}
       setAnswers(latest.current)
-      let saved: Step = { index: 0, startedAt: Date.now() }
-      try {
-        const raw = JSON.parse(sessionStorage.getItem(STEP_KEY + result.session.id) ?? "null")
-        if (Number.isInteger(raw?.index) && raw.index >= 0 && raw.index < result.sections.length && Number.isFinite(raw?.startedAt)) saved = raw
-      } catch { /* Start from the first section. */ }
-      goTo(saved)
+      let saved: unknown = null
+      try { saved = JSON.parse(sessionStorage.getItem(STEP_KEY + result.session.id) ?? "null") } catch { /* Start from the first section. */ }
+      const time = serverNow(offset.current)
+      goTo(restoreStep(saved, result.sections.length, result.session, time))
+      setNow(time)
       setExam({ session: result.session, sections: result.sections, questions: result.questions })
       lockdown?.(result.session)
     }, "", false)}>{op.pending ? t.opening : x.start}</Button></div><Notice notice={op.notice} /></div>
   }
 
+  const types = { ...t.types, ...t.examTypes } // In render: a copy made at module load would keep the first language.
   const shown = exam.questions.filter(q => q.section_id === section.id)
   const answeredCount = exam.questions.filter(q => isAnswered(q.question_type, answers[q.id])).length
   const blankCount = exam.questions.length - answeredCount
@@ -173,7 +256,7 @@ export function ExamAttempt({ testId }: { testId: string }) {
     {shown.map(q => <fieldset disabled={op.pending || expired} className="learn-question" key={q.id}>
       <legend className="font-semibold px-1">{t.questionHeader(exam.questions.indexOf(q) + 1, q.points)}</legend>
       <div className="learn-row">
-        <span className="learn-badge">{TYPES[q.question_type]}</span>
+        <span className="learn-badge">{types[q.question_type]}</span>
         <span className="learn-subtle">{isAnswered(q.question_type, answers[q.id]) ? t.answered : t.unanswered}</span>
       </div>
       <p className="learn-wrap">{q.prompt}</p>
@@ -181,7 +264,7 @@ export function ExamAttempt({ testId }: { testId: string }) {
     </fieldset>)}
     {!last && <div className="learn-actions">
       <p className="learn-subtle">{x.noGoingBack}</p>
-      <Button type="button" variant="outline" disabled={op.pending || expired} onClick={() => { void save(); goTo({ index: step.index + 1, startedAt: Date.now() }) }}>{x.next}</Button>
+      <Button type="button" variant="outline" disabled={op.pending || expired} onClick={nextSection}>{x.next}</Button>
     </div>}
     {confirmBlank && blankCount > 0 ? (
       <div className="learn-msg" data-error="true" role="alert">

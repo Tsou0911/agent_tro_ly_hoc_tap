@@ -141,6 +141,8 @@ export function POST(req: Request) {
       await save(ctx, data, key, askedAt, reply);
       if (reply.type === "offtopic") strike(guardKey);
       else if (reply.type === "answer" || reply.type === "no_source") clearStrikes(guardKey);
+      // No AI this time (used up or down): asking again later is not spam. Strikes and the rate limit stay.
+      if (reply.type === "no_ai") guard.release();
       return reply;
     } catch (error) {
       guard.release();

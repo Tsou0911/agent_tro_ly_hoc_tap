@@ -52,7 +52,7 @@ export function AiSettingsForm({ settings, presets }: { settings: AiSettingsData
     }}>
       <label>{t.provider}
         <select name="preset" value={presetId} onChange={e => setPresetId(e.target.value)}>
-          {presets.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+          {presets.map(p => <option key={p.id} value={p.id}>{p.baseUrl ? p.label : vi.aiSettings.customPreset}</option>)}
         </select>
       </label>
       {preset?.baseUrl

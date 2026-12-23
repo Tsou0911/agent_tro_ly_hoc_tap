@@ -48,4 +48,13 @@ describe("sentry monitoring stub", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy.mock.calls[0]?.[0]).toBe("https://o1.ingest.sentry.io/api/42/envelope/");
   });
+
+  it("gives up on a Sentry that never answers", async () => {
+    process.env.SENTRY_DSN = "https://pub123@o1.ingest.sentry.io/42";
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    vi.spyOn(globalThis, "fetch").mockImplementation((_url, init) =>
+      init?.signal?.aborted ? Promise.reject(init.signal.reason) : new Promise(() => {}));
+    expect(await captureException(new Error("boom"))).toBe(false);
+    expect(timeout).toHaveBeenCalledWith(1500);
+  });
 });

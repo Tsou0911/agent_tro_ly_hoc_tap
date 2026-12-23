@@ -299,6 +299,14 @@ describe("POST /api/mewmew (M9-02a)", () => {
     expect([state.messages.length, state.events.length]).toEqual([0, 0]);
   });
 
+  it("AUD-03: after a no-AI reply the same message goes through, without a strike; an answered one stays guarded", async () => {
+    state.ai = false;
+    for (let i = 0; i < 4; i++) expect((await post("Tại sao câu này sai?")).status).toBe(200);
+    state.ai = true;
+    expect(await (await post("Tại sao câu này sai?")).json()).toMatchObject({ type: "answer" });
+    expect((await post("Tại sao câu này sai?")).status).toBe(409);
+  });
+
   it("after a provider error the same message can be sent again at once; a failed save keeps the answer", async () => {
     llm.mockRejectedValueOnce(new Error("down"));
     expect((await post("Tại sao câu này sai?")).status).toBe(500);

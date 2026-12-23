@@ -19,7 +19,7 @@ body { margin:0; color:var(--text); background:var(--page); font-family:"Segoe U
 /* Landing page */
 .wrap,.bar { width:min(60rem,calc(100% - 2rem)); margin-inline:auto }
 .site-header { background:var(--surface); border-bottom:1px solid var(--line) }
-.bar { min-height:4rem; display:flex; align-items:center; justify-content:space-between; gap:1rem }
+.bar { min-height:4rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem }
 .home section { padding-top:2.5rem }
 .home h1 { font-size:2rem; line-height:1.25; font-weight:700 }
 .home h2 { font-size:1.25rem; font-weight:700; margin-bottom:.75rem }

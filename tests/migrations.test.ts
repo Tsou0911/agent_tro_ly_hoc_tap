@@ -4,13 +4,21 @@ import { describe, expect, it } from "vitest";
 // supabase/README.md: schema.sql installs a fresh project; migrations/ upgrade an existing one.
 // Every migration must be re-runnable and must not destroy data, and everything it creates must also be in schema.sql.
 const DIR = "supabase/migrations";
-const schema = readFileSync("supabase/schema.sql", "utf8").toLowerCase();
 const names = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
 const strip = (sql: string) => sql.replace(/--[^\n]*/g, "").toLowerCase();
+const schema = strip(readFileSync("supabase/schema.sql", "utf8"));
 const migrations = names.map((name) => ({ name, raw: readFileSync(`${DIR}/${name}`, "utf8"), sql: strip(readFileSync(`${DIR}/${name}`, "utf8")) }));
 
 const all = (sql: string, re: RegExp) => [...sql.matchAll(re)].map((m) => m[1]);
 const ident = String.raw`([a-z0-9_."]+)`;
+
+/** Policies whose last statement over all migrations, in order, is a drop: schema.sql must not have them. */
+function droppedPolicies(sqls: string[]) {
+  const last = new Map<string, string>();
+  for (const [, verb, name] of sqls.join("\n").matchAll(/(create|drop) policy (?:if exists )?([a-z0-9_"]+)/g)) last.set(name, verb);
+  return [...last].filter(([, verb]) => verb === "drop").map(([name]) => name);
+}
+const dropped = droppedPolicies(migrations.map((m) => m.sql));
 
 describe("supabase migrations", () => {
   it("are named <12-digit version>_<slug>.sql with unique versions", () => {
@@ -51,12 +59,18 @@ describe("supabase migrations", () => {
     const created = [
       ...all(sql, new RegExp(String.raw`create (?:or replace )?function ${ident}\s*\(`, "g")).map((f) => `function ${f}(`),
       ...all(sql, new RegExp(String.raw`create table (?:if not exists )?${ident}`, "g")).map((t) => `table ${t}`),
-      ...all(sql, /create policy ([a-z0-9_"]+)/g).map((p) => `policy ${p}`),
+      ...all(sql, /create policy ([a-z0-9_"]+)/g).filter((p) => !dropped.includes(p)).map((p) => `policy ${p}`),
       ...all(sql, /add constraint ([a-z0-9_]+)/g).map((c) => `constraint ${c}`),
       ...all(sql, /add column (?:if not exists )?([a-z0-9_]+)/g).map((c) => ` ${c} `),
     ];
     const short = (s: string) => s.replace(/^(function|table) [a-z_]+\./, "$1 ");
     const missing = created.filter((needle) => !schema.includes(needle) && !schema.includes(short(needle)));
     expect(missing).toEqual([]);
+  });
+
+  it("only a policy whose last statement is a drop counts as removed, and schema.sql no longer creates it", () => {
+    expect(droppedPolicies(["drop policy if exists a on t; create policy a on t;", "create policy b on t;", "drop policy if exists b on t;"])).toEqual(["b"]);
+    expect(dropped).toContain("exam_audio_teacher_upload");
+    expect(dropped.filter((p) => schema.includes(`create policy ${p} `))).toEqual([]);
   });
 });

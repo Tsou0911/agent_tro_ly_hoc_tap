@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, parseLocale, type Locale } from "./local
 type ServerGetter = () => Locale | undefined;
 let serverGetter: ServerGetter | null = null;
 
-/** Registered by src/lib/i18n/server.ts using Node AsyncLocalStorage. */
+/** Registered by server.ts (AsyncLocalStorage) for server code and by client.tsx (React context) for the HTML render of client components. */
 export function registerServerLocaleGetter(getter: ServerGetter) {
   serverGetter = getter;
 }
@@ -29,11 +29,8 @@ export function getActiveLocale(): Locale {
   return serverGetter?.() ?? DEFAULT_LOCALE;
 }
 
-/** Sets the client locale cookie and in-memory tab value. */
+/** Saves the choice in the cookie; the open page keeps its language until it reloads. */
 export function setClientLocale(locale: Locale) {
-  if (typeof window !== "undefined") {
-    (window as unknown as { __LC_LOCALE__?: Locale }).__LC_LOCALE__ = locale;
-  }
   if (typeof document !== "undefined") {
     document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(locale)}; path=/; max-age=31536000; SameSite=Lax`;
   }

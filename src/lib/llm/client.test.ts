@@ -14,7 +14,7 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson, embed, envLlmConfig, LlmProviderError, MAX_REASONING_REPLY_TOKENS, MAX_REPLY_TOKENS, maxReplyTokensFor, transcribe } = await import("./client");
+const { complete, completeJson, embed, envLlmConfig, LlmProviderError, LlmUnavailableError, MAX_REASONING_REPLY_TOKENS, MAX_REPLY_TOKENS, maxReplyTokensFor, transcribe } = await import("./client");
 type LlmConfig = ReturnType<typeof envLlmConfig>;
 
 const ok = (content: string, usage?: object) =>
@@ -110,8 +110,25 @@ describe("llm client — existing behaviour (AC4)", () => {
 
     fetchMock.mockReset();
     fetchMock.mockRejectedValueOnce(new TypeError("net")).mockRejectedValueOnce(new TypeError("net"));
-    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 502 });
+    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 503, failure: "failed" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([[404, "failed"], [400, "failed"], [500, "failed"], [429, "busy"], [503, "busy"]])("%i on every try is an outage, not a key error", async (code, failure) => {
+    fetchMock.mockImplementation(async () => status(code));
+    const error = await complete(teacher(), "FAST", msgs).catch(e => e);
+    expect(error).toBeInstanceOf(LlmUnavailableError);
+    expect(error).not.toBeInstanceOf(LlmProviderError);
+    expect(error).toMatchObject({ status: 503, failure });
+  });
+
+  it("an empty or unreadable reply is a bad answer (502), not an outage", async () => {
+    fetchMock.mockImplementation(async () => ok(" "));
+    expect(await complete(teacher(), "FAST", msgs).catch(e => e)).not.toBeInstanceOf(LlmUnavailableError);
+    fetchMock.mockImplementation(async () => ok("not json"));
+    const error = await completeJson(teacher(), "FAST", msgs, z.object({})).catch(e => e);
+    expect(error).not.toBeInstanceOf(LlmUnavailableError);
+    expect(error).toMatchObject({ status: 502 });
   });
 
   it("throws 503 when every model is busy", async () => {
@@ -124,6 +141,13 @@ describe("llm client — existing behaviour (AC4)", () => {
     const cfg = teacher({ models: { smart: ["s"], fast: ["f"], vision: [] } });
     await expect(complete(cfg, "VISION", msgs)).rejects.toMatchObject({ status: 422, code: "OCR_REQUIRED" });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([404, 500, 429, 503])("a vision outage (%i) asks the browser for OCR", async (code) => {
+    fetchMock.mockImplementation(async () => status(code));
+    const error = await complete(teacher(), "VISION", msgs).catch(e => e);
+    expect(error).toBeInstanceOf(LlmUnavailableError);
+    expect(error).toMatchObject({ status: 422, code: "OCR_REQUIRED" });
   });
 
   it("completeJson validates with zod and retries once before failing", async () => {
@@ -331,6 +355,19 @@ describe("Phase B cost controls (max_tokens + per-turn call budget)", () => {
     expect(maxReplyTokensFor("gemini-2.5-flash")).toBe(1200);
     expect(maxReplyTokensFor("openai/gpt-oss-120b")).toBe(3000);
     expect(maxReplyTokensFor("deepseek-r1")).toBe(3000);
+  });
+
+  it("an own budget used up before the provider was asked is not an outage; one used up by its failures is", async () => {
+    const spent = await complete(teacher({ budget: { maxCalls: 2, used: 2 } }), "SMART", msgs).catch(e => e);
+    expect(spent).toMatchObject({ status: 503 });
+    expect(spent).not.toBeInstanceOf(LlmUnavailableError);
+    expect(fetchMock).not.toHaveBeenCalled();
+    for (const [code, failure] of [[429, "busy"], [500, "failed"]] as const) {
+      fetchMock.mockImplementation(async () => status(code));
+      const error = await complete(teacher({ budget: { maxCalls: 2, used: 1 } }), "SMART", msgs).catch(e => e);
+      expect(error).toBeInstanceOf(LlmUnavailableError);
+      expect(error).toMatchObject({ failure });
+    }
   });
 
   it("enforces hard <= 2 provider calls per turn even when completeJson retries", async () => {

@@ -24,6 +24,8 @@ export type LlmConfig = {
   backups?: LlmConfig[];
   /** Epoch ms after which no new provider call starts and running calls are cut (route time budget). */
   deadlineAt?: number;
+  /** Part of the time before deadlineAt kept for the next tier. Routes set deadlineAt themselves, so it is a field of its own. */
+  reserveMs?: number;
   /** Optional hard cap on provider HTTP calls within one turn (e.g. maxCalls = 2 for /api/chat). */
   budget?: { maxCalls: number; used: number };
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
@@ -34,12 +36,27 @@ export type LlmFailure = "invalid_key" | "rejected" | "quota_exhausted";
 
 /** The provider rejected the key (401), refused the request (403) or its quota is gone (402, 429 insufficient_quota). */
 export class LlmProviderError extends HttpError {
-  constructor(readonly failure: LlmFailure, readonly source: LlmSource) {
+  constructor(readonly failure: LlmFailure, readonly source: LlmSource, readonly deadlineAt = Infinity) {
     super(
       503,
       failure === "quota_exhausted" ? vi.llm.quotaExhausted : vi.llm.keyInvalid,
       failure === "quota_exhausted" ? "LLM_QUOTA_EXHAUSTED" : failure === "rejected" ? "LLM_REJECTED" : "LLM_KEY_INVALID",
     );
+  }
+}
+
+/** busy = 429/503 or no time left; failed = network, timeout, 5xx, 404 and other refusals; no_model = none configured. */
+export type LlmOutage = "busy" | "failed" | "no_model";
+
+/**
+ * The provider cannot serve this request now, which says nothing about the key: withLlm moves to the next tier.
+ * Never 502: the tutor loop reads that as "the model answered badly" and escalates.
+ * vision: the browser can read the image itself, so what reaches it is 422 OCR_REQUIRED.
+ */
+export class LlmUnavailableError extends HttpError {
+  constructor(readonly failure: LlmOutage, readonly deadlineAt = Infinity, readonly vision = false) {
+    if (vision) super(422, vi.llm.visionUnavailable, "OCR_REQUIRED");
+    else super(503, failure === "busy" ? vi.llm.modelsBusy : failure === "failed" ? vi.llm.connectionFailed : vi.llm.noModelConfigured, "LLM_UNAVAILABLE");
   }
 }
 
@@ -83,7 +100,8 @@ function modelChain(config: LlmConfig, tier: Tier) {
   return [...new Set(chain.map(model => model.trim()).filter(Boolean))];
 }
 
-type Attempt = { kind: "ok"; content: string } | { kind: "busy" } | { kind: "retryable" } | { kind: "fatal" };
+/** out_of_calls = config.budget is used up, so nothing was sent. */
+type Attempt = { kind: "ok"; content: string } | { kind: "out_of_calls" } | { kind: "busy" } | { kind: "retryable" } | { kind: "fatal" };
 
 async function readErrorBody(res: Response): Promise<string> {
   const text = await res.text().catch(() => "");
@@ -121,10 +139,10 @@ async function reportUsage(config: LlmConfig, model: string, usage: RawUsage) {
 
 async function callModel(config: LlmConfig, model: string, messages: ChatMessage[], json: boolean): Promise<Attempt> {
   const baseUrl = config.baseUrl.replace(/\/+$/, "");
-  const remaining = Math.min(TIMEOUT_MS, (config.deadlineAt ?? Infinity) - Date.now());
+  const remaining = Math.min(TIMEOUT_MS, (config.deadlineAt ?? Infinity) - (config.reserveMs ?? 0) - Date.now());
   if (remaining <= 0) return { kind: "busy" };
   if (config.budget) {
-    if (config.budget.used >= config.budget.maxCalls) return { kind: "busy" };
+    if (config.budget.used >= config.budget.maxCalls) return { kind: "out_of_calls" };
     config.budget.used += 1;
   }
   const controller = new AbortController();
@@ -140,11 +158,11 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       redirect: "error",
       signal: controller.signal,
     });
-    if (res.status === 401) throw new LlmProviderError("invalid_key", config.source);
-    if (res.status === 403) throw new LlmProviderError("rejected", config.source);
-    if (res.status === 402) throw new LlmProviderError("quota_exhausted", config.source);
+    if (res.status === 401) throw new LlmProviderError("invalid_key", config.source, config.deadlineAt);
+    if (res.status === 403) throw new LlmProviderError("rejected", config.source, config.deadlineAt);
+    if (res.status === 402) throw new LlmProviderError("quota_exhausted", config.source, config.deadlineAt);
     if (res.status === 429) {
-      if (isInsufficientQuota(await readErrorBody(res))) throw new LlmProviderError("quota_exhausted", config.source);
+      if (isInsufficientQuota(await readErrorBody(res))) throw new LlmProviderError("quota_exhausted", config.source, config.deadlineAt);
       return { kind: "busy" };
     }
     if (res.status === 503) return { kind: "busy" };
@@ -158,7 +176,9 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
     return { kind: "ok", content };
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    return { kind: "retryable" }; // network error, timeout or refused redirect
+    // A model that hung once would hang again: leave the time to the next provider or tier.
+    if (controller.signal.aborted) return { kind: "fatal" };
+    return { kind: "retryable" }; // network error or refused redirect
   } finally {
     clearTimeout(timer);
   }
@@ -181,23 +201,35 @@ export async function complete(config: LlmConfig, tier: Tier, messages: ChatMess
 
 /**
  * One provider, over the config's model chain.
- * 401/403/402/insufficient_quota → LlmProviderError at once; 429/503 → next model; network/5xx → retry once on same model.
+ * 401/403/402/insufficient_quota → LlmProviderError at once; 429/503 → next model; network/5xx → retry once on same model; timeout → no retry.
+ * Nothing left to try → LlmUnavailableError; no vision model at all → plain OCR_REQUIRED, which withLlm passes on at once.
  */
 async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage[], json: boolean): Promise<string> {
   const models = modelChain(config, tier);
   if (!models.length) {
     if (tier === "VISION") throw new HttpError(422, vi.llm.ocrRequired, "OCR_REQUIRED");
-    throw new HttpError(503, vi.llm.noModelConfigured);
+    throw new LlmUnavailableError("no_model", config.deadlineAt);
   }
+  let sawBusy = false;
   for (const model of models) {
     let result = await callModel(config, model, messages, json);
-    if (result.kind === "retryable") result = await callModel(config, model, messages, json);
+    if (result.kind === "retryable") {
+      const retry = await callModel(config, model, messages, json);
+      if (retry.kind !== "out_of_calls") result = retry;
+    }
     if (result.kind === "ok") return result.content;
-    if (result.kind === "busy") continue;
-    throw new HttpError(502, vi.llm.connectionFailed);
+    if (result.kind === "busy") {
+      sawBusy = true;
+      continue;
+    }
+    if (result.kind === "out_of_calls") {
+      if (sawBusy) break;
+      // Our own limit, not an outage: the provider was never asked, so no tier change. The student is told to try again.
+      throw new HttpError(503, vi.llm.modelsBusy);
+    }
+    throw new LlmUnavailableError("failed", config.deadlineAt, tier === "VISION");
   }
-  if (tier === "VISION") throw new HttpError(422, vi.llm.visionUnavailable, "OCR_REQUIRED");
-  throw new HttpError(503, vi.llm.modelsBusy);
+  throw new LlmUnavailableError("busy", config.deadlineAt, tier === "VISION");
 }
 
 /** JSON-mode completion validated with zod; retries the call once on parse/validation failure. */

@@ -169,6 +169,24 @@ describe("/api/practice message guard (M9-01)", () => {
     expect((await send({ ...line, history: longer })).status).toBe(200);
   });
 
+  it("AUD-03: after a no-AI reply the same role-play line goes through; an answered one stays guarded", async () => {
+    const noAi = (...args: unknown[]) => (args[3] as () => unknown)();
+    for (let i = 0; i < 4; i++) {
+      withLlmMock.mockImplementationOnce(noAi);
+      expect(await send(line)).toMatchObject({ status: 200, body: { no_ai: true } });
+    }
+    completeMock.mockResolvedValue("Hi!");
+    expect((await send(line)).status).toBe(200);
+    expect((await send(line)).body.code).toBe("MESSAGE_DUPLICATE");
+  });
+
+  it("AUD-03: a finished exercise without AI is recorded once, also when sent again with a new session id", async () => {
+    withLlmMock.mockImplementationOnce((...args: unknown[]) => (args[3] as () => unknown)());
+    expect(await send(work)).toMatchObject({ status: 200, body: { no_ai: true, recorded: true } });
+    expect(await send({ ...work, session_id: GROUP })).toMatchObject({ status: 409, body: { code: "MESSAGE_DUPLICATE" } });
+    expect(inserted).toHaveLength(1);
+  });
+
   it("lets the student resend at once when the LLM fails", async () => {
     jsonMock.mockRejectedValueOnce(new Error("down"));
     expect((await post(work)).status).toBe(500);

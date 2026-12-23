@@ -28,7 +28,7 @@ npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
 
 | Luồng | Điểm kiểm tra trong repo |
 |---|---|
-| Đăng nhập, phân vai, mời vào lớp | `src/middleware.ts`, `src/lib/supabase/`, `src/app/auth/callback/`, `src/app/join/`, `src/lib/api.ts`. Kiểm tra vai trò từ profiles và quyền trên lớp ở máy chủ và RLS. |
+| Đăng nhập, phân vai, mời vào lớp | `src/proxy.ts`, `src/lib/supabase/`, `src/app/auth/callback/`, `src/app/join/`, `src/lib/api.ts`. Kiểm tra vai trò từ profiles và quyền trên lớp ở máy chủ và RLS. |
 | Giáo viên, học viên | `src/app/teacher/`, `src/app/student/`, `src/components/learning/`, chuỗi giao diện trong `src/lib/i18n/vi.ts`. |
 | Tài liệu và hỏi đáp | `src/app/api/materials/upload/` → Storage và các đoạn văn bản. `api/chat` → `src/lib/ai/` (tutor, guardrails), `rag/`, `llm/client.ts`. Thiếu nguồn thì chuyển giáo viên qua luồng escalations. |
 | Bài thi, luyện tập và tiến độ | `src/app/api/{tests,practice,aims}/`, `src/lib/progress/`, [schema.sql](../supabase/schema.sql). Đối chiếu RPC chấm bài, activity_events, skill_mastery và kết quả Aim. |
@@ -78,7 +78,7 @@ Hạn mức tra ngày 18/12/2026, xem lại trên dashboard trước khi mở l�
 | Email xác nhận | SMTP mặc định của Supabase chỉ gửi [2 thư/giờ](https://supabase.com/docs/guides/auth/rate-limits) | Bắt buộc có SMTP riêng. Bật xong, trần mặc định là 30 thư/giờ: tăng ở Authentication > Rate Limits, trong hạn mức của dịch vụ SMTP |
 | Đăng ký cùng Wi-Fi trường | Khoảng 30 lượt đăng ký/đăng nhập mỗi 5 phút cho một IP | Tăng giới hạn này trên dashboard, hoặc cho học viên đăng ký ở nhà trước buổi học |
 | AI | Tùy nhà cung cấp, tính theo phút, theo ngày và theo tài khoản (không theo số key) | Mỗi giáo viên nhập key miễn phí của mình ở `/teacher/ai`. Key nền tảng chỉ để dùng thử |
-| Storage | [1 GB](https://supabase.com/docs/guides/platform/billing-on-supabase) cho toàn hệ thống, mỗi tệp tối đa 4 MiB (khoảng 250 tệp cỡ tối đa) | Ưu tiên PDF có chữ và phụ đề `.vtt`/`.srt`, hạn chế audio. Giữ giọng nói tắt (D8) |
+| Storage | [1 GB](https://supabase.com/docs/guides/platform/billing-on-supabase) cho toàn hệ thống, mỗi tệp tối đa 4 MiB (khoảng 250 tệp cỡ tối đa). Mỗi giáo viên tối đa 100 MB cho mọi lớp (tài liệu và audio đề thi), mỗi tệp tính ít nhất 64 KiB. Chỉ máy chủ được tải tệp lên | Ưu tiên PDF có chữ và phụ đề `.vtt`/`.srt`, hạn chế audio. Giữ giọng nói tắt (D8). Đổi trần: sửa một hằng số trong `public.storage_quota_left()` bằng migration mới |
 | Database | 500 MB cho mỗi project, tạm dừng sau khoảng một tuần ít hoạt động | Cron hằng ngày giúp giữ project hoạt động nhưng Supabase không bảo đảm. Tự sao lưu bằng `supabase db dump` hằng tuần |
 | Băng thông Supabase | 5 GB/tháng, tính chung cả tổ chức | Audio tốn nhiều nhất: 30 học viên mở một tệp 4 MiB là khoảng 120 MB |
 | Vercel Hobby | [1 triệu lượt gọi và 4 giờ Active CPU](https://vercel.com/docs/plans/hobby) mỗi tháng. Vượt thì có thể bị tạm ngưng | Xem mục Usage sau bài thi có giám sát đầu tiên, vì loại bài này gọi server nhiều nhất |

@@ -56,7 +56,8 @@ vi.mock("../supabase/admin", () => ({
 }));
 
 import { sealSecret, teacherKeyContext } from "../crypto/secret-box";
-import { LlmProviderError, type LlmConfig } from "./client";
+import { HttpError } from "../api";
+import { complete, LlmProviderError, type LlmConfig, type Tier } from "./client";
 import { trialDailyCap, withLlm as withLlmFor } from "./resolve";
 
 const group = { id: "group-1", teacher_id: "teacher-1" };
@@ -95,7 +96,7 @@ beforeEach(() => {
     tokens: [],
   });
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("withLlm tiers", () => {
   it("uses the teacher key when verified and under the cap", async () => {
@@ -200,6 +201,163 @@ describe("withLlm tiers", () => {
 
   it("propagates other errors", async () => {
     await expect(withLlm(group, async () => { throw new Error("boom"); }, noAi)).rejects.toThrow("boom");
+  });
+
+  describe("provider outages", () => {
+    const http = (code: number) => async () => new Response("{}", { status: code });
+    const network = async () => { throw new TypeError("fetch failed"); };
+    const answers = async () => new Response(JSON.stringify({ choices: [{ message: { content: "trial-answer" } }] }));
+    const ask = (tier: Tier = "FAST") => (llm: LlmConfig) => complete(llm, tier, [{ role: "user", content: "hi" }]);
+    const providers = (teacher: () => Promise<Response>, trial: () => Promise<Response>) =>
+      vi.stubGlobal("fetch", vi.fn((url: string) => (url.startsWith("https://api.example.com") ? teacher() : trial())));
+
+    beforeEach(() => {
+      vi.stubEnv("LLM_BASE_URL", "http://platform.test/v1");
+      vi.stubEnv("LLM_MODEL", "p-smart");
+      vi.stubEnv("LLM_MODEL_FAST", "p-fast");
+      for (const id of ["GEMINI", "GROQ", "OPENROUTER", "LIQUID", "CEREBRAS", "MISTRAL", "OPENAI", "DEEPSEEK"]) vi.stubEnv(`LLM_BACKUP_${id}_KEY`, "");
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      state.row = teacherRow();
+    });
+
+    it.each([["429", http(429)], ["503", http(503)], ["404", http(404)], ["500", http(500)], ["network", network]])(
+      "teacher %s: the trial answers and the key status is untouched", async (_label, down) => {
+        providers(down, answers);
+        await expect(withLlm(group, ask(), noAi)).resolves.toBe("trial-answer");
+        expect(state.marks).toEqual([]);
+        expect(state.bumps).toEqual(["teacher", "trial"]);
+      });
+
+    it("trial busy too: noAi, and the student's daily share is counted once", async () => {
+      providers(http(503), http(429));
+      await expect(withLlmFor(group, "student-1", ask(), noAi)).resolves.toBe("no-ai");
+      expect(state.bumps).toEqual(["student", "teacher", "trial"]);
+    });
+
+    it("self_learning busy: noAi", async () => {
+      providers(answers, http(429));
+      await expect(withLlmFor({ kind: "self_learning", studentId: "s1" }, ask(), noAi)).resolves.toBe("no-ai");
+    });
+
+    it("OCR_REQUIRED still reaches the browser", async () => {
+      providers(answers, answers); // the teacher row has no vision model
+      await expect(withLlm(group, ask("VISION"), noAi)).rejects.toMatchObject({ status: 422, code: "OCR_REQUIRED" });
+      expect(state.bumps).toEqual(["teacher"]);
+    });
+
+    describe("vision outage", () => {
+      const OCR = { status: 422, code: "OCR_REQUIRED" };
+      const fallback = vi.fn(noAi);
+      beforeEach(() => { fallback.mockClear(); state.row = teacherRow({ model_vision: "t-vision" }); });
+
+      it.each([["429", http(429)], ["404", http(404)], ["500", http(500)], ["network", network]])("teacher %s: a working trial vision model reads the image", async (_label, down) => {
+        providers(down, answers);
+        await expect(withLlm(group, ask("VISION"), fallback)).resolves.toBe("trial-answer");
+      });
+
+      it.each([["429", http(429)], ["404", http(404)], ["500", http(500)], ["network", network]])("both tiers %s: OCR_REQUIRED, not noAi", async (_label, down) => {
+        providers(down, down);
+        await expect(withLlm(group, ask("VISION"), fallback)).rejects.toMatchObject(OCR);
+        expect(state.bumps).toEqual(["teacher", "trial"]);
+        expect(fallback).not.toHaveBeenCalled();
+      });
+
+      it("teacher down and no trial left, or out of time: OCR_REQUIRED", async () => {
+        providers(http(404), answers);
+        state.allow.trial = false;
+        await expect(withLlm(group, ask("VISION"), fallback)).rejects.toMatchObject(OCR);
+        state.allow.trial = true;
+        state.bumps = [];
+        await expect(withLlm(group, (llm) => ask("VISION")({ ...llm, deadlineAt: Date.now() - 1 }), fallback)).rejects.toMatchObject(OCR);
+        expect(state.bumps).toEqual(["teacher"]);
+        expect(fallback).not.toHaveBeenCalled();
+      });
+
+      it("no AI turn left at all is still noAi", async () => {
+        state.allow.teacher = state.allow.trial = false;
+        await expect(withLlm(group, ask("VISION"), fallback)).resolves.toBe("no-ai");
+      });
+    });
+
+    it("an application HttpError inside run() is not swallowed, whatever its status", async () => {
+      await expect(withLlm(group, async () => { throw new HttpError(503, "app"); }, noAi)).rejects.toThrow("app");
+      expect(state.bumps).toEqual(["teacher"]);
+    });
+
+    describe("a teacher model that hangs or is slow", () => {
+      const START = Date.parse("2026-12-23T03:00:00Z");
+      let teacherCalls = 0;
+      let trialAskedAt: number | null = null;
+      /** The teacher endpoint answers after `ms`, unless the caller aborts first. */
+      const slowTeacher = (ms: number) => vi.stubGlobal("fetch", vi.fn((url: string, init: RequestInit) => {
+        if (!url.startsWith("https://api.example.com")) {
+          trialAskedAt = Date.now() - START;
+          return answers();
+        }
+        teacherCalls += 1;
+        return new Promise<Response>((resolve, reject) => {
+          init.signal!.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+          setTimeout(() => resolve(new Response(JSON.stringify({ choices: [{ message: { content: "teacher-answer" } }] }))), ms);
+        });
+      }));
+      const turn = async (budgetMs: number) => {
+        const answer = withLlm(group, (llm) => ask("SMART")({ ...llm, deadlineAt: START + budgetMs }), noAi);
+        await vi.advanceTimersByTimeAsync(budgetMs - 1); // stops before the trial call's own deadline timer
+        return answer;
+      };
+      beforeEach(() => { teacherCalls = 0; trialAskedAt = null; vi.useFakeTimers(); vi.setSystemTime(START); });
+      afterEach(() => { vi.useRealTimers(); });
+
+      it.each([[25_000, 17_000], [50_000, 25_000]])("hanging, %i ms route: asked once, then the trial answers", async (budgetMs, askedAt) => {
+        slowTeacher(10 * 60_000);
+        await expect(turn(budgetMs)).resolves.toBe("trial-answer");
+        expect(trialAskedAt).toBe(askedAt);
+        expect(teacherCalls).toBe(1);
+        expect(state.bumps).toEqual(["teacher", "trial"]);
+        expect(state.marks).toEqual([]);
+      });
+
+      it("slow but working: the teacher's answer is used", async () => {
+        slowTeacher(16_000);
+        await expect(turn(25_000)).resolves.toBe("teacher-answer");
+        expect(state.bumps).toEqual(["teacher"]);
+      });
+
+      it("trial tier off: nothing is reserved, a 20 s answer in a 25 s route is used", async () => {
+        vi.stubEnv("LLM_TRIAL_DAILY_CAP", "0");
+        slowTeacher(20_000);
+        await expect(turn(25_000)).resolves.toBe("teacher-answer");
+        expect(state.bumps).toEqual(["teacher"]);
+      });
+    });
+
+    it.each([["429", 429, []], ["401", 401, ["invalid"]], ["403", 403, []]])("teacher %s with under 3 s left: no trial call is spent", async (_label, code, marks) => {
+      providers(http(code), answers);
+      const late = (llm: LlmConfig) => ask()({ ...llm, reserveMs: 0, deadlineAt: Date.now() + 2_000 });
+      await expect(withLlm(group, late, noAi)).resolves.toBe("no-ai");
+      expect(state.bumps).toEqual(["teacher"]);
+      expect(state.marks).toEqual(marks);
+    });
+
+    it("our own call budget running out neither leaves the teacher tier nor charges the trial", async () => {
+      providers(answers, answers);
+      await expect(withLlm(group, (llm) => ask()({ ...llm, budget: { maxCalls: 2, used: 2 } }), noAi)).rejects.toMatchObject({ status: 503 });
+      expect(state.bumps).toEqual(["teacher"]);
+    });
+
+    it("once the turn's deadline has passed, noAi answers without spending a trial call", async () => {
+      providers(answers, answers);
+      const late = (llm: LlmConfig) => ask()({ ...llm, deadlineAt: Date.now() - 1 });
+      await expect(withLlm(group, late, noAi)).resolves.toBe("no-ai");
+      expect(state.bumps).toEqual(["teacher"]);
+    });
+
+    it("both tiers share one default deadline", async () => {
+      providers(http(429), answers);
+      const seen: unknown[] = [];
+      await withLlm(group, (llm) => { seen.push(llm.deadlineAt); return ask()(llm); }, noAi);
+      expect(seen).toEqual([expect.any(Number), seen[0]]);
+    });
   });
 
   it("records tokens for the tier that answered", async () => {
