@@ -266,11 +266,11 @@ export function AimForm({groupId}:{groupId:string}) {
   </form>
 }
 
-export function MaterialUpload({groupId}:{groupId:string}) {
+export function MaterialUpload({groupId,onUploaded}:{groupId:string;onUploaded:(materialId:string)=>void}) {
   const op=useAction()
   return <form className="learn-form" onSubmit={e=>{
     e.preventDefault();const form=e.currentTarget;const data=new FormData(form);data.set("group_id",groupId)
-    void op.run(async()=>{await request("materials/upload",data);form.reset()}, vi.groups.materialSaved)
+    void op.run(async()=>{const {id,chunks}=await request<{id:string;chunks:number}>("materials/upload",data);form.reset();if(chunks)onUploaded(id)}, vi.groups.materialSaved)
   }}><label>{vi.groups.uploadMaterials} (.txt, .md)<input name="file" type="file" required accept=".pdf,.docx,.txt,.md,.mp3,.wav,.vtt,.srt"/></label>
     <Submit pending={op.pending}>{vi.groups.upload}</Submit><Notice notice={op.notice}/>
   </form>

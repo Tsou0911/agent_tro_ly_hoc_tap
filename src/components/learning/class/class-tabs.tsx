@@ -10,6 +10,7 @@ import { QuestionsPanel } from "./questions-panel";
 import { InsightsPanel } from "./insights-panel";
 import { ReportPanel } from "./report-panel";
 import { TestsPanel } from "./tests-panel";
+import type { AddProposals } from "../tests/test-builder";
 import {
   GROUP_TAB_KEYS,
   type GroupAimItem,
@@ -45,6 +46,7 @@ const t = vi.classTabs;
 export function ClassTabs(props: ClassTabsProps) {
   const { groupId, initialTab, openEscalationCount } = props;
   const [activeTab, setActiveTab] = useState<GroupTabKey>(initialTab);
+  const addProposals = useRef<AddProposals>(null);
   const tabRefs = useRef<Partial<Record<GroupTabKey, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
@@ -78,8 +80,11 @@ export function ClassTabs(props: ClassTabsProps) {
       <MembersPanel groupId={groupId} joinCode={props.joinCode} members={props.members} settings={props.settings} nowIso={props.nowIso} />
     ),
     aims: <AimsPanel groupId={groupId} aims={props.aims} nowIso={props.nowIso} />,
-    materials: <MaterialsPanel groupId={groupId} materials={props.materials} />,
-    tests: <TestsPanel groupId={groupId} tests={props.tests} />,
+    materials: <MaterialsPanel groupId={groupId} materials={props.materials} onPick={(questions) => {
+      addProposals.current?.(questions);
+      selectTab("tests");
+    }} />,
+    tests: <TestsPanel groupId={groupId} tests={props.tests} addRef={addProposals} />,
     questions: <QuestionsPanel groupId={groupId} escalations={props.escalations} openCount={openEscalationCount} />,
     hints: <HintsPanel groupId={groupId} hints={props.hints} materials={props.materials} questions={props.questions} />,
     progress: (

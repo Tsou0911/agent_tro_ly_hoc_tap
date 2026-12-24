@@ -2,18 +2,19 @@ import Link from "next/link";
 import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "../common";
 import { Publish } from "../tests/teacher-actions";
-import { TestBuilder } from "../tests/test-builder";
+import type { Ref } from "react";
+import { TestBuilder, type AddProposals } from "../tests/test-builder";
 import type { GroupTestItem } from "./types";
 
 const t = vi.classTabs;
 
-export function TestsPanel({ groupId, tests }: { groupId: string; tests: GroupTestItem[] }) {
+export function TestsPanel({ groupId, tests, addRef }: { groupId: string; tests: GroupTestItem[]; addRef: Ref<AddProposals> }) {
   const gradingHref = `/teacher/tests?group=${groupId}`;
   return (
     <div className="learn-list">
       <details className="learn-box learn-details">
         <summary>{t.newTest}</summary>
-        <TestBuilder groupId={groupId} />
+        <TestBuilder groupId={groupId} addRef={addRef} />
       </details>
 
       <section className="learn-box">

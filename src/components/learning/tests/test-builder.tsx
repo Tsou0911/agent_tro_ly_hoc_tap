@@ -1,5 +1,5 @@
 "use client"
-import { useRef, useState } from "react"
+import { useImperativeHandle, useRef, useState, type Ref } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { countBlanks } from "@/lib/exam/answers"
@@ -21,7 +21,10 @@ interface Section { id: number; value?: { title: string; passage: string; audio?
 const FIRST: Draft[] = [{ id: 0, kind: "mcq" }]
 const lines = (text: string) => text.split("\n").map(s => s.trim()).filter(Boolean)
 
-export function TestBuilder({ groupId }: { groupId: string }) {
+export type AddProposals = (questions: DraftQuestion[]) => void
+
+/** `addRef` lets the materials tab send picked proposals into this form (S2-11). */
+export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref<AddProposals> }) {
   const kinds = { ...t.types, ...t.examTypes } as Record<Kind, string>
   const op = useAction()
   const [drafts, setDrafts] = useState<Draft[]>(FIRST)
@@ -47,8 +50,14 @@ export function TestBuilder({ groupId }: { groupId: string }) {
         : q.options.length ? q.answers[0] : (q.answers[0] ?? "").replaceAll(" / ", " | "),
     } })))
   }
+  const addProposals: AddProposals = questions => addDrafts(questions.map(value => ({ kind: value.question_type, value })))
+  useImperativeHandle(addRef, () => questions => {
+    addProposals(questions)
+    const box = formRef.current?.closest("details")
+    if (box) box.open = true
+  })
   return <><TestImportPanel groupId={groupId} onImport={addImport} />
-  <TestDraftPanel groupId={groupId} onDraft={questions => addDrafts(questions.map(value => ({ kind: value.question_type, value })))} />
+  <TestDraftPanel groupId={groupId} onDraft={addProposals} />
   <form ref={formRef} className="learn-form" onSubmit={e => {
     e.preventDefault(); const form = e.currentTarget; const data = new FormData(form)
     void op.run(async () => {
@@ -135,6 +144,7 @@ export function TestBuilder({ groupId }: { groupId: string }) {
       {(kind === "reading" || kind === "listening") && <label>{ex.optionsOptional}<textarea name={"opts" + id} maxLength={2400} defaultValue={value?.options.join("\n")} /></label>}
       {RUBRIC_KINDS.includes(kind) ? <label>{t.rubric}<textarea name={"rubric" + id} required maxLength={2000} defaultValue={value?.rubric} /></label>
         : <label>{kind === "gap_fill" ? ex.blanksKey : t.correctAnswer}<input name={"key" + id} required maxLength={500} defaultValue={value?.correct_answer} /></label>}
+      {!RUBRIC_KINDS.includes(kind) && value?.rubric && <label>{t.draft.explanation}<textarea name={"rubric" + id} maxLength={2000} defaultValue={value.rubric} /></label>}
       {drafts.length > 1 && <div><Button type="button" variant="outline" onClick={() => setDrafts(list => list.filter(q => q.id !== id))}><Trash2 size={16} /> {t.removeQuestion}</Button></div>}
     </fieldset>)}
     <div><Button type="button" variant="outline" disabled={drafts.length >= 50} onClick={() => setDrafts(prev => [...prev, { id: Math.max(...prev.map(q => q.id)) + 1, kind: "mcq" }])}><Plus size={16} /> {t.addQuestion}</Button></div>

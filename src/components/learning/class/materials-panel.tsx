@@ -7,13 +7,16 @@ import { vi } from "@/lib/i18n/vi";
 import { Notice, request, useAction } from "../client";
 import { dateLabel, Empty } from "../common";
 import { MaterialUpload } from "../groups";
+import type { AddProposals } from "../tests/test-builder";
+import { UploadProposals } from "../tests/test-draft";
 import { PracticeSetEditor } from "./practice-set-editor";
 import type { GroupMaterialItem } from "./types";
 
 const t = vi.classTabs;
 
-export function MaterialsPanel({ groupId, materials }: { groupId: string; materials: GroupMaterialItem[] }) {
+export function MaterialsPanel({ groupId, materials, onPick }: { groupId: string; materials: GroupMaterialItem[]; onPick: AddProposals }) {
   const op = useAction();
+  const [uploadedId, setUploadedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
   return (
@@ -71,10 +74,16 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
           ))
         )}
       </section>
-      <section className="learn-box">
-        <h2>{vi.groups.uploadMaterials}</h2>
-        <MaterialUpload groupId={groupId} />
-      </section>
+      <div className="learn-list">
+        <section className="learn-box">
+          <h2>{vi.groups.uploadMaterials}</h2>
+          <MaterialUpload groupId={groupId} onUploaded={setUploadedId} />
+        </section>
+        {uploadedId && <UploadProposals key={uploadedId} groupId={groupId} materialId={uploadedId} onPick={(questions) => {
+          setUploadedId(null);
+          onPick(questions);
+        }} />}
+      </div>
     </div>
   );
 }
