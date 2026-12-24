@@ -9,7 +9,7 @@
  * Usage:
  *   node --env-file=.env.local scripts/self-learn-etl/seed-db.mjs
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
@@ -24,7 +24,8 @@ if (!url || !serviceKey) {
 }
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const seedFiles = ["self-learn-en.json", "self-learn-zh.json"];
+// S2-12: English is one bank in several files: the CEFR-J core, A1–A2 and B1 (TOEIC-style, one file per builder).
+const seedFiles = ["self-learn-en.json", "self-learn-zh.json", ...readdirSync(join(process.cwd(), "supabase", "seeds")).filter((f) => /^self-learn-en-.+\.json$/.test(f)).sort()];
 
 for (const file of seedFiles) {
   const seed = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));

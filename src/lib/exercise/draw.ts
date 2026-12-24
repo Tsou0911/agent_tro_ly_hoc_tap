@@ -4,6 +4,9 @@ export const DEFAULT_DRAW = 20;
 
 type Drawable = { id: string; passage: string | null; options: string[] };
 
+// S2-12: options that are bare letters, e.g. TOEIC Part 2 "(A)", name replies heard in order on the audio.
+const isLetterLabels = (options: readonly string[]) => options.length > 0 && options.every((o) => /^\(?[A-D]\)?$/.test(o.trim()));
+
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
@@ -38,5 +41,5 @@ export function drawExam<T extends Drawable>(seed: string, pool: readonly T[], l
   }
   return chosen
     .sort((a, b) => compare(a.place, b.place))
-    .flatMap((group) => group.questions.map((q) => ({ ...q, options: orderOptions(seed, q.id, q.options, true) })));
+    .flatMap((group) => group.questions.map((q) => ({ ...q, options: orderOptions(seed, q.id, q.options, !isLetterLabels(q.options)) })));
 }

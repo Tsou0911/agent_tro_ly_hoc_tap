@@ -17,12 +17,21 @@ import type {
 
 type Mode = "learn" | "practice" | "mock_test" | "review";
 
+// shortcut: loads a whole language (about 110 items) and filters in the browser; page by category when one passes 200.
+const KNOWLEDGE_LIMIT = "200";
+
+/** Keeps the order of the list, one heading per level. */
+function byLevel<T extends { display_level: string }>(items: T[]) {
+  return [...new Set(items.map((item) => item.display_level))].map((level) => ({ level, items: items.filter((item) => item.display_level === level) }));
+}
+
 export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: string; initialLocked?: boolean }) {
   const S = vi.selfLearn;
   const [locked, setLocked] = useState(initialLocked);
   const [language, setLanguage] = useState<SelfLearnLanguageCode>("en-US");
   const [level, setLevel] = useState<string>("");
   const [mode, setMode] = useState<Mode>("learn");
+  const [category, setCategory] = useState(""); // a topic in Learn, a skill in the exercise modes
 
   // Learn mode (Tier 0/1 0-LLM KB search)
   const [searchText, setSearchText] = useState("");
@@ -54,7 +63,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     setLoading(true);
     setError("");
     try {
-      const qs = new URLSearchParams({ language: lang });
+      const qs = new URLSearchParams({ language: lang, limit: KNOWLEDGE_LIMIT });
       if (lvl) qs.set("level", lvl);
       if (q) qs.set("q", q);
       const res = await fetch(`/api/self-learn/knowledge?${qs.toString()}`);
@@ -184,6 +193,13 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     }
   }
 
+  const labels = new Map<string, string>(
+    mode === "learn" ? knowledgeItems.map((item) => [item.topic, item.topic]) : sets.map((s) => [s.skill, S.skills[s.skill] ?? s.skill]),
+  );
+  const activeCategory = labels.has(category) ? category : ""; // the chosen one may not exist at another level
+  const shownItems = knowledgeItems.filter((item) => !activeCategory || item.topic === activeCategory);
+  const shownSets = sets.filter((s) => !activeCategory || s.skill === activeCategory);
+
   if (locked) {
     return (
       <section className="learn-box" role="alert">
@@ -222,6 +238,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
           opening.current += 1;
           setActiveSet(null);
           setHighlightedKbId(kbId);
+          setCategory("");
           setMode("learn");
         }}
       />
@@ -301,6 +318,24 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
 
       {error && <p className="learn-subtle" role="alert">{error}</p>}
 
+      {mode !== "review" && !loading && labels.size > 1 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={S.categoryLabel}>
+          {[["", S.categoryAll] as const, ...labels].map(([key, label]) => (
+            <Button
+              key={key}
+              type="button"
+              variant={activeCategory === key ? "default" : "outline"}
+              size="sm"
+              className="min-h-[44px]"
+              aria-pressed={activeCategory === key}
+              onClick={() => setCategory(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
       {/* Mode 1: Learn with 0-LLM Tier 1 search + Tier 2 explicit Mewmew */}
       {mode === "learn" && (
         <section className="learn-list">
@@ -346,8 +381,11 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
               <p className="learn-subtle">{S.emptyKnowledge}</p>
             </div>
           ) : (
+            byLevel(shownItems).map((group) => (
+            <div key={group.level} className="space-y-3">
+            <h2 className="text-lg font-semibold">{S.levelHeading(group.level)}</h2>
             <div className="grid gap-3 md:grid-cols-2">
-              {knowledgeItems.map((item) => {
+              {group.items.map((item) => {
                 const isHighlighted = highlightedKbId === item.id;
                 return (
                   <article
@@ -423,6 +461,8 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                 );
               })}
             </div>
+            </div>
+            ))
           )}
         </section>
       )}
@@ -437,8 +477,11 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
               <p className="learn-subtle">{S.emptySets}</p>
             </div>
           ) : (
+            byLevel(shownSets).map((group) => (
+            <div key={group.level} className="space-y-3">
+            <h2 className="text-lg font-semibold">{S.levelHeading(group.level)}</h2>
             <div className="grid gap-3 md:grid-cols-2">
-              {sets.map((s) => (
+              {group.items.map((s) => (
                 <article key={s.id} className="learn-box flex flex-col justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -456,6 +499,8 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                 </article>
               ))}
             </div>
+            </div>
+            ))
           )}
         </section>
       )}
@@ -513,6 +558,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                           className="min-h-[44px]"
                           onClick={() => {
                             setHighlightedKbId(m.question.knowledge_item_id);
+                            setCategory("");
                             setMode("learn");
                           }}
                         >

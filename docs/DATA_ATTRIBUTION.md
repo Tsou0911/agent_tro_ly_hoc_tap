@@ -1,6 +1,6 @@
 # Self-Learning Open Data Attribution
 
-Generated offline by `scripts/self-learn-etl/build-seed.mjs` at `2026-12-21T11:10:49.446Z`.
+Generated offline by `scripts/self-learn-etl/build-seed.mjs` at `2026-12-24T06:26:20.944Z`.
 Runtime Next.js routes **never** call external dataset APIs; all verified items are served from Supabase Postgres.
 
 ## Datasets & Licenses
@@ -20,5 +20,6 @@ Runtime Next.js routes **never** call external dataset APIs; all verified items 
 
 ## Generated Seed Counts
 
-- **English (`en-US`, CEFR A1–B1):** 63 knowledge items, 3 exercise sets, 12 questions (`supabase/seeds/self-learn-en.json`).
+- **English core (`en-US`, CEFR A1–B1):** 63 knowledge items, 3 exercise sets, 12 questions (`supabase/seeds/self-learn-en.json`).
+- **Original English content (A1–B1, TOEIC-style):** `supabase/seeds/self-learn-en-a1-a2.json` and `self-learn-en-b1.json`, same bank as above. Written for this project; course books gave only the lesson plan, no text was copied.
 - **Simplified Chinese (`zh-CN`, HSK 1–3):** 51 knowledge items, 3 exercise sets, 12 questions (`supabase/seeds/self-learn-zh.json`).

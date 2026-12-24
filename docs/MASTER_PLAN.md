@@ -157,3 +157,5 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 | [~] | AUD-06 | The browser loads only the dictionary it needs | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
 | [~] | AUD-07 | Upgrade zod and next past their security advisories | Reviewed; gates pass on the combined tree 2026-12-23 (uncommitted) (2026-12-23 23:30) |
 | [~] | AUD-08 | Bugs found by running the real app | Live run on local Supabase passes; not reviewed independently (uncommitted) (2026-12-24 00:01) |
+| [~] | S2-11 | AI đề xuất câu hỏi theo trọng tâm tài liệu, giáo viên chọn và giao | Bốn cổng đạt; trình duyệt 22/22 với AI giả lập; AI thật thử với 1 tài liệu ngữ pháp tiếng Anh; chưa review độc lập (2026-12-24 10:02) |
+| [~] | S2-12 | Kho ôn luyện TOEIC gốc theo lộ trình sách của chủ dự án (không chép đề có bản quyền) | One English bank A1-B1 by category; 271 new A1-A2 questions, 53 recordings; keys re-solved blind 271/271; local DB reseeded (2026-12-24 13:31) |

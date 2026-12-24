@@ -16,6 +16,14 @@ const RAW_DIR = join(process.cwd(), ".cache", "self-learn-raw");
 const SEEDS_DIR = join(process.cwd(), "supabase", "seeds");
 mkdirSync(SEEDS_DIR, { recursive: true });
 
+// Hand-written Vietnamese meanings and examples; the raw lists have none (or a wrong first sense).
+const VI = JSON.parse(readFileSync(join(process.cwd(), "scripts", "self-learn-etl", "vocab-vi.json"), "utf8"));
+const viEntry = (group, key) => {
+  const entry = VI[group][key];
+  if (!entry) throw new Error(`[build-seed] vocab-vi.json has no ${group} entry for "${key}"`);
+  return entry;
+};
+
 const ENRICH_VI = process.argv.includes("--enrich-vi");
 const NOW_ISO = new Date().toISOString();
 
@@ -146,7 +154,7 @@ function buildEnglishSeed() {
     {
       slug: "en-a1-grammar-present-simple-be",
       display_level: "A1",
-      topic: "Present Simple (be)",
+      topic: "Động từ và thì",
       title_vi: "Thì hiện tại đơn với động từ 'to be'",
       title_target: "Present Simple: am / is / are",
       summary_vi: "Dùng am (I), is (he/she/it), are (you/we/they) để giới thiệu tên, nghề nghiệp, trạng thái ở hiện tại.",
@@ -160,7 +168,7 @@ function buildEnglishSeed() {
     {
       slug: "en-a1-grammar-present-simple-verbs",
       display_level: "A1",
-      topic: "Present Simple (habits)",
+      topic: "Động từ và thì",
       title_vi: "Thì hiện tại đơn diễn tả thói quen",
       title_target: "Present Simple: daily routines",
       summary_vi: "Diễn tả thói quen lặp lại hằng ngày. Chủ ngữ ngôi thứ 3 số ít (he/she/it) thêm -s/-es vào động từ.",
@@ -174,7 +182,7 @@ function buildEnglishSeed() {
     {
       slug: "en-a2-grammar-past-simple",
       display_level: "A2",
-      topic: "Past Simple",
+      topic: "Động từ và thì",
       title_vi: "Thì quá khứ đơn (Past Simple)",
       title_target: "Past Simple: V-ed / irregular verbs",
       summary_vi: "Diễn tả hành động đã xảy ra và kết thúc tại một thời điểm xác định trong quá khứ (yesterday, last week, ago).",
@@ -188,11 +196,11 @@ function buildEnglishSeed() {
     {
       slug: "en-a2-grammar-comparatives",
       display_level: "A2",
-      topic: "Comparatives",
+      topic: "Cấu trúc câu",
       title_vi: "Câu so sánh hơn với tính từ",
       title_target: "Comparatives: -er than / more ... than",
       summary_vi: "So sánh hai người hoặc hai vật: tính từ ngắn thêm -er + than, tính từ dài dùng more + adj + than.",
-      body_vi: "Tính từ ngắn (1 âm tiết): tall → taller, big → bigger. Tính từ dài (2+ âm tiết): expensive → more expensive. Bất quy tắc: good → better, bad → worse.",
+      body_vi: "Tính từ ngắn (1 âm tiết): tall → taller, big → bigger. Tính từ 2 âm tiết tận cùng -y: đổi y thành i rồi thêm -er (easy → easier, happy → happier). Phần lớn tính từ từ 2 âm tiết trở lên còn lại: more + adj (modern → more modern, expensive → more expensive). Bất quy tắc: good → better, bad → worse.",
       examples: [
         { target: "This train is faster than the bus.", vi: "Chuyến tàu này nhanh hơn xe buýt." },
         { target: "English is more useful than I thought.", vi: "Tiếng Anh hữu ích hơn tôi nghĩ." },
@@ -202,7 +210,7 @@ function buildEnglishSeed() {
     {
       slug: "en-b1-grammar-present-perfect",
       display_level: "B1",
-      topic: "Present Perfect",
+      topic: "Động từ và thì",
       title_vi: "Thì hiện tại hoàn thành (Present Perfect)",
       title_target: "Present Perfect: have/has + V3",
       summary_vi: "Diễn tả trải nghiệm trong đời hoặc hành động bắt đầu trong quá khứ và kéo dài đến hiện tại (for, since, already, yet).",
@@ -216,7 +224,7 @@ function buildEnglishSeed() {
     {
       slug: "en-b1-grammar-first-conditional",
       display_level: "B1",
-      topic: "First Conditional",
+      topic: "Cấu trúc câu",
       title_vi: "Câu điều kiện loại 1 (First Conditional)",
       title_target: "If + Present Simple, will + V",
       summary_vi: "Diễn tả tình huống có thật và có khả năng xảy ra ở tương lai nếu điều kiện được đáp ứng.",
@@ -264,6 +272,7 @@ function buildEnglishSeed() {
     for (const entry of rawVocabByLevel[level]) {
       const slug = `en-${level.toLowerCase()}-vocab-${slugify(entry.word)}`;
       if (knowledge_items.some((k) => k.slug === slug)) continue;
+      const [meaning, example, exampleVi] = viEntry("en", `${entry.word}|${entry.pos}`);
       knowledge_items.push({
         slug,
         language: "en-US",
@@ -271,14 +280,12 @@ function buildEnglishSeed() {
         display_level: level,
         cefr_level: level,
         kind: "vocab",
-        topic: `CEFR-J ${level} Vocabulary`,
+        topic: "Từ vựng",
         title_vi: `Từ vựng ${level}: ${entry.word} (${entry.pos})`,
         title_target: entry.word,
-        summary_vi: `Từ cốt lõi mức ${level} theo chuẩn CEFR-J, từ loại: ${entry.pos}.`,
-        body_vi: `Mục từ "${entry.word}" thuộc danh mục từ vựng chuẩn CEFR-J cấp độ ${level} (từ loại: ${entry.pos}). Hãy đặt câu ngắn với từ này để ghi nhớ ngữ cảnh sử dụng.`,
-        examples: [
-          { target: `We use "${entry.word}" (${entry.pos}) in ${level} English.`, vi: `Từ "${entry.word}" (${entry.pos}) thường gặp ở trình độ tiếng Anh ${level}.` },
-        ],
+        summary_vi: `${entry.word} (${entry.pos}): ${meaning}.`,
+        body_vi: `Nghĩa: ${meaning}.\nTừ loại: ${entry.pos}. Mức ${level} theo chuẩn CEFR-J.`,
+        examples: [{ target: example, vi: exampleVi }],
         search_keywords: `${entry.word.toLowerCase()} ${entry.pos.toLowerCase()} ${level.toLowerCase()} cefr vocab tu vung`,
         source_attribution: ATTR_CEFRJ,
       });
@@ -297,6 +304,7 @@ function buildEnglishSeed() {
       const slug = `en-${level.toLowerCase()}-cefrj-gp-${slugify(itemText)}-${perLevelCount[level] + 1}`;
       if (knowledge_items.some((k) => k.slug === slug)) continue;
       perLevelCount[level] += 1;
+      const [rule, example, exampleVi] = viEntry("enGrammar", itemText);
       knowledge_items.push({
         slug,
         language: "en-US",
@@ -304,14 +312,12 @@ function buildEnglishSeed() {
         display_level: level,
         cefr_level: level,
         kind: "sentence_pattern",
-        topic: category.slice(0, 100),
+        topic: "Mẫu câu",
         title_vi: `Mẫu ngữ pháp ${level}: ${itemText.slice(0, 120)}`,
         title_target: itemText.slice(0, 200),
-        summary_vi: `Điểm ngữ pháp chuẩn CEFR-J (${level}) thuộc nhóm ${category}.`,
-        body_vi: `Cấu trúc: ${itemText}. Nhóm: ${category}. Hãy chú ý vị trí từ và chia động từ đúng ngữ cảnh khi luyện viết và nói ở trình độ ${level}.`,
-        examples: [
-          { target: itemText.slice(0, 200), vi: `Mẫu câu trọng tâm cấp độ ${level} (${category}).` },
-        ],
+        summary_vi: rule,
+        body_vi: `Cấu trúc: ${itemText}\n${rule}`,
+        examples: [{ target: example, vi: exampleVi }],
         search_keywords: `${itemText.toLowerCase()} ${category.toLowerCase()} ${level.toLowerCase()} cefr grammar ngu phap`,
         source_attribution: ATTR_CEFRJ,
       });
@@ -326,7 +332,7 @@ function buildEnglishSeed() {
         display_level: "A1",
         skill: "mixed",
         mode: "practice",
-        title_vi: "Luyện tập tiếng Anh A1 — Giao tiếp & Hiện tại đơn",
+        title_vi: "Tổng hợp · Giao tiếp và hiện tại đơn",
         description_vi: "Ôn động từ to be, thói quen hằng ngày, sắp xếp câu và đọc hiểu ngắn trình độ A1.",
         estimated_minutes: 6,
       },
@@ -404,7 +410,7 @@ function buildEnglishSeed() {
         display_level: "A2",
         skill: "mixed",
         mode: "practice",
-        title_vi: "Luyện tập tiếng Anh A2 — Quá khứ đơn & So sánh",
+        title_vi: "Tổng hợp · Quá khứ đơn và so sánh",
         description_vi: "Luyện chia động từ quá khứ đơn, câu so sánh hơn, sắp xếp câu và đọc hiểu trình độ A2.",
         estimated_minutes: 7,
       },
@@ -480,7 +486,7 @@ function buildEnglishSeed() {
         display_level: "B1",
         skill: "mixed",
         mode: "mock_test",
-        title_vi: "Đề luyện nhanh tiếng Anh B1 — Hiện tại hoàn thành & Điều kiện",
+        title_vi: "Đề nhanh · Hiện tại hoàn thành và câu điều kiện",
         description_vi: "Kiểm tra nhanh ngữ pháp, sắp xếp câu và đọc hiểu trình độ CEFR B1.",
         estimated_minutes: 8,
       },
@@ -612,7 +618,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk1-grammar-shi",
       display_level: "HSK1",
-      topic: "Câu chữ 是 (shì)",
+      topic: "Ngữ pháp",
       title_vi: "Câu khẳng định và phủ định với 是 (shì)",
       title_target: "A 是 B / A 不是 B",
       summary_vi: "Dùng 是 (shì — là) để nối hai danh từ. Phủ định dùng 不是 (bú shì).",
@@ -626,7 +632,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk1-grammar-ma",
       display_level: "HSK1",
-      topic: "Câu hỏi với 吗 (ma)",
+      topic: "Ngữ pháp",
       title_vi: "Câu hỏi Có/Không với trợ từ 吗 (ma)",
       title_target: "Trần thuật + 吗？",
       summary_vi: "Thêm trợ từ nghi vấn 吗 (ma) vào cuối câu trần thuật để tạo thành câu hỏi Có/Không.",
@@ -640,7 +646,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk2-grammar-zhengzai",
       display_level: "HSK2",
-      topic: "Đang làm gì: 正在 (zhèngzài)",
+      topic: "Ngữ pháp",
       title_vi: "Diễn tả hành động đang diễn ra với 正在 / 在",
       title_target: "S + 正在 + V (+ 呢)",
       summary_vi: "Dùng 在 hoặc 正在 trước động từ (có thể thêm 呢 ở cuối câu) để diễn tả hành động đang diễn ra.",
@@ -654,7 +660,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk2-grammar-bi",
       display_level: "HSK2",
-      topic: "Câu so sánh chữ 比 (bǐ)",
+      topic: "Ngữ pháp",
       title_vi: "Câu so sánh hơn với 比 (bǐ)",
       title_target: "A 比 B + Tính từ",
       summary_vi: "So sánh A hơn B về một đặc điểm: đặt tính từ ở cuối, không thêm 很 (hěn) trước tính từ.",
@@ -668,7 +674,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk3-grammar-ba",
       display_level: "HSK3",
-      topic: "Câu chữ 把 (bǎ)",
+      topic: "Ngữ pháp",
       title_vi: "Câu chữ 把 (bǎ) nhấn mạnh tác động lên tân ngữ",
       title_target: "S + 把 + O + V + Thành phần khác",
       summary_vi: "Đưa tân ngữ xác định lên trước động từ bằng 把 để nhấn mạnh kết quả hoặc vị trí sau khi tác động.",
@@ -682,7 +688,7 @@ function buildChineseSeed() {
     {
       slug: "zh-hsk3-grammar-yinwei-suoyi",
       display_level: "HSK3",
-      topic: "Liên từ 因为…所以…",
+      topic: "Ngữ pháp",
       title_vi: "Cấu trúc nguyên nhân – kết quả 因为…所以…",
       title_target: "因为 + Nguyên nhân，所以 + Kết quả",
       summary_vi: "Diễn tả quan hệ 'vì ... nên ...' trong tiếng Trung giản thể.",
@@ -724,15 +730,16 @@ function buildChineseSeed() {
 
         const forms = Array.isArray(item?.f) ? item.f : Array.isArray(item?.forms) ? item.forms : [];
         const firstForm = forms[0] ?? {};
-        const pinyin = String(firstForm?.i?.y ?? firstForm?.transcriptions?.pinyin ?? "").trim();
+        const fix = VI.zh[simplified];
+        const pinyin = fix ? fix[0] : String(firstForm?.i?.y ?? firstForm?.transcriptions?.pinyin ?? "").trim();
         const meanings = Array.isArray(firstForm?.m)
           ? firstForm.m
           : Array.isArray(firstForm?.meanings)
             ? firstForm.meanings
             : [];
-        const meaningText = meanings.slice(0, 3).join("; ") || simplified;
+        const meaningText = fix ? fix[1] : meanings.slice(0, 3).join("; ") || simplified;
         if (!pinyin) continue;
-        rawHskByLevel[hskLevel].push({ simplified, pinyin, meaningText, hskLevel });
+        rawHskByLevel[hskLevel].push({ simplified, pinyin, meaningText, hskLevel, example: fix ? { target: fix[2], pinyin: fix[3], vi: fix[4] } : { target: simplified, pinyin, vi: meaningText } });
       }
     } catch {
       // Fall back gracefully if file is corrupted
@@ -751,14 +758,12 @@ function buildChineseSeed() {
         display_level: hskLevel,
         cefr_level: null,
         kind: "vocab",
-        topic: `Từ vựng ${hskLevel}`,
+        topic: "Từ vựng",
         title_vi: `${entry.simplified} (${entry.pinyin}) — ${entry.meaningText.slice(0, 80)}`,
         title_target: entry.simplified,
         summary_vi: `Từ vựng ${hskLevel}: ${entry.simplified} [${entry.pinyin}] — nghĩa: ${entry.meaningText}.`,
         body_vi: `Chữ giản thể: ${entry.simplified}\nPhiên âm (Pinyin): ${entry.pinyin} (không dấu: ${barePinyin})\nNghĩa cơ bản: ${entry.meaningText}.`,
-        examples: [
-          { target: entry.simplified, pinyin: entry.pinyin, vi: entry.meaningText },
-        ],
+        examples: [entry.example],
         search_keywords: `${entry.simplified} ${entry.pinyin} ${barePinyin} ${entry.meaningText.toLowerCase()} ${hskLevel.toLowerCase()} tu vung`,
         source_attribution: ATTR_HSK,
       });
@@ -1078,7 +1083,8 @@ ${sourceRows || "| `local-fallback` | Built-in deterministic starter | MIT | off
 
 ## Generated Seed Counts
 
-- **English (\`en-US\`, CEFR A1–B1):** ${enSeed.knowledge_items.length} knowledge items, ${enSeed.exercise_sets.length} exercise sets, ${enSeed.questions.length} questions (\`supabase/seeds/self-learn-en.json\`).
+- **English core (\`en-US\`, CEFR A1–B1):** ${enSeed.knowledge_items.length} knowledge items, ${enSeed.exercise_sets.length} exercise sets, ${enSeed.questions.length} questions (\`supabase/seeds/self-learn-en.json\`).
+- **Original English content (A1–B1, TOEIC-style):** \`supabase/seeds/self-learn-en-a1-a2.json\` and \`self-learn-en-b1.json\`, same bank as above. Written for this project; course books gave only the lesson plan, no text was copied.
 - **Simplified Chinese (\`zh-CN\`, HSK 1–3):** ${zhSeed.knowledge_items.length} knowledge items, ${zhSeed.exercise_sets.length} exercise sets, ${zhSeed.questions.length} questions (\`supabase/seeds/self-learn-zh.json\`).
 `;
 

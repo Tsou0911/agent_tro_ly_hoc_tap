@@ -40,4 +40,11 @@ describe("drawExam (S2-06)", () => {
     expect(ids(drawExam("s", pool(4), new Map())).sort()).toEqual(["q0", "q1", "q2", "q3"]);
     expect(drawExam("s", [], new Map())).toEqual([]);
   });
+
+  it("S2-12: keeps letter-only options (TOEIC Part 2) in A, B, C order", () => {
+    const part2 = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, passage: null, options: ["(A)", "(B)", "(C)"] }));
+    for (const seed of ["a", "b", "c"]) {
+      for (const q of drawExam(seed, part2, new Map())) expect(q.options).toEqual(["(A)", "(B)", "(C)"]);
+    }
+  });
 });

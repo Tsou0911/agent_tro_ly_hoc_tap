@@ -8,7 +8,7 @@ const querySchema = z.object({
   level: z.string().trim().min(2).max(12).optional(),
   kind: knowledgeKindSchema.optional(),
   q: z.string().trim().max(120).optional(),
-  limit: z.coerce.number().int().min(1).max(60).default(30),
+  limit: z.coerce.number().int().min(1).max(200).default(30),
 }).strict();
 
 function escapeLike(input: string): string {
@@ -40,7 +40,7 @@ export function GET(req: Request) {
 
     const q = params.q?.trim() ?? "";
     if (!q) {
-      const res = await buildBase().order("display_level").order("topic").limit(params.limit);
+      const res = await buildBase().order("display_level").order("topic").order("title_vi").limit(params.limit);
       checkDb(res.error);
       return { items: res.data ?? [] };
     }
