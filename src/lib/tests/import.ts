@@ -29,7 +29,9 @@ const KEY_WORD = "(?:ĐÁP ÁN(?: THAM KHẢO)?|BẢNG ĐÁP ÁN|ANSWER KEYS?|AN
 const KEY_HEADING = new RegExp(`^[ \\t]*${KEY_WORD}[ \\t]*(?:[:：]?[ \\t]*$|[ \\t:–-]*(?:MÃ ĐỀ|ĐỀ|BÀI|PHẦN|TEST|UNIT|EXERCISE|PART)(?![\\p{L}])[^\\n?]{0,40}$|[:：]?[ \\t]*(?=1[ \\t]*[.):–-][ \\t]*[^\\s\\d_.…]))`, "imu");
 const INLINE_KEY = new RegExp(`^${KEY_WORD}\\s*[:：]?\\s*(?=\\d)`, "iu");
 /** "Đáp án: B" printed under (or at the end of) a question. */
-const OWN_ANSWER = /^(?:(.*\S)\s+(?=[^:：]*[:：]\s*\(?[A-H]\)?\s*\.?$))?(?:Đáp án(?: đúng)?|Correct answer|Answer|Key|Lösung|答案|정답)\s*[:：]\s*(\S.*)$/iu;
+const OWN_WORD = "(?:Đáp án(?: đúng)?|Correct answer|Answer|Key|Lösung|答案|정답)\\s*[:：]\\s*";
+// The word comes first in the lookahead: scanning for the colon at every space is quadratic on a long line.
+const OWN_ANSWER = new RegExp(`^(?:(.*\\S)\\s+(?=${OWN_WORD}\\(?[A-H]\\)?\\s*\\.?$))?${OWN_WORD}(\\S.*)$`, "iu");
 const EXPLANATIONS = /^[ \t]*(?:HƯỚNG DẪN GIẢI|LỜI GIẢI|GIẢI THÍCH|EXPLANATIONS?|TAPESCRIPTS?|TRANSCRIPTS?|AUDIO ?SCRIPTS?)/imu;
 const HEADING = /^(?:(?:PART|SECTION|PHẦN|BÀI(?: TẬP)?|EXERCISE|TASK|ACTIVITY|TEIL|AUFGABE|ÜBUNG|ABSCHNITT|PASSAGE|パート|問題)\s*(?:\d{1,2}|[IVX]{1,4}|[A-H])(?![\p{L}\p{N}])|第\s*[一二三四五六七八九十\d]+\s*部分|[IVX]{1,4}\s*[.)]\s+\S|(?:LISTENING|READING|WRITING|GRAMMAR|VOCABULARY|(?:PHẦN )?(?:NGHE|ĐỌC|VIẾT)(?: HIỂU)?|HÖREN|LESEN|SCHREIBEN|听力|阅读|写作|聴解|読解|듣기|읽기|쓰기)\s*:?$)/iu;
 // Capitalised on purpose: a wrapped line such as "complete the work" is not an instruction.
