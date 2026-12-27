@@ -16,7 +16,7 @@ export type LearningDomain = 'self_learning' | 'classroom'
 export type ContentLifecycleStatus = 'draft' | 'pending_review' | 'verified' | 'rejected' | 'archived'
 export type LevelSystem = 'CEFR' | 'HSK'
 export type KnowledgeItemKind = 'theory' | 'grammar' | 'vocab' | 'sentence_pattern'
-export type ExerciseQuestionType = 'mcq' | 'fill_in_blank' | 'sentence_ordering' | 'reading' | 'listening'
+export type ExerciseQuestionType = 'mcq' | 'fill_in_blank' | 'sentence_ordering' | 'reading' | 'listening' | 'open_response'
 export type ExerciseGradeStatus = 'correct' | 'incorrect' | 'partially_correct'
 type EventType = 'test_completed' | 'listening_done' | 'speaking_done' | 'writing_done' | 'doc_question' | 'reflection_done' | 'mewmew_question' | 'reading_done'
 type Entity = { id: string }
@@ -39,7 +39,7 @@ type Table<R, Required extends keyof R, Relationships extends unknown[] = []> = 
   Relationships: Relationships
 }
 
-type Profile = Created & { full_name: string | null; role: Role }
+type Profile = Created & { full_name: string | null; nickname: string | null; role: Role }
 type Group = Created & {
   teacher_id: string; name: string; language: string; join_code: string
   join_mode: JoinMode; invite_expires_at: string | null; locked: boolean
@@ -84,6 +84,8 @@ type ExamSession = Entity & {
   recording_uploads: number
   /** M8-10: last time the teacher reopened the session after a violation lock (resume_exam). */
   unlocked_at: string | null; unlocked_by: string | null
+  /** Every reopening, oldest first. */
+  unlocks: string[]
 }
 export type IntegrityDecision = 'cleared' | 'warned' | 'invalidated'
 /** M8-05 + M8-10: signals is Signal[] and insufficient is SignalCode[] of src/lib/integrity/score.ts. */
@@ -268,7 +270,7 @@ export type Database = {
       list_test_questions: Rpc<{ p_test_id: string },Omit<Question,'correct_answer'|'rubric'|'section_id'>[]>
       start_exam: Rpc<{ p_test_id: string; p_client_kind: ExamSession['client_kind']; p_student_id?: string },ExamSession>
       exam_questions: Rpc<{ p_session_id: string; p_student_id?: string },ExamQuestion[]>
-      save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json; p_student_id?: string },string>
+      save_exam_answers: Rpc<{ p_session_id: string; p_answers: Json; p_student_id?: string; p_page?: string; p_seq?: number },string>
       use_exam_audio_play: Rpc<{ p_session_id: string; p_section_id: string; p_student_id?: string },number>
       save_exam_recording: Rpc<{ p_session_id: string; p_question_id: string; p_ext: string; p_transcript?: string | null; p_student_id?: string },string>
       resume_exam: Rpc<{ p_session_id: string },'active' | 'submitted'>
@@ -284,8 +286,16 @@ export type Database = {
       add_self_llm_tokens: Rpc<{ p_student_id: string; p_prompt: number; p_completion: number },undefined>
       storage_quota_left: Rpc<{ p_group_id: string; p_bytes: number },boolean | null>
       save_self_learn_attempt: Rpc<{
-        p_student_id: string; p_exercise_set_id: string; p_score: number; p_correct_count: number; p_total_count: number; p_responses: Json
+        p_student_id: string; p_exercise_set_id: string; p_score: number; p_correct_count: number; p_total_count: number; p_responses: Json; p_attempt_id?: string
       },string>
+      save_practice: Rpc<{
+        p_id: string; p_group_id: string; p_student_id: string; p_mode: PracticeMode; p_topic: string; p_input_summary: string
+        p_duration_seconds: number; p_ai_feedback: Json; p_score: number | null; p_skill: string; p_mastery: number
+      },string>
+      refund_student_llm_usage: Rpc<{ p_group_id: string; p_student_id: string },undefined>
+      refund_self_learn_llm_usage: Rpc<{ p_student_id: string },undefined>
+      reveals_answer: Rpc<{ p_student_id: string; p_attempt_id: string; p_question_id: string | null; p_texts: string[] },boolean[]>
+      refund_exam_recording: Rpc<{ p_session_id: string },undefined>
       upsert_question_answers: Rpc<{ p_rows: Json },number>
       get_question_answers: Rpc<{ p_question_ids: string[] },{
         question_id: string; version: number; accepted_answers: string[]; normalizer_profile: 'en-US' | 'zh-CN' | 'exact'
@@ -293,6 +303,10 @@ export type Database = {
       }[]>
       group_aim_progress: Rpc<{ p_group_id: string },(AimProgress & AimPeriodSummary & LearnerProgressKey)[]>
       active_test_lock: Rpc<Record<string, never>,boolean>
+      bump_stt_upload: Rpc<{ p_teacher_id: string; p_cap: number; p_global_cap: number },boolean>
+      search_chunks: Rpc<{ p_group_id: string; p_words: string[]; p_parts: string[]; p_folded?: string[]; p_limit?: number },{
+        id: string; material_id: string; chunk_index: number; content: string; page: number | null; start_ms: number | null
+      }[]>
       match_chunks: Rpc<{ p_group_id: string; p_embedding: string; p_model: string; p_limit?: number },{
         id: string; material_id: string; chunk_index: number; content: string; page: number | null; start_ms: number | null; similarity: number
       }[]>

@@ -95,6 +95,15 @@ for (const file of seedFiles) {
   if (qRes.error) throw new Error(`[seed-db] questions failed (${file}): ${qRes.error.message}`);
   const qIdBySlug = new Map((qRes.data ?? []).map((r) => [r.slug, r.id]));
 
+  // Questions dropped from the seed leave the bank; archived, not deleted, because students' past answers point at them.
+  const live = await admin.from("questions").select("id,slug").in("exercise_set_id", [...setIdBySlug.values()]).eq("author_id", SYSTEM_AUTHOR_ID).eq("status", "verified");
+  if (live.error) throw new Error(`[seed-db] reading live questions failed (${file}): ${live.error.message}`);
+  const retired = live.data.filter((q) => !qIdBySlug.has(q.slug)).map((q) => q.id);
+  if (retired.length) {
+    const res = await admin.from("questions").update({ status: "archived", updated_at: reviewedAt }).in("id", retired);
+    if (res.error) throw new Error(`[seed-db] archiving dropped questions failed (${file}): ${res.error.message}`);
+  }
+
   // 4. Upsert private answer keys via service_role-only SECURITY DEFINER RPC (avoids PostgREST PGRST106 on learning_private).
   const answerRows = seed.questions.map((q) => {
     const questionId = qIdBySlug.get(q.slug);
@@ -112,5 +121,5 @@ for (const file of seedFiles) {
   const ansRes = await admin.rpc("upsert_question_answers", { p_rows: answerRows });
   if (ansRes.error) throw new Error(`[seed-db] upsert_question_answers failed (${file}): ${ansRes.error.message}`);
 
-  console.log(`[seed-db] ${file}: upserted ${kbRows.length} KB, ${setRows.length} sets, ${qRows.length} questions + private answers`);
+  console.log(`[seed-db] ${file}: upserted ${kbRows.length} KB, ${setRows.length} sets, ${qRows.length} questions + private answers, archived ${retired.length}`);
 }

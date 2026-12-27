@@ -50,7 +50,7 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
       if (!data.session || !data.user) {setMessage(vi.auth.confirmEmail);return;}
       const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",data.user.id).single();
       if (profileError || !profile) {setMessage(vi.auth.profileUnavailable);return;}
-      router.replace(roleDestination(profile.role, destination));
+      router.replace(roleDestination(profile.role, next));
       router.refresh();
     } catch { setMessage(vi.auth.connectionFailed); }
     finally { setBusy(false); }

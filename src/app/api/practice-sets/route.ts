@@ -124,7 +124,7 @@ export function GET(req: Request) {
   });
 }
 
-/** M9-03 B: teacher generates questions or keywords for one part and appends to draft. 1 SMART call. */
+/** M9-03 B: proposes questions or keywords for one part. 1 SMART call; nothing is saved, so a published set stays open and unsaved edits survive. */
 export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("teacher");
@@ -134,14 +134,11 @@ export function POST(req: Request) {
     const material = await requireMaterial(ctx, input.group_id, input.material_id);
 
     const admin = createAdminClient();
-    const existingRes = await admin.from("practice_sets").select("id,items,answers")
+    const existingRes = await admin.from("practice_sets").select("items")
       .eq("group_id", input.group_id).eq("material_id", input.material_id).eq("kind", input.kind).maybeSingle();
     checkDb(existingRes.error);
 
     const existingItems = Array.isArray(existingRes.data?.items) ? existingRes.data.items : [];
-    const existingAnswers = existingRes.data?.answers && typeof existingRes.data.answers === "object" && !Array.isArray(existingRes.data.answers)
-      ? { ...(existingRes.data.answers as Record<string, string>) }
-      : {};
     const max = input.kind === "questions" ? MAX_PRACTICE_QUESTIONS : MAX_PRACTICE_KEYWORDS;
     const remaining = max - existingItems.length;
     if (remaining <= 0) throw new HttpError(409, vi.practiceSets.setFull, "SET_FULL");
@@ -151,39 +148,28 @@ export function POST(req: Request) {
     const { sources } = sourcesForPart(chunks, input.material_id, material.title, input.part);
     if (!sources.length) throw new HttpError(404, vi.api.notFound);
 
+    const deadlineAt = Date.now() + 50_000; // inside maxDuration
     if (input.kind === "questions") {
       const current = existingItems as PracticeQuestionItem[];
       const drafted = await withLlm(
         group,
         ctx.user.id,
-        (llm) => draftPracticeQuestions(llm, sources, {
+        (llm) => draftPracticeQuestions({ ...llm, deadlineAt }, sources, {
           language: group.language,
           remaining,
           existingIds: current.map((q) => q.id),
         }),
         () => { throw new HttpError(422, vi.practiceSets.noAi, "NO_AI"); },
       );
-      const mergedItems = [...current, ...drafted.items];
-      const mergedAnswers = { ...existingAnswers, ...drafted.answers };
-      const saved = await admin.from("practice_sets").upsert({
-        group_id: input.group_id,
-        material_id: input.material_id,
-        kind: "questions",
-        status: "draft",
-        items: mergedItems as unknown as Json,
-        answers: mergedAnswers as unknown as Json,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "material_id,kind" }).select("id,kind,status,items,answers,updated_at").single();
-      checkDb(saved.error);
-      if (!saved.data) throw new HttpError(500, vi.api.queryFailed);
-      return { set: formatTeacherSet(saved.data), added: drafted.items.length, dropped: drafted.dropped };
+      const items: PracticeQuestionWithAnswer[] = drafted.items.map((q) => ({ ...q, answer: drafted.answers[q.id] ?? "" }));
+      return { items, added: items.length, dropped: drafted.dropped, unchecked: drafted.unchecked };
     }
 
     const current = existingItems as PracticeKeywordItem[];
     const drafted = await withLlm(
       group,
       ctx.user.id,
-      (llm) => draftPracticeKeywords(llm, sources, {
+      (llm) => draftPracticeKeywords({ ...llm, deadlineAt }, sources, {
         language: group.language,
         remaining,
         existingTerms: current.map((k) => k.term),
@@ -191,19 +177,7 @@ export function POST(req: Request) {
       }),
       () => { throw new HttpError(422, vi.practiceSets.noAi, "NO_AI"); },
     );
-    const mergedItems = [...current, ...drafted.items];
-    const saved = await admin.from("practice_sets").upsert({
-      group_id: input.group_id,
-      material_id: input.material_id,
-      kind: "keywords",
-      status: "draft",
-      items: mergedItems as unknown as Json,
-      answers: {},
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "material_id,kind" }).select("id,kind,status,items,answers,updated_at").single();
-    checkDb(saved.error);
-    if (!saved.data) throw new HttpError(500, vi.api.queryFailed);
-    return { set: formatTeacherSet(saved.data), added: drafted.items.length, dropped: drafted.dropped };
+    return { items: drafted.items, added: drafted.items.length, dropped: drafted.dropped };
   });
 }
 

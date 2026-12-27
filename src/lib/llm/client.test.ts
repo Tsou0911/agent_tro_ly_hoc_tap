@@ -78,6 +78,13 @@ describe("backup providers", () => {
     expect(onUsage).toHaveBeenCalledWith(expect.objectContaining({ source: "trial", model: "groq-a" }));
   });
 
+  it("reaches the backup within the tutor's budget of 2 calls when the main provider is down", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("net")).mockRejectedValueOnce(new TypeError("net")).mockResolvedValueOnce(ok("from gemini"));
+    const config = { ...envLlmConfig(), budget: { maxCalls: 2, used: 0 } };
+    await expect(complete(config, "FAST", msgs)).resolves.toBe("from gemini");
+    expect(config.budget.used).toBe(1);
+  });
+
   it("does not call a backup while the main provider works, and reports the main error when all fail", async () => {
     fetchMock.mockResolvedValueOnce(ok("main"));
     await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("main");
@@ -155,6 +162,11 @@ describe("llm client — existing behaviour (AC4)", () => {
     fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok('{"n":1}'));
     await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).resolves.toEqual({ n: 1 });
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).response_format).toEqual({ type: "json_object" });
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce(ok('```json\n{"n":3}\n```'));
+    await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).resolves.toEqual({ n: 3 });
+    expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).stream).toBe(false);
 
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce(ok('{"n":"x"}')).mockResolvedValueOnce(ok("nope")).mockResolvedValueOnce(ok('{"n":2}'));
@@ -376,5 +388,12 @@ describe("Phase B cost controls (max_tokens + per-turn call budget)", () => {
     await expect(completeJson(budgeted, "SMART", msgs, z.object({ a: z.number() }))).rejects.toMatchObject({ status: 502 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(budgeted.budget.used).toBe(2);
+  });
+
+  it("a call refused with 429 leaves its place in the budget to the next model", async () => {
+    fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(ok("hi"));
+    const config = teacher({ models: { smart: ["a", "b"], fast: [], vision: [] }, budget: { maxCalls: 1, used: 0 } });
+    await expect(complete(config, "SMART", msgs)).resolves.toBe("hi");
+    expect(config.budget!.used).toBe(1);
   });
 });

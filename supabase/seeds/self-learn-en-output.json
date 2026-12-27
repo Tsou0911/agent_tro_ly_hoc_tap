@@ -1,0 +1,2870 @@
+{
+  "version": 1,
+  "language": "en-US",
+  "level_system": "CEFR",
+  "generated_at": "2026-12-24T00:00:00.000Z",
+  "knowledge_items": [
+    {
+      "slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng viết",
+      "title_vi": "Viết câu đơn và tin nhắn ngắn",
+      "title_target": "Short messages",
+      "summary_vi": "Mỗi câu cần chủ ngữ và động từ. Tin nhắn ngắn gồm lời chào, điều muốn nói và lời kết.",
+      "body_vi": "1. Viết hoa chữ đầu câu, tên riêng và từ I. Cuối câu có dấu chấm hoặc dấu hỏi.\n2. Trật tự: chủ ngữ + động từ + phần còn lại + thời gian.\n3. Tin nhắn: Hi + tên → nói việc chính → nhờ hoặc hẹn → tên bạn.\n4. Viết câu ngắn. Mỗi câu một ý, nối bằng and, but, because.",
+      "examples": [
+        {
+          "target": "Hi Nam, I am at the bus stop.",
+          "vi": "Chào Nam, mình đang ở trạm xe buýt."
+        },
+        {
+          "target": "See you at six!",
+          "vi": "Hẹn gặp bạn lúc sáu giờ!"
+        }
+      ],
+      "search_keywords": "writing viet cau tin nhan message a1",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng nói",
+      "title_vi": "Trả lời câu hỏi về bản thân",
+      "title_target": "Answering simple questions",
+      "summary_vi": "Trả lời thẳng vào câu hỏi trước, rồi thêm một chi tiết.",
+      "body_vi": "1. Nghe từ để hỏi: What (cái gì), Where (ở đâu), When / What time (khi nào), Who (ai), How (thế nào).\n2. Trả lời bằng câu đủ: I live in Hue, không chỉ nói Hue.\n3. Thêm một chi tiết: I live in Hue with my parents.\n4. Chưa nghe kịp thì nói: Sorry, can you say that again?",
+      "examples": [
+        {
+          "target": "I'm a student. I study in Da Nang.",
+          "vi": "Tôi là sinh viên. Tôi học ở Đà Nẵng."
+        },
+        {
+          "target": "Sorry, can you say that again?",
+          "vi": "Xin lỗi, bạn nói lại được không?"
+        }
+      ],
+      "search_keywords": "speaking noi tra loi gioi thieu ban than a1",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng viết",
+      "title_vi": "Viết email ngắn có mở đầu và kết thúc",
+      "title_target": "Short emails",
+      "summary_vi": "Email ngắn gồm lời chào, lý do viết, chi tiết, lời đề nghị và lời kết.",
+      "body_vi": "1. Lời chào: Dear Ms. Lan (lịch sự), Hi Tom (bạn bè).\n2. Câu đầu nêu lý do: I am writing to… / Thank you for…\n3. Chi tiết: ngày, giờ, nơi chốn, số lượng.\n4. Đề nghị: Could you please…?\n5. Kết: Best regards + tên (lịch sự), See you soon + tên (bạn bè).\n6. Nối ý bằng because, so, but, then.",
+      "examples": [
+        {
+          "target": "I am writing to ask about the English class.",
+          "vi": "Tôi viết thư để hỏi về lớp tiếng Anh."
+        },
+        {
+          "target": "Could you please send me the price list?",
+          "vi": "Bạn vui lòng gửi cho tôi bảng giá được không?"
+        }
+      ],
+      "search_keywords": "writing email viet thu a2",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng nói",
+      "title_vi": "Trả lời rồi thêm lý do hoặc ví dụ",
+      "title_target": "Answer + reason",
+      "summary_vi": "Trả lời trực tiếp, sau đó thêm lý do (because) hoặc chi tiết để đủ 2–3 câu.",
+      "body_vi": "1. Câu 1: trả lời thẳng câu hỏi, dùng đúng thì của câu hỏi (did → quá khứ).\n2. Câu 2: lý do hoặc chi tiết: because…, for example…\n3. Lời nhờ hoặc đề nghị: đồng ý (Sure, no problem) hoặc từ chối lịch sự kèm lý do (I'm sorry, but…).\n4. Cần thời gian nghĩ thì nói: Let me think.",
+      "examples": [
+        {
+          "target": "I went to the beach because it was very hot.",
+          "vi": "Tôi đi biển vì trời rất nóng."
+        },
+        {
+          "target": "I'm sorry, but I have to work late.",
+          "vi": "Xin lỗi, nhưng tôi phải làm việc muộn."
+        }
+      ],
+      "search_keywords": "speaking noi ly do because a2",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng viết",
+      "title_vi": "Viết email công việc và đoạn nêu ý kiến",
+      "title_target": "Emails and opinion paragraphs",
+      "summary_vi": "Mỗi đoạn một ý chính, có lý do và ví dụ, nối bằng từ nối phù hợp. Email công việc nêu mục đích ngay câu đầu.",
+      "body_vi": "1. Đoạn ý kiến: câu nêu ý kiến → lý do 1 + ví dụ → lý do 2 → câu kết.\n2. Từ nối: first of all, in addition, however, for example, as a result, for these reasons.\n3. Email công việc: mục đích → chi tiết → đề nghị cụ thể (có hạn) → lời kết.\n4. Giọng lịch sự: I would like to…, I would be grateful if you could…\n5. Đọc lại một lượt: thì của động từ, số ít/số nhiều, mạo từ.",
+      "examples": [
+        {
+          "target": "In my opinion, working from home has two main advantages.",
+          "vi": "Theo tôi, làm việc tại nhà có hai lợi ích chính."
+        },
+        {
+          "target": "I would be grateful if you could reply by Friday.",
+          "vi": "Tôi rất cảm ơn nếu bạn trả lời trước thứ Sáu."
+        }
+      ],
+      "search_keywords": "writing email cong viec y kien opinion paragraph b1",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "sentence_pattern",
+      "topic": "Kỹ năng nói",
+      "title_vi": "Nêu ý kiến, lý do và ví dụ",
+      "title_target": "Opinion, reason, example",
+      "summary_vi": "Trả lời khoảng 30 giây theo ba bước: ý kiến, lý do, ví dụ của chính bạn.",
+      "body_vi": "1. Ý kiến: I think…, In my opinion…, It depends on…\n2. Lý do: The main reason is that…, because…\n3. Ví dụ: For example, last year I…\n4. Kết: So I would say…\n5. Tình huống có vấn đề: xin lỗi → giải thích ngắn → đưa giải pháp và thời gian.",
+      "examples": [
+        {
+          "target": "The main reason is that it saves time.",
+          "vi": "Lý do chính là nó tiết kiệm thời gian."
+        },
+        {
+          "target": "I'm sorry about that. I'll send it to you this afternoon.",
+          "vi": "Tôi xin lỗi về việc đó. Chiều nay tôi sẽ gửi cho bạn."
+        }
+      ],
+      "search_keywords": "speaking noi y kien opinion vi du b1",
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "en-a1-writing-sentences",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Viết câu đúng",
+      "description_vi": "Sắp xếp từ thành câu và viết lại câu. Máy chấm từng câu.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a1-writing-tasks",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Tin nhắn, email, đoạn văn",
+      "description_vi": "Mỗi bài khoảng 20–30 từ. Nộp xong có bài mẫu để so và nút xin AI nhận xét.",
+      "estimated_minutes": 20,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a1-speaking-answers",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "skill": "speaking",
+      "mode": "practice",
+      "title_vi": "Nói · Nghe câu hỏi và trả lời",
+      "description_vi": "Nghe câu hỏi rồi nói thành tiếng 1–2 câu. Nộp xong có câu trả lời mẫu để nghe và nói theo.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a2-writing-sentences",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Viết câu đúng",
+      "description_vi": "Sắp xếp từ thành câu và viết lại câu. Máy chấm từng câu.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a2-writing-tasks",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Tin nhắn, email, đoạn văn",
+      "description_vi": "Mỗi bài khoảng 40–60 từ. Nộp xong có bài mẫu để so và nút xin AI nhận xét.",
+      "estimated_minutes": 20,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-a2-speaking-answers",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "skill": "speaking",
+      "mode": "practice",
+      "title_vi": "Nói · Nghe câu hỏi và trả lời",
+      "description_vi": "Nghe câu hỏi rồi nói thành tiếng 2–3 câu. Nộp xong có câu trả lời mẫu để nghe và nói theo.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-b1-writing-sentences",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Viết câu đúng",
+      "description_vi": "Sắp xếp từ thành câu và viết lại câu. Máy chấm từng câu.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-b1-writing-tasks",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "skill": "writing",
+      "mode": "practice",
+      "title_vi": "Viết · Tin nhắn, email, đoạn văn",
+      "description_vi": "Mỗi bài khoảng 70–90 từ. Nộp xong có bài mẫu để so và nút xin AI nhận xét.",
+      "estimated_minutes": 20,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-b1-speaking-answers",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "skill": "speaking",
+      "mode": "practice",
+      "title_vi": "Nói · Nghe câu hỏi và trả lời",
+      "description_vi": "Nghe câu hỏi rồi nói thành tiếng 3–4 câu (khoảng 30 giây). Nộp xong có câu trả lời mẫu để nghe và nói theo.",
+      "estimated_minutes": 10,
+      "source_attribution": "Nội dung gốc soạn theo lộ trình khóa học; không chép tài liệu có bản quyền"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "en-a1-writing-sentences-01",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Tôi làm việc ở một khách sạn.”",
+      "options": [
+        "at",
+        "a hotel.",
+        "work",
+        "I"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I",
+          "work",
+          "at",
+          "a hotel."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chủ ngữ (I) + động từ (work) + nơi chốn (at a hotel).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-02",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Anh trai tôi không thích cà phê.”",
+      "options": [
+        "My brother",
+        "coffee.",
+        "like",
+        "does not"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My brother",
+          "does not",
+          "like",
+          "coffee."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Phủ định hiện tại đơn với ngôi thứ ba số ít: does not + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-03",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bạn sống ở đâu?”",
+      "options": [
+        "do",
+        "live?",
+        "you",
+        "Where"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Where",
+          "do",
+          "you",
+          "live?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu hỏi: từ để hỏi + do/does + chủ ngữ + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-04",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Có hai cái ghế trong phòng.”",
+      "options": [
+        "two chairs",
+        "There",
+        "are",
+        "in the room."
+      ],
+      "answer": {
+        "accepted_answers": [
+          "There",
+          "are",
+          "two chairs",
+          "in the room."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "There are + danh từ số nhiều + nơi chốn.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-05",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Cô ấy đang đọc sách.”",
+      "options": [
+        "reading",
+        "a book.",
+        "She",
+        "is"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "She",
+          "is",
+          "reading",
+          "a book."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Hiện tại tiếp diễn: am/is/are + V-ing.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-06",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Cửa hàng mở cửa lúc tám giờ.”",
+      "options": [
+        "eight o'clock.",
+        "at",
+        "opens",
+        "The shop"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The shop",
+          "opens",
+          "at",
+          "eight o'clock."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Lịch cố định dùng hiện tại đơn; trước giờ dùng at.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-07",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bạn giúp tôi được không?”",
+      "options": [
+        "me?",
+        "help",
+        "Can",
+        "you"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Can",
+          "you",
+          "help",
+          "me?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Lời nhờ: Can + chủ ngữ + động từ nguyên mẫu + tân ngữ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-08",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Văn phòng của tôi ở cạnh ngân hàng.”",
+      "options": [
+        "next to",
+        "My office",
+        "the bank.",
+        "is"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My office",
+          "is",
+          "next to",
+          "the bank."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Vị trí: be + next to + nơi chốn.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-09",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "She works on Sundays.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại thành câu phủ định.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "She does not work on Sundays."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Dùng does not (doesn't); động từ works trở về nguyên mẫu work.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-10",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "They live in Hue.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại thành câu hỏi có/không.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "Do they live in Hue?",
+          "Do they live in Huế?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chủ ngữ they nên mượn Do, đặt trước chủ ngữ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-11",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 10,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "I have a new phone.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại, đổi chủ ngữ I thành He.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "He has a new phone."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Với he/she/it, have đổi thành has.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-12",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 11,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "This is an old box.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại ở số nhiều, bắt đầu bằng These.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "These are old boxes."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "These đi với are; box thêm -es; số nhiều không dùng a/an.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-13",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 12,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "Tom cooks dinner.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại để nói việc đang xảy ra, kết thúc bằng now.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "Tom is cooking dinner now.",
+          "Tom's cooking dinner now."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Việc đang xảy ra: is + V-ing → is cooking.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-sentences-14",
+      "exercise_set_slug": "en-a1-writing-sentences",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 13,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "The train leaves at seven.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Đặt câu hỏi cho câu trả lời này, bắt đầu bằng What time, giữ lại the train.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "What time does the train leave?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "What time + does + chủ ngữ + động từ nguyên mẫu (leave, không còn -s).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-tasks-01",
+      "exercise_set_slug": "en-a1-writing-tasks",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn sẽ đến trễ buổi hẹn với Nam. Viết tin nhắn: bạn đang ở đâu, vì sao trễ, mấy giờ bạn đến.",
+      "options": [
+        "I'm sorry",
+        "I'm on the bus",
+        "traffic"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hi Nam, I'm sorry, but I will be late. I'm on the bus now, and the traffic is very bad. I will be there at half past six. See you soon!"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đã có lời xin lỗi, lý do và giờ đến chưa? Sau will dùng động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-tasks-02",
+      "exercise_set_slug": "en-a1-writing-tasks",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn mới vào một nhóm học tiếng Anh. Viết vài câu giới thiệu: tên, nơi ở, công việc hoặc việc học, sở thích.",
+      "options": [
+        "My name is",
+        "I live in",
+        "In my free time"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hello everyone! My name is Linh, and I live in Can Tho. I am a student. In my free time, I like cooking and listening to music. Nice to meet you!"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đủ bốn ý chưa? Sau like có thể dùng V-ing. Tên người và tên thành phố viết hoa.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-tasks-03",
+      "exercise_set_slug": "en-a1-writing-tasks",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Mời một người bạn đi ăn trưa. Viết tin nhắn: ngày, giờ, nơi gặp, và hỏi bạn ấy có đi được không.",
+      "options": [
+        "Would you like to",
+        "on Saturday",
+        "Can you come?"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hi Mai, would you like to have lunch with me on Saturday? There is a new noodle shop near my house. We can meet there at twelve. Can you come?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "On + ngày, at + giờ. Câu hỏi kết thúc bằng dấu hỏi.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-tasks-04",
+      "exercise_set_slug": "en-a1-writing-tasks",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Viết vài câu tả căn phòng của bạn: có những gì, chúng ở đâu, bạn thích gì trong phòng.",
+      "options": [
+        "There is",
+        "There are",
+        "next to"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My room is small but nice. There is a bed next to the window, and there are two chairs near the desk. I like the window because I can see the park."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "There is + số ít, There are + số nhiều. Danh từ đếm được số ít cần a/an.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-writing-tasks-05",
+      "exercise_set_slug": "en-a1-writing-tasks",
+      "knowledge_item_slug": "en-a1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn vừa nhận được quà sinh nhật. Viết lời cảm ơn: món quà là gì, bạn thích nó ở điểm nào, bạn sẽ dùng nó khi nào.",
+      "options": [
+        "Thank you for",
+        "I love",
+        "every day"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Aunt Hoa, thank you for the blue bag. I love the color, and it is very big. I will take it to school every day. I hope to see you soon!"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Thank you for + danh từ. Có nói rõ món quà và lý do bạn thích chưa?",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-01",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-01.mp3",
+      "points": 1,
+      "prompt_target": "What's your name, and where are you from?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "My name is",
+        "I'm from"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My name is Linh. I'm from Can Tho, in the south of Vietnam."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Trả lời cả hai ý: tên và quê quán.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-02",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-02.mp3",
+      "points": 1,
+      "prompt_target": "What do you do?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'm a",
+        "I work at"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'm a nurse. I work at a small hospital near my house."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "What do you do? hỏi nghề nghiệp. Trước tên nghề cần a hoặc an.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-03",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-03.mp3",
+      "points": 1,
+      "prompt_target": "What time do you usually get up?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I usually",
+        "at six"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I usually get up at six o'clock. On Sundays, I get up at eight."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "At + giờ, on + ngày. Usually đứng trước động từ thường.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-04",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-04.mp3",
+      "points": 1,
+      "prompt_target": "What do you like to eat for breakfast?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I like",
+        "with"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I like bread and eggs for breakfast. I drink a cup of coffee, too."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nói món ăn trước, sau đó thêm đồ uống hoặc lý do.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-05",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-05.mp3",
+      "points": 1,
+      "prompt_target": "Who do you live with?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I live with",
+        "There are"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I live with my parents and my sister. There are four people in my family."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Bạn sống một mình thì nói: I live alone.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-06",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-06.mp3",
+      "points": 1,
+      "prompt_target": "Good evening. What would you like to drink?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'd like",
+        "please"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'd like a glass of orange juice, please."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Gọi món lịch sự: I'd like …, please. Hạn chế nói I want.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-07",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-07.mp3",
+      "points": 1,
+      "prompt_target": "How do you go to work or school?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "by bus",
+        "It takes"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I go to school by bus. It takes about twenty minutes."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "By + phương tiện, không có a/the: by bus. Đi bộ là on foot, hoặc I walk.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-08",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-08.mp3",
+      "points": 1,
+      "prompt_target": "What's the weather like today?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "It's",
+        "hot",
+        "raining"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "It's hot and sunny today. I don't need a jacket."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nói thời tiết bắt đầu bằng It's, kèm tính từ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-09",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-09.mp3",
+      "points": 1,
+      "prompt_target": "What are you going to do this weekend?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'm going to",
+        "with my friends"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'm going to visit my grandmother. We're going to cook lunch together."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Dự định: be going to + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a1-speaking-answers-10",
+      "exercise_set_slug": "en-a1-speaking-answers",
+      "knowledge_item_slug": "en-a1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A1",
+      "cefr_level": "A1",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a1-speaking-answers-10.mp3",
+      "points": 1,
+      "prompt_target": "Can you tell me about your best friend?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "His name is",
+        "Her name is",
+        "friendly"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My best friend is Huy. He is tall and friendly, and he works at a bank."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Giữ đúng he/his cho nam, she/her cho nữ. Động từ sau he/she thêm -s.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-01",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Hôm qua tôi đã gửi cho cô ấy một email.”",
+      "options": [
+        "her",
+        "sent",
+        "an email",
+        "yesterday.",
+        "I"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I",
+          "sent",
+          "her",
+          "an email",
+          "yesterday."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Send + người nhận + vật: sent her an email.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-02",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Cái bàn này rẻ hơn cái kia.”",
+      "options": [
+        "than",
+        "that one.",
+        "cheaper",
+        "This desk",
+        "is"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "This desk",
+          "is",
+          "cheaper",
+          "than",
+          "that one."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "So sánh hơn của tính từ ngắn: cheaper than.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-03",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Nếu trời mưa, chúng tôi sẽ ở nhà.”",
+      "options": [
+        "will stay",
+        "at home.",
+        "we",
+        "it rains,",
+        "If"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "If",
+          "it rains,",
+          "we",
+          "will stay",
+          "at home."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Điều kiện loại 1: If + hiện tại đơn, will + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-04",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bản báo cáo do Lan viết.”",
+      "options": [
+        "by",
+        "was written",
+        "The report",
+        "Lan."
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The report",
+          "was written",
+          "by",
+          "Lan."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Bị động quá khứ: was + V3 + by + người làm.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-05",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bạn đã sống ở đây bao lâu rồi?”",
+      "options": [
+        "How long",
+        "have",
+        "you",
+        "here?",
+        "lived"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "How long",
+          "have",
+          "you",
+          "lived",
+          "here?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Việc kéo dài tới hiện tại: How long + have + chủ ngữ + V3.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-06",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Tôi đang học tiếng Anh để tìm một công việc tốt hơn.”",
+      "options": [
+        "am learning",
+        "English",
+        "I",
+        "a better job.",
+        "to find"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I",
+          "am learning",
+          "English",
+          "to find",
+          "a better job."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chỉ mục đích: to + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-07",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Người phụ nữ gọi điện sáng nay là sếp của tôi.”",
+      "options": [
+        "my boss.",
+        "The woman",
+        "is",
+        "this morning",
+        "called",
+        "who"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The woman",
+          "who",
+          "called",
+          "this morning",
+          "is",
+          "my boss."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Mệnh đề who called this morning đứng ngay sau the woman để nói rõ là ai.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-08",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Trà nóng quá, không uống được.”",
+      "options": [
+        "The tea",
+        "is",
+        "to drink.",
+        "too hot"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The tea",
+          "is",
+          "too hot",
+          "to drink."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Too + tính từ + to V = quá … nên không thể.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-09",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "They clean the rooms every day.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại ở thể bị động, bắt đầu bằng The rooms.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "The rooms are cleaned every day.",
+          "The rooms are cleaned by them every day.",
+          "The rooms are cleaned every day by them."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Hiện tại đơn bị động: are + V3 (cleaned).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-10",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "The red bag is cheaper than the blue bag.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại dùng more expensive, bắt đầu bằng The blue bag.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "The blue bag is more expensive than the red bag.",
+          "The blue bag is more expensive than the red one."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đổi chủ ngữ và dùng từ trái nghĩa: cheaper ↔ more expensive.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-11",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 10,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "He was tired. He went to bed early.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Nối hai câu bằng because, bắt đầu bằng He went.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "He went to bed early because he was tired."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kết quả + because + nguyên nhân.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-12",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 11,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "How much is this ticket?",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Hỏi lại lịch sự hơn, bắt đầu bằng Could you tell me how much.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "Could you tell me how much this ticket is?",
+          "Could you tell me how much this ticket is, please?",
+          "Could you tell me how much this ticket costs?",
+          "Could you tell me how much this ticket costs, please?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu hỏi gián tiếp giữ trật tự chủ ngữ + động từ: how much this ticket is.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-13",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 12,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "It is a good idea to see a doctor.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại lời khuyên dùng should, bắt đầu bằng You.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "You should see a doctor."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Lời khuyên: should + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-sentences-14",
+      "exercise_set_slug": "en-a2-writing-sentences",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 13,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "I started working here in 2020.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại dùng since, bắt đầu bằng I have.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "I have worked here since 2020.",
+          "I have been working here since 2020."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Việc bắt đầu trong quá khứ và còn tiếp tục: have + V3 + since + mốc thời gian.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-tasks-01",
+      "exercise_set_slug": "en-a2-writing-tasks",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn muốn đăng ký một lớp tiếng Anh buổi tối. Viết email cho trung tâm: vì sao bạn viết, hỏi giờ học, học phí và ngày bắt đầu.",
+      "options": [
+        "I am writing to ask about",
+        "How much",
+        "Could you please"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Sir or Madam,\nI am writing to ask about your evening English classes. I work until five, so I can only study after six. What time do the classes start, and how much do they cost? Could you please tell me when the next course begins?\nBest regards,\nTuan"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Có lời chào và lời kết chưa? Đã hỏi đủ giờ, học phí, ngày bắt đầu chưa? Câu hỏi có do/does hoặc be đứng trước chủ ngữ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-tasks-02",
+      "exercise_set_slug": "en-a2-writing-tasks",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Kể về một ngày cuối tuần vui của bạn: bạn đi đâu, đi với ai, đã làm gì, cảm thấy thế nào.",
+      "options": [
+        "Last weekend",
+        "First",
+        "After that"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Last weekend, I went to Vung Tau with two friends. We got up early and took the bus. First, we swam in the sea. After that, we had seafood for lunch and walked along the beach. I was tired in the evening, but I was very happy."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Mọi động từ đã ở quá khứ chưa (went, took, had)? Có từ nối thứ tự như first, after that chưa?",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-tasks-03",
+      "exercise_set_slug": "en-a2-writing-tasks",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn không đi làm được hôm nay. Viết email cho quản lý: lý do, khi nào bạn quay lại, ai sẽ làm giúp việc của bạn.",
+      "options": [
+        "I'm afraid",
+        "I will be back",
+        "can help with"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Ms. Hoang,\nI'm afraid I can't come to work today because I have a fever. I saw the doctor this morning, and I need to rest. I will be back on Thursday. Minh can help with my orders, and I can answer emails at home.\nBest regards,\nTrang"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Lý do rõ ràng, có ngày quay lại, giọng lịch sự. Because + mệnh đề, because of + danh từ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-tasks-04",
+      "exercise_set_slug": "en-a2-writing-tasks",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Một người bạn nước ngoài sắp đến thành phố của bạn. Viết email gợi ý: nên đi đâu, ăn gì, đi lại bằng gì.",
+      "options": [
+        "You should",
+        "Don't miss",
+        "The best way"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hi Emma,\nI'm so happy that you are coming to Hue! You should visit the old city in the morning because it is cooler then. Don't miss the beef noodle soup near the market. The best way to travel is by bicycle. Tell me when you arrive, and I will meet you.\nSee you soon,\nLan"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Should + động từ nguyên mẫu; có lý do cho ít nhất một gợi ý.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-writing-tasks-05",
+      "exercise_set_slug": "en-a2-writing-tasks",
+      "knowledge_item_slug": "en-a2-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn mua một đôi giày trên mạng nhưng nhận sai cỡ. Viết email cho cửa hàng: bạn mua gì, vấn đề là gì, bạn muốn họ làm gì.",
+      "options": [
+        "I ordered",
+        "the wrong size",
+        "Could you please"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hello,\nLast week, I ordered a pair of black shoes from your website. They arrived yesterday, but they are the wrong size. I asked for size 38, and you sent me size 40. Could you please send me the right size? I can return the other pair this week.\nThank you,\nHa"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kể sự việc bằng quá khứ đơn, yêu cầu bằng Could you please, giọng bình tĩnh.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-01",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-01.mp3",
+      "points": 1,
+      "prompt_target": "What did you do last weekend?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I went",
+        "with",
+        "It was"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I went to the cinema with my cousin on Saturday. We saw a funny film. It was great, but the tickets were expensive."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu hỏi có did nên trả lời bằng quá khứ: went, saw, was.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-02",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-02.mp3",
+      "points": 1,
+      "prompt_target": "Which do you like better, the city or the countryside? Why?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I like",
+        "better because",
+        "but"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I like the countryside better because it is quiet and the air is clean. But I live in the city for my job."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chọn một bên trước, rồi nêu lý do bằng because.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-03",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-03.mp3",
+      "points": 1,
+      "prompt_target": "Excuse me. How can I get to the nearest bank?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "Go straight",
+        "Turn left",
+        "next to"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Go straight along this street and turn left at the traffic lights. The bank is next to the post office. It takes about five minutes on foot."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chỉ đường bằng câu mệnh lệnh: Go straight, Turn left.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-04",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-04.mp3",
+      "points": 1,
+      "prompt_target": "We're having a party on Friday evening. Would you like to come?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'd love to",
+        "What time",
+        "I'm sorry, but"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'd love to, thank you! What time does it start? I can bring some fruit or drinks."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nhận lời: I'd love to. Từ chối: I'm sorry, but + lý do.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-05",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-05.mp3",
+      "points": 1,
+      "prompt_target": "Tell me about a meal you cook well.",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I can cook",
+        "First",
+        "It tastes"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I can cook fried rice very well. First, I fry some eggs and vegetables, and then I add the rice. It tastes good, and it only takes fifteen minutes."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kể các bước bằng first, then. Taste + tính từ: tastes good.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-06",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-06.mp3",
+      "points": 1,
+      "prompt_target": "Could you work this Sunday? One of our staff is ill.",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "Sure",
+        "I'm afraid",
+        "I can"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'm afraid I can't work this Sunday because it's my mother's birthday. But I can come in on Monday evening if you need help."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Từ chối lịch sự: I'm afraid I can't + lý do, rồi đề nghị cách khác.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-07",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-07.mp3",
+      "points": 1,
+      "prompt_target": "What do you usually do to stay healthy?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I try to",
+        "twice a week",
+        "instead of"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I go running twice a week, and I try to eat a lot of vegetables. I also drink water instead of soft drinks."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Tần suất: twice a week, every morning. Instead of + danh từ hoặc V-ing.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-08",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-08.mp3",
+      "points": 1,
+      "prompt_target": "Hello, this is City Dental Clinic. How can I help you?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'd like to make an appointment",
+        "Is … possible?"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Hello. I'd like to make an appointment, please. One of my teeth hurts. Is tomorrow afternoon possible?"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nói mục đích trước: I'd like to make an appointment, rồi đến vấn đề và thời gian.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-09",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-09.mp3",
+      "points": 1,
+      "prompt_target": "What was your favorite subject at school, and why?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "My favorite subject was",
+        "because",
+        "teacher"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "My favorite subject was history because I loved the stories. My teacher was very kind, and she showed us a lot of old photos."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kể về thời đi học đã qua nên dùng quá khứ. Bạn còn đi học thì dùng hiện tại: is.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-a2-speaking-answers-10",
+      "exercise_set_slug": "en-a2-speaking-answers",
+      "knowledge_item_slug": "en-a2-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "A2",
+      "cefr_level": "A2",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-a2-speaking-answers-10.mp3",
+      "points": 1,
+      "prompt_target": "What are your plans for your next holiday?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'm going to",
+        "I'd like to",
+        "for a week"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'm going to visit Da Lat with my family for four days. We're going to stay in a small hotel near the lake. I'd like to see the flower gardens."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kế hoạch đã định: be going to. Mong muốn: I'd like to.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-01",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Khách sạn nơi chúng tôi ở rất yên tĩnh.”",
+      "options": [
+        "we",
+        "was",
+        "very quiet.",
+        "where",
+        "stayed",
+        "The hotel"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The hotel",
+          "where",
+          "we",
+          "stayed",
+          "was",
+          "very quiet."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Where thay cho nơi chốn và đứng ngay sau the hotel.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-02",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Cô ấy hỏi tôi có làm việc được vào thứ Bảy không.”",
+      "options": [
+        "asked me",
+        "on Saturday.",
+        "I",
+        "could",
+        "work",
+        "She",
+        "if"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "She",
+          "asked me",
+          "if",
+          "I",
+          "could",
+          "work",
+          "on Saturday."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu hỏi gián tiếp có/không: asked + người + if + chủ ngữ + động từ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-03",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Cuộc họp bị hoãn vì giám đốc bị ốm.”",
+      "options": [
+        "was postponed",
+        "was ill.",
+        "because",
+        "The meeting",
+        "the director"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The meeting",
+          "was postponed",
+          "because",
+          "the director",
+          "was ill."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kết quả ở thể bị động (was postponed) + because + nguyên nhân.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-04",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Lúc chúng tôi đến nơi thì phim đã bắt đầu rồi.”",
+      "options": [
+        "had already",
+        "By the time",
+        "started.",
+        "the film",
+        "we arrived,"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "By the time",
+          "we arrived,",
+          "the film",
+          "had already",
+          "started."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Việc xảy ra trước một việc khác trong quá khứ dùng had + V3.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-05",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Tôi thà đi tàu còn hơn lái xe.”",
+      "options": [
+        "take the train",
+        "I",
+        "than",
+        "drive.",
+        "would rather"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I",
+          "would rather",
+          "take the train",
+          "than",
+          "drive."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Would rather + động từ nguyên mẫu + than + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-06",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Anh ấy quen với việc dậy sớm.”",
+      "options": [
+        "is used to",
+        "He",
+        "getting up",
+        "early."
+      ],
+      "answer": {
+        "accepted_answers": [
+          "He",
+          "is used to",
+          "getting up",
+          "early."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Be used to + V-ing = quen với việc gì.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-07",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bạn nên nhờ người sửa cái máy in.”",
+      "options": [
+        "should",
+        "You",
+        "the printer",
+        "have",
+        "repaired."
+      ],
+      "answer": {
+        "accepted_answers": [
+          "You",
+          "should",
+          "have",
+          "the printer",
+          "repaired."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nhờ người khác làm: have + vật + V3.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-08",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "sentence_ordering",
+      "prompt_vi": "Sắp xếp thành câu đúng: “Bạn càng luyện tập thì việc đó càng dễ hơn.”",
+      "options": [
+        "the easier",
+        "The more",
+        "it becomes.",
+        "you practice,"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The more",
+          "you practice,",
+          "the easier",
+          "it becomes."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "The + so sánh hơn …, the + so sánh hơn … = càng … càng …",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-09",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "\"I am busy,\" said Lan.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại thành câu tường thuật (lùi thì), bắt đầu bằng Lan said.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "Lan said that she was busy.",
+          "Lan said she was busy."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Tường thuật: I → she, am → was.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-10",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "I don't have a car, so I can't visit you.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại bằng câu điều kiện loại 2, bắt đầu bằng If I had.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "If I had a car, I could visit you.",
+          "If I had a car, I would visit you.",
+          "If I had a car, I would be able to visit you.",
+          "If I had a car, I'd visit you.",
+          "If I had a car, I'd be able to visit you."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Điều trái với hiện tại: If + quá khứ đơn, could/would + động từ nguyên mẫu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-11",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 10,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "Someone has stolen my bike.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại ở thể bị động, bắt đầu bằng My bike.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "My bike has been stolen.",
+          "My bike has been stolen by someone.",
+          "My bike's been stolen."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Hiện tại hoàn thành bị động: has been + V3 (stolen).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-12",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 11,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "The phone was expensive. We bought it.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Nối hai câu, bắt đầu bằng Although the phone.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "Although the phone was expensive, we bought it.",
+          "Although it was expensive, we bought the phone.",
+          "Although the phone was expensive, we still bought it."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Although + mệnh đề, mệnh đề. Không dùng thêm but.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-13",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 12,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "I last saw him two years ago.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại dùng haven't, bắt đầu bằng I haven't.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "I haven't seen him for two years.",
+          "I haven't seen him in two years.",
+          "I haven't seen him for 2 years.",
+          "I haven't seen him in 2 years."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Lần cuối … cách đây hai năm = đã không … trong hai năm: haven't + V3 + for.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-sentences-14",
+      "exercise_set_slug": "en-b1-writing-sentences",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 13,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "The film was so boring that we left.",
+      "question_type": "fill_in_blank",
+      "prompt_vi": "Viết lại dùng such … that, bắt đầu bằng It was.",
+      "options": [],
+      "answer": {
+        "accepted_answers": [
+          "It was such a boring film that we left."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Such + a + tính từ + danh từ + that. So thì đi với tính từ đứng một mình.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-tasks-01",
+      "exercise_set_slug": "en-b1-writing-tasks",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Công ty hỏi ý kiến nhân viên về việc làm ở nhà hai ngày một tuần. Viết một đoạn nêu ý kiến của bạn, hai lý do và một ví dụ.",
+      "options": [
+        "In my opinion",
+        "In addition",
+        "For example"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "In my opinion, working from home two days a week is a good idea. First of all, people save a lot of time because they do not have to travel. For example, I spend two hours on the bus every day. In addition, it is easier to finish difficult tasks at home, where nobody interrupts you. Of course, some meetings are better in person, so three days at the office are still useful. For these reasons, I support this plan."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Câu đầu nêu rõ ý kiến; mỗi lý do có giải thích hoặc ví dụ; có từ nối và câu kết.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-tasks-02",
+      "exercise_set_slug": "en-b1-writing-tasks",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn phải dời cuộc họp với khách hàng. Viết email: xin lỗi, nêu lý do, đề xuất hai thời gian mới, nhờ khách trả lời trước một ngày cụ thể.",
+      "options": [
+        "I am writing to",
+        "Would … suit you?",
+        "I would be grateful if"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Mr. Evans,\nI am writing to ask if we could move our meeting on Tuesday. I am very sorry, but our director has to be in Hanoi that day, and I would like her to join us. Would Wednesday at 10 a.m. or Thursday at 2 p.m. suit you? I would be grateful if you could let me know by Monday morning. The place and the agenda will stay the same.\nBest regards,\nThu Pham"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đủ bốn ý; đề xuất có ngày và giờ cụ thể; dùng by + hạn chót.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-tasks-03",
+      "exercise_set_slug": "en-b1-writing-tasks",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn ở một khách sạn và không hài lòng. Viết email phàn nàn: bạn ở khi nào, hai vấn đề, khách sạn đã phản hồi ra sao, bạn muốn gì.",
+      "options": [
+        "I stayed at",
+        "Unfortunately",
+        "I would like"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Manager,\nI stayed at your hotel from 3 to 5 May. Unfortunately, I had two problems. The air conditioner in my room did not work, and there was loud music until midnight. I told the front desk on the first evening, but nobody came to repair the machine. As a result, I slept very badly. I would like a refund for one night. I hope to hear from you soon.\nYours faithfully,\nQuang Do"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kể sự việc theo thứ tự bằng quá khứ; nêu yêu cầu cụ thể; giữ giọng lịch sự.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-tasks-04",
+      "exercise_set_slug": "en-b1-writing-tasks",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Viết một đoạn kể về một kỹ năng bạn đã học được: vì sao bạn học, điều gì khó, bạn đã vượt qua thế nào, bây giờ nó giúp gì cho bạn.",
+      "options": [
+        "I decided to",
+        "At first",
+        "Thanks to"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Two years ago, I decided to learn how to swim because I was afraid of water. At first, it was very hard. I could not breathe correctly, and I wanted to give up. However, my teacher was patient, and I practiced three times a week. After two months, I could swim fifty meters. Thanks to swimming, I feel healthier and sleep better. It also taught me that small steps lead to big changes."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Chuyện đã qua dùng quá khứ, kết quả bây giờ dùng hiện tại; có however, after, thanks to.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-writing-tasks-05",
+      "exercise_set_slug": "en-b1-writing-tasks",
+      "knowledge_item_slug": "en-b1-writing-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_target": "",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn muốn ứng tuyển công việc bán thời gian ở một hiệu sách. Viết email: bạn thấy tin ở đâu, kinh nghiệm hoặc điểm mạnh, giờ bạn làm được, đề nghị phỏng vấn.",
+      "options": [
+        "I would like to apply for",
+        "I have experience in",
+        "I am available"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Dear Ms. Collins,\nI would like to apply for the part-time job at your bookshop, which I saw on your website. I am a second-year student, and I have worked in a small café for a year, so I have experience in helping customers. I also read a lot and enjoy recommending books. I am available on weekday evenings and all day on Saturday. I would be happy to come for an interview at any time next week.\nYours sincerely,\nNgoc Le"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Tên công việc và nơi thấy tin ở câu đầu; kinh nghiệm liên quan tới việc; giờ làm rõ ràng.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-01",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-01.mp3",
+      "points": 1,
+      "prompt_target": "Do you think children should have mobile phones? Why or why not?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I think",
+        "The main reason is",
+        "However"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I think children should have a phone when they are about twelve. The main reason is safety, because parents can call them after school. However, there should be rules. For example, my sister can't use her phone during meals or after nine in the evening."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Ý kiến → lý do → ví dụ. Mỗi phần một câu là đủ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-02",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-02.mp3",
+      "points": 1,
+      "prompt_target": "Tell me about a problem you had at work or school. How did you solve it?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "Once",
+        "The problem was",
+        "In the end"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "Once, I lost a file one day before a presentation. The problem was that I hadn't saved a copy. I called my teammate, and luckily she had an older version. We worked until ten and finished it. Since then, I have always saved my work online."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Kể theo thứ tự: vấn đề → việc đã làm → kết quả. Dùng quá khứ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-03",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-03.mp3",
+      "points": 1,
+      "prompt_target": "My order was supposed to arrive yesterday, but it still isn't here. What happened?",
+      "question_type": "open_response",
+      "prompt_vi": "Bạn là nhân viên cửa hàng. Nghe khách hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I'm very sorry",
+        "Let me check",
+        "You will receive"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I'm very sorry about that. Let me check your order. It seems that our truck broke down yesterday, so several deliveries are late. You will receive your package before noon tomorrow, and we won't charge you for delivery."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Bạn là nhân viên cửa hàng: xin lỗi → giải thích ngắn → giải pháp có thời gian.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-04",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-04.mp3",
+      "points": 1,
+      "prompt_target": "Would you rather work for a large company or a small one?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I would rather",
+        "because",
+        "On the other hand"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I would rather work for a small company because you can learn many different things. In my last job, I helped with sales, design and customer service. On the other hand, large companies often pay more. But for me, experience is more important right now."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Would rather + động từ nguyên mẫu. Nêu cả mặt trái rồi chốt lại.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-05",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-05.mp3",
+      "points": 1,
+      "prompt_target": "Describe a place in your country that visitors should see.",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "One place",
+        "It is famous for",
+        "The best time"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "One place visitors should see is Hoi An. It is an old town that is famous for its yellow houses and colorful lanterns. You can walk along the river or take a cooking class. The best time to go is from February to April, when it isn't too hot."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Tên nơi → nổi tiếng vì gì → làm được gì → khi nào nên đi.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-06",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-06.mp3",
+      "points": 1,
+      "prompt_target": "Why should we hire you for this job?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I have experience in",
+        "I'm good at",
+        "I'd like to"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I have two years of experience in customer service, so I know how to stay calm with difficult customers. I'm also good at organizing my time. In addition, I'd like to grow with a company like yours, and I learn new systems quickly."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Nêu 2–3 điểm mạnh, mỗi điểm kèm bằng chứng. Good at + V-ing.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-07",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-07.mp3",
+      "points": 1,
+      "prompt_target": "How has technology changed the way people learn languages?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "In the past",
+        "Nowadays",
+        "For instance"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "In the past, people mostly learned from books and teachers. Nowadays, they can practice anywhere with their phones. For instance, I listen to short podcasts on the bus. I still think we need real conversations, but technology makes practice much easier."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "So sánh in the past (quá khứ) và nowadays (hiện tại).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-08",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-08.mp3",
+      "points": 1,
+      "prompt_target": "Your colleague wants to give up learning English. What would you say to them?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "I know how you feel",
+        "Why don't you",
+        "If I were you"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "I know how you feel, because I wanted to stop last year, too. Why don't you try studying for just ten minutes a day? If I were you, I would watch films you like with English subtitles. You've already made good progress, so please don't stop now."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Thông cảm trước, rồi khuyên: Why don't you…?, If I were you, I would…",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-09",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 8,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-09.mp3",
+      "points": 1,
+      "prompt_target": "What is the best advice you have ever received?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "The best advice",
+        "She told me to",
+        "It helped me"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "The best advice came from my grandmother. She told me to listen more than I speak. At first, I didn't understand it, but it helped me a lot at work. Now I ask more questions, and people trust me more."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Tường thuật lời khuyên: told me to + động từ nguyên mẫu. Nêu tác dụng của lời khuyên.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b1-speaking-answers-10",
+      "exercise_set_slug": "en-b1-speaking-answers",
+      "knowledge_item_slug": "en-b1-speaking-note",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "order_index": 9,
+      "passage": null,
+      "audio_url": "/audio/toeic/en-b1-speaking-answers-10.mp3",
+      "points": 1,
+      "prompt_target": "Should shops stop giving customers free plastic bags?",
+      "question_type": "open_response",
+      "prompt_vi": "Nghe câu hỏi rồi trả lời thành tiếng.",
+      "options": [
+        "In my opinion",
+        "As a result",
+        "It depends on"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "In my opinion, they should stop. Plastic bags stay in rivers and oceans for hundreds of years. If people have to pay for them, they will bring their own bags. As a result, there will be less waste. Shops could also sell cheap cloth bags for people who forget."
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Ý kiến → lý do → kết quả bằng điều kiện loại 1: If + hiện tại, will.",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { vi } from "@/lib/i18n/vi";
 import { SELF_LEARN_LANGUAGES, type SelfLearnLanguageCode } from "@/lib/languages";
 import { CEFR_LEVELS, HSK_LEVELS } from "@/lib/exercise/taxonomy";
-import { QuestionRunner } from "./question-runner";
-import type {
-  ExerciseSetView,
-  KnowledgeItemView,
-  MistakeItemView,
-  QuestionView,
-  SelfLearnAskResponse,
+import { forgetDraft, QuestionRunner, readDraft, type ExamDraft } from "./question-runner";
+import {
+  acceptedText,
+  gradeLabel,
+  type ExerciseSetView,
+  type KnowledgeItemView,
+  type MistakeItemView,
+  type QuestionView,
+  type SelfLearnAskResponse,
 } from "./types";
 
 type Mode = "learn" | "practice" | "mock_test" | "review";
@@ -41,9 +43,12 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
 
   // Practice / Mock Test mode
   const [sets, setSets] = useState<ExerciseSetView[]>([]);
-  const [activeSet, setActiveSet] = useState<{ exam: number; set: ExerciseSetView; questions: QuestionView[]; unseenLeft: number } | null>(null);
+  const [activeSet, setActiveSet] = useState<{ exam: number; set: ExerciseSetView; questions: QuestionView[]; unseenLeft: number; draft?: ExamDraft } | null>(null);
 
   const opening = useRef(0); // the newest request for an exam; leaving also makes older ones stale
+
+  const loads = useRef(0); // the newest request for a list
+  const scrollTo = useRef<string | null>(null); // the note a link asked for
 
   // Review mode
   const [mistakes, setMistakes] = useState<MistakeItemView[]>([]);
@@ -52,6 +57,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
   const [openKbAsk, setOpenKbAsk] = useState<Record<string, boolean>>({});
   const [kbAskInput, setKbAskInput] = useState<Record<string, string>>({});
   const [kbAskPending, setKbAskPending] = useState<Record<string, boolean>>({});
+  const [kbAskError, setKbAskError] = useState<Record<string, string>>({});
   const [kbAskReplies, setKbAskReplies] = useState<Record<string, SelfLearnAskResponse>>({});
 
   const [loading, setLoading] = useState(false);
@@ -59,84 +65,66 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
 
   const levels = language === "zh-CN" ? HSK_LEVELS : CEFR_LEVELS;
 
-  const loadLearn = useCallback(async (lang: SelfLearnLanguageCode, lvl: string, q: string) => {
+  /** Loads one list. Only the newest request may change the screen, and a failed one leaves the list empty. */
+  const load = useCallback(async (path: string, apply: (data: { items?: KnowledgeItemView[]; sets?: ExerciseSetView[]; mistakes?: MistakeItemView[] }) => void) => {
+    const turn = ++loads.current;
+    opening.current += 1;
     setLoading(true);
     setError("");
+    apply({});
     try {
-      const qs = new URLSearchParams({ language: lang, limit: KNOWLEDGE_LIMIT });
-      if (lvl) qs.set("level", lvl);
-      if (q) qs.set("q", q);
-      const res = await fetch(`/api/self-learn/knowledge?${qs.toString()}`);
+      const res = await fetch(`/api/self-learn/${path}`);
       if (res.status === 423) {
         setLocked(true);
         return;
       }
       const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error || S.loadError);
-        return;
-      }
-      setKnowledgeItems(data.items ?? []);
+      if (turn !== loads.current) return;
+      if (res.ok) apply(data);
+      else setError(data?.error || S.loadError);
     } catch {
-      setError(S.loadError);
+      if (turn === loads.current) setError(S.loadError);
     } finally {
-      setLoading(false);
+      if (turn === loads.current) setLoading(false);
     }
   }, [S.loadError]);
 
-  const loadSets = useCallback(async (lang: SelfLearnLanguageCode, lvl: string, setModeFilter: "practice" | "mock_test") => {
-    setLoading(true);
-    setError("");
-    try {
-      const qs = new URLSearchParams({ language: lang, mode: setModeFilter });
-      if (lvl) qs.set("level", lvl);
-      const res = await fetch(`/api/self-learn/exercises?${qs.toString()}`);
-      if (res.status === 423) {
-        setLocked(true);
-        return;
-      }
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error || S.loadError);
-        return;
-      }
-      setSets(data.sets ?? []);
-    } catch {
-      setError(S.loadError);
-    } finally {
-      setLoading(false);
-    }
-  }, [S.loadError]);
-
-  const loadReview = useCallback(async (lang: SelfLearnLanguageCode) => {
-    setLoading(true);
-    setError("");
-    try {
-      const qs = new URLSearchParams({ mistakes: "1", language: lang });
-      const res = await fetch(`/api/self-learn/attempts?${qs.toString()}`);
-      if (res.status === 423) {
-        setLocked(true);
-        return;
-      }
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error || S.loadError);
-        return;
-      }
-      setMistakes(data.mistakes ?? []);
-    } catch {
-      setError(S.loadError);
-    } finally {
-      setLoading(false);
-    }
-  }, [S.loadError]);
+  const loadReview = useCallback((lang: SelfLearnLanguageCode) =>
+    load(`attempts?${new URLSearchParams({ mistakes: "1", language: lang })}`, (data) => setMistakes(data.mistakes ?? [])), [load]);
 
   useEffect(() => {
     if (locked) return;
-    if (mode === "learn") void loadLearn(language, level, appliedQuery);
-    else if (mode === "practice" || mode === "mock_test") void loadSets(language, level, mode);
-    else void loadReview(language);
-  }, [locked, mode, language, level, appliedQuery, loadLearn, loadSets, loadReview]);
+    const qs = new URLSearchParams({ language });
+    if (level) qs.set("level", level);
+    if (mode === "learn") {
+      qs.set("limit", KNOWLEDGE_LIMIT);
+      if (appliedQuery) qs.set("q", appliedQuery);
+      void load(`knowledge?${qs}`, (data) => setKnowledgeItems(data.items ?? []));
+    } else if (mode === "review") void loadReview(language);
+    else {
+      qs.set("mode", mode);
+      void load(`exercises?${qs}`, (data) => setSets(data.sets ?? []));
+    }
+  }, [locked, mode, language, level, appliedQuery, load, loadReview]);
+
+  // Once the linked note is on screen, go to it (one time per link).
+  useEffect(() => {
+    const card = scrollTo.current && document.getElementById(`kb-${scrollTo.current}`);
+    if (!card) return;
+    scrollTo.current = null;
+    card.scrollIntoView({ block: "start" });
+  }, [knowledgeItems, loading, activeSet]);
+
+  /** Opens one note in Learn; the filters are cleared because they may hide it. */
+  function showKnowledge(id: string) {
+    scrollTo.current = id;
+    setHighlightedKbId(id);
+    setCategory("");
+    setLevel("");
+    setSearchText("");
+    setAppliedQuery("");
+    setMode("learn");
+  }
 
   /** Draws a new exam from the set, or brings back the questions of one earlier attempt. */
   async function openExerciseSet(setId: string, retryAttemptId?: string) {
@@ -152,16 +140,16 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         return;
       }
       const data = await res.json();
+      if (turn !== opening.current) return;
       if (!res.ok) {
         setError(data?.error || S.loadError);
         return;
       }
-      if (turn !== opening.current) return;
       setActiveSet((prev) => ({ exam: (prev?.exam ?? 0) + 1, set: data.set, questions: data.questions ?? [], unseenLeft: data.unseen_left ?? 0 }));
     } catch {
-      setError(S.loadError);
+      if (turn === opening.current) setError(S.loadError);
     } finally {
-      setLoading(false);
+      if (turn === opening.current) setLoading(false);
     }
   }
 
@@ -169,6 +157,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     const prompt = (kbAskInput[item.id] ?? "").trim();
     if (!prompt) return;
     setKbAskPending((p) => ({ ...p, [item.id]: true }));
+    setKbAskError((p) => ({ ...p, [item.id]: "" }));
     try {
       const res = await fetch("/api/self-learn/ask", {
         method: "POST",
@@ -185,13 +174,22 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         return;
       }
       const data = await res.json();
-      if (res.ok) {
-        setKbAskReplies((p) => ({ ...p, [item.id]: data as SelfLearnAskResponse }));
-      }
+      if (res.ok) setKbAskReplies((p) => ({ ...p, [item.id]: data as SelfLearnAskResponse }));
+      else setKbAskError((p) => ({ ...p, [item.id]: data?.error || S.loadError }));
+    } catch {
+      setKbAskError((p) => ({ ...p, [item.id]: S.loadError }));
     } finally {
       setKbAskPending((p) => ({ ...p, [item.id]: false }));
     }
   }
+
+  // An exam left by a reload or by the exam lock comes back with its answers. In an effect: the server has no sessionStorage.
+  useEffect(() => {
+    const draft = readDraft(userId);
+    if (!draft) return;
+    setLanguage(draft.set.language);
+    setActiveSet((prev) => prev ?? { exam: 0, set: draft.set, questions: draft.questions, unseenLeft: draft.unseenLeft, draft });
+  }, [userId]);
 
   const labels = new Map<string, string>(
     mode === "learn" ? knowledgeItems.map((item) => [item.topic, item.topic]) : sets.map((s) => [s.skill, S.skills[s.skill] ?? s.skill]),
@@ -224,12 +222,16 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         set={activeSet.set}
         questions={activeSet.questions}
         unseenLeft={activeSet.unseenLeft}
+        draft={activeSet.draft}
         userId={userId}
         restarting={loading}
         restartError={error}
         onRestart={(attemptId) => void openExerciseSet(activeSet.set.id, attemptId)}
         onBack={() => {
           opening.current += 1;
+          setLoading(false);
+          setError("");
+          forgetDraft(userId);
           setActiveSet(null);
           if (mode === "review") void loadReview(language);
         }}
@@ -237,9 +239,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         onInspectKnowledge={(kbId) => {
           opening.current += 1;
           setActiveSet(null);
-          setHighlightedKbId(kbId);
-          setCategory("");
-          setMode("learn");
+          showKnowledge(kbId);
         }}
       />
     );
@@ -259,6 +259,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                 variant={active ? "default" : "outline"}
                 size="sm"
                 className="min-h-[44px]"
+                aria-pressed={active}
                 onClick={() => {
                   setLanguage(entry.code as SelfLearnLanguageCode);
                   setLevel("");
@@ -279,6 +280,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
             variant={level === "" ? "default" : "outline"}
             size="sm"
             className="min-h-[44px]"
+            aria-pressed={level === ""}
             onClick={() => setLevel("")}
           >
             {S.levelAll}
@@ -290,6 +292,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
               variant={level === lvl ? "default" : "outline"}
               size="sm"
               className="min-h-[44px]"
+              aria-pressed={level === lvl}
               onClick={() => setLevel(lvl)}
             >
               {lvl}
@@ -351,7 +354,8 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder={S.searchPlaceholder}
-              className="min-h-[44px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+              aria-label={S.searchPlaceholder}
+              className="min-h-[44px] flex-1 rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm" className="min-h-[44px]">
@@ -376,7 +380,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
 
           {loading ? (
             <p className="learn-subtle">{S.loading}</p>
-          ) : knowledgeItems.length === 0 ? (
+          ) : error && knowledgeItems.length === 0 ? null : knowledgeItems.length === 0 ? (
             <div className="learn-box">
               <p className="learn-subtle">{S.emptyKnowledge}</p>
             </div>
@@ -390,6 +394,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                 return (
                   <article
                     key={item.id}
+                    id={`kb-${item.id}`}
                     className={`learn-box flex flex-col justify-between gap-3 ${isHighlighted ? "ring-2 ring-primary" : ""}`}
                   >
                     <div className="space-y-2">
@@ -398,14 +403,14 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                         <span className="learn-badge">{item.topic}</span>
                       </div>
                       <h3 className="text-base font-semibold">{item.title_vi}</h3>
-                      {item.title_target && <p className="text-sm font-medium text-primary">{item.title_target}</p>}
+                      {item.title_target && <p className="text-sm font-medium text-primary" lang={item.language}>{item.title_target}</p>}
                       <p className="text-sm">{item.summary_vi}</p>
                       <p className="learn-subtle whitespace-pre-line">{item.body_vi}</p>
                       {Array.isArray(item.examples) && item.examples.length > 0 && (
                         <ul className="space-y-1 rounded-md bg-muted/40 p-2 text-sm">
                           {item.examples.map((ex, i) => (
                             <li key={i}>
-                              <strong>{ex.target}</strong>
+                              <strong lang={item.language}>{ex.target}</strong>
                               {ex.pinyin ? <span className="learn-subtle"> ({ex.pinyin})</span> : null}
                               {" — "}
                               <span>{ex.vi}</span>
@@ -434,7 +439,9 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                               value={kbAskInput[item.id] ?? ""}
                               onChange={(e) => setKbAskInput((p) => ({ ...p, [item.id]: e.target.value }))}
                               placeholder={S.tier2Placeholder}
-                              className="min-h-[44px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                              aria-label={S.tier2Placeholder}
+                              maxLength={1200}
+                              className="min-h-[44px] flex-1 rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
                             />
                             <Button
                               type="button"
@@ -446,14 +453,16 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                               {kbAskPending[item.id] ? S.tier2Sending : S.tier2Send}
                             </Button>
                           </div>
-                          {kbAskReplies[item.id] && (
+                          {kbAskError[item.id] && <p className="learn-msg" data-error="true" role="alert">{kbAskError[item.id]}</p>}
+                          <div role="status">{kbAskReplies[item.id] && (
                             <div className="space-y-1">
                               <span className="learn-badge" data-tone={kbAskReplies[item.id].type === "no_ai" ? "warn" : "ok"}>
                                 {kbAskReplies[item.id].type === "no_ai" ? S.tier2NoAiBadge : S.tier2AiBadge}
                               </span>
                               <p className="learn-wrap text-sm whitespace-pre-line">{kbAskReplies[item.id].answer}</p>
+                              {kbAskReplies[item.id].sources?.length > 0 && <p className="learn-subtle">{S.askSources(kbAskReplies[item.id].sources.map((s) => s.title_vi).join(" · "))}</p>}
                             </div>
-                          )}
+                          )}</div>
                         </div>
                       )}
                     </div>
@@ -472,7 +481,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         <section className="learn-list">
           {loading ? (
             <p className="learn-subtle">{S.loading}</p>
-          ) : sets.length === 0 ? (
+          ) : error && sets.length === 0 ? null : sets.length === 0 ? (
             <div className="learn-box">
               <p className="learn-subtle">{S.emptySets}</p>
             </div>
@@ -510,32 +519,33 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
         <section className="learn-list">
           {loading ? (
             <p className="learn-subtle">{S.loading}</p>
-          ) : mistakes.length === 0 ? (
+          ) : error && mistakes.length === 0 ? null : mistakes.length === 0 ? (
             <div className="learn-box">
               <p className="learn-subtle">{S.emptyReview}</p>
             </div>
           ) : (
             <div className="learn-list">
               {mistakes.map((m) => {
-                const prevText = Array.isArray(m.submitted_answer) ? m.submitted_answer.join(" ") : m.submitted_answer;
+                const prevText = Array.isArray(m.submitted_answer) ? acceptedText(m.question.question_type, m.question.language, m.submitted_answer) : m.submitted_answer;
                 const accepted = m.graded_snapshot?.accepted_answers ?? [];
                 return (
                   <article key={m.id} className="learn-box space-y-2">
                     <div className="learn-row">
                       <span className="learn-badge">{m.question.display_level}</span>
                       <span className="learn-badge" data-tone={m.grade_status === "partially_correct" ? "warn" : "bad"}>
-                        {S.gradeLabels[m.grade_status]}
+                        {gradeLabel(m.question.question_type, m.grade_status)}
                       </span>
                     </div>
                     {m.exercise_set_title && <p className="learn-subtle">{m.exercise_set_title}</p>}
+                    {m.question.passage && <p className="learn-wrap learn-subtle">{m.question.passage}</p>}
                     <p className="font-medium">{m.question.prompt_vi}</p>
-                    {m.question.prompt_target && <p className="font-semibold">{m.question.prompt_target}</p>}
+                    {m.question.prompt_target && <p className="font-semibold" lang={m.question.language}>{m.question.prompt_target}</p>}
                     <p className="text-sm">
                       <strong>{S.reviewYourAnswer}:</strong> {prevText || "—"}
                     </p>
                     {accepted.length > 0 && (
                       <p className="text-sm">
-                        <strong>{S.reviewCorrectAnswer}:</strong> {accepted.join(m.question.language === "zh-CN" ? "" : " / ")}
+                        <strong>{m.question.question_type === "open_response" ? S.open.model : S.reviewCorrectAnswer}:</strong> {acceptedText(m.question.question_type, m.question.language, accepted)}
                       </p>
                     )}
                     {m.graded_snapshot?.static_explanation_vi && (
@@ -556,11 +566,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
                           variant="outline"
                           size="sm"
                           className="min-h-[44px]"
-                          onClick={() => {
-                            setHighlightedKbId(m.question.knowledge_item_id);
-                            setCategory("");
-                            setMode("learn");
-                          }}
+                          onClick={() => showKnowledge(m.question.knowledge_item_id!)}
                         >
                           <BookOpen size={15} aria-hidden="true" /> {S.tier0KnowledgeLink}
                         </Button>

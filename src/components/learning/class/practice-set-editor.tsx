@@ -10,6 +10,7 @@ import { Notice, request, useAction } from "../client";
 import type { PracticeSetSummary } from "./types";
 
 const t = vi.practiceSets;
+const MAX: Record<PracticeSetKind, number> = { questions: 20, keywords: 40 }; // same limits as the API
 
 type LoadedSet<T> = { id: string; kind: PracticeSetKind; status: PracticeSetStatus; items: T[]; updated_at: string };
 type GetResponse = {
@@ -55,19 +56,20 @@ export function PracticeSetEditor({
 
   async function generate(kind: PracticeSetKind) {
     setInfo("");
-    const res = await request<{ set: LoadedSet<PracticeQuestionWithAnswer | PracticeKeywordItem>; added: number; dropped: number }>(
+    const res = await request<{ items: (PracticeQuestionWithAnswer | PracticeKeywordItem)[]; added: number; dropped: number; unchecked?: number }>(
       "practice-sets",
       { group_id: groupId, material_id: materialId, kind, part },
       "POST",
     );
-    if (kind === "questions") {
-      setQuestions(res.set.items as PracticeQuestionWithAnswer[]);
-      setQStatus(res.set.status);
-    } else {
-      setKeywords(res.set.items as PracticeKeywordItem[]);
-      setKStatus(res.set.status);
-    }
-    setInfo(t.generated(res.added, res.dropped));
+    // New ids: the server numbers after the saved items and does not know the unsaved ones here.
+    const textOf = (item: PracticeQuestionWithAnswer | PracticeKeywordItem) => ("term" in item ? item.term : item.prompt).trim().toLowerCase();
+    const current = kind === "questions" ? questions : keywords;
+    const here = new Set(current.map(textOf));
+    const items = res.items.filter((item) => !here.has(textOf(item))).slice(0, MAX[kind] - current.length)
+      .map((item) => ({ ...item, id: `${kind[0]}_${crypto.randomUUID().slice(0, 6)}` }));
+    if (kind === "questions") setQuestions((prev) => [...prev, ...(items as PracticeQuestionWithAnswer[])]);
+    else setKeywords((prev) => [...prev, ...(items as PracticeKeywordItem[])]);
+    setInfo([t.generated(items.length, res.dropped), res.unchecked ? vi.tests.draft.unchecked(res.unchecked) : ""].filter(Boolean).join(" "));
   }
 
   async function save(kind: PracticeSetKind, status: PracticeSetStatus) {
@@ -165,7 +167,7 @@ export function PracticeSetEditor({
             type="button"
             size="sm"
             variant="outline"
-            disabled={!loaded || op.pending}
+            disabled={!loaded || op.pending || currentCount >= MAX[tab]}
             onClick={() => void op.run(() => generate(tab), "", false)}
           >
             <Sparkles size={15} />
@@ -175,7 +177,7 @@ export function PracticeSetEditor({
             type="button"
             size="sm"
             variant="outline"
-            disabled={!loaded || op.pending || (tab === "questions" ? questions.length >= 20 : keywords.length >= 40)}
+            disabled={!loaded || op.pending || currentCount >= MAX[tab]}
             onClick={() => (tab === "questions" ? addQuestion() : addKeyword())}
           >
             <Plus size={15} />
@@ -322,9 +324,9 @@ export function PracticeSetEditor({
             size="sm"
             variant="outline"
             disabled={!loaded || op.pending}
-            onClick={() => void op.run(() => save(tab, "draft"), t.saved, false)}
+            onClick={() => void op.run(() => save(tab, currentStatus ?? "draft"), t.saved, false)}
           >
-            {t.saveDraft}
+            {currentStatus === "published" ? t.saveChanges : t.saveDraft}
           </Button>
           {currentStatus === "published" ? (
             <Button

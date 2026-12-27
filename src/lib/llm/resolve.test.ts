@@ -15,6 +15,7 @@ const state = {
   row: null as Record<string, unknown> | null,
   allow: { teacher: true, trial: true, student: true, self_learning: true } as Record<Source, boolean>,
   bumps: [] as Source[],
+  refunds: [] as string[],
   ownerCaps: [] as unknown[],
   selfCaps: [] as unknown[],
   fromTables: [] as string[],
@@ -44,6 +45,10 @@ vi.mock("../supabase/admin", () => ({
         state.selfCaps.push(args.p_student_cap, args.p_global_cap);
         return { data: state.allow.self_learning, error: null };
       }
+      if (name.startsWith("refund_")) {
+        state.refunds.push(name);
+        return { data: null, error: null };
+      }
       if (name === "bump_llm_usage") {
         state.bumps.push(args.p_source as Source);
         if (args.p_source === "trial") state.ownerCaps.push(args.p_owner_cap, args.p_global_cap);
@@ -57,7 +62,7 @@ vi.mock("../supabase/admin", () => ({
 
 import { sealSecret, teacherKeyContext } from "../crypto/secret-box";
 import { HttpError } from "../api";
-import { complete, LlmProviderError, type LlmConfig, type Tier } from "./client";
+import { complete, LlmProviderError, LlmUnavailableError, type LlmConfig, type Tier } from "./client";
 import { trialDailyCap, withLlm as withLlmFor } from "./resolve";
 
 const group = { id: "group-1", teacher_id: "teacher-1" };
@@ -89,6 +94,7 @@ beforeEach(() => {
     row: null,
     allow: { teacher: true, trial: true, student: true, self_learning: true },
     bumps: [],
+    refunds: [],
     ownerCaps: [],
     selfCaps: [],
     fromTables: [],
@@ -97,6 +103,33 @@ beforeEach(() => {
   });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("withLlm refunds", () => {
+  it("gives the student's call back only when no AI answered", async () => {
+    const down = async () => { throw new LlmProviderError("quota_exhausted", "trial"); };
+    await expect(withLlmFor(group, "s1", source, noAi)).resolves.toBe("trial:platform-key");
+    await expect(withLlmFor({ kind: "self_learning", studentId: "s1" }, source, noAi)).resolves.toBe("trial:platform-key");
+    expect(state.refunds).toEqual([]);
+    await expect(withLlmFor(group, "s1", down, noAi)).resolves.toBe("no-ai");
+    await expect(withLlmFor({ kind: "self_learning", studentId: "s1" }, down, noAi)).resolves.toBe("no-ai");
+    expect(state.refunds).toEqual(["refund_student_llm_usage", "refund_self_learn_llm_usage"]);
+  });
+
+  it("keeps the call when the student's own input was refused", async () => {
+    await withLlmFor(group, "s1", async () => { throw new LlmProviderError("rejected", "trial"); }, noAi);
+    await expect(withLlmFor(group, "s1", async () => { throw new LlmUnavailableError("failed", Infinity, true); }, noAi)).rejects.toThrow();
+    await withLlmFor(group, "s1", async () => { throw new LlmUnavailableError("failed", Infinity, false, true); }, noAi);
+    expect(state.refunds).toEqual([]);
+  });
+
+  it("does not give back a call that was never counted", async () => {
+    state.allow.student = false;
+    state.allow.self_learning = false;
+    await withLlmFor(group, "s1", source, noAi);
+    await withLlmFor({ kind: "self_learning", studentId: "s1" }, source, noAi);
+    expect(state.refunds).toEqual([]);
+  });
+});
 
 describe("withLlm tiers", () => {
   it("uses the teacher key when verified and under the cap", async () => {

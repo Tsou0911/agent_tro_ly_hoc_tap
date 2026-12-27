@@ -4,6 +4,17 @@ import { computeClassSummaries } from "./student-dashboard-data"
 describe("computeClassSummaries (Student V2 class-first dashboard)", () => {
   const now = Date.parse("2026-12-21T12:00:00+07:00")
 
+  it("does not call tests late that were due before the student joined the class", () => {
+    const { classes, urgent } = computeClassSummaries({
+      groups: [{ id: "g", name: "A", language: "English" }],
+      tests: ["2026-12-01", "2026-12-20"].map(day => ({ id: day, group_id: "g", title: day, due_date: day + "T10:00:00+07:00", created_at: "2026-11-01T00:00:00Z" })),
+      attempts: [], materials: [], completions: [], aims: [],
+      joined: [{ group_id: "g", joined_at: "2026-12-10T00:00:00Z" }],
+    }, now)
+    expect(classes[0]).toMatchObject({ overdueCount: 1, unsubmittedCount: 1 })
+    expect(urgent.map(u => u.testId)).toEqual(["2026-12-20"])
+  })
+
   it("computes overdue, due soon (<=48h), unsubmitted, and new items (<=7d) and sorts urgent classes first", () => {
     const groups = [
       { id: "g-calm", name: "German A1", language: "Tiếng Đức" },
@@ -55,8 +66,8 @@ describe("computeClassSummaries (Student V2 class-first dashboard)", () => {
     expect(calmClass.newItemsCount).toBe(0)
 
     expect(urgent.map(u => ({ kind: u.kind, testId: u.testId }))).toEqual([
-      { kind: "overdue", testId: "t-over" },
       { kind: "due_soon", testId: "t-soon" },
+      { kind: "overdue", testId: "t-over" },
     ])
   })
 })

@@ -65,7 +65,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
           if (answer.action !== "none") setResult(answer)
           if (answer.action === "locked" || answer.action === "submitted") stopped = true
           if (answer.action === "submitted") router.refresh()
-        } else if (res.status === 429 || res.status >= 500) buffer.putBack(events)
+        } else if (res.status === 401 || res.status === 429 || res.status >= 500) buffer.putBack(events)
         else stopped = true // 400 closed/expired, 403 consent or foreign session: a retry cannot succeed.
       } catch {
         buffer.putBack(events) // Offline: the same seq numbers go again next time.

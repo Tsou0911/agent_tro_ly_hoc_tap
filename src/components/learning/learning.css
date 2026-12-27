@@ -98,8 +98,12 @@ details.learn-box[open]>*+*{margin-top:.75rem}
 .pdf-frame{width:100%;height:min(72vh,44rem);border:1px solid var(--line);border-radius:.5rem;background:var(--page)}
 .material-split{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
 @media(min-width:1100px){.material-split[data-split=true]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+/* Beside a PDF there is no room for text and Mewmew in one row: Mewmew goes below the text. */
+@media(min-width:1024px) and (max-width:1799px){.material-split[data-split=true] .mewmew-layout{grid-template-columns:minmax(0,1fr)}.material-split[data-split=true] .mewmew{position:static;max-height:none}}
 .assistant-fab{position:fixed;right:1rem;bottom:1rem;z-index:35;box-shadow:0 6px 20px rgba(15,23,42,.18)}
-.assistant-backdrop{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.32);display:flex;justify-content:flex-end}
+.assistant-backdrop{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.32);display:flex;justify-content:flex-end;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit}
+.assistant-backdrop:not([open]){display:none}
+.assistant-backdrop::backdrop{background:none}
 .assistant-drawer{width:min(100vw,28rem);height:100%;background:var(--surface);border-left:1px solid var(--line);padding:1rem;overflow-y:auto;display:grid;gap:.875rem;align-content:start}
 @media(max-width:640px){.assistant-backdrop{align-items:flex-end}.assistant-drawer{width:100%;height:min(86vh,40rem);border-left:0;border-top:1px solid var(--line);border-radius:.75rem .75rem 0 0}}
 /* S2-07: practice exam on plain white. From 1024px a passage and its questions stand side by side, each scrolling alone. */
@@ -116,6 +120,10 @@ details.learn-box[open]>*+*{margin-top:.75rem}
 .study-passage,.study-questions{min-width:0}
 .study-question{padding:1rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere;scroll-margin-top:7rem}
 .study-question:first-child{border-top:0;padding-top:0}
+/* The shared recording stays under .study-bar while its questions scroll; the bar wraps to two rows on phones. */
+.study-listen{position:sticky;top:3.75rem;z-index:1;margin-bottom:.75rem;padding:.5rem 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.study-listen~.study-panes .study-question{scroll-margin-top:11.5rem}
+@media(max-width:639px){.study-listen{top:5.75rem}.study-listen~.study-panes .study-question{scroll-margin-top:13.5rem}}
 .study-text .reading-text{padding:0;max-height:none}
 .study-text[data-passage=false] .reading-text{margin-top:.25rem;font-weight:600}
 .study-text .reading-tools{border:1px solid var(--line);border-radius:.375rem;margin-block:.5rem}

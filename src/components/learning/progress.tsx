@@ -11,6 +11,8 @@ import {
 import type { AimCadence } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
 import { earlyWarnings, INACTIVE_DAYS } from "@/lib/progress/early-warning";
+import { vnDate } from "@/lib/progress/planner";
+import { readAll } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "./common";
 
@@ -140,20 +142,20 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
   const sessionsByStudent = new Map<string, AimPracticeInput[]>();
 
   if (studentIds.length > 0 && groupIds.length > 0) {
-    const [testsRes, sessionsRes] = await Promise.all([
+    const [testsRes, sessions] = await Promise.all([
       db.from("tests").select("id,group_id").in("group_id", groupIds),
-      db
+      readAll((from, to) => db
         .from("practice_sessions")
         .select("student_id,group_id,mode,duration_seconds,created_at")
         .in("group_id", groupIds)
-        .in("student_id", studentIds),
+        .in("student_id", studentIds).order("id").range(from, to)).catch(() => null),
     ]);
 
-    if (testsRes.error || sessionsRes.error) {
+    if (testsRes.error || !sessions) {
       return <p role="alert">{P.progressError}</p>;
     }
 
-    for (const session of sessionsRes.data ?? []) {
+    for (const session of sessions) {
       const list = sessionsByStudent.get(session.student_id) ?? [];
       list.push({
         mode: session.mode,
@@ -168,17 +170,17 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
     const testIds = Array.from(testGroupMap.keys());
 
     if (testIds.length > 0) {
-      const attemptsRes = await db
+      const attempts = await readAll((from, to) => db
         .from("test_attempts")
         .select("test_id,student_id,status,auto_score,teacher_score,submitted_at")
         .in("test_id", testIds)
-        .in("student_id", studentIds);
+        .in("student_id", studentIds).order("id").range(from, to)).catch(() => null);
 
-      if (attemptsRes.error) {
+      if (!attempts) {
         return <p role="alert">{P.scoresError}</p>;
       }
 
-      for (const attempt of attemptsRes.data ?? []) {
+      for (const attempt of attempts) {
         const list = attemptsByStudent.get(attempt.student_id) ?? [];
         list.push({
           status: attempt.status,
@@ -194,6 +196,12 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
 
   const now = new Date();
   const singleStudent = students.length === 1;
+  const ended = (aim: { end_date: string }) => aim.end_date < vnDate(now.getTime());
+  // Once it is over, a daily or weekly aim is judged by all its periods, not by the last one alone.
+  const overall = (result: AimProgressResult): AimProgressResult => {
+    const { periods_done, periods_total } = result.periods;
+    return { ...result, pct: periods_total ? (periods_done / periods_total) * 100 : 0, status: periods_total > 0 && periods_done === periods_total ? "done" : "late" };
+  };
   const progressByAim = aims.map((aim) => ({
     aim,
     rows: sortProgressRows(
@@ -207,11 +215,19 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
           },
           now,
         ),
-      })),
+      })).map((row) => (ended(aim) && (aim.cadence ?? "once") !== "once" ? { ...row, result: overall(row.result) } : row)),
     ),
   }));
+  // A warning is about now: not an aim that ended over a week ago, nor one over before the student joined.
+  const weekAgo = vnDate(now.getTime() - 7 * 86_400_000);
+  const threeDaysAgo = vnDate(now.getTime() - 3 * 86_400_000);
   const aimFlagged = new Set(
-    progressByAim.flatMap(({ rows }) => rows.filter((r) => r.result.status === "at_risk" || r.result.status === "late").map((r) => r.student.id)),
+    progressByAim.filter(({ aim }) => aim.end_date >= weekAgo).flatMap(({ aim, rows }) => rows
+      // One day is never "behind", so a daily aim warns after three missed days in a row.
+      .filter((r) => (aim.cadence !== "daily" && (r.result.status === "at_risk" || r.result.status === "late"))
+        || (aim.cadence === "daily" && r.result.periods.missed >= 3 && vnDate(early?.joinedAt.get(r.student.id) ?? 0) <= threeDaysAgo))
+      .filter((r) => aim.end_date >= vnDate(early?.joinedAt.get(r.student.id) ?? 0))
+      .map((r) => r.student.id)),
   );
 
   return (
@@ -233,7 +249,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
                 </p>
               </div>
               <span className="learn-badge">
-                {recurring && rows[0] ? periodLabel(cadence, rows[0].result.periods.period) : P.daysLeft(remainingDays)}
+                {recurring && rows[0] && !ended(aim) ? periodLabel(cadence, rows[0].result.periods.period) : P.daysLeft(remainingDays)}
               </span>
             </div>
             {recurring && <p className="learn-subtle">{C[cadence]} · {P.daysLeft(remainingDays)}</p>}

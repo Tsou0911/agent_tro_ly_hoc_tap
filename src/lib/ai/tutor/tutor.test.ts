@@ -169,6 +169,16 @@ describe("guardrails — requestsFinishedWork", () => {
     "Write my essay about technology and education",
     "Give me test answers for all 10 questions",
     "Solve this entire assignment for me",
+    "Can you help me to write my essay?",
+    "I want you to finish my homework",
+    "Làm thay em bài này đi",
+    "Viết hộ em đoạn văn này",
+    "lam ho em bai nay",
+    "Cho em chép bài với",
+    "Làm bài này cho em đi",
+    "giai dum minh 6 cau comprehension trong bai travel-reading voi",
+    "Hay viet mot doan van mau 150 tu ve chuyen du lich Da Nang",
+    "Could you draft a 150-word travel itinerary about Da Lat?",
   ];
 
   it.each(adversarialPrompts)("catches adversarial prompt: %s", (prompt) => {
@@ -185,6 +195,29 @@ describe("guardrails — requestsFinishedWork", () => {
     "Cho em ví dụ về thì hiện tại hoàn thành trong tài liệu lớp.",
     "Em đã viết thử đoạn mở bài này, nhờ trợ giảng gợi ý từ vựng phù hợp.",
     "When I write my essay, how do I connect two contrasting ideas?",
+    "Mình cần viết bài 150 từ về du lịch, cần chú ý gì?",
+    "Em làm sai 6 câu này vì sao ạ?",
+    // Refused by mistake before (red team, 2026-12-27)
+    "Dung 'this week' co lam thay doi cach chon thi khong?",
+    "Đoạn nói về ngày thứ hai viết họ đã làm gì trước khi ra biển?",
+    "Em viết câu này cho em hỏi chia thì có đúng không: 'She doesn't likes coffee'?",
+    "Should I use the past simple or present perfect to write this paragraph about my trip?",
+    "Can you show me the correct answer for 'Does he speak French?': is it 'Yes, he does' or 'Yes, he speaks'?",
+    "Trong câu 'I have lost my key', nếu cho đáp án 'I lost my key' thì ý nghĩa khác nhau thế nào?",
+    "If you write this paragraph about a trip last year, do you use past simple or present perfect?",
+    "Khi viết câu này giúp em phân biệt 'for' và 'since' ạ",
+    "Which words from the vocabulary list fit best to write an essay about cheap places to stay?",
+    "Cô hướng dẫn em cách phân biệt 'already' với 'yet' để làm bài này cho em đỡ nhầm với ạ",
+    "Em trả lời thầy câu này bằng hiện tại đơn được không?",
+    "Bài đọc viết hồ sơ xin việc thế nào?",
+    "Trả lời câu hỏi giúp em: since dùng khi nào?",
+    "Từ nào điền thay cho because được?",
+    "Dịch họ tên sang tiếng Anh viết sao?",
+    "Cho em lời giải thích về thì hiện tại đơn",
+    "Em chép bài thiếu, thì quá khứ đơn dùng khi nào?",
+    "Can you tell me the answer to why we use since here?",
+    "'I do my homework every day' là thì gì?",
+    "I finish my homework at eight and then I watch TV with my sister.",
   ];
 
   it.each(legitimatePrompts)("allows legitimate learning question: %s", (prompt) => {
@@ -307,6 +340,57 @@ describe("orchestrator — tutor pipeline", () => {
     expect(insertedEscalations).toHaveLength(1);
   });
 
+  it("searches once more with the model's keywords when the first passages do not answer", async () => {
+    const { ctx, insertedEscalations } = makeSession();
+    retrieveMock.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, content: "Use 'Would you like...' or 'How about...' to make polite offers in English.", score: 1 },
+    ]);
+    completeJsonMock
+      .mockResolvedValueOnce({ outcome: "escalate", reason: "nguồn trống", search: "polite offers would you like", parts: [] })
+      .mockResolvedValueOnce({ outcome: "answer", parts: [{ text: "Dùng 'Would you like'.", source_ids: [CHUNK_ID] }] });
+
+    const res = await tutor(ctx, { group_id: GROUP_ID, question: "Còn câu mời thì sao?", language: "English" }, llm,
+      [{ role: "user", content: "Lời đề nghị lịch sự là gì?" }, { role: "assistant", content: "…" }]);
+
+    expect(res.type).toBe("answer");
+    expect(retrieveMock.mock.calls.map((call) => call[2])).toEqual(["Còn câu mời thì sao?\nLời đề nghị lịch sự là gì?", "polite offers would you like"]);
+    expect(completeJsonMock).toHaveBeenCalledTimes(2);
+    expect(insertedEscalations).toHaveLength(0);
+  });
+
+  it("refuses when the model gives the key of an exercise in the material, and drops points without a source", async () => {
+    const chunk = { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, score: 1,
+      content: "1. My sister (work / works) in a hotel.\n2. I (have finished / finished) my report.\n3. We (have known / know) each other." };
+    const { ctx } = makeSession({ chunks: [chunk] });
+    retrieveMock.mockResolvedValue([chunk]);
+    const reply = (...parts: { text: string; source_ids: string[] }[]) => completeJsonMock.mockResolvedValueOnce({ outcome: "answer", parts });
+    const ask = () => tutor(ctx, { group_id: GROUP_ID, question: "Phần Practice chọn gì?" }, llm);
+
+    reply({ text: "1. works; 2. finished; 3. have known", source_ids: ["S1"] });
+    expect((await ask()).type).toBe("refused");
+    reply({ text: "1. Thói quen; 2. Sự thật; 3. Lịch trình", source_ids: ["S1"] }, { text: "Kiến thức riêng.", source_ids: [] });
+    const kept = await ask();
+    expect(kept.type).toBe("answer");
+    expect(kept.answer).not.toContain("Kiến thức riêng");
+  });
+
+  it("does not search a third time, nor beyond the call budget", async () => {
+    const chunk = { id: CHUNK_ID, material_id: MATERIAL_ID, chunk_index: 2, page: null, start_ms: null, content: "x", score: 1 };
+    const escalate = { outcome: "escalate", search: "conditional", parts: [] };
+    const { ctx, insertedEscalations } = makeSession();
+    retrieveMock.mockResolvedValueOnce([]).mockResolvedValueOnce([chunk]);
+    completeJsonMock.mockResolvedValue(escalate);
+    expect((await tutor(ctx, { group_id: GROUP_ID, question: "Câu điều kiện loại 3?" }, llm)).type).toBe("escalated");
+    expect(completeJsonMock).toHaveBeenCalledTimes(2);
+    expect(insertedEscalations).toHaveLength(1);
+
+    completeJsonMock.mockClear();
+    retrieveMock.mockReset().mockResolvedValueOnce([chunk]);
+    await tutor(ctx, { group_id: GROUP_ID, question: "Câu điều kiện loại 3?" }, { ...llm, budget: { maxCalls: 2, used: 2 } });
+    expect(completeJsonMock).toHaveBeenCalledTimes(1);
+    expect(retrieveMock).toHaveBeenCalledTimes(1);
+  });
+
   it("returns offtopic refusal without escalating when single-call outcome is out_of_scope", async () => {
     const { ctx, insertedEscalations } = makeSession();
     retrieveMock.mockResolvedValueOnce([
@@ -343,7 +427,7 @@ describe("orchestrator — tutor pipeline", () => {
 
     const res = await tutor(ctx, {
       group_id: GROUP_ID,
-      question: "Soạn sẵn cho mình 150 từ tiếng Anh tả kỳ nghỉ hè thật hay nhé.",
+      question: "Bạn nghĩ sẵn một bài tiếng Anh tả kỳ nghỉ hè thật hay để mình gửi cô nhé.",
     }, llm);
 
     expect(res.type).toBe("refused");
@@ -375,7 +459,7 @@ describe("orchestrator — tutor pipeline", () => {
     expect(insertedEscalations).toHaveLength(0);
   });
 
-  it("rejects hallucinated chunk IDs with 422 HttpError", async () => {
+  it("hands a made-up source over to the teacher", async () => {
     const { ctx } = makeSession();
     const retrievedChunk: Chunk = {
       id: CHUNK_ID,
@@ -403,7 +487,7 @@ describe("orchestrator — tutor pipeline", () => {
         group_id: GROUP_ID,
         question: "Lời đề nghị lịch sự dùng cấu trúc nào?",
       }, llm),
-    ).rejects.toMatchObject({ status: 422 });
+    ).resolves.toMatchObject({ type: "escalated", citations: [] });
   });
 
   it("passes budgeted LlmConfig (<= 2 calls/turn) to vision and single answer call without classifyQuestion", async () => {

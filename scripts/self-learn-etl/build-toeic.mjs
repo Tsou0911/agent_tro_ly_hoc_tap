@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BANDS, GRAMMAR_SETS, PARTS, SCHEMAS, applyEdits, audioLines, cleanUnit, copiesBookOptions, flattenBook, hasVietnamese, listeningLabel, rebalancePart2, sharesRun, splitLessons, tipSchema, unitQuestions, unitRows, unitText, wordRuns } from "./toeic-lib.mjs";
+import { BANDS, GRAMMAR_SETS, PARTS, SCHEMAS, applyEdits, audioLines, cleanUnit, copiesBookOptions, flattenBook, hasVietnamese, listeningLabel, rebalancePart2, rewriteUnit, sharesRun, splitLessons, tipSchema, unitQuestions, unitRows, unitText, wordRuns } from "./toeic-lib.mjs";
 import { z } from "zod";
 
 const arg = (name) => process.argv[process.argv.indexOf(`--${name}`) + 1];
@@ -30,7 +30,7 @@ const book = readFileSync(bookPath, "utf8");
 const bookRuns = wordRuns(book);
 const flatBook = flattenBook(book);
 // Review of the generated bank: questions dropped by slug with the reason, and corrections to the ones kept.
-const { drop: reviewed, edits, grammar, titles } = JSON.parse(readFileSync(join(process.cwd(), "scripts", "self-learn-etl", "toeic-review.json"), "utf8"));
+const { drop: reviewed, rewrites, edits, grammar, titles } = JSON.parse(readFileSync(join(process.cwd(), "scripts", "self-learn-etl", "toeic-review.json"), "utf8"));
 // --lessons 2,5 limits a trial run; the cache keeps those results for the full run.
 const only = process.argv.includes("--lessons") ? new Set(arg("lessons").split(",").map(Number)) : null;
 const lessons = splitLessons(book).filter((l) => l.parts.length && (!only || only.has(l.no)));
@@ -227,7 +227,8 @@ const late = { reviewed: 0, bookOptions: 0 };
 for (const { lesson, part, call, unit: raw } of units) {
   const setSlug = setSlugOf(PARTS[part]);
   const stem = `toeic${band}-p${part}-l${lesson.no}-c${call}`;
-  const clean = cleanUnit(part, raw);
+  const clean = cleanUnit(part, rewrites[stem] ? rewriteUnit(part, raw, rewrites[stem]) : raw);
+  if (sharesRun(unitText(part, clean), bookRuns)) throw new Error(`[toeic] ${stem} is too close to the book`);
   const unit = part === 2 ? rebalancePart2(clean, stem) : clean;
   const all = unitRows(part, unit, { band, lesson: lesson.no, call, setSlug, tipSlug: haveTip.has(tipSlug(lesson.no)) ? tipSlug(lesson.no) : null, groupNo: 0, audio: (k) => `/audio/toeic/${stem}-a${k}.mp3` });
   // Filter rows, not the unit, so slugs keep the index the review used.

@@ -7,7 +7,11 @@ const t = vi.tests
 
 export function Publish({ id }: { id: string }) {
   const op = useAction()
-  return <div className="learn-list"><div><Button type="button" variant="outline" disabled={op.pending} onClick={() => void op.run(async () => { await request("tests", { test_id: id, is_published: true }, "PATCH") }, t.published)}>{t.publish}</Button></div><Notice notice={op.notice} /></div>
+  return <form className="learn-form" onSubmit={e => {
+    e.preventDefault(); const due = val(new FormData(e.currentTarget), "due_date")
+    void op.run(async () => { await request("tests", { test_id: id, is_published: true, ...(due && { due_date: new Date(due).toISOString() }) }, "PATCH") }, t.published)
+  }}><label>{t.newDue}<input name="due_date" type="datetime-local" max="9999-12-31T23:59" /></label>
+    <div><Button type="submit" variant="outline" disabled={op.pending}>{t.publish}</Button></div><Notice notice={op.notice} /></form>
 }
 
 export function Grade({ id, score }: { id: string; score: number | null }) {

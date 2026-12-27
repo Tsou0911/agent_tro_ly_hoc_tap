@@ -23,13 +23,25 @@ export function POST(req: Request) {
     const deadlineAt = Date.now() + BUDGET_MS;
 
     if (data.action === "draft") {
-      const found = await ctx.db.from("escalations").select("group_id,question").eq("id", data.escalation_id).maybeSingle();
+      const found = await ctx.db.from("escalations").select("group_id,question,student_id").eq("id", data.escalation_id).maybeSingle();
       checkDb(found.error);
       if (!found.data) throw new HttpError(404, vi.api.notFound);
-      const { group_id, question } = found.data;
+      const { group_id, question, student_id } = found.data;
       const group = await requireGroup(ctx, group_id);
       enforceRateLimit(`teacher-assist:${ctx.user.id}`, { limit: 6, windowMs: 60_000 });
-      const chunks = await retrieve(ctx, group.id, question);
+      // Rule 14: the teacher sees every material, the student who gets this reply only the released ones.
+      const [materials, finished] = await Promise.all([
+        ctx.db.from("materials").select("id,release_at,prerequisite_id").eq("group_id", group.id),
+        ctx.db.from("material_completions").select("material_id").eq("student_id", student_id),
+      ]);
+      checkDb(materials.error ?? finished.error);
+      const done = new Set((finished.data ?? []).map((c) => c.material_id));
+      const open = new Set((materials.data ?? []).filter((m) => (!m.release_at || Date.parse(m.release_at) <= Date.now())
+        && (!m.prerequisite_id || done.has(m.prerequisite_id))).map((m) => m.id));
+      const first = await retrieve(ctx, group.id, question);
+      let chunks = first.filter((c) => open.has(c.material_id));
+      // The best passages may all be in unreleased materials: look once more behind them.
+      if (!chunks.length && first.length) chunks = (await retrieve(ctx, group.id, question, { seen: first.map((c) => c.id) })).filter((c) => open.has(c.material_id));
       return withLlm(group, null,
         (llm) => draftReply(ctx, { ...llm, deadlineAt }, group.id, question, chunks),
         () => excerptDraft(ctx, group.id, chunks));

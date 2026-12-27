@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { BookOpen, Columns2, ExternalLink, FileText, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
@@ -32,11 +33,13 @@ export function isPdfMaterial(item: { fileType: string; title: string; fileUrl: 
 
 type ViewMode = "read" | "pdf" | "split"
 
+const LINK_FRESH_MS = 50 * 60_000 // links are signed for 60 minutes
+
 export function MaterialsBrowser({
   groupId,
   userId,
   language,
-  items,
+  items: latest,
   practiceSets,
   hints,
   memory,
@@ -55,6 +58,14 @@ export function MaterialsBrowser({
 }) {
   const P = vi.pages.materials
   const r = vi.studentV2.reader
+  const router = useRouter()
+  // Every refresh signs new links; a changed src restarts the audio and sends the PDF back to page 1, so the first link stays while it is valid.
+  const [links, setLinks] = useState<{ at: number; urls: Record<string, string> }>({ at: 0, urls: {} })
+  useEffect(() => {
+    const fresh = Object.fromEntries(latest.flatMap(i => i.signedUrl ? [[i.id, i.signedUrl]] : []))
+    setLinks(old => Date.now() - old.at > LINK_FRESH_MS ? { at: Date.now(), urls: fresh } : { at: old.at, urls: { ...fresh, ...old.urls } })
+  }, [latest])
+  const items = latest.map(i => i.signedUrl ? { ...i, signedUrl: links.urls[i.id] ?? i.signedUrl } : i)
   const [openId, setOpenId] = useState<string | null>(() => {
     if (initialOpenId && items.some(i => i.id === initialOpenId && i.unlocked && i.kind !== "audio")) {
       return initialOpenId
@@ -132,21 +143,16 @@ export function MaterialsBrowser({
             </div>
           )}
 
-          {activeIsPdf && viewMode === "pdf" && activeItem.signedUrl ? (
-            <iframe
-              className="pdf-frame"
-              src={`${activeItem.signedUrl}#toolbar=1&navpanes=0`}
-              title={r.pdfFrameTitle(activeItem.title)}
-            />
-          ) : (
-            <div className="material-split" data-split={activeIsPdf && viewMode === "split" ? "true" : undefined}>
-              {activeIsPdf && viewMode === "split" && activeItem.signedUrl && (
-                <iframe
-                  className="pdf-frame"
-                  src={`${activeItem.signedUrl}#toolbar=1&navpanes=0`}
-                  title={r.pdfFrameTitle(activeItem.title)}
-                />
-              )}
+          <div className="material-split" data-split={activeIsPdf && viewMode === "split" ? "true" : undefined}>
+            {activeIsPdf && viewMode !== "read" && activeItem.signedUrl && (
+              <iframe
+                className="pdf-frame"
+                src={`${activeItem.signedUrl}#toolbar=1&navpanes=0`}
+                title={r.pdfFrameTitle(activeItem.title)}
+              />
+            )}
+            {/* Hidden, not unmounted: answers and grades survive a look at the PDF. */}
+            <div className="min-w-0" hidden={activeIsPdf && viewMode === "pdf"}>
               <Reading
                 key={activeItem.id}
                 groupId={groupId}
@@ -161,7 +167,7 @@ export function MaterialsBrowser({
                 memory={memory}
               />
             </div>
-          )}
+          </div>
         </section>
       )}
 
@@ -204,7 +210,7 @@ export function MaterialsBrowser({
               </div>
               <p className="learn-subtle">{meta}</p>
               {m.kind === "audio" && m.signedUrl && (
-                <audio controls preload="none" src={m.signedUrl} className="w-full">
+                <audio controls preload="none" src={m.signedUrl} className="w-full" onError={() => router.refresh()}>
                   {P.noAudio}
                 </audio>
               )}

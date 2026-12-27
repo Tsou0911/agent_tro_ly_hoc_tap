@@ -70,14 +70,18 @@ export function POST(req: Request) {
     if (!target.data) throw new HttpError(404, vi.api.notFound);
     const stored = await admin.storage.from("exam-recordings")
       .upload(target.data, file, { contentType: type, upsert: true });
-    if (stored.error) throw new HttpError(502, e.storeFailed);
+    if (stored.error) {
+      await admin.rpc("refund_exam_recording", { p_session_id: input.session_id });
+      throw new HttpError(502, e.storeFailed);
+    }
 
     const groupId = target.data.split("/")[0];
     // Rule 9: without a transcript the recording stays for the teacher and the student types the answer.
-    if (!sttModel()) throw new HttpError(422, e.sttOff, "STT_OFF");
-    const result = await transcribe(file, `answer.${ext}`, { groupId });
+    // The sample of the recording this one replaced goes with it.
+    if (!sttModel()) { await keepSpeechSample(ctx, admin, input, groupId, null); throw new HttpError(422, e.sttOff, "STT_OFF"); }
+    const result = await transcribe(file, `answer.${ext}`, { groupId }).catch(async (err) => { await keepSpeechSample(ctx, admin, input, groupId, null); throw err; });
     const transcript = result?.segments.map((s) => s.text).join(" ").trim().slice(0, 10000);
-    if (!transcript) throw new HttpError(502, e.sttFailed, "STT_FAILED");
+    if (!transcript) { await keepSpeechSample(ctx, admin, input, groupId, null); throw new HttpError(502, e.sttFailed, "STT_FAILED"); }
     const saved = await admin.rpc("save_exam_recording", { ...args, p_transcript: transcript });
     checkDb(saved.error);
     // The object path starts with the group id (save_exam_recording).

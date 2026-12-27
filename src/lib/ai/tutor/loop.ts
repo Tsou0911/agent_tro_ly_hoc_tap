@@ -4,6 +4,7 @@ import { completeJson, type LlmConfig } from "../../llm/client";
 import { agentStep, type AgentStep, type TutorIntent } from "../../llm/schemas";
 import { plannerPrompt, withLocalePrompt } from "../prompts";
 import { escalateToTeacher } from "./escalate";
+import { answerGate, type AnswerGate } from "./answer-gate";
 import type { HistoryTurn } from "./history";
 import type { TutorResponse } from "./orchestrator";
 import {
@@ -34,6 +35,7 @@ export async function runTutorAgent(
   const observations: (Observation | ProgressObservation | ReviewObservation | { tool: "verifier"; reason: string })[] = [];
   const observed = new Map<string, ObservedChunk>();
   const data = { ids: new Set<string>(), review: [] as ReviewItem[] };
+  const gates: AnswerGate[] = []; // one per reviewed attempt
   const cards: Card[] = [];
   let llmCalls = 0;
   let searches = 0;
@@ -109,6 +111,7 @@ export async function runTutorAgent(
       if ("items" in review) {
         data.ids.add(review.source_id);
         data.review.push(...review.items);
+        gates.push(answerGate(ctx.user.id, step.attempt_id));
       }
       continue;
     }
@@ -122,7 +125,10 @@ export async function runTutorAgent(
     }
 
     note(repaired ? "repair" : "answer", `${step.parts.length} parts`);
-    const checked = await checkGroundedAnswer(ctx, input.group_id, step.parts, [...observed.values()], data);
+    const grounded = await checkGroundedAnswer(ctx, input.group_id, step.parts, [...observed.values()], data);
+    const said = step.parts.map((part) => part.text).join("\n");
+    const leaks = grounded.ok && (await Promise.all(gates.map((gate) => gate([said])))).some(([revealed]) => revealed);
+    const checked = leaks ? { ok: false as const, reason: "answer_leak" as const } : grounded;
     if (checked.ok) {
       return { type: "answer", answer: checked.answer, citations: checked.citations, trace, ...(cards.length ? { cards } : {}) };
     }

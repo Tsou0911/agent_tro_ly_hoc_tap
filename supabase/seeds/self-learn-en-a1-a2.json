@@ -4343,7 +4343,7 @@
       "passage": null,
       "audio_url": null,
       "points": 1,
-      "prompt_target": "_____ it was raining, the workers finished the roof.",
+      "prompt_target": "_____ it was raining hard, the workers did not stop working.",
       "question_type": "mcq",
       "prompt_vi": "Chọn từ hoặc cụm từ phù hợp nhất để hoàn thành câu.",
       "options": [
@@ -4357,7 +4357,7 @@
           "Although"
         ],
         "normalizer_profile": "exact",
-        "static_explanation_vi": "Trời mưa nhưng vẫn làm xong → nhượng bộ; sau chỗ trống là mệnh đề → Although. Despite chỉ đi với danh từ hoặc V-ing.",
+        "static_explanation_vi": "Trời mưa to nhưng công nhân vẫn không nghỉ → nhượng bộ; sau chỗ trống là mệnh đề → Although. Despite chỉ đi với danh từ hoặc V-ing.",
         "distractor_notes_vi": {}
       }
     },
@@ -8225,7 +8225,7 @@
       "options": [
         "agreeing",
         "agree",
-        "to agree",
+        "agrees",
         "agreed"
       ],
       "answer": {

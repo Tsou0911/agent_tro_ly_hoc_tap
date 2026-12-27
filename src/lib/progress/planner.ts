@@ -7,7 +7,7 @@ export interface PlanItem { day: string; skill: PlanSkill; minutes: number; mate
 export interface PlanEvent { event_type: string; created_at: string }
 
 const DAY_MS = 86_400_000;
-const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 /** Calendar date in Vietnam (UTC+7, no daylight saving). */
 export const vnDate = (iso: string | number) => new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 

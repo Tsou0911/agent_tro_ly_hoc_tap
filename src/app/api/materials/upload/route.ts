@@ -4,6 +4,7 @@ import { vi } from "@/lib/i18n/vi";
 import { parseDocument, MAX_DOCUMENT_BYTES, type SupportedMaterialExt } from "@/lib/rag/parser";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { embed, embeddingModel } from "@/lib/llm/client";
+import { requireSttBudget } from "@/lib/llm/stt-budget";
 import { vectorLiteral } from "@/lib/rag/hybrid";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -80,7 +81,8 @@ export function POST(req: Request) {
     const { id: groupId } = await requireGroup(ctx, z.string().uuid().parse(form.get("group_id")));
     const file = form.get("file");
     if (!(file instanceof File)) throw new HttpError(400, vi.serverErrors.uploadNoFile);
-    const title = z.string().trim().min(1).max(255).regex(/^[^\[\]\r\n]+$/u).parse(file.name);
+    const title = z.string().trim().min(1).max(255).regex(/^[^\r\n]+$/u)
+      .transform((name) => name.replaceAll("[", "(").replaceAll("]", ")")).parse(file.name); // brackets mark citations
     // Before parsing, so a full teacher spends no speech-to-text.
     const admin = createAdminClient();
     const room = await admin.rpc("storage_quota_left", { p_group_id: groupId, p_bytes: file.size });
@@ -88,7 +90,10 @@ export function POST(req: Request) {
     if (!room.data) throw new HttpError(413, vi.serverErrors.storageQuota, "STORAGE_QUOTA");
     // Audio costs one platform STT call per upload (M6-04).
     // shortcut: audio is capped at the 4 MiB upload limit (~4 min MP3); longer files need a direct Storage upload + queued STT.
-    if (/\.(mp3|wav)$/i.test(file.name)) enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
+    if (/\.(mp3|wav)$/i.test(file.name)) {
+      enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
+      await requireSttBudget(ctx.user.id);
+    }
     const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file, { groupId });
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
     const bucket = admin.storage.from("materials"); // no INSERT policy: only the server uploads (AUD-04)

@@ -17,20 +17,21 @@ function ProposalForm({ groupId, materialId, onPick, children }: { groupId: stri
     <form className="learn-form" onSubmit={e => {
       e.preventDefault(); const data = new FormData(e.currentTarget)
       const count = Number(val(data, "count"))
-      let found = 0
+      let found = 0, unchecked = 0
       void op.run(async () => {
         const material_ids = materialId ? [materialId] : data.getAll("material_ids").map(String)
         const topic = val(data, "topic")
         if (!material_ids.length && !topic) throw new Error(t.draft.needSource)
         const types = data.getAll("types").map(String)
         setProposals(null)
-        const result = await request<{ questions: DraftQuestion[] }>("tests/draft", {
+        const result = await request<{ questions: DraftQuestion[]; unchecked?: number }>("tests/draft", {
           group_id: groupId, material_ids: material_ids.length ? material_ids : undefined, topic: topic || undefined,
           count, request: val(data, "request"), types: types.length ? types : undefined,
         })
         found = result.questions.length
+        unchecked = result.unchecked ?? 0
         setProposals(result.questions)
-      }, () => t.draft.proposed(found, count), false)
+      }, () => [t.draft.proposed(found, count), unchecked ? t.draft.unchecked(unchecked) : ""].filter(Boolean).join(" "), false)
     }}>
       {children}
       <label>{t.draft.count}<input name="count" type="number" min={1} max={20} defaultValue={5} required /></label>

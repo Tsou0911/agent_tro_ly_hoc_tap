@@ -41,6 +41,8 @@ export function computeClassSummaries(
     materials: DashboardMaterial[]
     completions: DashboardCompletion[]
     aims: DashboardAim[]
+    /** When the student joined each class. */
+    joined?: { group_id: string; joined_at: string }[]
   },
   nowMs = Date.now(),
 ): { classes: ClassSummary[]; urgent: UrgentItem[] } {
@@ -53,6 +55,7 @@ export function computeClassSummaries(
   }
   const completedMaterials = new Set(input.completions.map(c => `${c.group_id}:${c.material_id}`))
   const groupNameById = new Map(input.groups.map(g => [g.id, g.name]))
+  const joinedMs = new Map((input.joined ?? []).map(j => [j.group_id, Date.parse(j.joined_at)]))
   const urgent: UrgentItem[] = []
 
   const classes: ClassSummary[] = input.groups.map(group => {
@@ -76,6 +79,8 @@ export function computeClassSummaries(
     for (const test of groupTests) {
       const submitted = isAttemptSubmitted(attemptByTest.get(test.id))
       if (submitted) continue
+      // Due before the student joined: not late, as in lateSubmissions on the teacher's side.
+      if (test.due_date && Date.parse(test.due_date) < (joinedMs.get(group.id) ?? -Infinity)) continue
       unsubmittedCount += 1
 
       const createdMs = Date.parse(test.created_at)
@@ -148,8 +153,9 @@ export function computeClassSummaries(
   )
 
   urgent.sort((a, b) => {
-    if (a.kind !== b.kind) return a.kind === "overdue" ? -1 : 1
-    return a.dueMs - b.dueMs
+    // Overdue tests can no longer be opened: they must not push out what still can be done.
+    if (a.kind !== b.kind) return a.kind === "due_soon" ? -1 : 1
+    return a.kind === "due_soon" ? a.dueMs - b.dueMs : b.dueMs - a.dueMs
   })
 
   return { classes, urgent: urgent.slice(0, 5) }

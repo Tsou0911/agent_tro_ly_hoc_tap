@@ -56,13 +56,21 @@ const exam = z.object({
 }).strict()
   .refine(e => e.lockdown !== "strict" || !!e.seb_config_key, { path: ["seb_config_key"], message: vi.tests.exam.sebKeyInvalid })
   .refine(e => e.questions.every(q => !q.section || q.section <= e.sections.length), { path: ["questions"] })
+  // Students reach a section only through its questions: a recording or passage without one would never be shown.
+  .refine(e => e.sections.every((s, i) => (!s.audio_path && !s.passage) || e.questions.some(q => q.section === i + 1)), { path: ["sections"], message: vi.tests.exam.sectionEmpty })
   .refine(e => e.sections.every(s => !s.audio_path || s.audio_path.startsWith(`${e.group_id}/`)), { path: ["sections"] });
 const submission = z.object({
   test_id: uuid,
   answers: z.record(uuid, z.string().max(10000)).refine(obj => Object.keys(obj).length <= 80),
 }).strict();
 const grade = z.object({ id: uuid, teacher_score: z.number().min(0).max(100) }).strict();
-const publish = z.object({ test_id: uuid, is_published: z.literal(true) }).strict();
+/** due_date: a new one for a draft whose date has passed; without it the saved date stays. */
+const publish = z.object({ test_id: uuid, is_published: z.literal(true), due_date: z.string().datetime({ offset: true }).optional() }).strict();
+
+/** Nobody can start a test after its due date, and the whole class would be listed as late. */
+function requireFutureDue(due: string | null | undefined) {
+  if (due && Date.parse(due) <= Date.now()) throw new HttpError(400, vi.tests.exam.duePast);
+}
 
 async function questions(ctx: Session, id: string) {
   const result = await ctx.db.rpc("list_test_questions", { p_test_id: id });
@@ -110,6 +118,7 @@ export function POST(req: Request) {
     if (ctx.role !== "teacher") throw new HttpError(403, vi.api.roleForbidden);
     const input = exam.parse(payload);
     await requireGroup(ctx, input.group_id);
+    if (input.is_published) requireFutureDue(input.due_date);
     const result = await ctx.db.rpc("create_test_with_questions", {
       p_group_id: input.group_id,
       p_title: input.title,
@@ -155,15 +164,19 @@ export function PATCH(req: Request) {
     if ("test_id" in input) {
       const testRow = await ctx.db
         .from("tests")
-        .select("id,group_id")
+        .select("id,group_id,due_date,is_published")
         .eq("id", input.test_id)
         .maybeSingle();
       checkDb(testRow.error);
       if (!testRow.data) throw new HttpError(404, vi.api.notFound);
       await requireGroup(ctx, testRow.data.group_id);
-      const published = await ctx.db
+      // Only a draft may move: students plan by the date of an open test.
+      const due_date = testRow.data.is_published ? undefined : input.due_date;
+      requireFutureDue(due_date ?? testRow.data.due_date);
+      // Teachers may only write is_published themselves; the class was checked above.
+      const published = await (due_date ? createAdminClient() : ctx.db)
         .from("tests")
-        .update({ is_published: true })
+        .update({ is_published: true, ...(due_date && { due_date }) })
         .eq("id", input.test_id)
         .eq("group_id", testRow.data.group_id)
         .select("id")

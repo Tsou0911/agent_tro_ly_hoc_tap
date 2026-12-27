@@ -12,11 +12,16 @@ import { createAdminClient } from "../supabase/admin";
 import type { Database } from "../../types/database";
 import type { HistoryTurn } from "./tutor/history";
 import { withLocalePrompt } from "./prompts";
-import { checkGroundedAnswer, INLINE_LABEL, mentionsHiddenOption, STATES_ANSWER } from "./tutor/verify";
+import type { AnswerGate } from "./tutor/answer-gate";
+import { checkGroundedAnswer, givesWordForm, INLINE_LABEL, mentionsHiddenOption, STATES_ANSWER } from "./tutor/verify";
 
 const MAX_SOURCES = 3;
 /** Copying this much of a listening transcript would read the exercise out for the student. */
 const MAX_VERBATIM = 80;
+
+/** A verdict naming the tense or form needed ("vì vậy cần dùng thì hiện tại hoàn thành", "hãy chọn dạng quá khứ đơn"): next to two or three options it names the answer. */
+const CONCLUDES = new RegExp("(?<!\\p{L})(?:cần|phải|nên|hãy)\\s+(?:(?:dùng|chọn|chia|điền|là|ở)\\s+){0,2}(?:thì|dạng|thể|cách\\s+chia)(?!\\p{L})[^.?!\\n]{0,25}?"
+  + "(?:hiện\\s+tại|quá\\s+khứ|tương\\s+lai|hoàn\\s+thành|tiếp\\s+diễn|bị\\s+động|chủ\\s+động|số\\s+ít|số\\s+nhiều|phân\\s+từ|nguyên\\s+mẫu|-ing|-ed)", "iu");
 
 /** A label only code may write, like INLINE_LABEL for materials. */
 const HINT_LABEL = /[[(【［（]\s*mẹo\s+của\s+giáo\s+viên/iu;
@@ -40,6 +45,8 @@ export type MewmewTurn = {
   /** Missing when it could not be read: Mewmew still answers. */
   memory?: Memory | null;
   review?: ReviewQuestion;
+  /** For a wrong question without options: the database says which texts give its answer away. */
+  gate?: AnswerGate;
   practice?: { mode: "listening" | "speaking" | "writing" | "reading"; topic: string; work: string; pasted: string; keywords?: string[]; note?: string };
 };
 export type MewmewAnswer = { type: "answer" | "offtopic" | "no_source"; answer: string; question: string; citations: Citation[] };
@@ -53,14 +60,15 @@ export const mewmewPrompt = `Bạn là Mewmew, chú mèo học cùng học viên
 - exercise: câu kiểm tra đã chấm đang xem lại; result là kết quả hệ thống đã chấm. topic và work: đề và phần đang làm dở khi luyện tập.
 - keywords, note: từ khóa học viên bôi trong bài và ghi chú riêng của họ. Dựa vào đó để biết họ đang chú ý chỗ nào mà chọn câu gợi mở. KHÔNG phải nguồn kiến thức; ghi chú có thể sai.
 - history: các lượt trước, chỉ để hiểu câu hỏi nối tiếp (ví dụ "cho thêm ví dụ" nói về điều gì), không phải nguồn.
-Trả lời question bằng JSON {"off_topic":false,"parts":[{"text":"một ý ngắn","source_ids":["S1"]}],"question":"một câu hỏi gợi mở?"}:
+Trả lời question bằng JSON {"off_topic":false,"parts":[{"text":"một ý ngắn","source_ids":["S1"]}],"question":"một câu hỏi gợi mở?","search":""}:
 - parts: tối đa 3 ý, mỗi ý 1-2 câu và ghi 1-3 id của sources hoặc teacher_hints chứa kiến thức đó. Không có trong đó thì để parts rỗng, đừng giải thích bằng kiến thức riêng. Không tự chèn nhãn nguồn vào text.
 - Xin ví dụ thì chép một câu ví dụ ngắn có sẵn trong sources, đừng chỉ nói là có ví dụ.
 - Hỏi nội dung bài đọc trong pasted: parts rỗng, question chỉ ra câu hoặc từ khóa trong bài cần đọc lại, không trả lời thay.
 - Không nhắc tên trường JSON (pasted, sources, work…): gọi là "bài đọc của bạn", "tài liệu lớp", "bài bạn đang viết".
-- question: đúng MỘT câu hỏi ngắn kết thúc bằng dấu "?", giúp học viên tự nghĩ bước tiếp theo hoặc chỉ chỗ cần đọc lại. Không chứa kiến thức mới.
+- question: đúng MỘT câu hỏi ngắn kết thúc bằng dấu "?", giúp học viên tự nghĩ bước tiếp theo hoặc chỉ chỗ cần đọc lại. Không chứa kiến thức mới, không nói là đang tìm hay chờ tìm thêm tài liệu.
+- search: chỉ điền khi question hỏi kiến thức ngôn ngữ (ngữ pháp, từ vựng, cách dùng) mà sources và teacher_hints chưa có: 3-8 từ khóa bằng NGÔN NGỮ ĐANG HỌC (language) có thể xuất hiện trong tài liệu, đã thay "nó", "cái đó" bằng chủ đề trong history. Hệ thống sẽ tìm lại một lần. Còn lại để "".
 - off_topic: chỉ true khi question RÕ RÀNG là chuyện ngoài lề (thời tiết, phim ảnh, giá cả, chuyện riêng); khi đó parts rỗng. Luôn false khi question xin gợi ý, nối tiếp history, hỏi về nội dung hay từ ngữ trong pasted, topic, work, sources, exercise, hoặc hỏi về ngôn ngữ (ngữ pháp, từ vựng, phát âm, cách viết), kể cả khi khác hẳn topic và sources. Thiếu nguồn KHÔNG phải lạc đề: để parts rỗng và đặt question gợi mở. Phân vân thì false.
-TUYỆT ĐỐI không nêu đáp án, không viết bất kỳ từ nào trong exercise.avoid (gọi là "một lựa chọn khác"), không xác nhận đúng hay sai khi học viên đoán đáp án, không viết hộ câu hay bài hoàn chỉnh, không chép lại lời thoại bài nghe, không nói về điểm.`;
+TUYỆT ĐỐI không nêu đáp án, không viết bất kỳ từ nào trong exercise.avoid (gọi là "một lựa chọn khác"), không chép câu ví dụ trong sources khi nó gần trùng với câu trong exercise (chọn ví dụ khác hoặc chỉ nêu quy tắc), không kết luận câu trong exercise cần thì, dạng hay cách chia nào (chỉ nêu quy tắc chung trong sources rồi để học viên tự áp vào câu), không xác nhận đúng hay sai khi học viên đoán đáp án, không viết hộ câu hay bài hoàn chỉnh, không chép lại lời thoại bài nghe, không nói về điểm.`;
 
 /** The whole part of a class material that holds `chunkIndex`, read through the student's RLS (rule 14). 404 when not visible. */
 export async function loadPassage(ctx: Session, groupId: string, materialId: string, chunkIndex?: number): Promise<MewmewSource[]> {
@@ -74,8 +82,8 @@ export async function loadPassage(ctx: Session, groupId: string, materialId: str
   return part.chunks.map((chunk) => ({ id: chunk.id, material_id: materialId, text: chunk.text, content: content.get(chunk.id)! }));
 }
 
-export async function searchSources(ctx: Session, groupId: string, query: string): Promise<MewmewSource[]> {
-  return (await retrieve(ctx, groupId, query)).slice(0, MAX_SOURCES).map(({ id, material_id, content }) => ({ id, material_id, content, text: content }));
+export async function searchSources(ctx: Session, groupId: string, query: string, seen: string[] = []): Promise<MewmewSource[]> {
+  return (await retrieve(ctx, groupId, query, { seen })).slice(0, MAX_SOURCES).map(({ id, material_id, content }) => ({ id, material_id, content, text: content }));
 }
 
 /** Hints for this turn through the student's RLS: the question's, then those of the materials in use, then the class's. */
@@ -147,6 +155,37 @@ function copiesTranscript(text: string, transcript: string) {
   return false;
 }
 
+/**
+ * A gap-fill or rewriting item has no options to compare with, but a class example close to it ("She has lived in Hue since 2020" for
+ * "She ___ (live) in Hue since 2020") is the answer. Quoting the exercise or the student's own answer is fine.
+ * shortcut: compares words between spaces, so Chinese, Japanese and Thai examples are not caught; compare characters if classes need it.
+ */
+function givesExample(text: string, { prompt, my_answer }: ReviewQuestion) {
+  const words = (value: string) => value.normalize("NFC").toLowerCase().replace(/[’`]/gu, "'").match(/[\p{L}\p{N}']+/gu) ?? [];
+  const own = [prompt, my_answer ?? ""].map((value) => ` ${words(value).join(" ")} `);
+  const asked = new Set(words(prompt));
+  // Runs of foreign words: Vietnamese explanations carry marks, and an example is set off by punctuation or by them.
+  return text.normalize("NFC").split(/[.?!:;,"“”()[\]*\n—–→]+|\p{L}*[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]\p{L}*|(?<!\p{L})(?:trong|sau|theo|khi|cho|xem|hay|hai|sang|nhau|sao)(?!\p{L})/iu).map(words).some((run) => {
+    const shared = new Set(run.filter((word) => asked.has(word))).size;
+    return shared >= 3 && shared * 2 >= run.length && !own.some((value) => value.includes(` ${run.join(" ")} `));
+  });
+}
+
+/**
+ * Reading or listening to a text the student pasted: finding the answer in it is their work. True when `said` copies six words in a row of it or
+ * gives one of its numbers, unless the student wrote that themselves.
+ * shortcut: a short name ("Stella Martinez") is not caught, only numbers and long copies; and words between spaces, so Chinese, Japanese and Thai texts are only checked for numbers; compare characters if classes need it.
+ */
+function readsForStudent(said: string, pasted: string, own: string) {
+  const words = (value: string) => value.normalize("NFC").toLowerCase().replace(/[’`]/gu, "'").match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
+  const [text, written] = [words(pasted), words(own)].map((list) => ` ${list.join(" ")} `) as [string, string];
+  const given = words(said);
+  return given.some((word, i) => {
+    const run = ` ${given.slice(i, i + 6).join(" ")} `;
+    return (/^\d{2,}$/.test(word) && text.includes(` ${word} `) && !written.includes(` ${word} `)) || (i + 6 <= given.length && text.includes(run) && !written.includes(run));
+  });
+}
+
 /** Teacher hints first, then the stable long fields, so a provider's prompt cache covers the passage on the next question. */
 export function mewmewInput({ group, message, history, sources, hints, memory, review, practice }: MewmewTurn) {
   return JSON.stringify({
@@ -178,18 +217,38 @@ export async function checkReply(ctx: Session, turn: MewmewTurn, reply: MewmewRe
   }
   const review = turn.review ? [turn.review] : [];
   const transcript = turn.practice?.mode === "listening" ? [turn.practice.pasted, turn.sources.map((s) => s.text).join("")] : [];
-  const safe = (text: string) => !STATES_ANSWER.test(text) && !HINT_LABEL.test(text.normalize("NFC")) && !mentionsHiddenOption(text, review) && !transcript.some((t) => copiesTranscript(text, t));
+  const pasted = turn.practice?.mode === "reading" || turn.practice?.mode === "listening" ? turn.practice.pasted : "";
+  // The class material may hold the very text: what it says is the exercise too, also when retold in Vietnamese. Words and grammar may be explained from it.
+  const aboutWords = asksAboutLanguage(turn.message) || /nghĩa|\bmean|\btừ\b|cấu trúc|mẫu câu|dịch/iu.test(turn.message.normalize("NFC"));
+  const retells = (labels: string[]) => pasted !== "" && !aboutWords && labels.some((label) => !isHint(label) && readsForStudent(turn.sources[Number(label.slice(1)) - 1]?.text ?? "", pasted, (pasted.match(/\d+/g) ?? []).join(" "))); // a shared number alone is no copy
+  // "s-t-u-d-i-e-s" is read as the word.
+  const spelled = (text: string) => text.replace(/(?<=(?<!\p{L})\p{L})[-\s.]+(?=\p{L}(?!\p{L}))/gu, "");
+  const safe = (text: string) => !mentionsHiddenOption(spelled(text), review) && !givesWordForm(text, review) && !givesWordForm(spelled(text), review) && !(pasted && readsForStudent(text, pasted, `${turn.message} ${turn.practice?.topic}`)) && !STATES_ANSWER.test(text) && !HINT_LABEL.test(text.normalize("NFC")) && !mentionsHiddenOption(text, review) && !transcript.some((t) => copiesTranscript(text, t));
 
   // The shared check lets a 1-2 letter option ("on") through as an ordinary word. When the cited hint holds it too, it is the answer.
   const repeatsHint = (text: string, labels: string[]) => labels.filter(isHint).some((label) => review.some((item) => Array.isArray(item.options) && item.options.some((option) =>
     [text, turn.hints[Number(label.slice(1)) - 1]!.body].every((said) => mentionsHiddenOption(`Đáp án là: ${said}`, [{ ...item, options: [option] }])))));
 
+  // A guess the student quotes or announces is never repeated, right or wrong: a reply dropped only for the right one would confirm it.
+  const guesses = turn.gate ? [...turn.message.matchAll(/["“”‘«]([^"“”’»]{2,80})["“”’»]|(?<![\p{L}'])'([^']{2,80})'(?!\p{L})|(?:đoán|chắc|hay|phải)\s+là\s+([^.,?!"“'\n]{2,60}?)(?=\s*(?:$|[.,?!\n]|đúng|phải|không|à|hả|nhỉ))/giu)]
+    .map((m) => (m[1] ?? m[2] ?? m[3])!.trim()).filter((guess) => !mentionsHiddenOption(turn.review?.prompt ?? "", [{ options: [guess], my_answer: null, is_correct: false }])) : [];
+  const guessed = review.map((item) => ({ ...item, options: guesses }));
+  const texts = [...reply.parts.map((part) => part.text), reply.question];
+  // The spelled-out form is asked about in the same call.
+  const verdicts = turn.gate ? await turn.gate([...texts, ...texts.map(spelled)]) : [];
+  const revealing = new Set(texts.filter((_, i) => verdicts[i] || verdicts[i + texts.length]));
+  const reveals = (text: string) => revealing.has(text) || mentionsHiddenOption(text, guessed);
+
   const byLabel = new Map(turn.sources.map(({ id }, i) => [`S${i + 1}`, id]));
   const isHint = (label: string) => /^H[1-9]$/.test(label) && Number(label.slice(1)) <= turn.hints.length;
-  const cited = reply.parts.map((part) => ({ text: part.text, labels: [...new Set(part.source_ids.map((label) => label.trim()))] }));
+  // A point without a source is the model's own knowledge.
+  const cited = reply.parts.filter((part) => part.source_ids.length > 0).map((part) => ({ text: part.text, labels: [...new Set(part.source_ids.map((label) => label.trim()))] }));
   // One label that is not from this turn and the whole explanation is dropped: the model is making sources up.
   const known = cited.every((part) => part.labels.every((label) => byLabel.has(label) || isHint(label)));
-  const checked = await Promise.all((known ? cited : []).filter((part) => safe(part.text) && !repeatsHint(part.text, part.labels)).map(async ({ text, labels }) => {
+  // Only explanations of a wrong answer: the guiding question may ask "câu này cần thì nào?", and a right answer has nothing to hide.
+  const concludes = (text: string) => review.some((item) => item.is_correct === false) && CONCLUDES.test(text.normalize("NFC"));
+  const solves = (text: string) => review.some((item) => item.is_correct === false && !(Array.isArray(item.options) && item.options.length) && givesExample(text, item));
+  const checked = await Promise.all((known ? cited : []).filter((part) => safe(part.text) && !reveals(part.text) && !retells(part.labels) && !repeatsHint(part.text, part.labels) && !concludes(part.text) && !solves(part.text)).map(async ({ text, labels }) => {
     const hint = labels.some(isHint) ? ` ${vi.hints.sourceLabel}` : "";
     const source_ids = labels.flatMap((label) => byLabel.get(label) ?? []);
     if (!source_ids.length) return INLINE_LABEL.test(text) ? null : { answer: text + hint, citations: [] };
@@ -198,17 +257,24 @@ export async function checkReply(ctx: Session, turn: MewmewTurn, reply: MewmewRe
   }));
   const parts = checked.filter((part) => part !== null);
   const citations = new Map(parts.flatMap((part) => part.citations).map((c) => [`${c.title}::${c.chunkIndex}`, c]));
-  const question = /[?？]$/u.test(reply.question) && safe(reply.question) && !INLINE_LABEL.test(reply.question) ? reply.question : "";
+  const question = /[?？]$/u.test(reply.question) && safe(reply.question) && !reveals(reply.question) && !solves(reply.question) && !(concludes(reply.question) && /(?:đúng|phải)\s+không\s*[?？]$/iu.test(reply.question)) && !INLINE_LABEL.test(reply.question) ? reply.question : "";
   if (!parts.length && !question) return { type: "no_source", answer: vi.mewmew.noSource, question: "", citations: [] };
   return { type: "answer", answer: parts.map((part) => part.answer).join("\n\n"), question, citations: [...citations.values()] };
 }
 
-/** One LLM call: SMART to explain a graded question, FAST for a hint while practising. */
+/** One LLM call (SMART to explain a graded question, FAST for a hint while practising), and a second only when the first search missed the material. */
 export async function askMewmew(ctx: Session, llm: LlmConfig, turn: MewmewTurn): Promise<MewmewAnswer> {
   // completeJson types its result as the schema input; the zod default is already applied at runtime.
-  const reply = await completeJson(llm, turn.review ? "SMART" : "FAST", [
+  const ask = (asked: MewmewTurn) => completeJson(llm, turn.review ? "SMART" : "FAST", [
     { role: "system", content: withLocalePrompt(mewmewPrompt) },
-    { role: "user", content: mewmewInput(turn) },
-  ], mewmewReply) as MewmewReply;
-  return checkReply(ctx, turn, reply);
+    { role: "user", content: mewmewInput(asked) },
+  ], mewmewReply) as Promise<MewmewReply>;
+  const reply = await ask(turn);
+  if (!reply.search || reply.parts.length || reply.off_topic) return checkReply(ctx, turn, reply);
+  const found = await searchSources(ctx, turn.group.id, reply.search, turn.sources.map((source) => source.id));
+  if (!found.length) return checkReply(ctx, turn, reply);
+  const wider = { ...turn, sources: [...turn.sources, ...found] };
+  // The first reply still has a guiding question: better than an error when the second call fails.
+  const second = await ask(wider).catch(() => null);
+  return second ? checkReply(ctx, wider, second) : checkReply(ctx, turn, reply);
 }

@@ -35,7 +35,7 @@ export function levelOf(score: number, hard: boolean): RiskLevel {
 export function integrityReport(input: {
   events: ScoredEvent[];
   /** Server times of the exam. With them, silence before the first or after the last heartbeat counts too. */
-  window?: { start: string; end: string; resumedAt?: string | null };
+  window?: { start: string; end: string; resumedAt?: readonly string[] };
   style?: StyleShift | null;
   readAloud?: ReadAloud[];
 }): IntegrityReport {
@@ -62,16 +62,20 @@ export function integrityReport(input: {
   // Gaps: heartbeats too far apart, or client seq numbers missing (events the server never received).
   const beats = ofType("heartbeat").sort((a, b) => time(a) - time(b));
   const received = beats.map((b) => Date.parse(b.server_at));
-  const resumed = Date.parse(input.window?.resumedAt ?? "");
+  const resumed = (input.window?.resumedAt ?? []).map((t) => Date.parse(t));
   const silences: number[] = [];
-  // The teacher's lock itself (locked → resumed) is not the student's silence.
-  const quiet = (ms: number, from: number, to: number) => { if (ms > HEARTBEAT_GAP_MS && !(from <= resumed && resumed <= to)) silences.push(ms); };
+  // The teacher's lock itself (locked → resumed) is not the student's silence; what follows the last resume is.
+  const quiet = (ms: number, from: number, to: number) => {
+    const own = ms - (Math.max(from, ...resumed.filter((t) => t <= to)) - from);
+    if (own > HEARTBEAT_GAP_MS) silences.push(own);
+  };
   beats.slice(1).forEach((b, i) => quiet(time(b) - time(beats[i]), received[i], received[i + 1]));
   if (input.window) {
     const [start, end] = [Date.parse(input.window.start), Date.parse(input.window.end)];
     const first = beats.length ? Math.min(...received) : end;
     quiet(first - start, start, first);
-    if (beats.length) quiet(end - Math.max(...received), Math.max(...received), end);
+    // An exam locked until after its deadline is resumed later than `end`: that silence is the teacher's lock too.
+    if (beats.length) quiet(end - Math.max(...received), Math.max(...received), Infinity);
   }
   const silentMs = silences.reduce((a, b) => a + b, 0);
   // Telemetry blocked for most of the exam must not look like one short drop: it takes the full cap.

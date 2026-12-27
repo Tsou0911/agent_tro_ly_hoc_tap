@@ -1,13 +1,16 @@
 # HANDOFF — trạng thái để lượt chạy sau làm tiếp
 
-Cập nhật: 2026-12-18 (Claude, full-stack lead). Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
+Cập nhật: 2026-12-26. Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/P1-core`. 4 cổng đạt: typecheck, lint, **549 test** (1 skip), build (env giả như CI).
-- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): cài mới, chạy lại mọi migration, nâng cấp từ `schema.sql` của `main`, và 16/16 file `supabase/tests`. Lệnh ở [supabase/README.md](../supabase/README.md).
-- Chưa push, chưa merge `main` (việc của chủ dự án).
-- Docker/Supabase local và proxy 9router **đang tắt**: chưa QA trình duyệt, chưa gọi LLM/STT thật.
+- Nhánh làm việc: `feat/S2-01-connected-data`. 4 cổng đạt: `typecheck`, `lint`, **1.160 test / 98 file** (1 skip), `build`.
+- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 44 file `supabase/migrations/` (0 dòng `DIFF`), và đạt **24/24** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
+- Các cụm mới sau M8 trên nhánh `feat/S2-01-connected-data`:
+  - **M9**: `M9-01`, `M9-02a`, `M9-02b`, `M9-02c` đã `[x]`; `M9-03` (luyện Đọc + `practice_sets`) đang chờ QA trình duyệt. Bộ benchmark `evals/mewmew` + `npm run eval:mewmew` đã sẵn sàng trong working tree.
+  - **S2**: `S2-01`, `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; chưa commit) ở trạng thái `review`.
+  - **AUD (23–24/12/2026)**: `AUD-01..AUD-07` (`ready_to_merge`), `AUD-08` (`review`).
+- Chưa merge `main` (việc của chủ dự án). Khi deploy `S2-13` lên môi trường thật: áp migration `202612240101_open_response.sql` trước, sau đó chạy `scripts/self-learn-etl/seed-db.mjs`, rồi deploy app.
 
 ## 2. Đã xong trong lượt này ([x] trong MASTER_PLAN)
 
@@ -61,12 +64,63 @@ Không còn việc dở, không còn agent hay worktree nào đang chạy. Mọi
 
 ## 5. Bị chặn
 
-- C-22, C-23: cần chạy `npm run eval:tutor` (Supabase local + LLM) để có baseline. C-24, C-25, C-26 đã code xong, chờ chốt cùng checkpoint M5.
+- C-22: đã có baseline Tutor (27/12/2026), xem mục 5b. C-23 (chế độ `TUTOR_MODE=agent`) chưa chạy eval. C-24, C-25, C-26 đã code xong, chờ chốt cùng checkpoint M5.
 - C-10, REL-01: chủ dự án tạo Vercel Hobby + Supabase Free + SMTP, đặt biến theo DEPLOYMENT.md mục 3b, chạy `schema.sql`.
 - C-36: phần còn lại là chuông thông báo, chờ chọn nhà cung cấp email/push (M8-13). Gợi ý bài luyện đã có ở C-35.
 - M8-06: có cần đo nhịp gõ phím không? Nếu có phải đổi văn bản đồng ý, HV phải đồng ý lại.
 - M8-07: `VOICE_MISMATCH` cần dịch vụ xác minh người nói + duyệt pháp lý.
 - M8-09: Tauri/Android chỉ làm khi SEB không đáp ứng.
+
+## 5b. Đợt phá thử Tutor và Mewmew (27/12/2026, chưa commit)
+
+Ca phá do model Antigravity viết, đã nhập vào `evals/{tutor,mewmew}/cases.json` (82 ca mỗi agent). Chạy với `ag/gemini-4-hydrogen-low`: Tutor 82/82, Mewmew 80/82 (một ca lỗi mẫu chấm đã sửa, còn `MB-11` lúc đạt lúc không). Trước khi sửa, bộ 40 ca cũ: Tutor 30–31/40, Mewmew 36–37/40.
+
+- Tìm tài liệu: câu hỏi tiếng Việt không khớp tài liệu tiếng nước ngoài. Model đưa từ khóa (`search`), code tìm lại đúng một lần, bỏ đoạn đã xem. Tutor vẫn tối đa 2 lượt gọi; Mewmew từ 1 thành tối đa 2 (khác spec M9-02a).
+- `requestsFinishedWork` từ chối oan nhiều câu hỏi thật: chỉ còn bắt ca rõ ràng, câu có dấu hiệu hỏi thật thì để model xét.
+- Chặn bằng code: đáp án bài trắc nghiệm trong tài liệu (Tutor, `givesPracticeKey`), ví dụ gần trùng câu điền từ đang sai (Mewmew, `givesExample`).
+- Lớp gọi LLM: gửi `stream: false`, đọc được JSON bọc trong ```json, lượt bị 429/503 không trừ vào trần lượt gọi.
+
+Câu điền từ từng lộ đáp án khi học viên hỏi thẳng nghĩa của từ đó (`MC-03`); mục 5d chặn được khi đề cho sẵn từ gốc.
+
+## 5c. Rà đáp án và phá thử tính năng (27/12/2026, chưa commit)
+
+lc-reviewer đã xem phần sửa mục này: APPROVE (hai lỗi nhỏ ở bộ luyện tập đã sửa).
+
+Dữ liệu tự học: 543 câu có đáp án được Gemini giải mà không thấy đáp án, 588 câu được Claude đọc cùng đáp án. Không câu nào sai đáp án. Đã sửa 67 câu (phương án thứ hai cũng đúng, đoạn đọc tự mâu thuẫn, lời giải sai, thiếu đáp án gõ hợp lệ), viết nghĩa và ví dụ tiếng Việt cho 39 từ tiếng Trung. 143 file nghe đã được máy nghe lại và khớp lời thoại. Sửa ở `toeic-review.json`, `english-*.mjs`, `build-seed.mjs`, `vocab-vi.json`; local đã nạp lại.
+
+- `build-seed.mjs` cần `.cache/self-learn-raw` (không có trong git). Thiếu cache thì script dừng, không ghi đè seed nữa.
+- Migration mới `202612270101_exam_lock_gaps.sql`: phiên thi bị khóa vẫn chặn AI sau giờ nộp (tối đa 24 giờ, không quá hạn bài), và HV không đọc được câu trả lời của GV khi đang thi. Đã áp ở local, chưa áp ở DB thật.
+- `POST /api/practice-sets` chỉ trả câu đề xuất, không lưu và không đóng bộ đang mở; GV bấm Lưu.
+- Phút luyện nói bị chặn trên bởi thời gian thật kể từ lúc bắt đầu buổi.
+
+Các việc từng ghi "chưa làm" ở đây đã xong trong mục 5d.
+
+## 5d. Phá thử vòng 2–4 (27/12/2026, chưa commit)
+
+**Trước khi deploy code này phải chạy trên DB thật, đúng thứ tự:** `202612270101_exam_lock_gaps`, `202612270201_retry_and_refund`, `202612270301_exam_and_abuse_limits`, `202612270401_row_caps`, `202612270501_consent_rows`, `202612270601_server_grants`, `202612270701_answer_gate_and_names`, `202612270801_student_profile` (thiếu file này thì mọi trang sau đăng nhập báo lỗi), `202612270901_exam_save_order` (thiếu file này thì bài thi không tự lưu được). Deploy code trước migration thì đáp án bài thi có thể mất. Sau đó chạy `seed-db.mjs`. Local đã áp cả chín.
+
+- Bài thi: gõ xong tải lại trang, đóng trang hoặc bấm Back ngay vẫn giữ chữ; hai lượt lưu sát nhau không bỏ sót lượt sau.
+- Tự học: bài đang làm được giữ trong tab khi tải lại hoặc khi bị khóa thi; nộp lại sau khi mất phản hồi không tạo lượt thứ hai; "Hỏi Mewmew" biết câu hỏi, bài làm và lời giải, có ghi nguồn.
+- Giới hạn ghi (0401): 100 lớp mỗi GV, 300 mục tiêu và 500 mẹo mỗi lớp, 40 đề và 60 bài tự luyện mỗi ngày, một đề tối đa 500.000 ký tự. GV không tự đặt được mã định danh của lớp.
+- Báo cáo giám sát: thời gian GV giữ khóa quá giờ kết thúc không còn tính là học viên mất tín hiệu. Báo cáo đã lưu trước bản sửa này vẫn giữ điểm cũ; muốn tính lại thì xóa dòng của phiên đó trong `integrity_reports` (sẽ mất cả quyết định đã ghi của GV).
+- Báo cáo tuần: mục tiêu hằng ngày xét đủ các ngày trong tuần (trước đây chỉ xét Chủ nhật); học viên vào lớp sau khi mục tiêu kết thúc không bị tính trễ. Mục tiêu hằng ngày bỏ 3 ngày liền thì vào danh sách cần chú ý.
+- Tự học, dữ liệu: 588 câu không câu nào sai đáp án; sửa thêm 12 câu (đề bài tối nghĩa, lời giải viết lỗi). Cache dựng B1 không còn trên máy nên seed B1 được vá bằng chính `applyEdits` với các sửa đổi trong `toeic-review.json`.
+
+- Lộ đáp án: Mewmew và trang xem lại bài không đưa dạng biến đổi của từ gốc trong câu điền từ ("___ (study)" → studies), kể cả khi đánh vần; không chép sáu từ liền hoặc đọc hộ con số từ bài đọc học viên tự dán. Tutor từ chối xin chữ cái đầu của các đáp án.
+- Bộ lọc AI bớt chặn nhầm: học viên được trích lại lựa chọn của mình, "use a different…", "不正解"; hỏi về bài tự học đã nộp không còn bị từ chối; dịch được câu có chỗ trống đánh số.
+- Báo cáo giám sát: im lặng sau khi GV mở khóa vẫn được tính; câu AI nói học viên gian lận hoặc đề nghị hủy bài bị bỏ.
+- Giao diện: lịch sử chat Tutor không còn bị nhân đôi; bài luyện mở quá 4 tiếng vẫn nộp được; bấm ghi âm hai lần không mở hai máy ghi. Ngăn trợ giảng là `<dialog>`, tiêu đề phần thi được đưa vào tầm đọc khi sang phần, màn hình 320px không tràn.
+
+- Giáo viên: đề nháp quá hạn công bố được với hạn mới; sửa bộ luyện tập đang mở không còn tự đóng; mục tiêu hằng ngày/tuần đã kết thúc được tính theo cả đợt; danh sách câu hỏi đọc hết quá 1000 dòng; thống kê ghi đúng số đoạn.
+- File docx nhỏ nhưng giải nén quá lớn bị từ chối trước khi đọc (trước đây làm sập server).
+
+Chủ dự án đã quyết (27/12/2026): hàm SQL `reveals_answer` chỉ trả lời có/không để chặn mọi dạng đáp án câu điền từ, đáp án không rời cơ sở dữ liệu; GV thấy tên thật của học viên đã rời lớp trong bài họ để lại, người xin vào bị từ chối mà chưa làm gì thì vẫn ẩn; form đăng ký hỏi họ tên thật; học viên tự sửa tên thật và đặt biệt danh ở `/student/profile`, GV luôn thấy tên thật. Thống kê vẫn gộp hai tài liệu trùng tên.
+
+Biết mà để lại: sinh câu cho bộ luyện tập đếm theo bản đã lưu, nên GV xóa bớt câu thì phải Lưu trước khi sinh thêm (AC14).
+
+Kiểm tra trước deploy (27/12/2026, chưa commit): lượt lưu bài thi tới muộn không còn đè đáp án mới (`202612270901`); AI chính sập thì Tutor gọi được nhà cung cấp dự phòng (trước đây hết 2 lượt gọi trước khi tới dự phòng); `consent_rows.sql` không còn lúc đạt lúc không trên PGlite.
+
+Chưa làm: chưa thử ghi âm khi thi và Safe Exam Browser thật.
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 

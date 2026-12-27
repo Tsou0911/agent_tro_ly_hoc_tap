@@ -17,7 +17,7 @@ export type MewmewContext =
 type Message = { role: "user" | "assistant"; content: string }
 export type Hint = { id: string; body: string; material_id: string | null; question_id: string | null }
 export type MewmewMemory = { explain_style: keyof typeof t.memory.styles; use_weak_points: boolean; weak_points: WeakPoint[] }
-type Reply = { answer: string; question: string }
+type Reply = { type: string; answer: string; question: string }
 
 export interface PinnedSelection {
   quote: string
@@ -57,6 +57,7 @@ export function Mewmew({ groupId, language, context, mood, locked, blocked, hint
   const [open, setOpen] = useState(false)
   const [opened, setOpened] = useState(false) // once opened the chat stays mounted, so closing the panel loses nothing
   const [tab, setTab] = useState<"context" | "tutor">("context")
+  const [tutorOpened, setTutorOpened] = useState(false)
   const panel = useRef<HTMLElement>(null)
   const [lockedNow, setLockedNow] = useState(false)
   const a = vi.studentV2.assistant
@@ -81,16 +82,17 @@ export function Mewmew({ groupId, language, context, mood, locked, blocked, hint
           <button type="button" role="tab" aria-selected={tab === "context"} onClick={() => { setTab("context"); setOpen(true) }}>
             <Cat size={16} aria-hidden="true" /> {a.tabContext}
           </button>
-          <button type="button" role="tab" aria-selected={tab === "tutor"} onClick={() => { setTab("tutor"); setOpen(true) }}>
+          <button type="button" role="tab" aria-selected={tab === "tutor"} onClick={() => { setTab("tutor"); setTutorOpened(true); setOpen(true) }}>
             <Sparkles size={16} aria-hidden="true" /> {a.tabClassTutor}
           </button>
         </div>
       )}
 
-      {tab === "tutor" && language ? (
-        <TutorChat compact groupId={groupId} language={language} onLocked={lock} />
-      ) : (
-        <>
+      {/* Hidden, not unmounted: an unsent message survives a look at the other tab. */}
+      {tutorOpened && language && (
+        <div className={tab === "tutor" ? "contents" : "hidden"}><TutorChat compact groupId={groupId} language={language} onLocked={lock} onAskMewmew={() => setTab("context")} /></div>
+      )}
+        <div className={tab === "tutor" && language ? "hidden" : "contents"}>
           {mood && moodLines(mood).length > 0 && <div className="learn-feedback" role="status">{moodLines(mood).map(line => <p key={line}>{line}</p>)}</div>}
           {/* In the review the hint also sits under its question; below 1024px that scrolls away, so it is repeated here. */}
           <div className={context?.kind === "review" ? "contents lg:hidden" : "contents"}><Hints hints={hints} /></div>
@@ -101,8 +103,7 @@ export function Mewmew({ groupId, language, context, mood, locked, blocked, hint
           </details>
           {memory && <MemorySettings groupId={groupId} memory={memory} onLocked={lock} />}
           {context?.kind === "review" && <p className="learn-subtle">{t.memory.reviewNote}</p>}
-        </>
-      )}
+        </div>
     </>}
   </aside>
 }
@@ -167,7 +168,8 @@ function Chat({ query, groupId, context, blocked, pinned, onLocked }: {
         const reply = await request<Reply>("mewmew", { group_id: groupId, message, context: body })
         const fullReply = [reply.answer, reply.question].filter(Boolean).join("\n\n")
         setMessages(list => [...list, { role: "user", content: message }, { role: "assistant", content: fullReply }])
-        if (saveToPin && pinned && fullReply) {
+        // "Out of turns" or a refusal is no explanation: it must not replace a saved one.
+        if (saveToPin && pinned && fullReply && reply.type === "answer") {
           pinned.onSaveReply(message, fullReply)
         }
         if (typed) setText("")

@@ -95,3 +95,42 @@ describe("resolveOption", () => {
     expect(["a dog", "C", "", "x"].map((a) => resolveOption(options, a))).toEqual(["", "", "", ""]);
   });
 });
+
+describe("keys that used to go wrong", () => {
+  const two = "1. She is ____ honest person.\nA. an B. a C. the D. no\n2. He ____ it.\nA. like B. liked C. likes D. liking\n";
+  const answers = (exercise: string, key?: string) => parseTest(exercise, key).questions.map((q) => q.answers[0]);
+
+  it("takes a lone capital as a letter even when an option reads 'a'", () => {
+    expect(answers(two, "1. A\n2. B")).toEqual(["an", "liked"]);
+    expect(resolveOption(["an", "a", "the"], "a")).toBe("a");
+  });
+
+  it.each(["ĐÁP ÁN: 1.B 2.A", "ĐÁP ÁN ĐỀ SỐ 1\n1.B 2.A", "ĐÁP ÁN - ĐỀ 2\n1. B\n2. A", "Answers: 1. B 2. A"])("keeps a printed key out of the questions: %j", (tail) => {
+    const { questions } = parseTest(two + tail);
+    expect(questions.map((q) => q.options.at(-1))).toEqual(["no", "liking"]);
+    expect(questions.map((q) => q.answers[0])).toEqual(["a", "like"]);
+  });
+
+  it("reads an answer printed under each question", () => {
+    const under = "1. She is ____ honest person.\nA. an B. a C. the D. no\nĐáp án: A\n2. He ____ it.\nA. like B. liked C. likes D. liking Đáp án: B";
+    const { questions } = parseTest(under);
+    expect(questions.map((q) => q.options.at(-1))).toEqual(["no", "liking"]);
+    expect(questions.map((q) => q.answers[0])).toEqual(["an", "liked"]);
+    expect(answers(under, "1. B\n2. C")).toEqual(["a", "likes"]);
+    expect(parseTest("1. Where is he?\nAnswer: ____\n2. Who is it?\nAnswer: ____").questions).toHaveLength(2);
+  });
+
+  it("joins an answer that wraps, not the title of the next part", () => {
+    expect(parseAnswerKey("1. The house has been being built by them for two years and it is\nstill not finished.\n2. gone\nReading comprehension\n3. took").get(1)).toEqual(["The house has been being built by them for two years and it is still not finished."]);
+    expect(parseAnswerKey("1. went\n2. gone\nReading comprehension\n3. took").get(2)).toEqual(["gone"]);
+  });
+
+  it("reads written answers set in columns", () => {
+    const key = parseAnswerKey("1. went   4. gone\n2. took   5. done\n3. at 7. 30");
+    expect([1, 2, 3, 4, 5].map((n) => key.get(n)?.[0])).toEqual(["went", "took", "at 7. 30", "gone", "done"]);
+  });
+
+  it("does not read 'a.m.' as option A", () => {
+    expect(parseTest("1. When?\nA. at 6 a.m. B. at 7 a.m.", "1. B").questions[0]).toMatchObject({ options: ["at 6 a.m.", "at 7 a.m."], answers: ["at 7 a.m."] });
+  });
+});

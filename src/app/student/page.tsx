@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, AudioLines, BookOpenCheck, MessagesSquare, NotebookPen } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { classContext, mondayInVietnam } from "@/lib/learning-data"
+import { classContext, mondayInVietnam, openAims } from "@/lib/learning-data"
 import { GroupTabs, PageIntro, dateLabel } from "@/components/learning/common"
 import { Progress } from "@/components/learning/progress"
 import { SkillMastery } from "@/components/learning/mastery"
@@ -25,7 +25,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
     const selectedGroup = requestedGroup ? groups.find(g => g.id === requestedGroup) : undefined
     if (!selectedGroup) {
       const groupIds = groups.map(g => g.id)
-      const [testsRes, attemptsRes, materialsRes, completionsRes, aimsRes, lockRes, selfAttemptsRes] =
+      const [testsRes, attemptsRes, materialsRes, completionsRes, aimsRes, lockRes, selfAttemptsRes, joinedRes] =
         user
           ? await Promise.all([
               groupIds.length
@@ -40,22 +40,28 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
               groupIds.length
                 ? db.from("material_completions").select("material_id,group_id").eq("student_id", user.id).in("group_id", groupIds)
                 : Promise.resolve({ data: [], error: null }),
-              groupIds.length
-                ? db.from("aims").select("id,group_id,title,end_date").in("group_id", groupIds)
-                : Promise.resolve({ data: [], error: null }),
+              openAims(db, groupIds, user.id),
               db.rpc("active_test_lock"),
-              db.from("exercise_attempts").select("id,score,submitted_at").eq("domain", "self_learning").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(20),
+              db.from("exercise_attempts").select("id,exercise_set_id,score,submitted_at", { count: "exact" }).eq("domain", "self_learning").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(20),
+              db.from("memberships").select("group_id,joined_at").eq("student_id", user.id).eq("status", "active"),
             ])
-          : [null, null, null, null, null, null, null]
+          : [null, null, null, null, null, null, null, null]
 
-      if (testsRes?.error || attemptsRes?.error || materialsRes?.error || completionsRes?.error || aimsRes?.error || lockRes?.error) {
+      if (testsRes?.error || attemptsRes?.error || materialsRes?.error || completionsRes?.error || aimsRes?.error || lockRes?.error || selfAttemptsRes?.error || joinedRes?.error) {
         throw new Error(vi.studentHome.loadFailed)
       }
 
       const selfAttempts = selfAttemptsRes?.data ?? []
-      const selfAvg = selfAttempts.length > 0
-        ? Math.round(selfAttempts.reduce((sum, row) => sum + Number(row.score ?? 0), 0) / selfAttempts.length)
-        : 0
+      const selfSetIds = [...new Set(selfAttempts.map((row) => row.exercise_set_id))]
+      // S2-13: writing and speaking tasks have no real score, so their sets stay out of the average.
+      const openRes = selfSetIds.length > 0
+        ? await db.from("questions").select("exercise_set_id").eq("domain", "self_learning").eq("question_type", "open_response").in("exercise_set_id", selfSetIds)
+        : null
+      const openSets = new Set((openRes?.data ?? []).map((q) => q.exercise_set_id))
+      const scored = selfAttempts.filter((row) => !openSets.has(row.exercise_set_id))
+      const selfAvg = scored.length > 0
+        ? Math.round(scored.reduce((sum, row) => sum + Number(row.score ?? 0), 0) / scored.length)
+        : null // only writing or speaking so far: no score to show
 
       const { classes, urgent } = computeClassSummaries({
         groups,
@@ -64,6 +70,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
         materials: materialsRes?.data ?? [],
         completions: completionsRes?.data ?? [],
         aims: aimsRes?.data ?? [],
+        joined: joinedRes?.data ?? [],
       })
 
       return (
@@ -77,7 +84,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
                 </h2>
                 <p className="learn-subtle">
                   {selfAttempts.length > 0
-                    ? vi.selfLearn.overviewCardStats(selfAttempts.length, selfAvg)
+                    ? vi.selfLearn.overviewCardStats(selfAttemptsRes?.count ?? selfAttempts.length, selfAvg)
                     : vi.selfLearn.overviewCardEmpty}
                 </p>
               </div>

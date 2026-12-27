@@ -77,7 +77,7 @@ export function WorkspaceNav({ role, name, openEscalations }: { role: Role; name
         })}
       </nav>
       <div className="workspace-account">
-        <span>{name}</span>
+        <span>{role === "student" ? <Link href="/student/profile" title={vi.profile.title} aria-current={pathname === "/student/profile" ? "page" : undefined}>{name}</Link> : name}</span>
         <LanguageSwitcher compact />
         <button title={vi.workspace.signOut} aria-label={vi.workspace.signOut} onClick={signOut}>
           <LogOut size={18} />

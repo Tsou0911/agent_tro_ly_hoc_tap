@@ -1,4 +1,5 @@
 import type { ExerciseGradeStatus, ExerciseQuestionType, KnowledgeItemKind, LevelSystem } from "@/types/database";
+import { vi } from "@/lib/i18n/vi";
 import type { SelfLearnLanguageCode } from "@/lib/languages";
 
 export interface KnowledgeExample {
@@ -59,6 +60,10 @@ export interface QuestionView {
   version: number;
 }
 
+/** An open task is done or too short, never right or wrong (S2-13). */
+export const gradeLabel = (type: ExerciseQuestionType, status: ExerciseGradeStatus) =>
+  (type === "open_response" ? vi.selfLearn.openLabels : vi.selfLearn.gradeLabels)[status];
+
 export interface GradedQuestionResultView {
   question_id: string;
   question_version: number;
@@ -76,6 +81,11 @@ export interface SubmitAttemptResponse {
   correct_count: number;
   total_count: number;
   results: GradedQuestionResultView[];
+}
+
+/** The key as text: one ordered sentence for ordering tasks, alternatives for the rest. */
+export function acceptedText(type: ExerciseQuestionType, language: SelfLearnLanguageCode, accepted: string[]) {
+  return accepted.join(type !== "sentence_ordering" ? " / " : language === "zh-CN" ? "" : " ");
 }
 
 export interface MistakeItemView {
@@ -101,6 +111,7 @@ export interface MistakeItemView {
     question_type: ExerciseQuestionType;
     prompt_vi: string;
     prompt_target: string;
+    passage: string | null;
   };
 }
 

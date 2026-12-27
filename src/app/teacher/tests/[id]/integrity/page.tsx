@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Empty, PageIntro, dateLabel } from "@/components/learning/common"
 import { Decide, Explain, Resume } from "@/components/learning/tests/integrity-actions"
 import { HttpError, requireGroup, session } from "@/lib/api"
+import { getActiveLocale, LOCALE_META } from "@/lib/i18n"
 import { vi } from "@/lib/i18n/vi"
 import { withRequestLocale } from "@/lib/i18n/server"
 import { examReports, examTimeline, TIMELINE_LIMIT } from "@/lib/integrity/compute"
@@ -26,7 +27,7 @@ function evidence({ code, count, evidence: e }: Signal) {
   return t.evidence.times(count)
 }
 
-const clock = (iso: string) => new Intl.DateTimeFormat("vi-VN", { timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso))
+const clock = (iso: string) => new Intl.DateTimeFormat(LOCALE_META[getActiveLocale()].langCode, { timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso))
 
 /** The exam and its group, only for the group's own teacher; everyone else gets a 404. */
 async function ownExam(id: string) {

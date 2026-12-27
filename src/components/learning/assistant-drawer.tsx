@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { MessagesSquare, Sparkles, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -32,6 +32,7 @@ export function AssistantDrawer({
   const [selectedId, setSelectedId] = useState(groupId ?? available[0]?.id ?? "")
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<"chat" | "teacher">("chat")
   const [lockedNow, setLockedNow] = useState(false)
   const a = vi.studentV2.assistant
@@ -43,39 +44,33 @@ export function AssistantDrawer({
     if (groupId && groupId !== selectedId) setSelectedId(groupId)
   }, [groupId, selectedId])
 
+  // showModal keeps focus inside, closes on Escape and gives focus back to the button.
   useEffect(() => {
-    if (open) setMounted(true)
-  }, [open])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
+    const el = dialog.current
+    if (open && el && !el.open) el.showModal()
+    if (!open) el?.close()
   }, [open])
 
   if (isLocked || !active) return null
 
   return (
     <>
-      {!open && (
-        <div className="assistant-fab">
-          <Button type="button" onClick={() => setOpen(true)}>
-            <Sparkles size={16} aria-hidden="true" /> {a.toggleButton}
-          </Button>
-        </div>
-      )}
+      <div className="assistant-fab">
+        <Button type="button" onClick={() => { setMounted(true); setOpen(true) }}>
+          <Sparkles size={16} aria-hidden="true" /> {a.toggleButton}
+        </Button>
+      </div>
       {mounted && (
-        <div
+        <dialog
+          ref={dialog}
           className="assistant-backdrop"
-          style={open ? undefined : { display: "none" }}
+          aria-label={a.drawerLabel}
+          onClose={() => setOpen(false)}
           onClick={e => {
             if (e.target === e.currentTarget) setOpen(false)
           }}
         >
-          <aside className="assistant-drawer" role="dialog" aria-modal="true" aria-label={a.drawerLabel}>
+          <div className="assistant-drawer">
             <div className="learn-row">
               <h2 className="inline-flex items-center gap-2">
                 <Sparkles size={18} aria-hidden="true" /> {a.drawerLabel}
@@ -109,7 +104,8 @@ export function AssistantDrawer({
               </button>
             </div>
 
-            {tab === "chat" ? (
+            {/* Hidden, not unmounted: an unsent message survives a look at the other tab. */}
+            <div className={tab === "chat" ? "contents" : "hidden"}>
               <TutorChat
                 key={active.id}
                 compact
@@ -120,18 +116,19 @@ export function AssistantDrawer({
                   setOpen(false)
                 }}
               />
-            ) : (
+            </div>
+            <div className={tab === "teacher" ? "contents" : "hidden"}>
               <div className="learn-form">
-                <EscalationForm groupId={active.id} />
+                <EscalationForm key={active.id} groupId={active.id} />
                 <p className="learn-subtle">
                   <Link className="learn-link" href={`/student/tutor?group=${active.id}`} onClick={() => setOpen(false)}>
                     {vi.pages.tutor.teacherThread}
                   </Link>
                 </p>
               </div>
-            )}
-          </aside>
-        </div>
+            </div>
+          </div>
+        </dialog>
       )}
     </>
   )

@@ -36,7 +36,7 @@ export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref
   const addDrafts = (items: Omit<Draft, "id">[]) => setDrafts(prev => {
     const next = items.map((item, i) => ({ ...item, id: Math.max(...prev.map(q => q.id)) + 1 + i }))
     const blank = prev.length === 1 && formRef.current && !val(new FormData(formRef.current), "q" + prev[0].id)
-    return blank ? next : [...prev, ...next].slice(0, 50)
+    return blank ? next : [...prev, ...next]
   })
   const addImport = ({ sections: found, questions, audio }: BuilderImport) => {
     const first = Math.max(0, ...sections.map(s => s.id)) + 1
@@ -61,20 +61,30 @@ export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref
   <form ref={formRef} className="learn-form" onSubmit={e => {
     e.preventDefault(); const form = e.currentTarget; const data = new FormData(form)
     void op.run(async () => {
-      const questions = drafts.map(({ id, kind }) => {
+      const questions = drafts.map(({ id, kind }, index) => {
+        const invalid = (message: string) => {
+          const field = form.elements.namedItem("key" + id)
+          if (field instanceof HTMLElement) field.focus()
+          return new Error(`${t.questionN(index + 1)}: ${message}`)
+        }
         const listed = kind === "mcq" || kind === "reading" || kind === "listening" ? lines(val(data, "opts" + id)) : []
         const options = listed.length ? listed : undefined
         let answer = val(data, "key" + id)
         if (kind === "gap_fill") {
           // " / " separates accepted answers of one blank; grading expects "|" there.
           const blanks = answer.split("|").map(s => s.trim().split(/\s+\/\s+/).join(" | "))
-          if (blanks.some(s => !s) || blanks.length !== countBlanks(val(data, "q" + id))) throw new Error(ex.blanksInvalid)
+          if (blanks.some(s => !s) || blanks.length !== countBlanks(val(data, "q" + id))) throw invalid(ex.blanksInvalid)
           answer = JSON.stringify(blanks)
         }
-        if ((kind === "mcq" || options) && (!options || new Set(options).size !== options.length || options.length < 2 || !options.includes(answer))) throw new Error(t.mcqInvalid)
+        if ((kind === "mcq" || options) && (!options || new Set(options).size !== options.length || options.length < 2 || !options.includes(answer))) throw invalid(t.mcqInvalid)
         const section = sections.findIndex(s => s.id === Number(val(data, "sec" + id))) + 1
         return { question_type: kind, prompt: val(data, "q" + id), options, correct_answer: RUBRIC_KINDS.includes(kind) ? undefined : answer, rubric: val(data, "rubric" + id) || undefined, points: Number(val(data, "pts" + id)), section: section || undefined }
       })
+      const used = new Set(questions.map(q => q.section))
+      if (sections.some(({ id: sid, value }, i) => {
+        const picked = data.get("audio" + sid)
+        return !used.has(i + 1) && (val(data, "passage" + sid) || value?.audio || (picked instanceof File && picked.size))
+      })) throw new Error(ex.sectionEmpty)
       // shortcut: audio is uploaded before the test is saved. After a network error or 5xx the test may exist, so the files stay; sweep unused ones once the owner approves automatic deletion.
       const uploaded: string[] = []
       // Best effort: the teacher must see why saving failed, not that the cleanup failed too.
@@ -111,7 +121,7 @@ export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref
   }}>
     <label>{t.title}<input name="title" required maxLength={180} /></label>
     <label>{t.instructions}<textarea name="description" maxLength={1600} /></label>
-    <div className="learn-columns"><label>{t.dueOptional}<input name="due_date" type="datetime-local" /></label>
+    <div className="learn-columns"><label>{t.dueOptional}<input name="due_date" type="datetime-local" max="9999-12-31T23:59" /></label>
       <label>{t.timeLimit}<input name="time_limit_mins" type="number" min={1} max={1440} placeholder={t.noLimit} /></label></div>
     <fieldset className="learn-question"><legend className="px-1 font-semibold">{ex.settings}</legend>
       <label className="learn-choice"><input type="checkbox" name="shuffle_questions" /> {ex.shuffleQuestions}</label>
@@ -140,14 +150,13 @@ export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref
         <label>{t.maxPoints}<input name={"pts" + id} type="number" step=".1" min=".1" max={100} defaultValue={1} required /></label></div>
       <label>{t.prompt}<textarea name={"q" + id} required maxLength={2000} defaultValue={value?.prompt} /></label>
       {sections.length > 0 && <label>{ex.inSection}<select name={"sec" + id} defaultValue={value?.section ?? ""}><option value="">{ex.noSection}</option>{sections.map(({ id: sid }, i) => <option key={sid} value={sid}>{ex.sectionN(i + 1)}</option>)}</select></label>}
-      {kind === "mcq" && <label>{t.options}<textarea name={"opts" + id} required maxLength={2400} defaultValue={value?.options.join("\n")} /></label>}
-      {(kind === "reading" || kind === "listening") && <label>{ex.optionsOptional}<textarea name={"opts" + id} maxLength={2400} defaultValue={value?.options.join("\n")} /></label>}
+      {(kind === "mcq" || kind === "reading" || kind === "listening") && <label>{kind === "mcq" ? t.options : ex.optionsOptional}<textarea name={"opts" + id} required={kind === "mcq"} maxLength={2400} defaultValue={value?.options.join("\n")} /></label>}
       {RUBRIC_KINDS.includes(kind) ? <label>{t.rubric}<textarea name={"rubric" + id} required maxLength={2000} defaultValue={value?.rubric} /></label>
         : <label>{kind === "gap_fill" ? ex.blanksKey : t.correctAnswer}<input name={"key" + id} required maxLength={500} defaultValue={value?.correct_answer} /></label>}
       {!RUBRIC_KINDS.includes(kind) && value?.rubric && <label>{t.draft.explanation}<textarea name={"rubric" + id} maxLength={2000} defaultValue={value.rubric} /></label>}
       {drafts.length > 1 && <div><Button type="button" variant="outline" onClick={() => setDrafts(list => list.filter(q => q.id !== id))}><Trash2 size={16} /> {t.removeQuestion}</Button></div>}
     </fieldset>)}
-    <div><Button type="button" variant="outline" disabled={drafts.length >= 50} onClick={() => setDrafts(prev => [...prev, { id: Math.max(...prev.map(q => q.id)) + 1, kind: "mcq" }])}><Plus size={16} /> {t.addQuestion}</Button></div>
+    <div><Button type="button" variant="outline" disabled={drafts.length >= 80} onClick={() => setDrafts(prev => [...prev, { id: Math.max(...prev.map(q => q.id)) + 1, kind: "mcq" }])}><Plus size={16} /> {t.addQuestion}</Button></div>
     <label className="learn-choice"><input type="checkbox" name="publish" defaultChecked /> {t.publishNow}</label>
     <Submit pending={op.pending}>{t.save}</Submit><Notice notice={op.notice} />
   </form></>

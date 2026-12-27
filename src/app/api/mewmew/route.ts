@@ -3,6 +3,7 @@ import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session,
 import { hasQuestionBatch, isGreeting, isInjection, screenQuestion } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
 import { askMewmew, loadHints, loadMemory, loadPassage, loadReviewQuestion, searchSources, type Memory, type MewmewAnswer } from "@/lib/ai/mewmew";
+import { answerGate } from "@/lib/ai/tutor/answer-gate";
 import { trimHistory } from "@/lib/ai/tutor/history";
 import { vi } from "@/lib/i18n/vi";
 import { withLlm } from "@/lib/llm/resolve";
@@ -91,7 +92,7 @@ async function ask(ctx: Session, group: Group, { message, context }: Input, key:
     const review = await loadReviewQuestion(ctx, group.id, context.attempt_id, context.question_id);
     const sources = await search(review.prompt);
     const hints = await loadHints(ctx, group.id, materialsOf(sources), context.question_id);
-    return sources.length || hints.length ? run({ sources, hints, review }) : fixed("no_source", vi.mewmew.noSource);
+    return sources.length || hints.length ? run({ sources, hints, review, gate: review.is_correct === false && !(Array.isArray(review.options) && review.options.length) ? answerGate(ctx.user.id, context.attempt_id, context.question_id) : undefined }) : fixed("no_source", vi.mewmew.noSource);
   }
   // The student's own words next to the exercise; one that tries to give orders is left out, the question still gets its answer.
   const own = (text = "") => (isInjection(text) ? "" : text);

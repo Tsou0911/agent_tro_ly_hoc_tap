@@ -10,3 +10,4 @@ out/
 scripts/load/students.csv
 supabase/.temp/
 supabase/.branches/
+evals/*/results/*.json

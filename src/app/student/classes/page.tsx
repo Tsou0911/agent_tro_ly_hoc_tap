@@ -1,4 +1,4 @@
-import { classContext } from "@/lib/learning-data";
+import { classContext, openAims } from "@/lib/learning-data";
 import { PageIntro } from "@/components/learning/common";
 import { AssistantDrawer } from "@/components/learning/assistant-drawer";
 import { StudentClassesOverview } from "@/components/learning/student-dashboard";
@@ -12,19 +12,20 @@ export default async function StudentClassesPage() {
     const { data: { user } } = await db.auth.getUser();
     const groupIds = groups.map((g) => g.id);
 
-    const [testsRes, attemptsRes, materialsRes, completionsRes, aimsRes, lockRes] =
+    const [testsRes, attemptsRes, materialsRes, completionsRes, aimsRes, lockRes, joinedRes] =
       groupIds.length && user
         ? await Promise.all([
             db.from("tests").select("id,group_id,title,due_date,created_at").in("group_id", groupIds).eq("is_published", true),
             db.from("test_attempts").select("test_id,status,submitted_at").eq("student_id", user.id),
             db.from("materials").select("id,group_id,title,release_at,created_at").in("group_id", groupIds),
             db.from("material_completions").select("material_id,group_id").eq("student_id", user.id).in("group_id", groupIds),
-            db.from("aims").select("id,group_id,title,end_date").in("group_id", groupIds),
+            openAims(db, groupIds, user.id),
             db.rpc("active_test_lock"),
+            db.from("memberships").select("group_id,joined_at").eq("student_id", user.id).eq("status", "active"),
           ])
-        : [null, null, null, null, null, null];
+        : [null, null, null, null, null, null, null];
 
-    if (testsRes?.error || attemptsRes?.error || materialsRes?.error || completionsRes?.error || aimsRes?.error || lockRes?.error) {
+    if (testsRes?.error || attemptsRes?.error || materialsRes?.error || completionsRes?.error || aimsRes?.error || lockRes?.error || joinedRes?.error) {
       throw new Error(vi.studentHome.loadFailed);
     }
 
@@ -35,6 +36,7 @@ export default async function StudentClassesPage() {
       materials: materialsRes?.data ?? [],
       completions: completionsRes?.data ?? [],
       aims: aimsRes?.data ?? [],
+      joined: joinedRes?.data ?? [],
     });
 
     return (

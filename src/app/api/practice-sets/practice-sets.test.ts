@@ -112,7 +112,7 @@ describe("/api/practice-sets (M9-03 B)", () => {
     expect(withLlmMock).not.toHaveBeenCalled();
   });
 
-  it("AC13 + AC14: POST appends new grounded items to existing draft without overwriting teacher edits", async () => {
+  it("AC13 + AC14: POST proposes new grounded items and leaves the saved (published) set alone", async () => {
     state.existing = {
       id: "set-1",
       kind: "questions",
@@ -132,11 +132,8 @@ describe("/api/practice-sets (M9-03 B)", () => {
     const body = await res.json();
     expect(body.added).toBe(1);
     expect(body.dropped).toBe(1);
-    // Reverts to draft for review, keeps teacher's q1 intact, appends q2.
-    expect(state.upserted?.status).toBe("draft");
-    expect(state.upserted?.items).toHaveLength(2);
-    expect((state.upserted?.items as { id: string; prompt: string }[])[0].prompt).toBe("Teacher edited Q");
-    expect(state.upserted?.answers).toEqual({ q1: "edited", q2: "Mesopotamia" });
+    expect(body.items).toMatchObject([{ id: "q2", prompt: "Where?", answer: "Mesopotamia" }]);
+    expect(state.upserted).toBeNull();
   });
 
   it("AC14: returns 409 SET_FULL without calling LLM when set is at capacity", async () => {

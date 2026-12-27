@@ -2,6 +2,10 @@ import { orderOptions, seedKey } from "@/lib/exam/shuffle";
 
 export const DEFAULT_DRAW = 20;
 
+/** S2-13: writing a text or answering aloud takes minutes, so an exam of only such tasks is short. */
+export const drawSize = (skill: string, pool: readonly { question_type: string }[]) =>
+  pool.length > 0 && pool.every((q) => q.question_type === "open_response") ? (skill === "speaking" ? 5 : 2) : DEFAULT_DRAW;
+
 type Drawable = { id: string; passage: string | null; options: string[] };
 
 // S2-12: options that are bare letters, e.g. TOEIC Part 2 "(A)", name replies heard in order on the audio.

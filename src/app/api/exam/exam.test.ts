@@ -188,6 +188,13 @@ describe("PUT /api/exam (autosave)", () => {
     ]);
   });
 
+  it("passes the page and save number on, so a late save cannot win", async () => {
+    state.rpc.save_exam_answers = ok("2026-12-17T09:00:00Z");
+    expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: { [Q1]: "a" }, page: TEST, seq: 2 })).status).toBe(200);
+    expect(state.calls[0]).toMatchObject({ args: { p_page: TEST, p_seq: 2 } });
+    expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: {}, page: TEST, seq: 0 })).status).toBe(400);
+  });
+
   it("refuses another student's session (403), a late save (400) and bad answers before any RPC", async () => {
     state.rpc.save_exam_answers = denied;
     expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: {} })).status).toBe(403);

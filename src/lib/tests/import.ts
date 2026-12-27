@@ -24,7 +24,12 @@ const MAX_PASSAGE = 20_000;
 const MAX_ANSWER = 200;
 
 const BLANK = "____"; // countBlanks() in exam/answers.ts shows one input per run of 3+ underscores
-const KEY_HEADING = /^[ \t]*(?:ĐÁP ÁN(?: THAM KHẢO)?|BẢNG ĐÁP ÁN|ANSWER KEYS?|ANSWERS|KEYS?|LÖSUNG(?:EN)?|LÖSUNGSSCHLÜSSEL|答案|参考答案|解答|정답)[ \t]*:?[ \t]*$/imu;
+const KEY_WORD = "(?:ĐÁP ÁN(?: THAM KHẢO)?|BẢNG ĐÁP ÁN|ANSWER KEYS?|ANSWERS|KEYS?|LÖSUNG(?:EN)?|LÖSUNGSSCHLÜSSEL|答案|参考答案|解答|정답)";
+// Alone on its line, with the name of the test ("ĐÁP ÁN ĐỀ SỐ 1"), or followed by the answers ("ĐÁP ÁN: 1.B 2.A").
+const KEY_HEADING = new RegExp(`^[ \\t]*${KEY_WORD}[ \\t]*(?:[:：]?[ \\t]*$|[ \\t:–-]*(?:MÃ ĐỀ|ĐỀ|BÀI|PHẦN|TEST|UNIT|EXERCISE|PART)(?![\\p{L}])[^\\n?]{0,40}$|[:：]?[ \\t]*(?=1[ \\t]*[.):–-][ \\t]*[^\\s\\d_.…]))`, "imu");
+const INLINE_KEY = new RegExp(`^${KEY_WORD}\\s*[:：]?\\s*(?=\\d)`, "iu");
+/** "Đáp án: B" printed under (or at the end of) a question. */
+const OWN_ANSWER = /^(?:(.*\S)\s+(?=[^:：]*[:：]\s*\(?[A-H]\)?\s*\.?$))?(?:Đáp án(?: đúng)?|Correct answer|Answer|Key|Lösung|答案|정답)\s*[:：]\s*(\S.*)$/iu;
 const EXPLANATIONS = /^[ \t]*(?:HƯỚNG DẪN GIẢI|LỜI GIẢI|GIẢI THÍCH|EXPLANATIONS?|TAPESCRIPTS?|TRANSCRIPTS?|AUDIO ?SCRIPTS?)/imu;
 const HEADING = /^(?:(?:PART|SECTION|PHẦN|BÀI(?: TẬP)?|EXERCISE|TASK|ACTIVITY|TEIL|AUFGABE|ÜBUNG|ABSCHNITT|PASSAGE|パート|問題)\s*(?:\d{1,2}|[IVX]{1,4}|[A-H])(?![\p{L}\p{N}])|第\s*[一二三四五六七八九十\d]+\s*部分|[IVX]{1,4}\s*[.)]\s+\S|(?:LISTENING|READING|WRITING|GRAMMAR|VOCABULARY|(?:PHẦN )?(?:NGHE|ĐỌC|VIẾT)(?: HIỂU)?|HÖREN|LESEN|SCHREIBEN|听力|阅读|写作|聴解|読解|듣기|읽기|쓰기)\s*:?$)/iu;
 // Capitalised on purpose: a wrapped line such as "complete the work" is not an instruction.
@@ -64,7 +69,7 @@ const CIRCLED = "①②③④⑤⑥⑦⑧";
 /** "… A. x B. y" (or a) b), (A) (B), ①②) → prompt and options; no options unless the letters run from A. */
 function splitOptions(body: string): { prompt: string; options: string[] } {
   let chain: { start: number; end: number; style: string }[] = [];
-  for (const match of body.matchAll(/(?<=^|\s)\(?([A-Ha-h])\s?[.)．、]\s*|([①-⑧])\s*/gu)) {
+  for (const match of body.matchAll(/(?<=^|\s)\(?([A-Ha-h])\s?[.)．、](?!m\.)\s*|([①-⑧])\s*/gu)) {
     const mark = match[1] ?? match[2];
     const style = match[2] ? "circled" : mark === mark.toUpperCase() ? "upper" : "lower";
     const index = match[2] ? CIRCLED.indexOf(mark) : mark.toUpperCase().charCodeAt(0) - 65;
@@ -79,6 +84,9 @@ function splitOptions(body: string): { prompt: string; options: string[] } {
 /** The option an answer names, by its text or its letter ("B", "b.", "B. went", "②"); "" when it names none. */
 export function resolveOption(options: readonly string[], answer: string): string {
   const text = oneLine(answer);
+  // A lone capital is a letter, also when an option reads "a" (an / a / the).
+  const named = /^[A-H]$/.test(text) ? options[text.charCodeAt(0) - 65] : undefined;
+  if (named) return named;
   const exact = options.find((option) => option.toLowerCase() === text.toLowerCase());
   if (exact) return exact;
   const letter = text.match(/^\(?([A-Ha-h])(?:$|\s*[.):,;–-])/u)?.[1];
@@ -96,8 +104,10 @@ export function parseAnswerKey(raw: string): Map<number, string[]> {
 function readKey(raw: string) {
   const key = new Map<number, string[]>();
   let last = 0;
+  let open = false; // the line above ended in a written answer that may go on
   const add = (n: number, answer: string) => {
     last = n;
+    open = false;
     const value = oneLine(answer).replace(/[;,]$/, "");
     if (!value) return;
     const found = key.get(n);
@@ -105,7 +115,7 @@ function readKey(raw: string) {
     else key.set(n, [value]);
   };
   const lines = clean(raw.replace(/_{2,}|\.{4,}|…+/g, " ")).split("\n")
-    .map((line) => line.replace(/^(?:PART|SECTION|PHẦN|BÀI|EXERCISE|TEIL)\s*\w+\s*[:.]\s*(?=\d)/iu, ""));
+    .map((line) => line.replace(/^(?:PART|SECTION|PHẦN|BÀI|EXERCISE|TEIL)\s*\w+\s*[:.]\s*(?=\d)/iu, "").replace(INLINE_KEY, ""));
   const letters = new RegExp(`(?:${LABEL}\\s*)?\\(?(\\d{1,3})\\)?\\s*[.):：、．–-]?\\s*([A-Ha-h①-⑧])(?![\\p{L}\\p{N}])\\s*[.,;|]?\\s*`, "giu");
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -126,17 +136,31 @@ function readKey(raw: string) {
       continue;
     }
     // "1. went  2. gone": a later mark counts only when it continues the sequence, so "1. 10.30" stays one answer.
+    // In columns ("1. went  6. gone" above "2. took  7. done") the neighbouring line has the same step.
+    const inColumns = (first: number, n: number) => [-1, 1].some((step) =>
+      new RegExp(`^\\(?${first + step}\\s*[.):].*\\s\\(?${n + step}\\s*[.):]`).test(lines[i + step] ?? ""));
     const marks: { n: number; start: number; end: number }[] = [];
     for (const match of line.matchAll(new RegExp(`(?<=^|\\s)(?:${LABEL}\\s*)?\\(?(\\d{1,3})\\s*[.):：、．–-]+\\s*`, "giu"))) {
       const n = Number(match[1]);
-      if (marks.length ? n === marks[marks.length - 1].n + 1 : match.index === 0) marks.push({ n, start: match.index, end: match.index + match[0].length });
+      if (marks.length ? n === marks[marks.length - 1].n + 1 || (n > marks[marks.length - 1].n && inColumns(marks[0].n, n)) : match.index === 0) marks.push({ n, start: match.index, end: match.index + match[0].length });
     }
     if (marks.length) {
       marks.forEach((mark, at) => add(mark.n, line.slice(mark.end, marks[at + 1]?.start)));
+      open = true;
       continue;
     }
     const bare = line.match(/^(\d{1,3})\s+(\S.*)$/u);
-    if (bare && (Number(bare[1]) === last + 1 || Number(bare[1]) === 1)) add(Number(bare[1]), bare[2]);
+    if (bare && (Number(bare[1]) === last + 1 || Number(bare[1]) === 1)) {
+      add(Number(bare[1]), bare[2]);
+      open = true;
+      continue;
+    }
+    // A long written answer wraps in the file: half of it as the key would mark the full answer wrong.
+    const written = key.get(last);
+    const above = written?.[written.length - 1] ?? "";
+    const goesOn = /^\p{Ll}/u.test(line) || (above.split(" ").length >= 4 && !/[.!?]$/.test(above) && !HEADING.test(line) && !INSTRUCTION.test(line) && !PAGE_NOISE.test(line));
+    if (open && line && above && goesOn) written![written!.length - 1] = `${above} ${line}`;
+    else open = false;
   }
   return key;
 }
@@ -145,7 +169,7 @@ function readKey(raw: string) {
 const variants = (answer: string) => oneLine(answer).replace(/\s*\|\s*/g, " / ")
   .replace(/(?<=\p{L}{3})\/(?=\p{L}{3})/gu, " / ").slice(0, MAX_ANSWER).trim();
 
-type Draft = { numbers: number[]; text: string };
+type Draft = { numbers: number[]; text: string; given?: string };
 type Block = { title: string; intro: string[]; questions: Draft[] };
 
 export function parseTest(exerciseText: string, keyText?: string, hasAudio = false): ImportedTest {
@@ -157,7 +181,12 @@ export function parseTest(exerciseText: string, keyText?: string, hasAudio = fal
 
   const blocks: Block[] = [{ title: "", intro: [], questions: [] }];
   let last = 0;
-  for (const line of normaliseBlanks(ownKey.size ? source.slice(0, headingAt) : source).split("\n")) {
+  for (const raw of normaliseBlanks(ownKey.size ? source.slice(0, headingAt) : source).split("\n")) {
+    const own = raw.match(OWN_ANSWER);
+    const given = own && !own[2].includes(BLANK) ? own[2] : "";
+    const line = given ? own![1] ?? "" : raw;
+    const above = blocks[blocks.length - 1].questions.at(-1);
+    if (given && !line && above) above.given = given;
     if (!line || line === BLANK || PAGE_NOISE.test(line)) continue;
     const block = blocks[blocks.length - 1];
     const current = block.questions[block.questions.length - 1];
@@ -176,10 +205,12 @@ export function parseTest(exerciseText: string, keyText?: string, hasAudio = fal
         if (Number(match[1] ?? match[2]) === last + 1) current.numbers.push(++last);
       }
     } else block.intro.push(line);
+    const asked = blocks[blocks.length - 1].questions.at(-1);
+    if (given && asked) asked.given = given;
   }
 
   const sections: ImportedSection[] = [];
-  const questions: (ImportedQuestion & { numbers: number[] })[] = [];
+  const questions: (ImportedQuestion & { numbers: number[]; given?: string })[] = [];
   let carried: string[] = [];
   for (const block of blocks) {
     const intro = [...carried, ...block.intro];
@@ -195,7 +226,7 @@ export function parseTest(exerciseText: string, keyText?: string, hasAudio = fal
     }
     const listening = [block.title, ...intro.filter((l) => HEADING.test(l) || INSTRUCTION.test(l))].some((l) => LISTENING.test(l));
     let passage = gaps.text;
-    const own: (ImportedQuestion & { numbers: number[] })[] = [];
+    const own: (ImportedQuestion & { numbers: number[]; given?: string })[] = [];
     const index = sections.length < MAX_SECTIONS ? sections.length : MAX_SECTIONS - 1;
     const base = { section: index, options: [] as string[] };
     if (fillIn) {
@@ -215,9 +246,9 @@ export function parseTest(exerciseText: string, keyText?: string, hasAudio = fal
       const count = countBlanks(prompt);
       const kind: ImportedKind = options.length ? (listening ? "listening" : text.length >= 200 ? "reading" : "mcq")
         : count ? "gap_fill"
-        : ESSAY.test(prompt) && !key.has(draft.numbers[0]) ? "essay"
+        : ESSAY.test(prompt) && !key.has(draft.numbers[0]) && !draft.given ? "essay"
         : listening ? "listening" : "short_answer";
-      own.push({ ...base, kind, prompt, options, numbers: draft.numbers, answers: kind === "essay" ? [] : Array<string>(kind === "gap_fill" ? count : 1).fill("") });
+      own.push({ ...base, kind, prompt, options, numbers: draft.numbers, given: draft.given, answers: kind === "essay" ? [] : Array<string>(kind === "gap_fill" ? count : 1).fill("") });
     }
     questions.push(...own);
     if (sections.length < MAX_SECTIONS) sections.push({ title: block.title.slice(0, 200), passage: passage.slice(0, MAX_PASSAGE), listening });
@@ -235,6 +266,7 @@ export function parseTest(exerciseText: string, keyText?: string, hasAudio = fal
   };
   for (const q of questions) {
     const found = q.numbers.map(answerFor);
+    if (!found[0] && q.given) found[0] = q.given;
     if (!q.answers.length) continue;
     if (q.options.length) q.answers = [resolveOption(q.options, found[0])];
     else if (q.kind !== "gap_fill") q.answers = [variants(found[0])];

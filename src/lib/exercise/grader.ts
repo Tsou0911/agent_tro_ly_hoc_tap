@@ -88,6 +88,13 @@ export function gradeQuestion(input: GradeQuestionInput): GradeQuestionResult {
     return { status: "incorrect", scoreRatio: 0, normalizedSubmitted, matchedAnswer: null };
   }
 
+  // S2-13: a writing or speaking task is done or too short, never right or wrong; the model answer sets the length.
+  if (questionType === "open_response") {
+    const words = (text: string) => normalizeAnswer(text, normalizerProfile).split(" ").length;
+    const done = words(rawText) * 2 >= words(acceptedAnswers[0] ?? "");
+    return { status: done ? "correct" : "partially_correct", scoreRatio: done ? 1 : 0.5, normalizedSubmitted, matchedAnswer: null };
+  }
+
   for (const candidate of acceptedAnswers) {
     if (normalizeAnswer(candidate, normalizerProfile) === normalizedSubmitted) {
       return {

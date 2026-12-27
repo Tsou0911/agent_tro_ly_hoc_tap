@@ -5,7 +5,7 @@ export const selfLearnLanguageSchema = z.enum(["en-US", "zh-CN"]);
 export const levelSystemSchema = z.enum(["CEFR", "HSK"]);
 export const cefrLevelSchema = z.enum(CEFR_LEVELS).nullable();
 export const knowledgeKindSchema = z.enum(["theory", "grammar", "vocab", "sentence_pattern"]);
-export const exerciseQuestionTypeSchema = z.enum(["mcq", "fill_in_blank", "sentence_ordering", "reading", "listening"]);
+export const exerciseQuestionTypeSchema = z.enum(["mcq", "fill_in_blank", "sentence_ordering", "reading", "listening", "open_response"]);
 export const normalizerProfileSchema = z.enum(["en-US", "zh-CN", "exact"]);
 export const contentStatusSchema = z.enum(["draft", "pending_review", "verified", "rejected", "archived"]);
 
@@ -63,7 +63,8 @@ export const questionSeedSchema = z.object({
   options: z.array(z.string().trim().min(1).max(300)).max(30).default([]),
   points: z.number().int().min(1).max(100).default(1),
   answer: z.object({
-    accepted_answers: z.array(z.string().trim().min(1).max(500)).min(1).max(30),
+    accepted_answers: z.array(z.string().trim().min(1).max(1000)) // up to a whole model text (open_response)
+      .min(1).max(30),
     normalizer_profile: normalizerProfileSchema,
     static_explanation_vi: z.string().trim().min(1).max(1500),
     distractor_notes_vi: z.record(z.string(), z.string().max(400)).default({}),
@@ -84,10 +85,11 @@ export type SelfLearnSeedFile = z.infer<typeof selfLearnSeedFileSchema>;
 
 export const submittedAnswerSchema = z.union([
   z.string().max(1000),
-  z.array(z.string().max(200)).max(40),
+  z.array(z.string().max(200)).max(40).refine((parts) => parts.join("").length <= 1200),
 ]);
 
 export const submitExerciseAttemptSchema = z.object({
+  attempt_id: z.string().uuid().optional(),
   exercise_set_id: z.string().uuid(),
   responses: z
     .array(

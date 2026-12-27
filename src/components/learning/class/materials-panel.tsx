@@ -52,6 +52,7 @@ export function MaterialsPanel({ groupId, materials, onPick }: { groupId: string
                   size="sm"
                   disabled={op.pending}
                   onClick={() => {
+                    if (!window.confirm(t.confirmRemoveMaterial)) return;
                     setRemovingId(material.id);
                     void op.run(async () => {
                       try {
@@ -119,7 +120,7 @@ function ReleaseForm({ groupId, material, materials }: { groupId: string; materi
           release_at: at ? new Date(at).toISOString() : null, prerequisite_id: before || null,
         }, "PATCH"), r.saved);
       }}>
-        <label>{r.releaseAt}<input name="release_at" type="datetime-local" defaultValue={localInput(material.release_at)} /></label>
+        <label>{r.releaseAt}<input name="release_at" type="datetime-local" max="9999-12-31T23:59" defaultValue={localInput(material.release_at)} /></label>
         <label>{r.prerequisite}
           <select name="prerequisite_id" defaultValue={material.prerequisite_id ?? ""}>
             <option value="">{r.none}</option>

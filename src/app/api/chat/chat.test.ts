@@ -91,9 +91,9 @@ describe("/api/chat history (C-24)", () => {
       ["user", "Cho thêm ví dụ với since [ảnh]", undefined],
       ["assistant", "Ví dụ: since 2020", "answer"],
     ]);
-    // The question keeps the request time; the answer takes the later DB default, so the pair sorts correctly.
+    // The question keeps the request time; the answer comes later, by the same clock
     expect(saved[0].created_at).toEqual(expect.any(String));
-    expect(saved[1].created_at).toBeUndefined();
+    expect(String(saved[1].created_at) > String(saved[0].created_at)).toBe(true);
     expect(state.inserts.find((insert) => insert.table === "tutor_messages")?.options).toEqual({ defaultToNull: false });
   });
 
@@ -105,10 +105,17 @@ describe("/api/chat history (C-24)", () => {
     expect(state.inserts).toEqual([]);
   });
 
+  it("answers thanks by itself: no AI call, no strike, no reading activity", async () => {
+    const body = await (await post({ group_id: GROUP, question: "Em cảm ơn cô ạ" })).json();
+    expect(body).toMatchObject({ type: "offtopic", citations: [] });
+    expect(tutorMock).not.toHaveBeenCalled();
+    expect(state.inserts.map((insert) => insert.table)).toEqual(["tutor_messages"]);
+  });
+
   it("returns only search steps of the trace and gives the tutor a time budget", async () => {
     tutorMock.mockResolvedValue({ type: "escalated", answer: "x", citations: [],
       trace: [{ action: "search", detail: "q" }, { action: "escalate", detail: "secret reason" }] });
-    const body = await (await post({ group_id: GROUP, question: "hi" })).json();
+    const body = await (await post({ group_id: GROUP, question: "Thì hiện tại hoàn thành?" })).json();
     expect(body.trace).toEqual([{ action: "search", detail: "q" }]);
     expect(tutorMock.mock.calls[0][2].deadlineAt).toBeGreaterThan(Date.now());
   });

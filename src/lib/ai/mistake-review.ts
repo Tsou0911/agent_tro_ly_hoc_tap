@@ -6,7 +6,8 @@ import { retrieve, type Chunk } from "../rag/retriever";
 import { completeJson, type LlmConfig } from "../llm/client";
 import { languageName } from "../languages";
 import { getActiveLocale, LOCALE_META, matchesLocaleScript, type Locale } from "../i18n";
-import { checkGroundedAnswer, INLINE_LABEL, mentionsHiddenOption, STATES_ANSWER } from "./tutor/verify";
+import type { AnswerGate } from "./tutor/answer-gate";
+import { checkGroundedAnswer, INLINE_LABEL, givesWordForm, mentionsHiddenOption, STATES_ANSWER } from "./tutor/verify";
 
 type ReviewRow = Database["public"]["Functions"]["my_test_review"]["Returns"][number];
 export type Mistake = { number: number; row: ReviewRow; chunks: Chunk[] };
@@ -55,22 +56,23 @@ export async function findMistakes(ctx: Session, groupId: string, rows: ReviewRo
  * that cites another source or names an answer is dropped (rules 3 and 7), so the page shows that question without a text.
  */
 export async function explainMistakes(
-  ctx: Session, llm: LlmConfig, group: { id: string; language: string }, mistakes: Mistake[],
+  ctx: Session, llm: LlmConfig, group: { id: string; language: string }, mistakes: Mistake[], gateOf?: (questionId: string) => AnswerGate,
 ): Promise<Map<number, Explained>> {
-  const explained = await explainOnce(ctx, llm, group, mistakes);
+  const explained = await explainOnce(ctx, llm, group, mistakes, gateOf);
   const dropped = mistakes.filter((m) => !explained.has(m.number));
   // One more try for the dropped ones; if it fails, the explanations already found are still shown.
-  const retried = dropped.length ? await explainOnce(ctx, llm, group, dropped).catch(() => new Map<number, Explained>()) : [];
+  const retried = dropped.length ? await explainOnce(ctx, llm, group, dropped, gateOf).catch(() => new Map<number, Explained>()) : [];
   return new Map([...explained, ...retried]);
 }
 
 async function explainOnce(
-  ctx: Session, llm: LlmConfig, group: { id: string; language: string }, mistakes: Mistake[],
+  ctx: Session, llm: LlmConfig, group: { id: string; language: string }, mistakes: Mistake[], gateOf?: (questionId: string) => AnswerGate,
 ): Promise<Map<number, Explained>> {
   const batches: Mistake[][] = [];
   for (let i = 0; i < mistakes.length; i += BATCH) batches.push(mistakes.slice(i, i + BATCH));
   const locale = getActiveLocale();
-  const results = await Promise.all(batches.map((batch) => completeJson(llm, "SMART", [
+  // One bad batch must not take the others with it; when all fail, withLlm needs the error.
+  const settled = await Promise.allSettled(batches.map((batch) => completeJson(llm, "SMART", [
     { role: "system", content: mistakePrompt(languageName(group.language), locale) },
     {
       role: "user",
@@ -84,12 +86,18 @@ async function explainOnce(
       }),
     },
   ], mistakeItems)));
+  const results = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  const failed = settled.find((r) => r.status === "rejected");
+  if (!results.length && failed) throw failed.reason;
 
   const explained = new Map<number, Explained>();
   await Promise.all(results.flatMap(({ items }) => items).map(async ({ number, explanation, explanation_vi, topic, source_ids }) => {
     const mistake = mistakes.find((m) => m.number === number);
     const text = `${topic}\n${explanation}\n${explanation_vi}`;
-    if (!mistake || STATES_ANSWER.test(text) || INLINE_LABEL.test(explanation_vi) || !matchesLocaleScript(explanation_vi, locale) || mentionsHiddenOption(text, [mistake.row])) return;
+    if (!mistake || STATES_ANSWER.test(text) || INLINE_LABEL.test(explanation_vi) || !matchesLocaleScript(explanation_vi, locale) || mentionsHiddenOption(text, [mistake.row])
+      || givesWordForm(text, [mistake.row])) return;
+    const typed = !(Array.isArray(mistake.row.options) && mistake.row.options.length);
+    if (typed && gateOf && (await gateOf(mistake.row.question_id)([text]))[0]) return;
     const checked = await checkGroundedAnswer(ctx, group.id, [{ text: explanation, source_ids }], mistake.chunks);
     if (!checked.ok) return;
     // checked.answer is the explanation followed by its source labels; the translation carries the same labels.

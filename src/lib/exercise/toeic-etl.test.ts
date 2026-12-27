@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { gradeQuestion } from "./grader";
 import { selfLearnSeedFileSchema } from "./schemas";
-import { SCHEMAS, applyEdits, cleanUnit, copiesBookOptions, flattenBook, hasVietnamese, letterToText, rebalancePart2, sharesRun, splitLessons, unitRows, unitText, wordRuns } from "../../../scripts/self-learn-etl/toeic-lib.mjs";
+import { SCHEMAS, applyEdits, cleanUnit, copiesBookOptions, flattenBook, hasVietnamese, letterToText, rebalancePart2, rewriteUnit, sharesRun, splitLessons, unitRows, unitText, wordRuns } from "../../../scripts/self-learn-etl/toeic-lib.mjs";
 
 const book = `Intro
 LESSON 2 – GIẢI ĐỀ PART 5 – 6 (1)
@@ -96,6 +97,14 @@ describe("toeic-lib", () => {
     expect(() => applyEdits(rows, [{ slug: "u-c1-q1", options: { by: "x" } }])).toThrow("is the key");
   });
 
+  it("rewrites a unit before its rows and audio are made, and refuses a stale rewrite", () => {
+    const q = { question: "Who?", options: ["A guide", "A cook", "A nurse", "A clerk"], answer: 0, explanation_vi: "x" };
+    const unit = { talk: "I'm \"writing\" to you.", questions: [q, q, q] };
+    expect(rewriteUnit(4, unit, { replace: [['"writing"', "calling"]] }).talk).toBe("I'm calling to you.");
+    expect(rewriteUnit(4, unit, { talk: "New talk." })).toMatchObject({ talk: "New talk.", questions: [q, q, q] });
+    expect(() => rewriteUnit(4, unit, { replace: [["missing", "x"]] })).toThrow("stale rewrite");
+  });
+
   it("maps Part 2 to letter options and keeps notes only for wrong options in Part 5", () => {
     const p2 = unitRows(2, { items: [{ question: "Who called?", responses: ["Yes, I did.", "Mr. Lee did.", "At noon."], answer: 1, explanation_vi: "Hỏi ai." }] }, ids);
     expect(p2[0].options).toEqual(["(A)", "(B)", "(C)"]);
@@ -116,7 +125,11 @@ describe.skipIf(!seeds.length)("generated English seed files", () => {
       for (const q of parsed.questions) {
         expect(sets.has(q.exercise_set_slug), q.slug).toBe(true);
         if (q.knowledge_item_slug) expect(notes.has(q.knowledge_item_slug), q.slug).toBe(true);
-        expect(q.options, q.slug).toContain(q.answer.accepted_answers[0]);
+        const { accepted_answers, normalizer_profile } = q.answer;
+        if (q.question_type === "sentence_ordering") expect([...q.options].sort(), q.slug).toEqual([...accepted_answers].sort());
+        else if (q.options.length && q.question_type !== "open_response") expect(q.options, q.slug).toContain(accepted_answers[0]);
+        const submittedAnswer = q.question_type === "sentence_ordering" ? accepted_answers : accepted_answers[0];
+        expect(gradeQuestion({ questionType: q.question_type, submittedAnswer, acceptedAnswers: accepted_answers, normalizerProfile: normalizer_profile }).status, q.slug).toBe("correct");
       }
     });
   }

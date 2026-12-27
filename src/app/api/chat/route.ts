@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { checkDb, jsonBody, requireGroup, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
+import { vi } from "@/lib/i18n/vi";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { screenQuestion } from "@/lib/ai/guardrails";
+import { isGreeting, screenQuestion } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
 import { tutor, type TutorResponse } from "@/lib/ai/tutor/orchestrator";
 import { withLlm } from "@/lib/llm/resolve";
@@ -43,13 +44,14 @@ type Group = Awaited<ReturnType<typeof requireGroup>>;
 async function answer(ctx: Session, group: Group, data: Input, deadlineAt: number): Promise<TutorResponse> {
   const screened = screenQuestion(data.question);
   if (screened) return { ...screened, citations: [] };
+  if (isGreeting(data.question) && !data.image && !data.ocr_text) return { type: "offtopic", answer: vi.ai.greeting, citations: [] };
   // History is read through RLS from rows only the server writes, so the client cannot invent tutor turns.
   const recent = await ctx.db.from("tutor_messages").select("role,content,response_type,citations")
     .eq("group_id", data.group_id).eq("student_id", ctx.user.id)
     .order("created_at", { ascending: false }).limit(12);
   checkDb(recent.error);
   const history = trimHistory((recent.data ?? []).reverse());
-  return withLlm(group, ctx.user.id, (llm) => tutor(ctx, data, { ...llm, deadlineAt }, history), () => noAiTutor(ctx, data));
+  return withLlm(group, ctx.user.id, (llm) => tutor(ctx, { ...data, language: group.language }, { ...llm, deadlineAt }, history), () => noAiTutor(ctx, data));
 }
 
 async function turn(ctx: Session, group: Group, data: Input, guardKey: string, deadlineAt: number) {
@@ -59,11 +61,11 @@ async function turn(ctx: Session, group: Group, data: Input, guardKey: string, d
   const saved = await admin.from("tutor_messages").insert([
     { group_id: data.group_id, student_id: ctx.user.id, role: "user", content: data.image ? `${data.question} [ảnh]` : data.question, created_at: askedAt },
     { group_id: data.group_id, student_id: ctx.user.id, role: "assistant", content: result.answer.slice(0, 6000),
-      response_type: result.type, citations: result.citations },
-  ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (created_at, citations)
+      response_type: result.type, citations: result.citations, created_at: new Date(Math.max(Date.now(), Date.parse(askedAt) + 1)).toISOString() }, // same clock as the question, always after it
+  ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (citations)
   checkDb(saved.error);
-  // doc_question ticks off "Đọc" in the weekly plan, so an off-topic question must not log one.
-  const log = result.off_topic ? { error: null } : await admin.from("activity_events").insert({
+  // doc_question ticks off "Đọc" in the weekly plan, so an off-topic question or a greeting must not log one.
+  const log = result.type === "offtopic" ? { error: null } : await admin.from("activity_events").insert({
     group_id: data.group_id,
     student_id: ctx.user.id,
     event_type: "doc_question",

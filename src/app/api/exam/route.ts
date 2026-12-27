@@ -13,6 +13,9 @@ const start = z.object({ test_id: uuid }).strict();
 const save = z.object({
   session_id: uuid,
   answers: z.record(uuid, z.string().max(10000)).refine((obj) => Object.keys(obj).length <= 80),
+  // Which page load sent this and its number there: a save that arrives late must not overwrite a newer one.
+  page: uuid.optional(),
+  seq: z.number().int().min(1).max(2_147_483_647).optional(),
 }).strict();
 
 /** checkDb plus a stable code for the page: EXAM_EXPIRED (time is up, a submit is still accepted) or EXAM_CLOSED (submitted, locked, expired). */
@@ -77,7 +80,7 @@ export function PUT(req: Request) {
     enforceRateLimit(`exam-save:${user.id}`, { limit: 60 });
     await requireExamAccess(req, ctx, { sessionId: input.session_id });
     const saved = await createAdminClient().rpc("save_exam_answers", {
-      p_session_id: input.session_id, p_answers: input.answers, p_student_id: user.id,
+      p_session_id: input.session_id, p_answers: input.answers, p_student_id: user.id, p_page: input.page, p_seq: input.seq,
     });
     checkDb(saved.error);
     return { saved_at: saved.data };

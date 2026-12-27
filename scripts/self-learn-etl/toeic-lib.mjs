@@ -107,6 +107,22 @@ export function cleanUnit(part, unit) {
   return { ...unit, questions: unit.questions.map((q) => { const options = q.options.map(strip); return { ...q, options, explanation_vi: letterToText(q.explanation_vi, options) }; }) };
 }
 
+/**
+ * Applies a hand-written rewrite of toeic-review.json to a generated unit before its rows and its audio are made, so both always agree.
+ * replace: [old, new] pairs over the whole unit; the other keys (conversation, talk, questions) take the place of the unit's own.
+ * @param {number} part @param {any} unit @param {any} rewrite
+ */
+export function rewriteUnit(part, unit, rewrite) {
+  const { replace = [], ...fields } = rewrite;
+  const inJson = (s) => JSON.stringify(s).slice(1, -1);
+  let json = JSON.stringify({ ...unit, ...fields });
+  for (const [from, to] of replace) {
+    if (!json.includes(inJson(from))) throw new Error(`[toeic] stale rewrite: ${from}`);
+    json = json.replaceAll(inJson(from), () => inJson(to));
+  }
+  return SCHEMAS[part].parse(JSON.parse(json));
+}
+
 /** The book text flattened for copiesBookOptions. */
 export const flattenBook = (text) => text.toLowerCase().replace(/\s+/g, " ");
 
@@ -238,6 +254,7 @@ export function applyEdits(rows, edits) {
         need(row.options.includes(from), from);
         need(!row.answer.accepted_answers.includes(from), `${from} is the key`);
         row.options = row.options.map((o) => (o === from ? to : o));
+        delete row.answer.distractor_notes_vi[from];
       }
       if (edit.answer) {
         need(row.options.includes(edit.answer), edit.answer);

@@ -279,7 +279,7 @@ export const sets = [
     title: "Ngữ pháp · Liên từ và giới từ", description: "Nối ý đúng quan hệ và chọn đúng giới từ. Dạng bài như TOEIC Part 5.",
     items: [
       ["The flight was delayed _____ the bad weather.", "because of", "because", "although", "so", "The bad weather là cụm danh từ → because of. Because và although phải có mệnh đề theo sau.", "a2-connectors"],
-      ["_____ it was raining, the workers finished the roof.", "Although", "Because", "Despite", "So", "Trời mưa nhưng vẫn làm xong → nhượng bộ; sau chỗ trống là mệnh đề → Although. Despite chỉ đi với danh từ hoặc V-ing.", "a2-connectors"],
+      ["_____ it was raining hard, the workers did not stop working.", "Although", "Because", "Despite", "So", "Trời mưa to nhưng công nhân vẫn không nghỉ → nhượng bộ; sau chỗ trống là mệnh đề → Although. Despite chỉ đi với danh từ hoặc V-ing.", "a2-connectors"],
       ["_____ the high price, many people bought the phone.", "Despite", "Although", "Because", "Even though", "The high price là cụm danh từ và ý trái ngược → Despite. Although và even though cần mệnh đề.", "a2-connectors"],
       ["Please speak clearly _____ everyone can hear you.", "so that", "despite", "due to", "in order to", "Chỉ mục đích, theo sau là mệnh đề (everyone can hear) → so that. In order to đi với động từ nguyên mẫu.", "a2-connectors"],
       ["You can pay _____ by cash or by card.", "either", "both", "neither", "not only", "Thấy or → either … or … (hoặc … hoặc …).", "a2-connectors"],
@@ -574,7 +574,7 @@ Our customer Mr. Ono (1) ______ our office this coming Thursday. He would like t
         qs: [
           ["(1)", "will visit", "visited", "has visited", "visiting", "This coming Thursday → tương lai: will visit."],
           ["(2)", "before", "so", "despite", "during", "Xem sản phẩm trước khi đặt hàng → before + mệnh đề."],
-          ["(3)", "agreed", "agreeing", "agree", "to agree", "Has + V3: has agreed (đã đồng ý)."],
+          ["(3)", "agreed", "agreeing", "agree", "agrees", "Has + V3: has agreed (đã đồng ý)."],
           ["(4)", "Please print copies for her as soon as you can.", "Mr. Ono lives in Kyoto with his family.", "The showroom was built ten years ago.", "Elena started working here last spring.", "Câu sau “You can leave them on her desk”: them là các bản in bảng giá (copies)."],
         ],
       },

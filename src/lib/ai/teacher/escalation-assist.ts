@@ -47,14 +47,16 @@ export async function draftReply(
 ): Promise<ReplyDraft> {
   if (!chunks.length) return NO_SOURCE;
   const ids = new Set(chunks.map((c) => c.id));
-  // An id outside the retrieved set fails validation, so completeJson's single retry also covers a bad citation.
-  const schema = sourceAnswer.refine((a) => a.parts.every((p) => p.source_ids.every((id) => ids.has(id))));
+  const cited = (p: { source_ids: string[] }) => p.source_ids.length > 0 && p.source_ids.every((id) => ids.has(id));
+  // completeJson's single retry covers a reply without any well-cited part; beside one, an uncited line is just left out.
+  const schema = sourceAnswer.refine((a) => a.parts.length === 0 || a.parts.some(cited));
   const result = await completeJson(llm, "SMART", [
     { role: "system", content: withLocalePrompt(teacherDraftPrompt) },
     { role: "user", content: JSON.stringify({ question, sources: chunks.map(({ id, content }) => ({ id, content })) }) },
   ], schema);
-  if (!result.parts.length) return NO_SOURCE;
-  const checked = await checkGroundedAnswer(ctx, groupId, result.parts, chunks);
+  const parts = result.parts.filter(cited);
+  if (!parts.length) return NO_SOURCE;
+  const checked = await checkGroundedAnswer(ctx, groupId, parts, chunks);
   if (!checked.ok) throw new HttpError(502, vi.teacherAssist.draftFailed);
   return { mode: "ai", draft: checked.answer, citations: checked.citations };
 }

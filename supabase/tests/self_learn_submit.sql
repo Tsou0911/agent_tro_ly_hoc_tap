@@ -10,10 +10,11 @@ insert into public.questions (id, slug, exercise_set_id, language, level_system,
   ('00000000-0000-4000-8000-000000000f12', 'aud-04-q2', '00000000-0000-4000-8000-000000000f01', 'en-US', 'CEFR', 'A1', 'sentence_ordering', 'Câu 2', 'verified', gen_random_uuid(), gen_random_uuid());
 
 -- Saves two responses; p_second overrides fields of the second one.
-create function pg_temp.save(p_second jsonb default '{}', p_total integer default 2) returns uuid language sql as $$
-  select public.save_self_learn_attempt('00000000-0000-4000-8000-000000000f0a', '00000000-0000-4000-8000-000000000f01', 50, 1, p_total, jsonb_build_array(
+create function pg_temp.save(p_second jsonb default '{}', p_total integer default 2, p_id uuid default null,
+  p_student uuid default '00000000-0000-4000-8000-000000000f0a') returns uuid language sql as $$
+  select public.save_self_learn_attempt(p_student, '00000000-0000-4000-8000-000000000f01', 50, 1, p_total, jsonb_build_array(
     '{"question_id":"00000000-0000-4000-8000-000000000f11","question_version":1,"submitted_answer":"a","grade_status":"correct","score_ratio":1,"graded_snapshot":{"accepted_answers":["a"]}}'::jsonb,
-    '{"question_id":"00000000-0000-4000-8000-000000000f12","question_version":3,"submitted_answer":[],"grade_status":"incorrect","score_ratio":0,"graded_snapshot":{}}'::jsonb || p_second))
+    '{"question_id":"00000000-0000-4000-8000-000000000f12","question_version":3,"submitted_answer":[],"grade_status":"incorrect","score_ratio":0,"graded_snapshot":{}}'::jsonb || p_second), p_id)
 $$;
 
 set local role service_role;
@@ -54,6 +55,36 @@ begin
     raise exception 'FAIL a refused save left rows';
   end if;
   raise notice 'ok   a bad response row leaves neither attempt nor responses';
+
+  perform pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1');
+  if pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1') <> '00000000-0000-4000-8000-000000000fa1' then
+    raise exception 'FAIL the resend returned another id';
+  end if;
+  if (select count(*) from public.exercise_attempts) <> 2 or (select count(*) from public.exercise_responses) <> 4 then
+    raise exception 'FAIL the same attempt sent twice is not saved once';
+  end if;
+  begin
+    perform pg_temp.save(p_second => '{"submitted_answer":["x"]}', p_id => '00000000-0000-4000-8000-000000000fa1');
+    raise exception 'FAIL other answers were accepted under an old attempt id';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1', p_student => '00000000-0000-4000-8000-000000000f0b');
+    raise exception 'FAIL another student reused an attempt id';
+  exception when invalid_parameter_value then null;
+  end;
+  raise notice 'ok   an attempt sent twice is saved once, and its id is not usable by another student';
+  for i in 1..60 loop
+    begin
+      perform pg_temp.save();
+    exception when raise_exception then
+      if (select count(*) from public.exercise_attempts) <> 60 then raise exception 'FAIL daily cap reached at the wrong count'; end if;
+      perform pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1');
+      raise notice 'ok   60 attempts a day, and a resend of a saved one still works';
+      return;
+    end;
+  end loop;
+  raise exception 'FAIL no daily cap on attempts';
 end $$;
 reset role;
 

@@ -12,6 +12,7 @@
 }
 * { box-sizing:border-box }
 body { margin:0; color:var(--text); background:var(--page); font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif; line-height:1.5 }
+::placeholder { color:var(--muted); opacity:1 }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px }
 .brand { display:inline-flex; gap:.5rem; align-items:center; font-weight:700; font-size:1.125rem; white-space:nowrap }
 .brand-symbol { flex:none; width:2rem; height:2rem; border-radius:.375rem; display:grid; place-items:center; background:var(--accent); color:#fff }
@@ -37,6 +38,8 @@ body { margin:0; color:var(--text); background:var(--page); font-family:"Segoe U
 .home-footer { margin-top:2.5rem; padding-block:1.25rem; border-top:1px solid var(--line) }
 @media(max-width:700px){.role-grid{grid-template-columns:1fr}.home h1{font-size:1.625rem}.home section{padding-top:1.75rem}.week li{grid-template-columns:1fr;gap:.25rem}}
 @media(max-width:400px){.brand{font-size:1rem}}
+/* The link keeps its aria-label; the name would run under the language box. */
+@media(max-width:360px){.workspace-sidebar .brand>span:last-child{display:none}}
 
 @layer components {
 .field { @apply w-full rounded-md border bg-white px-3 py-2 text-base; border-color:var(--line-field); }
@@ -49,6 +52,7 @@ body { margin:0; color:var(--text); background:var(--page); font-family:"Segoe U
   .role-grid a,.class-tabs a,.h-9,.h-10,summary{min-height:44px}
   .brand,.auth-alt a,.learn-link,.learn-links a{display:inline-flex;align-items:center;min-height:44px}
   button{min-height:44px;min-width:44px}
+  .h-9,.h-10{height:auto;white-space:normal}
   summary{padding-block:10px}
   .workspace-account button,.password-field button{display:inline-flex;align-items:center;justify-content:center}
   .password-field button{right:2px}

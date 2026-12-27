@@ -70,10 +70,10 @@ Với từng câu, làm theo thứ tự:
 Chỉ trả về JSON {"items":[{"number":1,"check":"...","ok":true}]}, đủ mọi câu.`;
 const reviewSchema = z.object({ items: z.array(z.object({ number: z.number().int(), ok: z.boolean() })).max(20) });
 
-/** Second look at the answers: drops questions whose key is wrong or contradicts its explanation. Best effort: the teacher still checks. */
-async function dropWrongKeys(llm: LlmConfig, language: string, questions: DraftQuestion[]): Promise<DraftQuestion[]> {
+/** Second look at the answers: drops questions whose key is wrong or contradicts its explanation. Best effort: `unchecked` counts those it did not judge. */
+async function dropWrongKeys(llm: LlmConfig, language: string, questions: DraftQuestion[]): Promise<{ kept: DraftQuestion[]; unchecked: number }> {
   const objective = questions.filter((q) => q.question_type !== "essay");
-  if (!objective.length) return questions;
+  if (!objective.length) return { kept: questions, unchecked: 0 };
   try {
     const { items } = await completeJson(llm, "SMART", [
       { role: "system", content: reviewPrompt },
@@ -82,10 +82,11 @@ async function dropWrongKeys(llm: LlmConfig, language: string, questions: DraftQ
       })) }) },
     ], reviewSchema);
     const wrong = new Set(items.filter((item) => !item.ok).map((item) => objective[item.number - 1]));
-    return questions.filter((q) => !wrong.has(q));
+    const judged = new Set(items.map((item) => objective[item.number - 1]));
+    return { kept: questions.filter((q) => !wrong.has(q)), unchecked: objective.filter((q) => !judged.has(q)).length };
   } catch {
     console.warn("draft review skipped");
-    return questions;
+    return { kept: questions, unchecked: objective.length };
   }
 }
 
@@ -157,13 +158,14 @@ export async function loadDraftSources(ctx: Session, groupId: string, materialId
 export async function draftTest(
   llm: LlmConfig,
   sources: DraftSource[],
-  opts: { language: string; count: number; types: readonly QuestionType[]; topic?: string; propose?: { request: string } },
+  opts: { language: string; count: number; types: readonly QuestionType[]; topic?: string; review?: boolean; propose?: { request: string } },
 ) {
   const { propose } = opts;
   const lanes = propose ? Math.min(Math.ceil(opts.count / BATCH), sources.length, LANES) : 1;
   const prompt = propose ? testDraftPrompt + proposalPrompt(LOCALE_META[getActiveLocale()].promptName) : testDraftPrompt;
   const seen = new Set<string>();
   let dropped = 0;
+  let unchecked = 0;
   let failure: unknown;
   const drafted = await Promise.all(Array.from({ length: lanes }, async (_, lane) => {
     const own = sources.filter((_, i) => i % lanes === lane);
@@ -186,7 +188,9 @@ export async function draftTest(
           },
         ], testDraftSchema) as z.infer<typeof testDraftSchema>;
         const valid = validateDraft(raw.questions, own, opts.types, count);
-        const kept = propose ? await dropWrongKeys(llm, opts.language, valid.questions) : valid.questions;
+        const { kept, unchecked: skipped } = propose || opts.review
+          ? await dropWrongKeys(llm, opts.language, valid.questions) : { kept: valid.questions, unchecked: 0 };
+        unchecked += skipped;
         dropped += valid.dropped + valid.questions.length - kept.length;
         for (const q of kept) {
           if (propose && seen.has(q.prompt)) continue;
@@ -203,5 +207,5 @@ export async function draftTest(
   }));
   const questions = drafted.flat();
   if (!questions.length) throw failure ?? new HttpError(422, vi.tests.draft.noneValid, "DRAFT_EMPTY");
-  return { questions, dropped };
+  return { questions, dropped, unchecked };
 }

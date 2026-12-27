@@ -25,11 +25,18 @@ describe("exercise normalizers (en-US & zh-CN)", () => {
     expect(normalizeEnUs("Don’t drink coffee.")).toBe("do not drink coffee");
     expect(normalizeEnUs("We can't go, won't stay.")).toBe("we cannot go will not stay");
     expect(normalizeAnswer("She'll stay", "en-US")).toBe("she will stay");
+    for (const mark of ["'", "’", "´", "ʼ", "′", "`"]) expect(normalizeEnUs(`I don${mark}t know`)).toBe("i do not know");
+    expect(normalizeEnUs("He's busy.")).toBe(normalizeEnUs("He is busy"));
+    expect(normalizeEnUs("It's been two years")).toBe("it has been two years");
+    expect(normalizeEnUs("You mustn't go; I can not go")).toBe("you must not go i cannot go");
+    expect(normalizeEnUs("'faster'")).toBe("faster");
+    expect(normalizeEnUs("Tom's bike")).toBe("tom's bike"); // possessive: not expanded
   });
 
   it("normalizes zh-CN stray Hanzi spaces and full-width/half-width punctuation", () => {
     expect(normalizeZhCn("我 很 好！")).toBe("我很好");
     expect(normalizeZhCn("你 喝 茶 吗 ？")).toBe("你喝茶吗");
+    expect(normalizeZhCn("「正在」")).toBe("正在");
     expect(normalizeZhCn("今天比昨天热。")).toBe("今天比昨天热");
     expect(normalizeAnswer("  我 很 好 ", "zh-CN")).toBe("我很好");
     expect(stripPinyinTones("Nǐ hǎo, lǚxíng")).toBe("ni hao, lvxing");
@@ -73,6 +80,14 @@ describe("deterministic grader", () => {
         normalizerProfile: "en-US",
       }),
     ).toMatchObject({ status: "incorrect", scoreRatio: 0 });
+  });
+
+  it("records an open task as done, too short or blank by the length of the model answer (S2-13)", () => {
+    const grade = (submittedAnswer: string) =>
+      gradeQuestion({ questionType: "open_response", submittedAnswer, acceptedAnswers: ["I usually get up at six o'clock."], normalizerProfile: "en-US" }).status;
+    expect(grade("I get up at 7.")).toBe("correct");
+    expect(grade("At six.")).toBe("partially_correct");
+    expect(grade("  ")).toBe("incorrect");
   });
 
   it("grades sentence_ordering strictly by explicit token arrays (never whitespace-splitting Chinese)", () => {

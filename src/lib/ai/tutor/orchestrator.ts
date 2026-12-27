@@ -1,4 +1,4 @@
-import type { Session } from "../../api";
+import { checkDb, HttpError, type Session } from "../../api";
 import { vi } from "../../i18n/vi";
 import { answerFromMaterials } from "./answer";
 import { escalateToTeacher } from "./escalate";
@@ -6,7 +6,6 @@ import {
   guidePracticeRequest,
   refuseDoMyWork,
   refuseOutOfScope,
-  requestsFinishedWork,
   screenQuestion,
 } from "../guardrails";
 import { complete, type LlmConfig } from "../../llm/client";
@@ -20,6 +19,8 @@ import { transcriptionPrompt } from "../prompts";
 export type Question = {
   group_id: string;
   question: string;
+  /** Language the class learns: a second search uses it for its keywords. */
+  language?: string;
   image?: string;
   ocr_text?: string;
 };
@@ -39,6 +40,13 @@ export type TutorResponse = {
 
 /** Hard ceiling on provider LLM calls per tutor turn (Phase B cost-cut: no separate classifier call). */
 export const MAX_TUTOR_LLM_CALLS_PER_TURN = 2;
+
+/** Whether the student can see any material at all (RLS); without one an LLM call has nothing to work with. */
+async function hasMaterials(ctx: Session, groupId: string): Promise<boolean> {
+  const { data, error } = await ctx.db.from("materials").select("id").eq("group_id", groupId).limit(1);
+  checkDb(error);
+  return Boolean(data?.length);
+}
 
 /** `history` comes from server-written tutor_messages (C-24); it helps read the question and is never a citation source. */
 export async function tutor(ctx: Session, input: Question, llm: LlmConfig, history: HistoryTurn[] = []): Promise<TutorResponse> {
@@ -60,10 +68,6 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
   }
 
   const combinedQuestion = [input.question, imageText.slice(0, 5000)].filter(Boolean).join("\n");
-  if (requestsFinishedWork(combinedQuestion)) {
-    return { type: "refused", answer: refuseDoMyWork(combinedQuestion), citations: [] };
-  }
-
   // TUTOR_MODE=agent swaps the search → answer → escalate steps for the budgeted agent loop (C-23);
   // its budget is capped by remaining calls in MAX_TUTOR_LLM_CALLS_PER_TURN.
   if (process.env.TUTOR_MODE === "agent") {
@@ -76,8 +80,10 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
     );
   }
 
-  const chunks = await retrieve(ctx, input.group_id, combinedQuestion);
-  if (chunks.length === 0) {
+  // "Còn câu phủ định của nó?" finds nothing by itself: the question before it says about what.
+  const previous = history.findLast((turn) => turn.role === "user")?.content ?? "";
+  let chunks = await retrieve(ctx, input.group_id, [combinedQuestion, previous].filter(Boolean).join("\n"));
+  if (chunks.length === 0 && !(await hasMaterials(ctx, input.group_id))) {
     const esc = await escalateToTeacher(ctx, {
       group_id: input.group_id,
       question: combinedQuestion,
@@ -91,7 +97,18 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
     };
   }
 
-  const outcome = await answerFromMaterials(ctx, budgetedLlm, input.group_id, combinedQuestion, chunks, history);
+  const answer = () => answerFromMaterials(ctx, budgetedLlm, input.group_id, combinedQuestion, chunks, history, input.language);
+  let outcome = await answer();
+  // A Vietnamese question shares few words with a foreign-language material: search once more with the model's keywords, within the budget.
+  if (outcome.kind === "escalate" && outcome.search && budgetedLlm.budget!.used < budgetedLlm.budget!.maxCalls) {
+    const found = await retrieve(ctx, input.group_id, outcome.search, { seen: chunks.map((chunk) => chunk.id) });
+    if (found.length > 0) {
+      chunks = [...found, ...chunks];
+      const first = outcome;
+      // 502 = an unreadable second reply: the first one still hands the question to the teacher.
+      outcome = await answer().catch((error) => { if (error instanceof HttpError && error.status === 502) return first; throw error; });
+    }
+  }
   if (outcome.kind === "do_my_work") {
     return { type: "refused", answer: refuseDoMyWork(combinedQuestion), citations: [] };
   }

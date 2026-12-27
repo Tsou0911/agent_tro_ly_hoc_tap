@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   clampPopoverPosition,
   findPinnedLog,
+  logMatchesText,
   matchTierZeroKeywords,
   parsePinnedLogs,
   removePinnedLog,
@@ -57,5 +58,13 @@ describe("highlight-ai pinned explanation logs & tier-0 helpers", () => {
     expect(pos.top).toBe(42)
     expect(pos.left).toBeGreaterThanOrEqual(8)
     expect(pos.left + 280).toBeLessThanOrEqual(box.width - 8)
+  })
+})
+
+describe("logMatchesText", () => {
+  it("drops an explanation made for another text", () => {
+    const log = { start: 4, end: 8, quote: "bank", question: "", answer: "x", updatedAt: "" }
+    expect(logMatchesText(log, "The Bank of the river")).toBe(true)
+    expect(logMatchesText(log, "Many cats are sleeping")).toBe(false)
   })
 })

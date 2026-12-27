@@ -25,11 +25,12 @@ async function seed() {
   const teacher = data.user.id
   const { data: profile } = await supabase.from('profiles').select('role').eq('id',teacher).single().throwOnError()
   if (profile.role !== 'teacher') throw new Error('Seed cần tài khoản đã xác nhận với vai trò giáo viên.')
-  const groupId = seedId(teacher,'english-class')
-  const { data: existing } = await supabase.from('groups').select('join_code').eq('id',groupId).maybeSingle().throwOnError()
+  const { data: existing } = await supabase.from('groups').select('id,join_code')
+    .eq('teacher_id',teacher).eq('name','English Café').order('created_at').limit(1).maybeSingle().throwOnError()
   const group = existing ?? (await supabase.from('groups').insert({
-    id: groupId, teacher_id: teacher, name: 'English Café', language: 'English'
-  }).select('join_code').single().throwOnError()).data
+    teacher_id: teacher, name: 'English Café', language: 'English'
+  }).select('id,join_code').single().throwOnError()).data
+  const groupId = group.id
 
   const aimId = seedId(teacher,'cafe-week')
   const start = new Date()

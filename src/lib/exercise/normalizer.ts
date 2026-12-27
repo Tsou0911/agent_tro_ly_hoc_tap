@@ -1,6 +1,11 @@
 export type NormalizerProfile = "en-US" | "zh-CN" | "exact";
 
 const SAFE_EN_CONTRACTIONS: ReadonlyArray<[RegExp, string]> = [
+  [/\b(it|that|there|what|who|he|she|where|how|here)'s (?=(been|got)\b)/g, "$1 has "],
+  [/\b(he|she|where|how|here)'s\b/g, "$1 is"],
+  [/\b(must|need|might)n't\b/g, "$1 not"],
+  [/\b(it|that|there|who)'ll\b/g, "$1 will"],
+  [/\bcan not\b(?! only)/g, "cannot"],
   [/\bi'm\b/g, "i am"],
   [/\byou're\b/g, "you are"],
   [/\bwe're\b/g, "we are"],
@@ -62,8 +67,8 @@ const FULL_WIDTH_PUNCT_MAP: Record<string, string> = {
  */
 export function normalizeEnUs(raw: string): string {
   let s = raw
+    .replace(/[’‘`´ʼ′]/g, "'") // before NFKC, which splits ´ into a space and an accent
     .normalize("NFKC")
-    .replace(/[’‘`]/g, "'")
     .replace(/[“”]/g, '"')
     .toLowerCase()
     .trim();
@@ -73,6 +78,8 @@ export function normalizeEnUs(raw: string): string {
   s = s
     .replace(/[.,!?;:"()[\]{}—–-]/g, " ")
     .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^'(.*)'$/, "$1")
     .trim();
   return s;
 }
@@ -90,7 +97,7 @@ export function normalizeZhCn(raw: string): string {
   s = s.replace(/(?<=[\p{Script=Han}])\s+(?=[\p{Script=Han}])/gu, "");
   s = s.replace(/\s*([,.!?;:()[\]"'])\s*/g, "$1");
   // Strip punctuation for answer comparison
-  s = s.replace(/[,.!?;:()[\]"'·—–-]/g, "");
+  s = s.replace(/[,.!?;:()[\]"'·—–「」『』《》-]/g, "");
   s = s.replace(/(?<=[\p{Script=Han}])\s+(?=[\p{Script=Han}])/gu, "");
   return s.replace(/\s+/g, " ").toLowerCase().trim();
 }

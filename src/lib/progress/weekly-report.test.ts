@@ -36,10 +36,10 @@ const base: WeeklyReportInput = {
   ],
   events: [{ student_id: 'c', created_at: '2026-12-13T16:59:59Z' }, { student_id: 'gone', created_at: '2026-12-15T00:00:00Z' }],
   mastery: [
-    { skill: 'listening', mastery_prob: 0.6 },
-    { skill: 'writing', mastery_prob: 0.2 },
-    { skill: 'writing', mastery_prob: 0.5 },
-    { skill: 'speaking', mastery_prob: 0.3 },
+    { student_id: 'a', skill: 'listening', mastery_prob: 0.6 },
+    { student_id: 'a', skill: 'writing', mastery_prob: 0.2 },
+    { student_id: 'b', skill: 'writing', mastery_prob: 0.5 },
+    { student_id: 'a', skill: 'speaking', mastery_prob: 0.3 },
   ],
 }
 
@@ -59,6 +59,21 @@ describe('weekOf', () => {
 })
 
 describe('weeklyReport', () => {
+  it('judges a daily aim by every day of the week, not by Sunday', () => {
+    const listen = (days: number[]) => days.map((d) => ({ student_id: 'a', mode: 'listening' as const, duration_seconds: 60, created_at: `2026-12-${d}T03:00:00Z` }))
+    const status = (days: number[], now = '2026-12-22T03:00:00Z', joined_at = '2026-12-01T00:00:00Z', end_date = '2026-12-31') => weeklyReport({
+      ...base, now, members: [{ student_id: 'a', joined_at }], practice: listen(days), attempts: [],
+      aims: [{ ...aim, cadence: 'daily', end_date, target_tests: 0, target_listening: 1, target_writing: 0, target_speaking_mins: 0 }],
+    }).facts.aim_status
+    const only = (key: string) => ({ done: 0, on_track: 0, at_risk: 0, late: 0, [key]: 1 })
+    expect(status([14, 15, 16, 17, 18, 19, 20])).toEqual(only('done'))
+    expect(status([20])).toEqual(only('late'))
+    expect(status([14, 15], '2026-12-16T01:00:00Z')).toEqual(only('on_track'))
+    expect(status([15], '2026-12-16T01:00:00Z')).toEqual(only('at_risk'))
+    expect(status([18, 19, 20], undefined, '2026-12-18T01:00:00Z')).toEqual(only('done')) // days before joining do not count
+    expect(status([], undefined, '2026-12-18T01:00:00Z', '2026-12-16')).toEqual({ done: 0, on_track: 0, at_risk: 0, late: 0 }) // over before joining
+  })
+
   it('computes the class week facts deterministically', () => {
     const { facts, inactiveStudentIds } = weeklyReport(base)
     expect(facts).toEqual({
@@ -68,8 +83,8 @@ describe('weeklyReport', () => {
       active_students: 2,
       inactive_students: 1,
       aims: 1,
-      // a did 2 listening this week (done); b and c did none, judged at the end of the week (at risk).
-      aim_status: { done: 1, on_track: 0, at_risk: 2, late: 0 },
+      // a did 2 listening this week (done); b and c did none and the week is over (late).
+      aim_status: { done: 1, on_track: 0, at_risk: 0, late: 2 },
       tests_graded: 2,
       avg_test_score: 72.5,
       practice: { listening: 2, speaking: 1, writing: 0, image: 0, reading: 1 },
@@ -86,6 +101,13 @@ describe('weeklyReport', () => {
   })
 
   it('handles an empty class', () => {
+    const gone = 'removed'
+    expect(weeklyReport({
+      ...base,
+      attempts: [...base.attempts, { ...base.attempts[0], student_id: gone, auto_score: 0 }],
+      practice: [...base.practice, { ...base.practice[0], student_id: gone }],
+      mastery: [...base.mastery, { student_id: gone, skill: 'listening', mastery_prob: 0 }],
+    }).facts).toEqual(weeklyReport(base).facts)
     const { facts } = weeklyReport({ ...base, members: [], attempts: [], practice: [], events: [], escalations: [], mastery: [] })
     expect(facts).toMatchObject({ students: 0, active_students: 0, avg_test_score: null, weakest_skill: null, aim_status: { done: 0 } })
   })

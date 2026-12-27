@@ -110,9 +110,9 @@ export async function draftPracticeQuestions(
   llm: LlmConfig,
   sources: DraftSource[],
   opts: { language: string; remaining: number; existingIds: readonly string[] },
-): Promise<{ items: PracticeQuestionItem[]; answers: Record<string, string>; dropped: number }> {
+): Promise<{ items: PracticeQuestionItem[]; answers: Record<string, string>; dropped: number; unchecked: number }> {
   const count = Math.min(DRAFT_QUESTIONS_PER_CALL, opts.remaining);
-  const drafted = await draftTest(llm, sources, { language: opts.language, count, types: ["mcq", "short_answer"] });
+  const drafted = await draftTest(llm, sources, { language: opts.language, count, types: ["mcq", "short_answer"], review: true });
   const usedIds = new Set(opts.existingIds);
   const items: PracticeQuestionItem[] = [];
   const answers: Record<string, string> = {};
@@ -129,7 +129,7 @@ export async function draftPracticeQuestions(
     answers[id] = q.correct_answer;
   }
   if (!items.length) throw new HttpError(422, vi.practiceSets.draftEmpty, "DRAFT_EMPTY");
-  return { items, answers, dropped: drafted.dropped };
+  return { items, answers, dropped: drafted.dropped, unchecked: drafted.unchecked };
 }
 
 /** One SMART call for up to 15 verbatim keywords; drops any term not found in its cited chunk or duplicated. */

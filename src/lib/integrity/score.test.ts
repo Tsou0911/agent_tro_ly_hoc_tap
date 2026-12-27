@@ -58,8 +58,14 @@ describe("integrity score (M8-05)", () => {
     // Locked at 10:00, resumed by the teacher at 20:00: that silence is not the student's.
     seq = 0;
     const resumed = [...beats(600), ...Array.from({ length: 20 }, (_, i) => ev("heartbeat", 1230 + i * 30))];
-    expect(gap(resumed, { ...window, resumedAt: at(1200) })).toBeUndefined();
+    expect(gap(resumed, { ...window, resumedAt: [at(1200)] })).toBeUndefined();
+    const lockedToTheEnd = resumed.slice(0, 1);
+    expect(gap(lockedToTheEnd, window)).toBeDefined();
+    expect(gap(lockedToTheEnd, { ...window, resumedAt: [at(99_999)] })).toBeUndefined(); // unlocked only after the deadline
+    expect(gap(resumed, { ...window, resumedAt: [at(1200), at(2399)] })).toBeUndefined(); // a later lock does not bring the first one back
     expect(gap(resumed)).toMatchObject({ points: 10 });
+    // Resumed at 20:00, then nothing until the end: the ten minutes after the lock are the student's.
+    expect(gap(lockedToTheEnd, { ...window, resumedAt: [at(1200)] })).toMatchObject({ evidence: { long_gaps: 1, silent_seconds: 600 } });
   });
 
   it("scores STYLE_SHIFT / READ_ALOUD only with enough baseline, else lists them as insufficient", () => {

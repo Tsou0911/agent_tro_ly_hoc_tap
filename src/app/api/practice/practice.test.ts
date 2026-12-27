@@ -4,7 +4,7 @@ import { vi as copy } from "../../../lib/i18n/vi";
 const STUDENT = "33333333-3333-4333-8333-333333333333";
 const GROUP = "44444444-4444-4444-8444-444444444444";
 const SESSION = "55555555-5555-4555-8555-555555555555";
-const state = { user: STUDENT as string | null, locked: false };
+const state = { user: STUDENT as string | null, locked: false, begun: null as string | null };
 const TABLES: Record<string, unknown[]> = {
   skill_mastery: [{ skill: "listening", mastery_prob: 0.8 }, { skill: "speaking", mastery_prob: 0.5 }, { skill: "writing", mastery_prob: 0.9 }],
   practice_sessions: [{ mode: "speaking", created_at: "2026-12-16T08:00:00Z" }],
@@ -25,10 +25,13 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: () => {} }));
 vi.mock("@/lib/llm/client", () => ({ complete: (...args: unknown[]) => completeMock(...args), completeJson: (...args: unknown[]) => jsonMock(...args) }));
 vi.mock("@/lib/llm/resolve", () => ({ withLlm: (...args: Parameters<typeof withLlmMock>) => withLlmMock(...args) }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: (table: string) => {
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc: async (_name: string, a: Record<string, unknown>) => {
+  inserted.push({ id: a.p_id, group_id: a.p_group_id, student_id: a.p_student_id, mode: a.p_mode, topic: a.p_topic, input_summary: a.p_input_summary, duration_seconds: a.p_duration_seconds, ai_feedback: a.p_ai_feedback, score: a.p_score, skill: a.p_skill, mastery: a.p_mastery });
+  return { data: a.p_id, error: null };
+}, from: (table: string) => {
   const c: Record<string, unknown> = { then: (resolve: (v: unknown) => void) => resolve({ data: null, error: null }) };
   for (const name of ["select", "eq", "upsert"]) c[name] = () => c;
-  c.insert = (value: Record<string, unknown>) => { if (table === "practice_sessions") inserted.push(value); return c; };
+  c.insert = () => c;
   c.single = async () => ({ data: { id: SESSION }, error: null });
   c.maybeSingle = async () => ({ data: table === "practice_sets" ? { answers: db.practiceAnswers } : null, error: null });
   return c;
@@ -49,7 +52,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: state.user ? { id: state.user } : null }, error: state.user ? null : { message: "no session" } }) },
     from: (table: string) => chain(TABLES[table] ?? [], table),
-    rpc: async (name: string) => ({ data: name === "active_test_lock" ? state.locked : null, error: null }),
+    rpc: async (name: string) => ({ data: name === "active_test_lock" ? state.locked : state.begun, error: null }),
   }),
 }));
 
@@ -102,6 +105,14 @@ describe("/api/practice adaptive (C-35)", () => {
 
 describe("/api/practice feedback in two languages", () => {
   const work = { group_id: GROUP, session_id: SESSION, mode: "writing", topic: "招待", input_summary: "明日来ますか。", duration_seconds: 60 };
+
+  it("never records more speaking time than has passed since the session began", async () => {
+    jsonMock.mockResolvedValue({ feedback: "good", feedback_vi: "tốt" });
+    state.begun = new Date(Date.now() - 90_000).toISOString();
+    expect((await post({ ...work, mode: "speaking", duration_seconds: 14400 })).status).toBe(200);
+    expect(inserted[0].duration_seconds).toBeGreaterThanOrEqual(90);
+    expect(inserted[0].duration_seconds).toBeLessThan(100);
+  });
   const both = { feedback: "時間を書きましょう。", feedback_vi: "Bạn hãy viết thêm thời gian." };
 
   it("returns and stores the class-language feedback with its Vietnamese version, from one call", async () => {
@@ -207,7 +218,7 @@ describe("POST /api/practice reading (M9-03)", () => {
     const res = await post(read);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ id: SESSION, recorded: true, feedback: copy.reading.feedback, feedback_vi: null, no_ai: false });
-    expect(inserted).toEqual([{ id: SESSION, group_id: GROUP, student_id: STUDENT, mode: "reading", topic: "IELTS Reading 1", input_summary: copy.reading.summary, duration_seconds: 900, ai_feedback: { feedback: copy.reading.feedback }, score: null }]);
+    expect(inserted).toEqual([{ id: SESSION, group_id: GROUP, student_id: STUDENT, mode: "reading", topic: "IELTS Reading 1", input_summary: copy.reading.summary, duration_seconds: 900, ai_feedback: { feedback: copy.reading.feedback }, score: null, skill: "reading", mastery: 0.355 }]);
     expect((await post({ ...read, material_id: undefined, topic: "Bài đọc tự dán" })).status).toBe(200);
     expect(withLlmMock).not.toHaveBeenCalled();
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { inflateRawSync } from "node:zlib";
 import mammoth from "mammoth";
 import { HttpError } from "../api";
 import { vi } from "../i18n/vi";
@@ -266,6 +267,16 @@ async function pdfPages(data: Uint8Array): Promise<string[]> {
   return Array.from(pages, (text) => text ?? "");
 }
 
+/** Text files as people save them: UTF-8, or UTF-16 from Notepad ("Unicode"). Anything else is refused, not stored as junk. */
+function decodeText(buffer: Buffer): string {
+  const encoding = buffer[0] === 0xff && buffer[1] === 0xfe ? "utf-16le" : buffer[0] === 0xfe && buffer[1] === 0xff ? "utf-16be" : "utf-8";
+  try {
+    return new TextDecoder(encoding, { fatal: true }).decode(buffer);
+  } catch {
+    throw new HttpError(422, vi.serverErrors.parseUnreadable);
+  }
+}
+
 function checkLength(text: string) {
   if (text.length > 1_000_000) throw new HttpError(413, vi.serverErrors.parseTooLong);
 }
@@ -284,8 +295,33 @@ export async function readPdf(file: File): Promise<string[]> {
   return pages;
 }
 
+const MAX_UNZIPPED_BYTES = 64 * 1024 * 1024;
+/** Tags and attributes become objects in memory (about 0.5 KB each); a long real document has some 300,000. */
+const MAX_XML_MARKS = 1_000_000;
+
+/** Unpacks every entry within limits before mammoth does it without any: a 300 KB file can hold enough tags to crash the server. */
+export function checkDocxSize(zip: Buffer) {
+  const end = zip.lastIndexOf("PK\x05\x06", undefined, "latin1");
+  if (end < 0) throw new Error("not a zip");
+  let [total, marks] = [0, 0];
+  let at = zip.readUInt32LE(end + 16);
+  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
+    if (zip.readUInt32LE(at) !== 0x02014b50) throw new Error("bad zip entry");
+    const [method, packed, header] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 42)];
+    const start = header + 30 + zip.readUInt16LE(header + 26) + zip.readUInt16LE(header + 28);
+    const raw = zip.subarray(start, start + packed);
+    // Throws past the limit, whatever size the entry declares.
+    const data = method === 0 ? raw : inflateRawSync(raw, { maxOutputLength: MAX_UNZIPPED_BYTES - total + 1 });
+    total += data.length;
+    for (const byte of data) if (byte === 0x3c || byte === 0x3d) marks++;
+    if (total > MAX_UNZIPPED_BYTES || marks > MAX_XML_MARKS) throw new HttpError(413, vi.serverErrors.parseTooLong);
+    at += 46 + zip.readUInt16LE(at + 28) + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+}
+
 export async function parseDocument(file: File, opts?: { groupId?: string }): Promise<ParsedMaterial> {
-  if (!file.size || file.size > MAX_DOCUMENT_BYTES) {
+  if (!file.size) throw new HttpError(422, vi.serverErrors.parseNoText);
+  if (file.size > MAX_DOCUMENT_BYTES) {
     throw new HttpError(413, vi.serverErrors.parseTooLarge);
   }
   const rawExt = file.name.includes(".") ? file.name.split(".").pop()?.toLowerCase() : undefined;
@@ -306,7 +342,7 @@ export async function parseDocument(file: File, opts?: { groupId?: string }): Pr
   const buffer = Buffer.from(await file.arrayBuffer());
 
   if (ext === "vtt" || ext === "srt") {
-    const raw = clean(buffer.toString("utf8"));
+    const raw = clean(decodeText(buffer));
     checkLength(raw);
     const { chunks, meta } = chunkTimed(parseCues(raw));
     if (!chunks.length) throw new HttpError(422, vi.serverErrors.parseNoText);
@@ -322,8 +358,10 @@ export async function parseDocument(file: File, opts?: { groupId?: string }): Pr
 
   let content: string;
   try {
-    content = ext === "docx" ? (await mammoth.extractRawText({ buffer })).value : buffer.toString("utf8");
-  } catch {
+    if (ext === "docx") checkDocxSize(buffer);
+    content = ext === "docx" ? (await mammoth.extractRawText({ buffer })).value : decodeText(buffer);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
     throw new HttpError(422, vi.serverErrors.parseUnreadable);
   }
   const sanitized = clean(content);

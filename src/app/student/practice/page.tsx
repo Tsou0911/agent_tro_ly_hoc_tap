@@ -45,7 +45,7 @@ export default async function PracticePage({searchParams}:{searchParams:Promise<
   return <main className="learn-page"><PageIntro title={vi.pages.practice.heading}>{vi.pages.practice.intro}</PageIntro>
     {group && <ClassSubNav groupId={group.id} current="practice" />}
     {groups.length > 1 && <GroupTabs groups={groups} active={group?.id} href="/student/practice"/>}{group&&<>
-      <Practice key={group.id} groupId={group.id} userId={user?.id??""} materials={(materials?.data??[]).filter(m=>m.kind!=="audio").map(({id,title})=>({id,title}))} practiceSets={practiceSets} language={group.language} excerpts={examples} initialMode={initialMode} initialTopic={initialTopic} examLocked={Boolean(lock.data)} hints={hints?.data??[]}
+      <Practice key={[group.id,initialMode,initialTopic].join("|")} groupId={group.id} userId={user?.id??""} materials={(materials?.data??[]).filter(m=>m.kind!=="audio").map(({id,title})=>({id,title}))} practiceSets={practiceSets} language={group.language} excerpts={examples} initialMode={initialMode} initialTopic={initialTopic} examLocked={Boolean(lock.data)} hints={hints?.data??[]}
         memory={memory?.error?undefined:memory?.data?{...memory.data,weak_points:memory.data.weak_points as WeakPoint[]}:{explain_style:"steps",use_weak_points:true,weak_points:[]}}/>
       <ConsentToggle kind="writing_baseline" granted={styleConsent}/>
       <section className="learn-box"><h2>{vi.pages.practice.recent}</h2>{sessions?.data?.length?sessions.data.map(s=><article key={s.id} className="learn-item">

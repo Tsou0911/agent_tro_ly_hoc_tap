@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { drawExam } from "./draw";
+import { drawExam, drawSize } from "./draw";
 
 const question = (n: number, passage: string | null = null) => ({ id: `q${n}`, passage, options: ["a", "b", "c", "d"] });
 const pool = (size: number) => Array.from({ length: size }, (_, n) => question(n));
 const ids = (list: { id: string }[]) => list.map((q) => q.id);
+
+describe("drawSize (S2-13)", () => {
+  it("is short only when every question is an open task", () => {
+    const open = { question_type: "open_response" };
+    expect(drawSize("writing", [open, open])).toBe(2);
+    expect(drawSize("speaking", [open, open])).toBe(5);
+    expect(drawSize("writing", [open, { question_type: "sentence_ordering" }])).toBe(20);
+    expect(drawSize("writing", [])).toBe(20);
+  });
+});
 
 describe("drawExam (S2-06)", () => {
   it("AC1: the same seed gives the same exam, another seed another order", () => {

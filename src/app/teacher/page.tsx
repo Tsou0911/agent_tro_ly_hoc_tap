@@ -4,6 +4,7 @@ import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { CreateClass } from "@/components/learning/groups";
 import { PageIntro, Empty } from "@/components/learning/common";
 import { ClassCard, TeacherStats } from "@/components/learning/teacher-overview";
+import { readAll } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { withRequestLocale } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export default async function TeacherPage() {
   const todayVn = new Date(now.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
   const has = ids.length > 0;
 
-  const [members, tests, attempts, profiles, escalations, aims, aiKey] = await Promise.all([
+  const [members, tests, profiles, escalations, aims, aiKey] = await Promise.all([
     has ? db.from("memberships").select("group_id,student_id,joined_at").eq("status", "active").in("group_id", ids) : none,
     has
       ? db
@@ -33,7 +34,6 @@ export default async function TeacherPage() {
           .in("group_id", ids)
           .order("due_date", { ascending: false })
       : none,
-    has ? db.from("test_attempts").select("test_id,student_id") : none,
     has ? db.from("profiles").select("id,full_name").eq("role", "student") : none,
     has
       ? db
@@ -49,9 +49,14 @@ export default async function TeacherPage() {
   ]);
   const keyStatus = aiKey.data?.status;
 
-  if ([members, tests, attempts, profiles, escalations, aims].some((q) => q.error)) {
+  if ([members, tests, profiles, escalations, aims].some((q) => q.error)) {
     throw new Error(vi.groups.errors.overviewUnavailable);
   }
+
+  const pastDue = (tests.data ?? []).map((test) => test.id);
+  const attempts = pastDue.length
+    ? await readAll((from, to) => db.from("test_attempts").select("test_id,student_id").in("test_id", pastDue).order("id").range(from, to))
+    : [];
 
   const memberRows = members.data ?? [];
   const openEscalations = escalations.data ?? [];
@@ -60,7 +65,7 @@ export default async function TeacherPage() {
   const nameOf = (id: string) => names.get(id) || t.unnamedStudent;
   const groupNames = new Map(groups.map((g) => [g.id, g.name]));
 
-  const late = lateSubmissions(tests.data ?? [], memberRows, attempts.data ?? []).map(({ studentId, test }) => ({
+  const late = lateSubmissions(tests.data ?? [], memberRows, attempts).map(({ studentId, test }) => ({
     student: nameOf(studentId),
     groupName: groupNames.get(test.group_id),
     test,

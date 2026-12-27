@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
 import { explainMistakes, findMistakes, type Explained } from "@/lib/ai/mistake-review";
+import { answerGate } from "@/lib/ai/tutor/answer-gate";
 import { vi } from "@/lib/i18n/vi";
 import { withLlm } from "@/lib/llm/resolve";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -58,7 +59,7 @@ export function POST(req: Request) {
     let noAi = false;
     // Nothing to ground an explanation on: no call, no use of the student's daily share.
     const explained = withSources.length === 0 ? new Map<number, Explained>() : await withLlm(group, ctx.user.id,
-      (llm) => explainMistakes(ctx, { ...llm, deadlineAt }, group, withSources),
+      (llm) => explainMistakes(ctx, { ...llm, deadlineAt }, group, withSources, (questionId) => answerGate(ctx.user.id, data.attempt_id, questionId)),
       () => { noAi = true; return new Map<number, Explained>(); });
     return {
       total_wrong: total,

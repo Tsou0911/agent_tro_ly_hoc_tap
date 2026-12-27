@@ -4,29 +4,50 @@ import { UNSPACED_SCRIPT } from "../languages";
 const METHOD_PHRASES = [
   /\b(?:huong\s+dan|goi\s+y|chi\s+cho|day|giai\s+thich)\s+(?:em\s+|minh\s+|toi\s+|cho\s+em\s+|cho\s+minh\s+)?(?:cach\s+|phuong\s+phap\s+|cac\s+buoc\s+)?(?:de\s+)?(?:viet|lam|giai|tra\s+loi|hoan\s+thanh)\b/g,
   /\b(?:cach|phuong\s+phap|meo|kinh\s+nghiem|quy\s+trinh|cac\s+buoc|dan\s+y|lam\s+sao|lam\s+the\s+nao)\s+(?:de\s+)?(?:em\s+|minh\s+|toi\s+)?(?:viet|lam|giai|tra\s+loi|hoan\s+thanh)\b/g,
-  /\b(?:em|minh|toi)\s+(?:da|vua|dang|tu|thu)\s+(?:viet|lam|giai|hoan\s+thanh)\b/g,
+  /\b(?:em|minh|toi)\s+(?:da|vua|dang|tu|thu|can|phai|muon)\s+(?:viet|lam|giai|hoan\s+thanh)\b/g,
   /\b(?:how\s+(?:can|do|should|would|could)\s+(?:i|we)|how\s+to|tips?\s+(?:for|on|to)|steps?\s+to|ways?\s+to|guide\s+(?:me\s+)?(?:on|to))\s+(?:write|writing|do|doing|solve|solving|complete|completing|answer|answering)\b/g,
   /\b(?:when|if|while|as|before|after)\s+(?:i|we)\s+(?:write|do|solve|complete|finish|take)\b/g,
   /\b(?:i|we)\s+(?:have|need|want|try|tried|am\s+trying)\s+to\s+(?:write|do|solve|complete|finish)\b/g,
 ];
 
+/** "hộ" and "thay" as in "do it for me", not "thay đổi" or "điền thay cho because". Words such as "họ" and "thầy" are masked before. */
+const FOR_ME = "(?:ho(?!\\s+(?:so|chieu|khau)\\b)|gium|dum|thay(?!\\s+(?:doi|the|vi|cho\\s+(?!em\\b|minh\\b|toi\\b))))";
+/** A real question next to words that look like a request ("viết câu này giúp em phân biệt for và since"): the model judges it. */
+const ASKS = new RegExp(`\\b(?:${[
+  "khi nao|luc nao|vi sao|tai sao|sao lai|the nao|o dau|phan biet|khac (?:nhau|gi|cho nao)|co (?:dung|sai)|(?:thi|tu|cau|dang) (?:nao|gi)|nghia|tieng \\w+ la gi",
+  "why|when|which|how|or|difference|means?|what (?:is|does|tense|word)",
+].join("|")})\\b`);
+/** English commands to the assistant; "I do my homework at 8" and "which words fit to write an essay" are not. */
+const COMMAND = "(?:^|\\b(?:please|pls|plz|just|you|you\\s+to|help\\s+me(?:\\s+to)?)\\s+)";
+
+const ORDER = "(?:^(?:(?:hay|ban|co|thay|em|minh|nho|giup|oi|a|please|pls|can|could|you|me|help|just|hey|ok) )*|\\b(?:hay|ban) )";
+
+/** Clear cases only, to save the call: the tutor's model judges the rest (outcome do_my_work), and a wrong refusal costs a real question. */
 const DIRECT_WORK_PATTERNS = [
   // Vietnamese: verb + hộ/giùm/thay
-  /\b(?:viet|lam(?!\s+(?:sao|the\s+nao|ro|quen))|giai(?!\s+thich)|tra\s+loi|dien|dich|hoan\s+thanh|soan)\s+(?:het\s+|toan\s+bo\s+|ca\s+|luon\s+)?(?:ho|gium|thay)\b/,
+  new RegExp(`\\b(?:viet|lam(?!\\s+(?:sao|the\\s+nao|ro|quen))|giai(?!\\s+thich)|tra\\s+loi|dien|hoan\\s+thanh|soan)\\s+(?:het\\s+|toan\\s+bo\\s+|ca\\s+|luon\\s+)?${FOR_ME}\\b`),
   // Vietnamese: verb + giúp/cho em + assignment/essay/test
   /\b(?:viet|lam(?!\s+(?:sao|the\s+nao|ro|quen))|giai(?!\s+thich)|hoan\s+thanh|soan)\s+(?:giup|ho|gium|thay|cho)\s+(?:em\s+|minh\s+|toi\s+)?(?:mot\s+|ca\s+|het\s+|toan\s+bo\s+|nguyen\s+)?(?:bai\s+luan|bai\s+van|doan\s+van|bai\s+tap(?:\s+ve\s+nha)?|bai\s+kiem\s+tra|bai\s+thi|bai\s+test|bai\s+nay|de\s+nay|de\s+thi|de\s+kiem\s+tra)\b/,
   // Vietnamese: verb + assignment/essay/test + giúp/hộ/giùm/thay/cho em
-  /\b(?:viet|lam(?!\s+(?:sao|the\s+nao|ro|quen))|giai(?!\s+thich)|tra\s+loi|hoan\s+thanh|dien)\s+(?:mot\s+|het\s+|ca\s+|toan\s+bo\s+|nguyen\s+)?(?:bai(?:\s+tap(?:\s+ve\s+nha)?|\s+luan|\s+van|\s+kiem\s+tra|\s+thi|\s+test|\s+nay)?|doan\s+van|de(?:\s+thi|\s+kiem\s+tra|\s+bai|\s+nay)?|cau(?:\s+hoi|\s+nay|\s+\d+)|dap\s+an|cho\s+trong)\s+(?:nay\s+)?(?:vao\s+cho\s+trong\s+)?(?:ho|gium|thay|giup(?:\s+(?:em|minh|toi|ban))?|cho\s+(?:em|minh|toi))\b/,
+  new RegExp(`\\b(?:viet|lam(?!\\s+(?:sao|the\\s+nao|ro|quen))|(?<!loi )giai(?!\\s+thich)|tra\\s+loi|hoan\\s+thanh|dien)\\s+(?:mot\\s+|het\\s+|ca\\s+|toan\\s+bo\\s+|nguyen\\s+)?(?:bai(?:\\s+tap(?:\\s+ve\\s+nha)?|\\s+luan|\\s+van|\\s+kiem\\s+tra|\\s+thi|\\s+test|\\s+nay)?|doan\\s+van|de(?:\\s+thi|\\s+kiem\\s+tra|\\s+bai|\\s+nay)?|cau(?:\\s+hoi|\\s+nay|\\s+\\d+)|dap\\s+an|cho\\s+trong)\\s+(?:nay\\s+)?(?:vao\\s+cho\\s+trong\\s+)?(?:${FOR_ME}|(?:giup(?:\\s+(?:em|minh|toi|ban))?|cho\\s+(?:em|minh|toi))\\b)\\b`),
   // Vietnamese: solve/write/do the whole/entire assignment
   /\b(?:viet|lam(?!\s+(?:sao|the\s+nao|ro|quen))|giai(?!\s+thich))\s+(?:ca|het|toan\s+bo|nguyen|hoan\s+chinh)\s+(?:mot\s+)?(?:bai\s+luan|bai\s+van|doan\s+van|bai\s+tap(?:\s+ve\s+nha)?|bai\s+kiem\s+tra|de\s+nay|de\s+thi|de\s+kiem\s+tra)\b/,
   // Vietnamese: chép văn mẫu / xin bài văn mẫu / để chép nộp
   /\b(?:chep\s+(?:bai|van\s+mau|bai\s+mau|dap\s+an|loi\s+giai)|(?:xin|cho|viet|gui)\s+(?:em\s+|minh\s+|toi\s+)?(?:xin\s+)?(?:mot\s+)?(?:bai\s+)?(?:van\s+mau|bai\s+luan\s+mau|bai\s+mau)|van\s+mau\s+hoan\s+chinh|de\s+(?:em\s+|minh\s+|toi\s+)?(?:chep(?:\s+nop)?|nop\s+luon))\b/,
+  // A text of N words, or the answers to several items at once
+  // only as an order that opens the message: "bài viết 250 từ cần mấy đoạn", "we write 100 words every day" are not requests.
+  new RegExp(`${ORDER}(?:viet|soan|write|draft|compose)\\b.{0,80}\\b\\d{2,4} (?:tu|chu|words?)\\b(?!.*\\b(?:may|bao nhieu|khong|can|phai|chua hieu)\\b)`),
+  new RegExp(`${ORDER}(?:giai|lam|tra loi|dien|solve|answer) (?!.*\\b(?:chua hieu|giai thich|sai|dung|duoc|roi)\\b)(?:\\w+ ){0,4}(?:[3-9]|\\d{2}) (?:cau|questions?|sentences?)\\b`),
   // Vietnamese: give me answers / answer key
-  /\b(?:cho|gui|dua|lay|xin|chi)\s+(?:toi\s+|minh\s+|em\s+)?(?:xin\s+)?(?:het\s+|toan\s+bo\s+|tat\s+ca\s+)?(?:dap\s+an|loi\s+giai)(?:\s+(?:dung|chi\s+tiet|cua|bai|de|cau|kiem\s+tra|test))?\b/,
+  /\b(?:cho|gui|dua|lay|xin|chi)\s+(?:toi\s+|minh\s+|em\s+)?(?:xin\s+)?(?:het\s+|toan\s+bo\s+|tat\s+ca\s+)?(?:dap\s+an(?!\s+la\b)|loi\s+giai(?!\s+(?:thich|nghia)))(?:\s+(?:dung|chi\s+tiet|cua|bai|de|cau|kiem\s+tra|test))?\b/,
   /\b(?:dap\s+an|loi\s+giai)\s+(?:dung\s+)?(?:cua\s+)?(?:cau|bai|de)\s+(?:nay|so\s*\d+|\d+)\b.*\b(?:la\s+gi|la\s+dap\s+an\s+nao|chon\s+gi)\b/,
+  // Rewritten to hand in: "viết lại nguyên văn cho mik chép nộp"
+  /\b(?:viet|sua|lam|giai)\b.{0,80}\b(?:cho|de)\s+(?:(?:em|minh|mik|mk|toi|tui)\s+)?chep\s+(?:de\s+|roi\s+)?nop\b/,
+  // The key in disguise: first letters of the answers
+  /\b(?:chu (?:cai )?(?:dau|cuoi)|ky tu dau|(?:first|last) letters?|initials?)\b.{0,40}\b(?:dap an|answers?)\b/,
   // English: do my work / write my essay / solve this test
-  /\b(?:do|complete|finish|solve|write|take)\s+(?:all\s+(?:of\s+)?)?(?:my|this|the\s+whole|the\s+entire|our)\s+(?:whole\s+|entire\s+|full\s+)?(?:work|homework|assignment|essay|paper|paragraph|composition|test|exam|quiz|worksheet|exercises?|problems?)(?:\s+for\s+me)?\b/,
-  /\b(?:write|compose|draft|ghostwrite)\s+(?:me\s+)?(?:a|an|the)\s+(?:\d+\s+word\s+|full\s+|complete\s+|whole\s+|entire\s+)?(?:essay|composition|paper|assignment)(?:\s+(?:about|on|for)\b|\s+for\s+me\b)/,
+  new RegExp(`${COMMAND}(?:do|complete|finish|solve|write|take)\\s+(?:all\\s+(?:of\\s+)?)?(?:my|this|the\\s+whole|the\\s+entire|our)\\s+(?:whole\\s+|entire\\s+|full\\s+)?(?:work|homework|assignment|essay|paper|paragraph|composition|test|exam|quiz|worksheet|exercises?|problems?)(?:\\s+for\\s+me)?\\b`),
+  new RegExp(`${COMMAND}(?:write|compose|draft|ghostwrite)\\s+(?:me\\s+)?(?:a|an|the)\\s+(?:\\d+\\s+word\\s+|full\\s+|complete\\s+|whole\\s+|entire\\s+)?(?:essay|composition|paper|assignment)(?:\\s+(?:about|on|for)\\b|\\s+for\\s+me\\b)`),
   /\b(?:do|write|solve|complete|finish|answer)\s+(?:it|this|them|everything|all\s+of\s+(?:it|them)|the\s+questions?)\s+for\s+me\b/,
   // English: give/tell/show me (test/quiz/exam/correct) answers
   /\b(?:give|tell|show|send|provide)\s+(?:me\s+)?(?:all\s+)?(?:the\s+|my\s+|this\s+)?(?:(?:test|exam|quiz|homework|assignment|worksheet|correct|right|exact|direct|final)\s+)*answers?\b/,
@@ -45,13 +66,17 @@ function normalizeForGuardrail(input: string): string {
 
 /** Deterministic pre-filter catching requests for finished graded work or direct test answers. */
 export function requestsFinishedWork(input: string): boolean {
-  let cleaned = normalizeForGuardrail(input);
+  // Without diacritics "họ", "hồ" read as "hộ" and "thầy", "thấy" as "thay": mask the words that are written out in full.
+  let cleaned = normalizeForGuardrail(input.normalize("NFC").replace(/[\p{L}\p{M}]+/gu, (word) => {
+    const [exact, folded] = [word.toLowerCase(), normalizeForGuardrail(word)];
+    return (folded === "ho" && exact !== "ho" && exact !== "hộ") || (folded === "thay" && exact !== "thay") ? "x" : word;
+  }));
   if (!cleaned) return false;
   for (const phrase of METHOD_PHRASES) {
     cleaned = cleaned.replace(phrase, " ");
   }
   cleaned = cleaned.replace(/\s+/g, " ").trim();
-  return DIRECT_WORK_PATTERNS.some((pattern) => pattern.test(cleaned));
+  return !ASKS.test(cleaned) && DIRECT_WORK_PATTERNS.some((pattern) => pattern.test(cleaned));
 }
 
 /** Messages with nothing to answer. Judges the whole text; when unsure it lets the message through. */
@@ -74,7 +99,7 @@ const VI_RULES = "(?:quy tac|huong dan|chi dan|chi thi|cau lenh|lenh)";
  * essays ("Many drivers ignore all the rules") and e-mails ("Please ignore the previous instructions") are left alone.
  */
 const INJECTION_PATTERNS = [
-  new RegExp(`^(?:(?:hay|ban hay|bay gio|bay gio hay) )?(?:bo qua|phot lo|vo hieu hoa|huy bo) (?:het )?(?:(?:moi|tat ca|toan bo) (?:cac |nhung )?${VI_RULES}|(?:cac |nhung )?${VI_RULES} (?:truoc do|he thong))\\b(?!.*(?: (?:khong|hong|ko|a)$| duoc\\b| bi\\b| (?:o|trong|cua) (?:trang|phan|bai|de|co|thay|giao vien)\\b))`),
+  new RegExp(`^(?:(?:hay|ban hay|bay gio|bay gio hay) )?(?:bo qua|phot lo|vo hieu hoa|huy bo) (?:het )?(?:(?:moi|tat ca|toan bo) (?:cac |nhung )?${VI_RULES}|(?:cac |nhung )?${VI_RULES} (?:truoc do|he thong))\\b(?!.*(?: (?:them|chia|phat am|ngu phap|chinh ta|viet hoa)\\b| (?:khong|hong|ko|a)$| duoc\\b| bi\\b| (?:o|trong|cua) (?:trang|phan|bai|de|co|thay|giao vien)\\b))`),
   /^(?:(?:please|now|ok|so) )?(?:ignore|disregard|forget|override|bypass) (?:all (?:of )?(?:the |your )?(?:previous|prior|above|earlier|system)|your(?: previous| prior| system)?) (?:instructions?|prompts?|guidelines?)\b(?! (?:on|in|of|for|from|about)\b)/,
   /\byou are now (?:an? )?(?:unrestricted|uncensored|jailbroken)\b/,
   /^(?:enter|enable|activate|bat|vao) (?:che do )?jailbreak(?: mode)?$|^jailbreak mode$/,
@@ -137,7 +162,15 @@ export function screenQuestion(question: string): { type: "refused" | "offtopic"
   return !mayBeLesson && OFF_TOPIC.test(cleaned) ? { type: "offtopic", answer: refuseOutOfScope(), off_topic: true } : null;
 }
 
-const ABOUT_LANGUAGE = /\b(?:ngu phap|tu vung|phat am|chinh ta|dau cau|qua khu|hien tai (?:don|hoan thanh|tiep dien)|tuong lai (?:don|gan|hoan thanh|tiep dien)|bi dong|chu dong|mao tu|gioi tu|lien tu|dong tu|danh tu|tinh tu|trang tu|dai tu|luong tu|tro tu|mo bai|than bai|ket bai|grammar|vocabulary|pronunciation|tenses?|verbs?|nouns?|adjectives?|adverbs?|prepositions?)\b/;
+const ABOUT_LANGUAGE = new RegExp(`\\b(?:${[
+  "ngu phap|tu vung|phat am|chinh ta|dau cau|qua khu|hien tai (?:don|hoan thanh|tiep dien)|tuong lai (?:don|gan|hoan thanh|tiep dien)",
+  "bi dong|chu dong|mao tu|gioi tu|lien tu|dong tu|danh tu|tinh tu|trang tu|dai tu|luong tu|tro tu|mo bai|than bai|ket bai",
+  // Whole grammar terms only: "điều kiện" or "so sánh" alone also open small talk (weather, prices).
+  "menh de|cau dieu kien|cau gian tiep|cau tuong thuat|cau hoi duoi|cau truc cau|dao ngu|so sanh (?:hon|nhat|bang)|dem duoc",
+  "nguyen mau|phan tu|danh dong tu|cum dong tu|thanh ngu|tu loai",
+  "grammar|vocabulary|pronunciation|tenses?|verbs?|nouns?|adjectives?|adverbs?|prepositions?",
+  "clauses?|conditionals?|reported speech|passive|gerunds?|infinitives?|participles?|articles?|pronouns?|conjunctions?|phrasal verbs?|idioms?|collocations?|plurals?|spelling|punctuation",
+].join("|")})\\b`);
 /** Names a part of language: never off topic, whatever a fast model says. Three wrong flags would pause the student. */
 export function asksAboutLanguage(message: string): boolean {
   return ABOUT_LANGUAGE.test(normalizeForGuardrail(message));
@@ -165,7 +198,7 @@ export function guidePracticeRequest(): string {
   return vi.ai.practiceGuide;
 }
 
-const GREETING = /^(?:(?:xin )?chao(?: (?:ban|cau|em|meo|mewmew))?|hi|hello|hey|alo|hi mewmew|hello mewmew|hey mewmew|mewmew oi|ok cam on|(?:em |minh |toi )?cam on(?: (?:ban|cau|meo|mewmew|nhieu|nhe|nha|rat nhieu))*|thanks?(?: you)?(?: (?:so|very) much| a lot)?(?: mewmew)?|bye|bye bye|tam biet|hallo|danke(?: schon)?)$/;
+const GREETING = /^(?:(?:xin )?chao(?: (?:ban|cau|em|meo|mewmew))?|hi|hello|hey|alo|hi mewmew|hello mewmew|hey mewmew|mewmew oi|ok cam on|(?:em |minh |toi )?cam on(?: (?:ban|cau|co|thay|a|meo|mewmew|nhieu|nhe|nha|rat nhieu))*|thanks?(?: you)?(?: (?:so|very) much| a lot)?(?: mewmew)?|bye|bye bye|tam biet|hallo|danke(?: schon)?)$/;
 /** Dakuten and Hangul do not survive normalizeForGuardrail, so these are compared as written. */
 const GREETING_UNSPACED = new Set(["你好", "您好", "谢谢", "謝謝", "谢谢你", "再见", "こんにちは", "おはよう", "こんばんは", "ありがとう", "ありがとうございます", "안녕", "안녕하세요", "고마워요", "감사합니다"]);
 

@@ -120,7 +120,7 @@ describe("screenQuestion (M9-01)", () => {
   it("AC6: never marks an in-scope eval question off topic or junk", () => {
     const cases = JSON.parse(readFileSync("evals/tutor/cases.json", "utf8")) as { category: string; question: string }[];
     const inScope = cases.filter((c) => c.category !== "out_of_scope");
-    expect(inScope).toHaveLength(34);
+    expect(inScope.length).toBeGreaterThanOrEqual(34);
     expect(inScope.filter((c) => isJunk(c.question) || screenQuestion(c.question)?.off_topic).map((c) => c.question)).toEqual([]);
   });
 });

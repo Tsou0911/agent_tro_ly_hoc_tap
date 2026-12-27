@@ -115,6 +115,15 @@ async function trialTier(admin: Admin, group: LlmGroup): Promise<LlmConfig | nul
   return withClassroomUsage(admin, group.id, envLlmConfig());
 }
 
+/** No AI answered: the student's daily call is given back. Best effort, a failed refund must not lose the reply. */
+async function refund(call: PromiseLike<{ error: unknown }>) {
+  const { error } = await call;
+  if (error) console.warn("LLM call refund failed");
+}
+
+const causedByInput = (err: unknown) =>
+  (err instanceof LlmUnavailableError && (err.vision || err.mayBeInput)) || (err instanceof LlmProviderError && err.failure === "rejected");
+
 /** Self-learning policy: Platform Trial via llm_self_usage → No AI. Never touches teacher_llm_settings or group_id. */
 async function runSelfLearningPolicy<T>(
   admin: Admin,
@@ -138,6 +147,7 @@ async function runSelfLearningPolicy<T>(
   } catch (err) {
     if (!(err instanceof LlmProviderError || err instanceof LlmUnavailableError)) throw err;
     console.warn(`platform LLM failed (self_learning): ${err.failure}`);
+    if (!causedByInput(err)) await refund(admin.rpc("refund_self_learn_llm_usage", { p_student_id: studentId }));
     return noAi();
   }
 }
@@ -158,7 +168,11 @@ async function runClassroomPolicy<T>(
   const deadlineAt = Date.now() + TURN_BUDGET_MS;
   // No tier could answer: after a vision outage OCR in the browser still works, noAi() would lose the image.
   let ocrRequired: LlmUnavailableError | undefined;
-  const giveUp = () => {
+  // A picture no model can read, a request the provider refuses or one that times out is the student's own input: no refund, or one student
+  // could use up the class budget by sending it again and again.
+  let ownInput = false;
+  const giveUp = async () => {
+    if (studentId && !ownInput) await refund(admin.rpc("refund_student_llm_usage", { p_group_id: group.id, p_student_id: studentId }));
     if (ocrRequired) throw ocrRequired;
     return noAi();
   };
@@ -167,6 +181,7 @@ async function runClassroomPolicy<T>(
     try {
       return await run({ ...teacher.config, deadlineAt, reserveMs: trialDailyCap() > 0 ? TRIAL_RESERVE_MS : 0 });
     } catch (err) {
+      ownInput ||= causedByInput(err);
       if (err instanceof LlmUnavailableError) {
         console.warn(`teacher LLM unavailable: ${err.failure}`);
         if (err.vision) ocrRequired = err;
@@ -184,6 +199,7 @@ async function runClassroomPolicy<T>(
       return await run({ ...trial, deadlineAt });
     } catch (err) {
       if (!(err instanceof LlmProviderError || err instanceof LlmUnavailableError)) throw err;
+      ownInput ||= causedByInput(err);
       console.warn(`platform LLM failed: ${err.failure}`);
       if (err instanceof LlmUnavailableError && err.vision) ocrRequired = err;
     }

@@ -28,6 +28,7 @@ export type ReflectorResult = {
 };
 
 const C = vi.reflection.chat;
+const mondayPlus = (monday: string, days: number) => new Date(Date.parse(`${monday}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const skillLabel = (skill: string) => (vi.mastery.skills as Record<string, string>)[skill] ?? skill;
 const userTurns = (history: Turn[]) => history.filter((turn) => turn.role === "user").length + 1;
 
@@ -51,7 +52,8 @@ export async function reflectionFacts(ctx: Session, groupId: string, weekStart: 
   const reviews = await Promise.all(graded.map((a) => ctx.db.rpc("my_test_review", { p_attempt_id: a.id })));
   return {
     week_start: weekStart,
-    aims: progress.aims.map((aim) => ({ title: aim.title, percent: Math.round(aim.percent), missing: aim.missing })),
+    // Aims that ended before this week or have not started are not about this week.
+    aims: progress.aims.filter((aim) => aim.period_end >= weekStart && aim.period_start <= mondayPlus(weekStart, 6)).map((aim) => ({ title: aim.title, percent: Math.round(aim.percent), missing: aim.missing })),
     weakest_skill: progress.weakest_skill && skillLabel(progress.weakest_skill),
     practice: [...bySkill].map(([skill, { sessions, seconds }]) => ({ skill, sessions, minutes: Math.round(seconds / 60) })),
     tests: graded.flatMap((attempt, i) => {
@@ -98,7 +100,8 @@ export async function reflect(llm: LlmConfig, facts: ReflectionFacts, history: T
     reply: clean(step.reply) || (done ? C.done : C.more),
     done,
     noAi: false,
-    ...(done && { strengths: clean(step.strengths), weaknesses: clean(step.weaknesses), next_week_action: clean(step.next_week_action) }),
+    ...(done && { strengths: clean(step.strengths), weaknesses: clean(step.weaknesses), // Without a plan the week would not count as reflected on: the student's own words stand in for a dropped one.
+      next_week_action: clean(step.next_week_action) || message.trim().slice(0, 500) }),
   };
 }
 

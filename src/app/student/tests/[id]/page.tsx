@@ -10,6 +10,7 @@ import { ExamWatermark } from "@/components/learning/tests/exam-watermark"
 import { clientIp, studentCode } from "@/lib/exam/watermark"
 import { hasConsent } from "@/lib/consent"
 import { vi } from "@/lib/i18n/vi"
+import { findLanguage } from "@/lib/languages"
 import { withRequestLocale } from "@/lib/i18n/server"
 import { reviewOpen } from "@/lib/tests/grading"
 import { createClient } from "@/lib/supabase/server"
@@ -33,6 +34,8 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
   ])
   if (test.error || attempt.error) throw new Error(t.loadError)
   if (!test.data) notFound()
+  const group = attempt.data ? null : await db.from("groups").select("language").eq("id", test.data.group_id).maybeSingle()
+  const lang = findLanguage(group?.data?.language ?? "")?.code
   // M8-01 (rule 13): a proctored exam opens only after the student agreed to the current telemetry text.
   const needsConsent = !attempt.data && test.data.lockdown !== "off" && !(await hasConsent(db, user.id, "exam_telemetry"))
 
@@ -60,11 +63,11 @@ export default async function StudentExam({ params }: { params: Promise<{ id: st
       ) : needsConsent ? (
         <ConsentGate kind="exam_telemetry" />
       ) : test.data.lockdown === "off" ? (
-        <ExamAttempt testId={test.data.id} />
+        <ExamAttempt testId={test.data.id} lang={lang} />
       ) : (
         <ExamLockdown policy={test.data.violation_policy}>
           <ExamWatermark code={studentCode(user.id)} ip={clientIp(await headers())} />
-          <ExamAttempt testId={test.data.id} />
+          <ExamAttempt testId={test.data.id} lang={lang} />
         </ExamLockdown>
       )}
       <Link className="learn-link" href={`/student/tests?group=${test.data.group_id}`}>

@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Flag, RotateCcw, Shuffle, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_NOTE, noteKey, Notes, useNote } from "@/components/learning/notes";
 import { examSections } from "@/lib/exercise/sections";
 import { vi } from "@/lib/i18n/vi";
+import { ListenPlayer, pauseAudio } from "./listen-player";
 import { QuestionCard, type Answer } from "./question-card";
 import { StudyText } from "./study-text";
-import type { ExerciseSetView, QuestionView, SubmitAttemptResponse } from "./types";
+import { gradeLabel, type ExerciseSetView, type QuestionView, type SubmitAttemptResponse } from "./types";
 
 function formatElapsed(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -17,12 +18,39 @@ function formatElapsed(totalSeconds: number): string {
 
 const isAnswered = (answer: Answer | undefined) => (Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim()));
 
+/** The exam being worked on, kept in this tab: a reload, or an exam lock in the middle, must not lose the answers. */
+export interface ExamDraft {
+  set: ExerciseSetView;
+  questions: QuestionView[];
+  unseenLeft: number;
+  answers: Record<string, Answer>;
+  flags: Record<string, boolean>;
+  /** What was last sent for grading: if the reply was lost, sending it again must not make a second attempt. */
+  sent: { work: string; id: string };
+}
+const draftKey = (userId: string) => `lc:self-learn:draft:${userId}`;
+
+export function readDraft(userId: string): ExamDraft | null {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey(userId)) ?? "null") as ExamDraft | null;
+    return draft?.set?.id && Array.isArray(draft.questions) && draft.answers && draft.flags ? draft : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetDraft(userId: string) {
+  try { sessionStorage.removeItem(draftKey(userId)); } catch { /* Storage is optional. */ }
+}
+
 interface QuestionRunnerProps {
   set: ExerciseSetView;
   questions: QuestionView[];
   /** Questions of this set the student never met and that are not in this exam. */
   unseenLeft: number;
   userId: string;
+  /** Answers from before a reload. */
+  draft?: ExamDraft;
   /** Another exam is being fetched. */
   restarting: boolean;
   restartError: string;
@@ -35,18 +63,20 @@ interface QuestionRunnerProps {
 
 /** One exam (S2-06, S2-07): passage beside its questions, question palette, timer, marks and notes. */
 export function QuestionRunner({
-  set, questions, unseenLeft, userId, restarting, restartError, onRestart, onBack, onLocked, onInspectKnowledge,
+  set, questions, unseenLeft, userId, draft, restarting, restartError, onRestart, onBack, onLocked, onInspectKnowledge,
 }: QuestionRunnerProps) {
   const S = vi.selfLearn;
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
-  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>(draft?.answers ?? {});
+  const [flags, setFlags] = useState<Record<string, boolean>>(draft?.flags ?? {});
   const [part, setPart] = useState(0);
   const [view, setView] = useState<"passage" | "questions">("questions");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [graded, setGraded] = useState<SubmitAttemptResponse | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [recording, setRecording] = useState<string | null>(null); // submitting now would lose what is being said
   const [target, setTarget] = useState<{ id: string } | null>(null); // a new object per click, so the same question scrolls again
+  const sent = useRef(draft?.sent ?? { work: "", id: "" }); // the same answers sent again keep their attempt id: saved once
   const notes = useNote(noteKey(userId, "self-learn", set.id));
 
   const sections = useMemo(() => examSections(questions), [questions]);
@@ -57,9 +87,20 @@ export function QuestionRunner({
   const canTranslate = set.mode !== "mock_test" || Boolean(graded);
   const markKey = (id: string) => `lc:hl:${userId}:self-learn:${id}`;
 
+  const keepDraft = useCallback(() => {
+    try {
+      sessionStorage.setItem(draftKey(userId), JSON.stringify({ set, questions, unseenLeft, answers, flags, sent: sent.current } satisfies ExamDraft));
+    } catch { /* Storage is optional. */ }
+  }, [set, questions, unseenLeft, answers, flags, userId]);
+  useEffect(() => {
+    if (graded || Object.keys(answers).length === 0) forgetDraft(userId);
+    else keepDraft();
+  }, [answers, graded, keepDraft, userId]);
+
   useEffect(() => {
     if (graded) return;
-    const id = setInterval(() => setElapsed((sec) => sec + 1), 1000);
+    const start = Date.now(); // counting ticks would run slow in a background tab
+    const id = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
     return () => clearInterval(id);
   }, [graded]);
 
@@ -72,6 +113,7 @@ export function QuestionRunner({
   }, [target]);
 
   function open(section: number, questionId = sections[section].questions[0].id) {
+    if (section !== part) pauseAudio(); // the player of the part being left goes off screen
     setTarget({ id: `q-${questionId}` });
     setPart(section);
     setView("questions");
@@ -92,17 +134,18 @@ export function QuestionRunner({
     if (blank > 0 && !window.confirm(S.confirmBlank(blank))) return;
     setSubmitting(true);
     setError("");
+    const responses = ordered.map((q) => ({
+      question_id: q.id,
+      answer: answers[q.id] ?? (q.question_type === "sentence_ordering" ? [] : ""),
+    }));
+    const work = JSON.stringify(responses);
+    if (sent.current.work !== work) sent.current = { work, id: crypto.randomUUID() };
+    keepDraft();
     try {
       const res = await fetch("/api/self-learn/attempts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          exercise_set_id: set.id,
-          responses: ordered.map((q) => ({
-            question_id: q.id,
-            answer: answers[q.id] ?? (q.question_type === "sentence_ordering" ? [] : ""),
-          })),
-        }),
+        body: JSON.stringify({ attempt_id: sent.current.id, exercise_set_id: set.id, responses }),
       });
       if (res.status === 423) {
         onLocked();
@@ -124,9 +167,13 @@ export function QuestionRunner({
 
   function stateOf(q: QuestionView) {
     const result = resultOf.get(q.id);
-    if (result) return { key: result.grade_status, label: S.gradeLabels[result.grade_status] };
+    if (result) return { key: result.grade_status, label: gradeLabel(q.question_type, result.grade_status) };
     return isAnswered(answers[q.id]) ? { key: "answered", label: S.answered } : { key: "blank", label: S.blank };
   }
+
+  /** One recording for the whole part (conversations, talks): one player instead of one per question. */
+  const sharedAudio = ({ passage, questions: list }: (typeof sections)[number]) =>
+    passage && list.every((q) => q.audio_url === list[0].audio_url) ? list[0].audio_url : null;
 
   return (
     <section className="study-exam">
@@ -145,7 +192,7 @@ export function QuestionRunner({
         <span className="inline-flex items-center gap-1"><Timer size={16} aria-hidden="true" /> {S.timerLabel(formatElapsed(elapsed))}</span>
         <span>{S.answeredCount(ordered.length - blank, ordered.length)}</span>
         {!graded && ordered.length > 0 && (
-          <Button type="button" className="min-h-[44px]" disabled={submitting} onClick={() => void handleSubmit()}>
+          <Button type="button" className="min-h-[44px]" disabled={submitting || recording !== null} onClick={() => void handleSubmit()}>
             {submitting ? S.submitting : S.submitAnswers}
           </Button>
         )}
@@ -154,7 +201,9 @@ export function QuestionRunner({
 
       {graded && (
         <div id="exam-score" tabIndex={-1} className="learn-feedback study-score space-y-2" role="status">
-          <strong className="text-base">{S.scoreBanner(graded.score, graded.correct_count, graded.total_count)}</strong>
+          <strong className="text-base">{questions.every((q) => q.question_type === "open_response")
+            ? S.open.banner(graded.correct_count, graded.total_count)
+            : S.scoreBanner(graded.score, graded.correct_count, graded.total_count)}</strong>
           <div className="learn-actions">
             <Button type="button" variant="outline" size="sm" className="min-h-[44px]" disabled={restarting} onClick={() => onRestart(graded.attempt_id)}>
               <RotateCcw size={15} aria-hidden="true" /> {S.retryExam}
@@ -190,7 +239,13 @@ export function QuestionRunner({
       {/* Every part stays mounted, so typed answers, replies and marks survive moving between parts. */}
       {sections.map((section, i) => (
         <div key={section.questions[0].id} hidden={i !== part}>
-          {section.passage && (
+          {sharedAudio(section) && (
+            <div className="study-listen">
+              <p className="font-medium">{section.passage}</p>
+              <ListenPlayer src={sharedAudio(section)!} />
+            </div>
+          )}
+          {section.passage && !sharedAudio(section) && (
             <div className="study-switch" role="group" aria-label={S.viewLabel}>
               {(["passage", "questions"] as const).map((v) => (
                 <Button key={v} type="button" size="sm" className="min-h-[44px]" variant={view === v ? "default" : "outline"} aria-pressed={view === v} onClick={() => setView(v)}>
@@ -199,8 +254,8 @@ export function QuestionRunner({
               ))}
             </div>
           )}
-          <div className="study-panes" data-split={Boolean(section.passage)} data-view={view}>
-            {section.passage && (
+          <div className="study-panes" data-split={Boolean(section.passage) && !sharedAudio(section)} data-view={view}>
+            {section.passage && !sharedAudio(section) && (
               <div className="study-passage">
                 <StudyText
                   passage
@@ -222,10 +277,13 @@ export function QuestionRunner({
                   answer={answers[q.id]}
                   flagged={Boolean(flags[q.id])}
                   result={resultOf.get(q.id)}
+                  attemptId={graded?.attempt_id}
                   locked={submitting || Boolean(graded)}
                   storageKey={markKey(q.id)}
                   canTranslate={canTranslate}
+                  sharedAudio={Boolean(sharedAudio(section))}
                   onAnswer={(answer) => setAnswers((prev) => ({ ...prev, [q.id]: answer }))}
+                  onRecording={(on) => setRecording((prev) => (on ? q.id : prev === q.id ? null : prev))}
                   onFlag={() => setFlags((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
                   onNote={addNote}
                   onLocked={onLocked}

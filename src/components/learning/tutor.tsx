@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
@@ -15,7 +15,7 @@ const TA = vi.teacherAssist
 async function readImage(file:File) {
   if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error(T.imageType)
   if (file.size>8*1024*1024) throw new Error(T.imageSize)
-  const bitmap=await createImageBitmap(file)
+  const bitmap=await createImageBitmap(file).catch(()=>{throw new Error(T.imageUnreadable)})
   try {
     const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height))
     const canvas=document.createElement("canvas")
@@ -47,6 +47,7 @@ interface Exchange {
   answer: string
   citations: Citation[]
   escalationId?: string
+  sentToTeacher?: boolean
   imageName?: string
   searches?: string[]
   cards?: Card[]
@@ -91,27 +92,29 @@ export function TutorChat({
   const chat=useAction()
   const escalation=useAction()
   const [messages,setMessages]=useState<Exchange[]>([])
-  const [escalated,setEscalated]=useState<number[]>([])
   const [phase,setPhase]=useState("")
   const [historyError,setHistoryError]=useState(false)
+  // Callers pass a new function on every render; the history must be read once per class.
+  const lock=useRef(onLocked)
+  useEffect(()=>{lock.current=onLocked})
   useEffect(()=>{
     let live=true
     fetch(`/api/chat?group_id=${encodeURIComponent(groupId)}`).then(async res=>{
-      if (res.status===423) {onLocked?.();throw new Error("423")}
+      if (res.status===423) {lock.current?.();throw new Error("423")}
       if (!res.ok) throw new Error(String(res.status))
       const body=await res.json() as {messages:StoredMessage[]}
       if (live) setMessages(prev=>[...pairMessages(body.messages),...prev])
     }).catch(()=>{if (live) setHistoryError(true)})
     return ()=>{live=false}
-  },[groupId,onLocked])
+  },[groupId])
   const content = <>
     {!compact&&<h2>{T.heading}</h2>}
     <div className="flex flex-wrap items-center gap-2" aria-label={T.quickActionsLabel}>
       <Button asChild variant="outline" size="sm">
-        <Link href={`/student/materials?group_id=${encodeURIComponent(groupId)}`}>{T.quickMaterials}</Link>
+        <Link href={`/student/materials?group=${encodeURIComponent(groupId)}`}>{T.quickMaterials}</Link>
       </Button>
       <Button asChild variant="outline" size="sm">
-        <Link href={`/student/practice?group_id=${encodeURIComponent(groupId)}`}>{T.quickPractice}</Link>
+        <Link href={`/student/practice?group=${encodeURIComponent(groupId)}`}>{T.quickPractice}</Link>
       </Button>
       {onAskMewmew ? (
         <Button type="button" variant="secondary" size="sm" onClick={onAskMewmew}>
@@ -119,15 +122,15 @@ export function TutorChat({
         </Button>
       ) : (
         <Button asChild variant="secondary" size="sm">
-          <Link href={`/student/materials?group_id=${encodeURIComponent(groupId)}&mewmew=1`}>{T.askMewmew}</Link>
+          <Link href={`/student/materials?group=${encodeURIComponent(groupId)}`}>{T.askMewmew}</Link>
         </Button>
       )}
     </div>
     {historyError&&<p role="status" className="learn-subtle">{A.historyError}</p>}
-    {messages.map((turn,i)=>{
+    <div role="log" className="learn-list">{messages.map((turn,i)=>{
       const tone=TURN_TONE[turn.type]
       const autoEscalated=turn.type==="escalated"||Boolean(turn.escalationId)
-      const manuallyEscalated=escalated.includes(i)
+      const manuallyEscalated=turn.sentToTeacher
       return <article key={i} className="learn-item">
         <div><span className="learn-badge">{T.you}</span><p className="learn-wrap mt-2">{turn.question}</p>{turn.imageName&&<p className="learn-subtle">{T.image(turn.imageName)}</p>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -143,10 +146,10 @@ export function TutorChat({
         {turn.cards?.map((card,idx)=><AgentCard key={idx} card={card}/>)}
         <div><Button variant="outline" type="button" disabled={escalation.pending||autoEscalated||manuallyEscalated} onClick={()=>void escalation.run(async()=>{
           await request("escalations",{group_id:groupId,question:turn.question,ai_context:turn.answer.slice(0,4000)})
-          setEscalated(v=>[...v,i])
+          setMessages(list=>list.map(m=>m===turn?{...m,sentToTeacher:true}:m))
         },T.escalatedNotice)}>{autoEscalated?T.autoEscalated:manuallyEscalated?T.sentToTeacher:T.askTeacher}</Button></div>
       </article>
-    })}
+    })}</div>
     <Notice notice={escalation.notice}/>
     <form className="learn-form" onSubmit={e=>{
       e.preventDefault();const form=e.currentTarget;const data=new FormData(form);const question=val(data,"question");const file=data.get("image")

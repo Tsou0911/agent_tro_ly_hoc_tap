@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { checkDb, HttpError, readAll, requireNoActiveTest, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
-import { drawExam } from "@/lib/exercise/draw";
+import { drawExam, drawSize } from "@/lib/exercise/draw";
 import { selfLearnLanguageSchema } from "@/lib/exercise/schemas";
 
 const listQuerySchema = z.object({
@@ -68,7 +68,7 @@ export function GET(req: Request) {
         if (again.length === 0) throw new HttpError(404, vi.api.notFound);
         questions = drawExam(crypto.randomUUID(), again, new Map(), again.length);
       } else {
-        questions = drawExam(crypto.randomUUID(), pool, lastSeen);
+        questions = drawExam(crypto.randomUUID(), pool, lastSeen, drawSize(setRes.data.skill, pool));
       }
       const drawn = new Set(questions.map((q) => q.id));
       return {

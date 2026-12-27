@@ -373,7 +373,7 @@ function buildEnglishSeed() {
           slug: "en-a1-q3-order",
           knowledge_item_slug: "en-a1-grammar-present-simple-verbs",
           question_type: "sentence_ordering",
-          prompt_vi: "Sắp xếp các từ thành câu đúng nghĩa ('Cô ấy đi học mỗi sáng'):",
+          prompt_vi: "Sắp xếp các từ thành câu đúng nghĩa, bắt đầu bằng She ('Cô ấy đi học mỗi sáng'):",
           prompt_target: "",
           options: deterministicShuffle(["She", "goes", "to", "school", "every", "morning"], 2),
           answer: {
@@ -451,7 +451,7 @@ function buildEnglishSeed() {
           slug: "en-a2-q3-order",
           knowledge_item_slug: "en-a2-grammar-past-simple",
           question_type: "sentence_ordering",
-          prompt_vi: "Sắp xếp các từ thành câu hoàn chỉnh ('Hôm qua cô ấy không mua chiếc túi đó'):",
+          prompt_vi: "Sắp xếp các từ thành câu hoàn chỉnh, bắt đầu bằng She ('Hôm qua cô ấy không mua chiếc túi đó'):",
           prompt_target: "",
           options: deterministicShuffle(["She", "did", "not", "buy", "that", "bag", "yesterday"], 3),
           answer: {
@@ -512,7 +512,7 @@ function buildEnglishSeed() {
           slug: "en-b1-q2-fib",
           knowledge_item_slug: "en-b1-grammar-first-conditional",
           question_type: "fill_in_blank",
-          prompt_vi: "Điền dạng đúng của động từ 'stay' trong câu điều kiện loại 1:",
+          prompt_vi: "Điền dạng đúng của động từ 'stay' trong câu điều kiện loại 1 (dùng will):",
           prompt_target: "If it rains this afternoon, we ___ at home.",
           options: [],
           answer: {
@@ -840,7 +840,7 @@ function buildChineseSeed() {
           answer: {
             accepted_answers: ["学生"],
             normalizer_profile: "zh-CN",
-            static_explanation_vi: "Đoạn văn viết rõ: '我不是老师，我是学生。' (Tôi không phải giáo viên, tôi là học sinh).",
+            static_explanation_vi: "Đoạn văn viết rõ: '我不是老师，我是学生。' (Tôi không phải giáo viên, tôi là sinh viên).",
             distractor_notes_vi: {
               老师: "Đoạn văn phủ định: 我不是老师.",
             },
@@ -884,9 +884,9 @@ function buildChineseSeed() {
           prompt_target: "我___看书呢。",
           options: [],
           answer: {
-            accepted_answers: ["正在", "在"],
+            accepted_answers: ["正在", "在", "正"],
             normalizer_profile: "zh-CN",
-            static_explanation_vi: "Dùng 正在 (hoặc 在) trước động từ 看书 để diễn tả hành động đang diễn ra.",
+            static_explanation_vi: "Dùng 正在 (hoặc 在, 正) trước động từ 看书 để diễn tả hành động đang diễn ra.",
             distractor_notes_vi: {},
           },
         },
@@ -947,7 +947,7 @@ function buildChineseSeed() {
             normalizer_profile: "zh-CN",
             static_explanation_vi: "Cặp liên từ nguyên nhân – kết quả chuẩn trong tiếng Trung là 因为…所以… (vì… nên…).",
             distractor_notes_vi: {
-              但是: "但是 (nhưng) đi với 虽然 (tuy nhiên).",
+              但是: "但是 (nhưng) đi với 虽然 (tuy, mặc dù).",
               虽然: "虽然 đứng ở vế đầu để diễn tả nhượng bộ.",
             },
           },
@@ -956,11 +956,11 @@ function buildChineseSeed() {
           slug: "zh-hsk3-q2-fib",
           knowledge_item_slug: "zh-hsk3-grammar-ba",
           question_type: "fill_in_blank",
-          prompt_vi: "Điền giới từ phù hợp vào câu chữ 把 ('Tôi đã làm xong bài tập rồi'):",
+          prompt_vi: "Điền giới từ đưa tân ngữ lên trước động từ ('Tôi đã làm xong bài tập rồi'):",
           prompt_target: "我___作业写完了。",
           options: [],
           answer: {
-            accepted_answers: ["把"],
+            accepted_answers: ["把", "将"],
             normalizer_profile: "zh-CN",
             static_explanation_vi: "Cấu trúc câu chữ 把: S + 把 + Tân ngữ (作业) + Động từ (写) + Bổ ngữ kết quả (完) + 了.",
             distractor_notes_vi: {},
@@ -984,7 +984,7 @@ function buildChineseSeed() {
           slug: "zh-hsk3-q4-reading",
           knowledge_item_slug: "zh-hsk3-grammar-yinwei-suoyi",
           question_type: "reading",
-          prompt_vi: "Đọc đoạn ngắn: Vì sao tuần này Hoa đi học bằng tàu điện ngầm?",
+          prompt_vi: "Đọc đoạn ngắn: Vì sao tuần này Tiểu Hoa đi học bằng tàu điện ngầm?",
           prompt_target: "小华这周为什么坐地铁去学校？",
           passage: "小华平时骑自行车去学校。但是因为这周每天都下雨，所以他决定坐地铁去学校，既方便又快。",
           options: ["因为每天都下雨", "因为自行车坏了", "因为学校很远", "因为起晚了"],
@@ -1054,6 +1054,14 @@ if (ENRICH_VI) {
 
 const enOut = join(SEEDS_DIR, "self-learn-en.json");
 const zhOut = join(SEEDS_DIR, "self-learn-zh.json");
+// Without the raw word lists (.cache is not in git) the build would silently drop most vocabulary from the seeds.
+for (const [out, seed] of [[enOut, enSeed], [zhOut, zhSeed]]) {
+  const before = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")).knowledge_items.length : 0;
+  if (seed.knowledge_items.length < before) {
+    console.error(`[build-seed] ${out} has ${before} knowledge items, this build only ${seed.knowledge_items.length}. Run fetch-raw.mjs first; nothing was written.`);
+    process.exit(1);
+  }
+}
 writeFileSync(enOut, JSON.stringify(enSeed, null, 2), "utf8");
 writeFileSync(zhOut, JSON.stringify(zhSeed, null, 2), "utf8");
 

@@ -3,8 +3,10 @@ import { useState } from "react";
 import { BookOpen, CheckCircle2, Flag, HelpCircle, RotateCcw, Sparkles, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { vi } from "@/lib/i18n/vi";
+import { ListenPlayer } from "./listen-player";
+import { OpenAnswer, OpenReview } from "./open-answer";
 import { StudyText } from "./study-text";
-import type { GradedQuestionResultView, QuestionView, SelfLearnAskResponse } from "./types";
+import { acceptedText, gradeLabel, type GradedQuestionResultView, type QuestionView, type SelfLearnAskResponse } from "./types";
 
 export type Answer = string | string[];
 
@@ -15,11 +17,16 @@ interface QuestionCardProps {
   flagged: boolean;
   /** Set once the exam is graded. */
   result: GradedQuestionResultView | undefined;
+  /** Set with `result`. */
+  attemptId: string | undefined;
   /** No more changes: being submitted or graded. */
   locked: boolean;
   storageKey: string;
   canTranslate: boolean;
+  /** The recording is played once above the questions that share it. */
+  sharedAudio: boolean;
   onAnswer: (answer: Answer) => void;
+  onRecording: (on: boolean) => void;
   onFlag: () => void;
   onNote: (phrase: string) => boolean;
   onLocked: () => void;
@@ -27,7 +34,7 @@ interface QuestionCardProps {
 }
 
 /** One question of the exam with its answer field and, after grading, its explanation and "ask Mewmew". */
-export function QuestionCard({ question: q, number, answer, flagged, result, locked, storageKey, canTranslate, onAnswer, onFlag, onNote, onLocked, onInspectKnowledge }: QuestionCardProps) {
+export function QuestionCard({ question: q, number, answer, flagged, result, attemptId, locked, storageKey, canTranslate, sharedAudio, onAnswer, onRecording, onFlag, onNote, onLocked, onInspectKnowledge }: QuestionCardProps) {
   const S = vi.selfLearn;
   const [openExplain, setOpenExplain] = useState(false);
   const [openDistractor, setOpenDistractor] = useState(false);
@@ -59,6 +66,8 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
           language: q.language,
           level: q.display_level,
           knowledge_item_id: q.knowledge_item_id ?? undefined,
+          attempt_id: attemptId,
+          question_id: attemptId && q.id,
           question: prompt,
         }),
       });
@@ -90,7 +99,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
             ) : (
               <XCircle size={14} aria-hidden="true" />
             )}
-            {S.gradeLabels[result.grade_status]}
+            {gradeLabel(q.question_type, result.grade_status)}
           </span>
         )}
         {!result && (
@@ -100,9 +109,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
         )}
       </div>
 
-      {q.audio_url && (
-        <audio controls className="mt-2 w-full" src={q.audio_url} />
-      )}
+      {q.audio_url && !sharedAudio && <ListenPlayer src={q.audio_url} />}
 
       <p className="mt-2 font-medium">{q.prompt_vi}</p>
       {q.prompt_target && (
@@ -123,11 +130,11 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                 onClick={() => onAnswer(opt)}
                 className={`min-h-[44px] rounded-md border px-3 py-2 text-left text-sm transition ${
                   chosen
-                    ? "border-primary bg-primary/10 font-semibold"
+                    ? "border-primary bg-primary-soft font-semibold"
                     : "border-border bg-background hover:bg-muted/50"
                 }`}
               >
-                {opt}
+                <span lang={q.language}>{opt}</span>
               </button>
             );
           })}
@@ -143,11 +150,16 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
             value={typeof answer === "string" ? answer : ""}
             onChange={(e) => onAnswer(e.target.value)}
             aria-label={q.prompt_vi}
+            lang={q.language}
                 maxLength={1000}
                 placeholder={S.typePlaceholder}
-            className="min-h-[44px] w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            className="min-h-[44px] w-full rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
           />
         </div>
+      )}
+
+      {q.question_type === "open_response" && (
+        <OpenAnswer question={q} value={typeof answer === "string" ? answer : ""} locked={locked} onAnswer={onAnswer} onRecording={onRecording} />
       )}
 
       {/* Interactive Token-Tap Sentence Ordering (explicit token array, never whitespace-split Chinese) */}
@@ -163,9 +175,9 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                   type="button"
                   disabled={locked}
                   onClick={() => onAnswer(selectedTokens.filter((_, i) => i !== tokIdx))}
-                  className="min-h-[44px] rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-sm font-medium"
+                  className="min-h-[44px] rounded-md border border-primary bg-primary-soft px-3 py-1.5 text-sm font-medium"
                 >
-                  {tok}
+                  <span lang={q.language}>{tok}</span>
                 </button>
               ))}
             </div>
@@ -187,7 +199,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                       : "border-border bg-background hover:bg-muted/50"
                   }`}
                 >
-                  {tok}
+                  <span lang={q.language}>{tok}</span>
                 </button>
               );
             })}
@@ -203,13 +215,16 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
       {/* Post-submission 3-Tier Personal Tutor UI (Tier 0 Static + Tier 2 Explicit Mewmew) */}
       {result && (
         <div className="mt-4 space-y-2 border-t border-border pt-3">
-          <p className="text-sm">
-            <strong>{S.reviewCorrectAnswer}:</strong>{" "}
-            {q.question_type === "sentence_ordering"
-              ? result.accepted_answers.join(q.language === "zh-CN" ? "" : " ")
-              : result.accepted_answers.join(" / ")}
-          </p>
+          {q.question_type === "open_response" ? (
+            <OpenReview question={q} result={result} attemptId={attemptId!} onLocked={onLocked} />
+          ) : (
+            <p className="text-sm">
+              <strong>{S.reviewCorrectAnswer}:</strong>{" "}
+              {acceptedText(q.question_type, q.language, result.accepted_answers)}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
+            {q.question_type !== "open_response" && (<>
             <Button
               type="button"
               variant="outline"
@@ -228,6 +243,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
             >
               {S.tier0Distractor}
             </Button>
+            </>)}
             {q.knowledge_item_id && (
               <Button
                 type="button"
@@ -239,15 +255,17 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                 <BookOpen size={15} aria-hidden="true" /> {S.tier0KnowledgeLink}
               </Button>
             )}
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="min-h-[44px]"
-              onClick={() => setOpenAsk((open) => !open)}
-            >
-              <Sparkles size={15} aria-hidden="true" /> {S.tier2Button}
-            </Button>
+            {q.question_type !== "open_response" && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={() => setOpenAsk((open) => !open)}
+              >
+                <Sparkles size={15} aria-hidden="true" /> {S.tier2Button}
+              </Button>
+            )}
           </div>
 
           {openExplain && (
@@ -269,7 +287,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                   value={askInput}
                   onChange={(e) => setAskInput(e.target.value)}
                   placeholder={S.tier2Placeholder}
-                  className="min-h-[44px] flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  className="min-h-[44px] flex-1 rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
                 />
                 <Button
                   type="button"
@@ -282,14 +300,15 @@ export function QuestionCard({ question: q, number, answer, flagged, result, loc
                 </Button>
               </div>
               {askError && <p className="learn-subtle" role="alert">{askError}</p>}
-              {askReply && (
+              <div role="status">{askReply && (
                 <div className="space-y-1">
                   <span className="learn-badge" data-tone={askReply.type === "no_ai" ? "warn" : "ok"}>
                     {askReply.type === "no_ai" ? S.tier2NoAiBadge : S.tier2AiBadge}
                   </span>
                   <p className="learn-wrap text-sm whitespace-pre-line">{askReply.answer}</p>
+                  {askReply.sources?.length > 0 && <p className="learn-subtle">{S.askSources(askReply.sources.map((s) => s.title_vi).join(" · "))}</p>}
                 </div>
-              )}
+              )}</div>
             </div>
           )}
         </div>

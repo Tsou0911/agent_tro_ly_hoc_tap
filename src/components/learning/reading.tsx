@@ -11,6 +11,7 @@ import { Notice, RequestError, request, useAction } from "./client"
 import {
   clampPopoverPosition,
   findPinnedLog,
+  logMatchesText,
   matchTierZeroKeywords,
   parsePinnedLogs,
   pinnedLogsKey,
@@ -89,7 +90,7 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
   const storageKey = free ? null : `lc:hl:${userId}:${source}:${part}`
   const aiLogStorageKey = free ? `lc:hl-ai:${userId}:free:0` : pinnedLogsKey(userId, source, part)
   const list = marks.view === view ? marks.list : []
-  const pinnedLogs = aiLogs.view === view ? aiLogs.list : []
+  const pinnedLogs = aiLogs.view === view ? aiLogs.list.filter(log => logMatchesText(log, text)) : []
   const notes = useNote(noteKey(userId, groupId, "reading", free ? undefined : source))
   const phrase = ({ start, end }: { start: number; end: number }) => text.slice(start, end).replace(/\s+/gu, " ").trim()
 
@@ -143,7 +144,8 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
       if (nextRange && wrapper.current) {
         const selRect = range.getBoundingClientRect()
         const boxRect = wrapper.current.getBoundingClientRect()
-        if (selRect.width > 0 || selRect.height > 0) {
+        // On a phone the buttons wrap and would cover the words: the bar under the text is used instead.
+        if (window.innerWidth > 800 && (selRect.width > 0 || selRect.height > 0)) {
           setPopoverPos(clampPopoverPosition(
             { top: selRect.top, bottom: selRect.bottom, left: selRect.left, width: selRect.width },
             { top: boxRect.top, left: boxRect.left, width: boxRect.width, height: boxRect.height },
@@ -168,9 +170,10 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
     } catch { setMarksFailed(true) }
   }
 
-  function saveAiLogs(next: PinnedAiLog[]) {
-    setAiLogs({ view, list: next })
-    try { localStorage.setItem(aiLogStorageKey, serializePinnedLogs(next)) } catch { /* ignore quota */ }
+  // A reply may arrive after the student moved to another part: write to the part it was asked in, and leave the open one alone.
+  function saveAiLogs(update: (logs: PinnedAiLog[]) => PinnedAiLog[]) {
+    setAiLogs(cur => cur.view === view ? { view, list: update(cur.list) } : cur)
+    try { localStorage.setItem(aiLogStorageKey, serializePinnedLogs(update(parsePinnedLogs(localStorage.getItem(aiLogStorageKey))))) } catch { /* ignore quota */ }
   }
 
   function clearSelection() {
@@ -188,7 +191,7 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
 
   function unmark({ start, end }: { start: number; end: number }) {
     save(list.filter(h => h.start < end && h.end > start).reduce((rest, h) => removeHighlight(rest, h.start), list))
-    saveAiLogs(removePinnedLog(pinnedLogs, { start, end }))
+    saveAiLogs(logs => removePinnedLog(logs, { start, end }))
     if (pinnedRange && pinnedRange.start < end && pinnedRange.end > start) setPinnedRange(null)
     setStatus(t.unmarked)
   }
@@ -250,7 +253,7 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
     keywords: matchTierZeroKeywords(activeQuote, partKeywords),
     onClear: () => setPinnedRange(null),
     onSaveReply: (question: string, answer: string) => {
-      saveAiLogs(upsertPinnedLog(pinnedLogs, {
+      saveAiLogs(logs => upsertPinnedLog(logs, {
         start: pinnedRange.start,
         end: pinnedRange.end,
         quote: activeQuote,
@@ -299,7 +302,7 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
     {!fixedMaterialId && (
       <>
         {materials.length === 0 && <p className="learn-subtle">{t.noMaterials}</p>}
-        <label>{t.source}<select value={source} onChange={e => open(e.target.value)}>
+        <label>{t.source}<select value={source} disabled={op.pending} onChange={e => open(e.target.value)}>
           {materials.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}<option value={FREE}>{t.free}</option>
         </select></label>
       </>
@@ -399,7 +402,7 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
         return <article key={q.id} className="learn-item">
           <p><strong>{idx + 1}. {q.prompt}</strong></p>
           {q.question_type === "mcq" ? <div className="learn-list" role="radiogroup" aria-label={q.prompt}>
-            {q.options.map(opt => <label key={opt} className="learn-row">
+            {q.options.map(opt => <label key={opt} className="learn-choice">
               <input type="radio" name={`ps-${q.id}`} value={opt} checked={(answers[q.id] ?? "") === opt} disabled={Boolean(feedback)} onChange={() => setAnswers(prev => ({ ...prev, [q.id]: opt }))} />
               <span>{opt}</span>
             </label>)}
@@ -414,11 +417,13 @@ export function Reading({ groupId, userId, language, materials, practiceSets, lo
     {feedback ? <><p className="learn-feedback" role="status">{feedback}</p><div><Button type="button" variant="outline" onClick={() => { setFeedback(""); setAnswers({}); setGraded(null); setSessionId(crypto.randomUUID()); since.current = Date.now() }}>{t.again}</Button></div></>
       : <div><Button type="button" disabled={op.pending || !text.trim()} onClick={() => void op.run(async () => {
         try {
-          const hasAnswers = partQuestions.some(q => (answers[q.id] ?? "").trim().length > 0)
-          const submitted: Record<string, string> = {}
-          if (hasAnswers) {
-            for (const q of partQuestions) submitted[q.id] = answers[q.id] ?? ""
-          }
+          // Every part the student worked on counts, not only the open one; an untouched part is not marked wrong. The route takes 20 answers.
+          const answered = (q: PracticeQuestionItem) => (answers[q.id] ?? "").trim().length > 0
+          const partOf = (q: PracticeQuestionItem) => loaded?.parts.findIndex(p => q.chunk_index >= p.chunk_from && q.chunk_index <= p.chunk_to)
+          const all = materialSet?.questions ?? []
+          const worked = new Set(all.filter(answered).map(partOf))
+          const submitted = Object.fromEntries(all.filter(q => worked.has(partOf(q))).sort((x, y) => Number(answered(y)) - Number(answered(x))).slice(0, 20).map(q => [q.id, answers[q.id] ?? ""]))
+          const hasAnswers = worked.size > 0
           const result = await request<{ feedback: string; results?: PracticeAnswerResult[]; score?: number | null }>("practice", {
             mode: "reading", group_id: groupId, session_id: sessionId, topic, duration_seconds: Math.max(0, Math.min(14_400, Math.floor((Date.now() - since.current) / 1000))),
             ...(!free && { material_id: source }), ...(hasAnswers && { answers: submitted }),

@@ -91,6 +91,8 @@ vi.mock("@/lib/supabase/admin", () => ({
 const exercises = await import("./exercises/route");
 const attempts = await import("./attempts/route");
 const translate = await import("./translate/route");
+const feedback = await import("./feedback/route");
+const askRoute = await import("./ask/route");
 
 type Exam = { questions: { id: string; options: string[] }[]; pool_size: number; unseen_left: number };
 const open = (query = "") => exercises.GET(new Request(`http://x/api/self-learn/exercises?set_id=${SET}${query}`));
@@ -221,6 +223,12 @@ describe("self-learn attempts (AUD-04)", () => {
       expect(all[0].id).toBe(uuid(6, 0));
     });
 
+    it("drops a mistake once the question is answered right, and brings it back when it is missed again", async () => {
+      const right = { grade_status: "correct" };
+      state.tables.exercise_responses = [wrong(1, 30), wrong(1, 20, right), wrong(2, 31), wrong(2, 21, right), wrong(2, 11), wrong(3, 5)];
+      expect(asked(await get("en-US"))).toEqual([question(3), question(2)]);
+    });
+
     it("leaves out correct answers, other students and questions that are no longer verified", async () => {
       state.tables.questions[1].status = "archived";
       state.tables.exercise_responses = [wrong(1, 1), wrong(2, 2, { grade_status: "correct" }), wrong(3, 3, { student_id: OTHER }), wrong(4, 4, { grade_status: "partially_correct" })];
@@ -292,5 +300,77 @@ describe("POST /api/self-learn/translate (S2-08)", () => {
   it("AC5: says so when no AI is left", async () => {
     state.ai = false;
     expect(await (await ask("bridge")).json()).toEqual({ meaning: null, source: "no_ai" });
+  });
+});
+
+describe("POST /api/self-learn/feedback (S2-13)", () => {
+  const ATTEMPT = uuid(4, 1);
+  const ask = (question_id = question(0)) =>
+    feedback.POST(new Request("http://x/api/self-learn/feedback", { method: "POST", body: JSON.stringify({ attempt_id: ATTEMPT, question_id }) }));
+
+  beforeEach(() => {
+    Object.assign(state.tables.questions[0], { question_type: "open_response", language: "en-US", display_level: "A1", prompt_vi: "Viết tin nhắn.", prompt_target: "", audio_url: null });
+    const saved = { attempt_id: ATTEMPT, student_id: STUDENT, domain: "self_learning" };
+    state.tables.exercise_responses = [
+      { ...saved, question_id: question(0), submitted_answer: "Hi Nam, I will be late." },
+      { ...saved, question_id: question(1), submitted_answer: "a" },
+    ];
+    llm.mockResolvedValue({ feedback: "Good start.", feedback_vi: "Mở đầu tốt." });
+  });
+
+  it("comments on the saved answer", async () => {
+    expect(await (await ask()).json()).toEqual({ feedback: "Good start.", feedback_vi: "Mở đầu tốt.", no_ai: false });
+    expect(JSON.stringify(llm.mock.calls[0])).toContain("Hi Nam, I will be late.");
+  });
+
+  it("calls no AI for another student's answer, a graded question, a blank answer or during an exam", async () => {
+    expect((await ask(question(1))).status).toBe(404);
+    state.tables.exercise_responses[0].submitted_answer = "  ";
+    expect((await ask()).status).toBe(400);
+    state.tables.exercise_responses[0].student_id = OTHER;
+    expect((await ask()).status).toBe(404);
+    state.locked = true;
+    expect((await ask()).status).toBe(423);
+    expect(state.charged).toBe(0);
+  });
+
+  it("says so when no AI is left", async () => {
+    state.ai = false;
+    expect(await (await ask()).json()).toMatchObject({ feedback_vi: null, no_ai: true });
+  });
+});
+
+describe("POST /api/self-learn/ask about a graded question", () => {
+  const ATTEMPT = uuid(4, 1);
+  const ask = (extra: Row = { attempt_id: ATTEMPT, question_id: question(0) }) =>
+    askRoute.POST(new Request("http://x/api/self-learn/ask", { method: "POST", body: JSON.stringify({ language: "en-US", question: "Vì sao câu này sai?", ...extra }) }));
+
+  beforeEach(() => {
+    Object.assign(state.tables.questions[0], { prompt_vi: "Chọn từ đúng.", prompt_target: "She ___ home." });
+    state.tables.exercise_responses = [{
+      attempt_id: ATTEMPT, student_id: STUDENT, domain: "self_learning", question_id: question(0), submitted_answer: "go",
+      graded_snapshot: { accepted_answers: ["goes"], static_explanation_vi: "She đi với goes." },
+    }];
+    llm.mockResolvedValue({ answer: "Chủ ngữ she.", follow_up: "", used_slugs: ["exercise"] });
+  });
+
+  it("gives the model the question, the student's answer and the reviewed explanation", async () => {
+    expect(await (await ask()).json()).toMatchObject({ type: "answer", answer: "Chủ ngữ she." });
+    const sent = JSON.stringify(llm.mock.calls[0]);
+    for (const part of ["She ___ home.", "go", "She đi với goes."]) expect(sent).toContain(part);
+  });
+
+  it("falls back to the reviewed explanation without AI or without a named source", async () => {
+    llm.mockResolvedValue({ answer: "tự nghĩ", follow_up: "", used_slugs: [] });
+    expect(await (await ask()).json()).toMatchObject({ type: "no_ai", answer: "She đi với goes." });
+    state.ai = false;
+    expect(await (await ask()).json()).toMatchObject({ type: "no_ai", answer: "She đi với goes." });
+  });
+
+  it("refuses another student's attempt and half a reference", async () => {
+    expect((await ask({ attempt_id: ATTEMPT })).status).toBe(400);
+    state.tables.exercise_responses[0].student_id = OTHER;
+    expect((await ask()).status).toBe(404);
+    expect(state.charged).toBe(0);
   });
 });

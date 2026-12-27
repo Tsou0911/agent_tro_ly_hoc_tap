@@ -19,7 +19,7 @@ Bốn painpoint M5 phải giải:
 
 - Tính điểm, tiến độ, trạng thái aim, quota (luật 6). Agent chỉ **đọc** kết quả do code tính.
 - Ghi vào `test_attempts`, `practice_sessions`, `activity_events`. Mọi ghi vẫn đi qua route sau khi đã kiểm tra quyền (luật 2).
-- Đọc `test_questions.correct_answer` hoặc `rubric` khi đang ở ngữ cảnh học viên (luật 3). Riêng chức năng gợi ý chấm (C-29) chạy trong ngữ cảnh **giáo viên** nên được đọc rubric.
+- Đọc `test_questions.correct_answer` hoặc `rubric` khi đang ở ngữ cảnh học viên (luật 3). Chủ dự án duyệt 27/12/2026: server được gọi hàm SQL `reveals_answer`, hàm này chỉ trả lời có/không cho từng câu trả lời của AI, đáp án không rời cơ sở dữ liệu. Riêng chức năng gợi ý chấm (C-29) chạy trong ngữ cảnh **giáo viên** nên được đọc rubric.
 - Công cụ chạy bằng admin client. Mọi công cụ của học viên dùng `ctx.db` của chính người dùng để RLS vẫn có hiệu lực.
 
 ## 3. Giao thức agent (dùng chung cho mọi agent)

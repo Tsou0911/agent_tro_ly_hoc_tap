@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, HttpError, jsonBody, requireNoActiveTest, respond, session } from "@/lib/api";
+import { checkDb, HttpError, jsonBody, readAll, requireNoActiveTest, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { gradeExerciseAttempt, type PrivateAnswerItem, type SubmittedAnswer } from "@/lib/exercise/grader";
@@ -20,23 +20,30 @@ export function GET(req: Request) {
 
     if (mistakesOnly) {
       const language = searchParams.get("language");
-      let query = ctx.db
+      const languages = language === "en-US" || language === "zh-CN" ? [language] : ["en-US", "zh-CN"];
+      const answers = await readAll((from, to) => ctx.db
         .from("exercise_responses")
-        .select("id,attempt_id,question_id,submitted_answer,grade_status,score_ratio,graded_snapshot,created_at,questions!inner(id,exercise_set_id,knowledge_item_id,language,display_level,question_type,prompt_vi,prompt_target)")
+        .select("id,question_id,grade_status,questions!inner(id)")
         .eq("domain", "self_learning")
         .eq("student_id", ctx.user.id)
-        .in("grade_status", ["incorrect", "partially_correct"])
         .eq("questions.domain", "self_learning")
-        .eq("questions.status", "verified");
-      if (language === "en-US" || language === "zh-CN") {
-        query = query.eq("questions.language", language);
-      }
-      // shortcut: looks at the 400 newest wrong answers; de-duplicate in SQL if students repeat the same questions more than that.
-      const respRes = await query.order("created_at", { ascending: false }).order("id").limit(400);
-      checkDb(respRes.error);
-      // The most recent mistake per question, at most 40 questions.
+        .eq("questions.status", "verified")
+        .in("questions.language", languages)
+        .order("created_at", { ascending: false }).order("id").range(from, to));
+      // The newest answer of each question decides: answered right later, it is no longer a mistake. At most 40 questions.
       const seen = new Set<string>();
-      const rows = (respRes.data ?? []).filter((r) => !seen.has(r.question_id) && seen.add(r.question_id)).slice(0, 40);
+      const ids = answers.filter((r) => !seen.has(r.question_id) && seen.add(r.question_id))
+        .filter((r) => r.grade_status !== "correct").slice(0, 40).map((r) => r.id);
+      const respRes = ids.length > 0
+        ? await ctx.db
+          .from("exercise_responses")
+          .select("id,attempt_id,question_id,submitted_answer,grade_status,score_ratio,graded_snapshot,created_at,questions!inner(id,exercise_set_id,knowledge_item_id,language,display_level,question_type,prompt_vi,prompt_target,passage)")
+          .eq("domain", "self_learning")
+          .eq("student_id", ctx.user.id)
+          .in("id", ids).order("created_at", { ascending: false }).order("id")
+        : { data: [], error: null };
+      checkDb(respRes.error);
+      const rows = respRes.data ?? [];
 
       const setIds = [...new Set(rows.map((r) => r.questions.exercise_set_id))];
       const setRes = setIds.length > 0
@@ -154,6 +161,7 @@ export function POST(req: Request) {
     const graded = gradeExerciseAttempt(questions, answersMap, submittedMap);
 
     const saved = await admin.rpc("save_self_learn_attempt", {
+      ...(input.attempt_id && { p_attempt_id: input.attempt_id }),
       p_student_id: ctx.user.id,
       p_exercise_set_id: input.exercise_set_id,
       p_score: graded.score,

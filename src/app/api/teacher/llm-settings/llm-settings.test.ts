@@ -88,6 +88,16 @@ describe("/api/teacher/llm-settings", () => {
     expect((await put(withoutKey)).status).toBe(400);
   });
 
+  it("keeps a verified key in use when only the cap changes", async () => {
+    const { api_key: _key, ...withoutKey } = valid;
+    void _key;
+    db.stored = { base_url: "https://api.groq.com/openai/v1", model_smart: "big", model_fast: "small", model_vision: null, status: "ok" };
+    await put({ ...withoutKey, daily_cap_per_group: 10 });
+    expect(db.writes.at(-1)).not.toHaveProperty("status");
+    await put({ ...withoutKey, model_smart: "bigger" });
+    expect(db.writes.at(-1)).toMatchObject({ status: "unverified" });
+  });
+
   it("rejects short keys and unknown presets", async () => {
     expect((await put({ ...valid, api_key: "short" })).status).toBe(400);
     expect((await put({ ...valid, preset: "nope" })).status).toBe(400);

@@ -11,11 +11,8 @@ const STOP_WORDS = new Set([
   "do", "bởi", "tại", "ở", "đã", "đang", "sẽ", "vẫn", "cũng", "rất", "quá",
   "lắm", "nào", "gì", "ai", "sao", "vậy", "đây", "đó", "kia", "ấy", "ạ",
   "nhé", "nhỉ", "ơi", "hãy",
-  // English function / stop words
-  "the", "and", "what", "how", "does", "can", "you", "help", "for", "with",
-  "that", "this", "from", "are", "was", "were", "been", "have", "has", "had",
-  "will", "would", "could", "should", "about", "into", "your", "their", "there",
-  "where", "when", "which", "who", "whom", "whose", "why", "please", "tell",
+  // English filler only: "should", "have", "this", "with"… are what an English class asks about.
+  "the", "and", "what", "how", "does", "you", "help", "about", "your", "please", "tell",
 ]);
 
 const UNSPACED = UNSPACED_SCRIPT.source;
@@ -319,15 +316,16 @@ async function vectorSearch(ctx: Session, groupId: string, query: string) {
 }
 
 /**
- * Top 5 chunks: BM25 over FTS candidates, fused with vector neighbours by RRF when embeddings are configured.
+ * Top 5 chunks not in `seen` (a second search must bring new passages): BM25 over FTS candidates, fused with vector neighbours by RRF when embeddings are configured.
  * Rule 14: ctx.db must be the caller's own client. material_chunks RLS and match_chunks hide unreleased or locked
  * materials (material_visible, M6-03); an admin client here would let FTS return them.
  */
-export async function retrieve(ctx: Session, groupId: string, query: string) {
+export async function retrieve(ctx: Session, groupId: string, query: string, { seen = [] }: { seen?: string[] } = {}) {
   const tokens = extractSearchTokens(query);
-  const vectorHits = await vectorSearch(ctx, groupId, query);
+  const isNew = ({ id }: { id: string }) => !seen.includes(id);
+  const vectorHits = (await vectorSearch(ctx, groupId, query)).filter(isNew);
   if (!tokens.length && !vectorHits.length) return [];
-  const lexical = tokens.length ? await lexicalSearch(ctx, groupId, query, tokens) : [];
+  const lexical = (tokens.length ? await lexicalSearch(ctx, groupId, query, tokens) : []).filter(isNew);
   if (!vectorHits.length) return lexical.slice(0, 5);
   const rows = new Map<string, (typeof lexical)[number]>();
   for (const hit of vectorHits) rows.set(hit.id, { ...hit, score: 0 });
@@ -336,48 +334,17 @@ export async function retrieve(ctx: Session, groupId: string, query: string) {
 }
 
 async function lexicalSearch(ctx: Session, groupId: string, query: string, tokens: string[]) {
-
-  const result = await ctx.db
-    .from("material_chunks")
-    .select("id,material_id,chunk_index,content,page,start_ms")
-    .eq("group_id", groupId)
-    .textSearch("fts", tokens.join(" | "), { config: "simple" })
-    .limit(40);
-  checkDb(result.error);
-
-  let rows = result.data ?? [];
-
   // 'simple' FTS keeps a whole unspaced sentence as one lexeme, so those scripts are searched by substring.
-  // Tokens hold letters, marks and digits only (SAFE_TOKEN_RE): nothing can break out of the filter.
-  const substrings = tokens.filter((token) => UNSPACED_SCRIPT.test(token));
-  if (substrings.length > 0) {
-    const matched = await ctx.db
-      .from("material_chunks")
-      .select("id,material_id,chunk_index,content,page,start_ms")
-      .eq("group_id", groupId)
-      .or(substrings.map((token) => `content.ilike.%${token}%`).join(","))
-      .limit(60);
-    checkDb(matched.error);
-    rows = [...new Map([...rows, ...(matched.data ?? [])].map((row) => [row.id, row])).values()];
-  }
-
-  // Fallback for Vietnamese without diacritics or unspaced CJK passages where 'simple' FTS misses lexemes
-  if (rows.length < 2) {
-    const fallback = await ctx.db
-      .from("material_chunks")
-      .select("id,material_id,chunk_index,content,page,start_ms")
-      .eq("group_id", groupId)
-      .order("chunk_index", { ascending: true })
-      .limit(60);
-    checkDb(fallback.error);
-    if (fallback.data?.length) {
-      const merged = new Map(rows.map((r) => [r.id, r]));
-      for (const r of fallback.data) {
-        if (!merged.has(r.id)) merged.set(r.id, r);
-      }
-      rows = [...merged.values()];
-    }
-  }
+  const parts = tokens.filter((token) => UNSPACED_SCRIPT.test(token));
+  const words = tokens.filter((token) => !UNSPACED_SCRIPT.test(token));
+  const search = async (folded: string[]) => {
+    const result = await ctx.db.rpc("search_chunks", { p_group_id: groupId, p_words: words, p_parts: parts, p_folded: folded });
+    checkDb(result.error);
+    return result.data ?? [];
+  };
+  let rows = await search([]);
+  // Few hits: the question may be typed without Vietnamese accents, or use another form of the word.
+  if (rows.length < 2 && words.length > 0) rows = await search(words.map(stripDiacritics));
 
   return scoreAndRankChunks(rows, query, tokens, 20);
 }

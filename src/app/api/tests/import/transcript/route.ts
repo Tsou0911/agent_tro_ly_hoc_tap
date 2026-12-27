@@ -3,6 +3,7 @@ import { HttpError, requireGroup, respond, session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { sttModel, transcribe } from "@/lib/llm/client";
 import { MAX_DOCUMENT_BYTES } from "@/lib/rag/parser";
+import { requireSttBudget } from "@/lib/llm/stt-budget";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -21,6 +22,7 @@ export function POST(req: Request) {
     if (!/\.(mp3|wav)$/i.test(file.name)) throw new HttpError(415, vi.tests.exam.audioType);
     if (!sttModel()) throw new HttpError(422, vi.tests.import.sttOff, "STT_OFF");
     enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 }); // shared with audio materials: same platform cost
+    await requireSttBudget(ctx.user.id);
     const result = await transcribe(file, file.name, { groupId });
     const text = result?.segments.map((segment) => segment.text).join(" ").slice(0, 20_000);
     if (!text) throw new HttpError(502, vi.tests.import.sttFailed, "STT_FAILED");

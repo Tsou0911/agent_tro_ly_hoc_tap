@@ -26,7 +26,7 @@ export type LlmConfig = {
   deadlineAt?: number;
   /** Part of the time before deadlineAt kept for the next tier. Routes set deadlineAt themselves, so it is a field of its own. */
   reserveMs?: number;
-  /** Optional hard cap on provider HTTP calls within one turn (e.g. maxCalls = 2 for /api/chat). */
+  /** Optional hard cap on provider calls within one turn (e.g. maxCalls = 2 for /api/chat). A call refused with 429/503, or made to a provider that is down while a backup is left, does not count. */
   budget?: { maxCalls: number; used: number };
   /** Called after every parsed HTTP 200. Errors thrown here are swallowed. */
   onUsage?: (usage: LlmUsage) => void | Promise<void>;
@@ -51,10 +51,11 @@ export type LlmOutage = "busy" | "failed" | "no_model";
 /**
  * The provider cannot serve this request now, which says nothing about the key: withLlm moves to the next tier.
  * Never 502: the tutor loop reads that as "the model answered badly" and escalates.
+ * mayBeInput: refused as malformed or too long, or timed out: one message can cause it again and again, so no refund.
  * vision: the browser can read the image itself, so what reaches it is 422 OCR_REQUIRED.
  */
 export class LlmUnavailableError extends HttpError {
-  constructor(readonly failure: LlmOutage, readonly deadlineAt = Infinity, readonly vision = false) {
+  constructor(readonly failure: LlmOutage, readonly deadlineAt = Infinity, readonly vision = false, readonly mayBeInput = false) {
     if (vision) super(422, vi.llm.visionUnavailable, "OCR_REQUIRED");
     else super(503, failure === "busy" ? vi.llm.modelsBusy : failure === "failed" ? vi.llm.connectionFailed : vi.llm.noModelConfigured, "LLM_UNAVAILABLE");
   }
@@ -101,7 +102,7 @@ function modelChain(config: LlmConfig, tier: Tier) {
 }
 
 /** out_of_calls = config.budget is used up, so nothing was sent. */
-type Attempt = { kind: "ok"; content: string } | { kind: "out_of_calls" } | { kind: "busy" } | { kind: "retryable" } | { kind: "fatal" };
+type Attempt = { kind: "ok"; content: string } | { kind: "out_of_calls" } | { kind: "busy" } | { kind: "retryable" } | { kind: "fatal"; mayBeInput?: boolean };
 
 async function readErrorBody(res: Response): Promise<string> {
   const text = await res.text().catch(() => "");
@@ -145,6 +146,11 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
     if (config.budget.used >= config.budget.maxCalls) return { kind: "out_of_calls" };
     config.budget.used += 1;
   }
+  // A refused call produced nothing: the next model gets its place in the budget. The chain is finite, so this ends.
+  const busy = (): Attempt => {
+    if (config.budget) config.budget.used -= 1;
+    return { kind: "busy" };
+  };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), remaining);
   try {
@@ -153,6 +159,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
         model, messages, temperature: 0.25, max_tokens: maxReplyTokensFor(model),
+        stream: false, // some gateways stream unless told not to
         ...(json && { response_format: { type: "json_object" } }),
       }),
       redirect: "error",
@@ -163,11 +170,11 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
     if (res.status === 402) throw new LlmProviderError("quota_exhausted", config.source, config.deadlineAt);
     if (res.status === 429) {
       if (isInsufficientQuota(await readErrorBody(res))) throw new LlmProviderError("quota_exhausted", config.source, config.deadlineAt);
-      return { kind: "busy" };
+      return busy();
     }
-    if (res.status === 503) return { kind: "busy" };
+    if (res.status === 503) return busy();
     if (res.status >= 500) return { kind: "retryable" };
-    if (!res.ok) return { kind: "fatal" };
+    if (!res.ok) return { kind: "fatal", mayBeInput: [400, 413, 422].includes(res.status) };
     const parsed = chatCompletionResponse.safeParse(await res.json().catch(() => null));
     if (!parsed.success) return { kind: "fatal" };
     await reportUsage(config, model, parsed.data.usage);
@@ -177,7 +184,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
   } catch (error) {
     if (error instanceof HttpError) throw error;
     // A model that hung once would hang again: leave the time to the next provider or tier.
-    if (controller.signal.aborted) return { kind: "fatal" };
+    if (controller.signal.aborted) return { kind: "fatal", mayBeInput: true };
     return { kind: "retryable" }; // network error or refused redirect
   } finally {
     clearTimeout(timer);
@@ -187,6 +194,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
 /** Chat completion; when the provider fails for any reason its backups are tried, and the first error is the one reported. */
 export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
   const { backups = [], deadlineAt, budget, onUsage } = config;
+  const used = budget?.used ?? 0;
   let firstError: unknown;
   for (const provider of [config, ...backups.map((backup) => ({ ...backup, deadlineAt, budget, onUsage }))]) {
     try {
@@ -194,6 +202,8 @@ export async function complete(config: LlmConfig, tier: Tier, messages: ChatMess
     } catch (error) {
       if (!(error instanceof HttpError)) throw error;
       firstError ??= error;
+      // A provider that is down gave no reply: its calls go to the next one, or a budget of 2 would never reach a backup.
+      if (budget && backups.length && (error instanceof LlmUnavailableError || error instanceof LlmProviderError)) budget.used = used;
     }
   }
   throw firstError;
@@ -227,7 +237,7 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
       // Our own limit, not an outage: the provider was never asked, so no tier change. The student is told to try again.
       throw new HttpError(503, vi.llm.modelsBusy);
     }
-    throw new LlmUnavailableError("failed", config.deadlineAt, tier === "VISION");
+    throw new LlmUnavailableError("failed", config.deadlineAt, tier === "VISION", result.kind === "fatal" && result.mayBeInput);
   }
   throw new LlmUnavailableError("busy", config.deadlineAt, tier === "VISION");
 }
@@ -236,9 +246,14 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
 export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0 && config.budget && config.budget.used >= config.budget.maxCalls) break;
-    const raw = await complete(config, tier, messages, true);
+    const raw = await complete(config, tier, messages, true).catch((error) => {
+      if (error instanceof HttpError && error.status === 502) return ""; // an empty reply is a bad reply: asked once more
+      throw error;
+    });
+    // Around the JSON a model may add its thinking, a sentence or a ```json fence.
+    const text = raw.replace(/<think>[\s\S]*?<\/think>/giu, "");
     try {
-      const parsed = schema.safeParse(JSON.parse(raw));
+      const parsed = schema.safeParse(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)));
       if (parsed.success) return parsed.data;
     } catch {
       // invalid JSON — retry below

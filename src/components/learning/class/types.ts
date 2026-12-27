@@ -6,6 +6,7 @@ export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
 export interface GroupMemberItem {
   id: string;
   name: string;
+  nickname: string | null;
   joined_at: string;
   status: "active" | "pending";
 }

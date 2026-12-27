@@ -3,12 +3,13 @@ import { hasConsent } from "@/lib/consent";
 import { styleFeatures } from "@/lib/integrity/style";
 import { checkDb, HttpError, jsonBody, respond, requireGroup, requireNoActiveTest, session, type Session } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasVietnamese } from "@/lib/exercise/translate";
 import { vi } from "@/lib/i18n/vi";
 import { complete, completeJson, type ChatMessage } from "@/lib/llm/client";
 import { languageName } from "@/lib/languages";
-import { getActiveLocale, matchesLocaleScript } from "@/lib/i18n";
+import { getActiveLocale } from "@/lib/i18n";
 import { withLlm } from "@/lib/llm/resolve";
-import { practiceLevelHint, practicePrompt } from "@/lib/ai/prompts";
+import { practiceFeedback, practiceLevelHint, practicePrompt } from "@/lib/ai/prompts";
 import { getPracticePick } from "@/lib/ai/tutor/tools";
 import { isInjection, requestsFinishedWork } from "@/lib/ai/guardrails";
 import { clearStrikes, guardMessage, strike } from "@/lib/ai/message-guard";
@@ -33,12 +34,6 @@ const practice = base.extend({
   session_id: z.string().uuid(),
   duration_seconds: z.number().int().nonnegative().max(14400),
 }).strict();
-/** Feedback in the class language plus its translation in the user's UI language, from one call, so translating costs nothing more. */
-const practiceFeedback = (locale = getActiveLocale()) =>
-  z.object({
-    feedback: z.string().trim().min(1).max(4000),
-    feedback_vi: z.string().trim().min(1).max(4000).refine((text) => matchesLocaleScript(text, locale)),
-  });
 /** M9-03: a finished reading. No LLM call; nothing the student wrote is stored (optional objective answers are graded by code). */
 const reading = z.object({
   mode: z.literal("reading"), group_id: z.string().uuid(), session_id: z.string().uuid(), material_id: z.string().uuid().optional(),
@@ -84,13 +79,19 @@ export function GET(req: Request) {
   });
 }
 
+/** Vietnamese typed with only light marks or none ("viet bai luan ho em") counts too. */
+const looksVietnamese = (text: string) => hasVietnamese(text)
+  || /\b(?:giup|gium|lam|viet|giai|bai|dap\s+an)\b/i.test(text.normalize("NFD").replace(/\p{M}/gu, ""));
+
 const guardKeyOf = (ctx: Session) => `practice:${ctx.user.id}`;
 
 /** A guarded message: role-play line or finished exercise. Any topic is fine to practise with; only rule-breaking prompts are refused. */
 async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup>>, input: z.infer<typeof turn> | z.infer<typeof practice>) {
   const guardKey = guardKeyOf(ctx);
   // Without any AI tier the student still gets deterministic text (C-17), flagged no_ai for the UI.
-  const guarded = requestsFinishedWork(input.topic + "\n" + input.input_summary);
+  // Not the topic (a teacher's aim may be "Viết đoạn văn 100 từ"), nor a long text: that is work handed in, not a request.
+  // Nor a text in the language being learned ("I asked my brother to do it for me"): the prompts refuse a real request there.
+  const guarded = looksVietnamese(input.input_summary) && (input.action === "roleplay" || input.input_summary.length <= 200) && requestsFinishedWork(input.input_summary);
   const injection = !guarded && isInjection(input.topic + "\n" + input.input_summary);
   if (injection) strike(guardKey);
   else if (!guarded) clearStrikes(guardKey);
@@ -102,7 +103,7 @@ async function reply(ctx: Session, group: Awaited<ReturnType<typeof requireGroup
       { role: "user", content: JSON.stringify({ language: group.language, level: input.level, topic: input.topic, history: input.history, utterance: input.input_summary }) },
     ];
     return withLlm(group, ctx.user.id,
-      async (llm) => ({ reply: await complete(llm, "FAST", messages), no_ai: false }),
+      async (llm) => ({ reply: (await complete(llm, "FAST", messages)).replace(/<think>[\s\S]*?<\/think>/giu, "").trim() || vi.practice.noAiRoleplay, no_ai: false }),
       () => ({ reply: vi.practice.noAiRoleplay, no_ai: true }));
   }
   if (guarded) return { feedback: vi.ai.socraticReply, recorded: false };
@@ -131,21 +132,6 @@ async function record(
   score: number | null = null,
 ) {
   const admin = createAdminClient();
-  const result = await admin.from("practice_sessions").insert({
-    id: input.session_id, group_id: input.group_id, student_id: ctx.user.id, mode: input.mode,
-    topic: input.topic, input_summary: input.input_summary, duration_seconds: input.duration_seconds, ai_feedback, score,
-  }).select("id").single();
-  if (result.error?.code === "23505") {
-    const winner = await previousResult(ctx, input);
-    if (winner) return winner;
-  }
-  checkDb(result.error);
-  // M8-06: with writing_baseline consent, keep the style numbers (never the text) as a STYLE_SHIFT baseline sample.
-  if (input.mode === "writing" && await hasConsent(ctx.db, ctx.user.id, "writing_baseline")) {
-    const features = styleFeatures(input.input_summary);
-    // Best effort: the practice result is saved already; a missing sample only means less baseline data.
-    if (features) await admin.from("writing_baselines").insert({ group_id: input.group_id, student_id: ctx.user.id, source_id: input.session_id, features: { ...features } });
-  }
   const skill = practiceModeToSkill(input.mode);
   const masteryResult = await admin
     .from("skill_mastery")
@@ -159,21 +145,25 @@ async function record(
     masteryResult.data ? Number(masteryResult.data.mastery_prob) : undefined,
     { completed: true, durationSeconds: input.duration_seconds, ...(score !== null ? { scorePct: score } : {}) },
   );
-  const masteryUpsert = await admin
-    .from("skill_mastery")
-    .upsert(
-      {
-        group_id: input.group_id,
-        student_id: ctx.user.id,
-        skill,
-        mastery_prob: nextProb,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "group_id,student_id,skill" },
-    );
-  checkDb(masteryUpsert.error);
+  // shortcut: two different sessions finished in the same instant read the same mastery; move the step into SQL if that matters.
+  const result = await admin.rpc("save_practice", {
+    p_id: input.session_id, p_group_id: input.group_id, p_student_id: ctx.user.id, p_mode: input.mode,
+    p_topic: input.topic, p_input_summary: input.input_summary, p_duration_seconds: input.duration_seconds,
+    p_ai_feedback: ai_feedback, p_score: score, p_skill: skill, p_mastery: nextProb,
+  });
+  if (result.error?.code === "23505") {
+    const winner = await previousResult(ctx, input);
+    if (winner) return winner;
+  }
+  checkDb(result.error);
+  // M8-06: with writing_baseline consent, keep the style numbers (never the text) as a STYLE_SHIFT baseline sample.
+  if (input.mode === "writing" && await hasConsent(ctx.db, ctx.user.id, "writing_baseline")) {
+    const features = styleFeatures(input.input_summary);
+    // Best effort: the practice result is saved already; a missing sample only means less baseline data.
+    if (features) await admin.from("writing_baselines").insert({ group_id: input.group_id, student_id: ctx.user.id, source_id: input.session_id, features: { ...features } });
+  }
   return {
-    id: result.data?.id,
+    id: input.session_id,
     feedback: ai_feedback.feedback,
     feedback_vi: ai_feedback.feedback_vi ?? null,
     recorded: true,
@@ -227,6 +217,18 @@ export function POST(req: Request) {
     // Before the guard: resending the same session after a lost connection returns the saved result, not a duplicate error.
     const existing = input.action === "roleplay" ? null : await previousResult(ctx, input);
     if (existing) return existing;
+    if (input.action !== "roleplay" && input.mode === "speaking") {
+      // Speaking minutes count towards aims: never more than the time since the server saw the session begin.
+      const begun = await ctx.db.rpc("begin_practice", { p_id: input.session_id, p_group_id: input.group_id });
+      checkDb(begun.error);
+      // Two sessions begun together must not both count the same minutes.
+      const last = await ctx.db.from("practice_sessions").select("created_at").eq("student_id", ctx.user.id).eq("mode", "speaking")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      checkDb(last.error);
+      const from = Math.max(Date.parse(begun.data ?? ""), Date.parse(last.data?.created_at ?? "1970-01-01T00:00:00Z"));
+      const elapsed = Math.floor((Date.now() - from) / 1000);
+      input.duration_seconds = Math.min(input.duration_seconds, Math.max(0, elapsed || 0));
+    }
     const scope = input.action === "roleplay" ? [input.topic, input.history] : [input.mode, input.topic];
     const guard = guardMessage(guardKeyOf(ctx), input.input_summary, { scope: JSON.stringify(scope) });
     try {

@@ -4,6 +4,7 @@ import { PageIntro } from "@/components/learning/common";
 import { ClassTabs } from "@/components/learning/class/class-tabs";
 import { GROUP_TAB_KEYS, type GroupTabKey } from "@/components/learning/class/types";
 import { Progress } from "@/components/learning/progress";
+import { readAll } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { withRequestLocale } from "@/lib/i18n/server";
 import { INACTIVE_DAYS } from "@/lib/progress/early-warning";
@@ -66,11 +67,11 @@ export default async function GroupPage({
       .select("id,title,description,due_date,time_limit_mins,is_published,created_at")
       .eq("group_id", id)
       .order("created_at", { ascending: false }),
-    db
+    readAll((from, to) => db
       .from("escalations")
       .select("id,student_id,question,ai_context,teacher_reply,status,answered_at,created_at")
       .eq("group_id", id)
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false }).order("id").range(from, to)).then((data) => ({ data, error: null })),
     db.from("lesson_hints").select("id,body,material_id,question_id").eq("group_id", id).order("created_at", { ascending: false }),
     db.from("practice_sets").select("material_id,kind,status,items").eq("group_id", id),
   ]);
@@ -95,9 +96,9 @@ export default async function GroupPage({
   const testIds = tests.map((t) => t.id);
   const paths = files.map((f) => f.file_url);
 
-  const [profilesRes, chunkCounts, signedUrlsRes, questionsRes, attemptsRes] = await Promise.all([
+  const [profilesRes, chunkCounts, signedUrlsRes, questions, attempts] = await Promise.all([
     profileIds.length
-      ? db.from("profiles").select("id,full_name").in("id", profileIds)
+      ? db.from("profiles").select("id,full_name,nickname").in("id", profileIds)
       : Promise.resolve({ data: [], error: null }),
     Promise.all(
       files.map((f) =>
@@ -108,20 +109,20 @@ export default async function GroupPage({
       ),
     ),
     paths.length
-      ? db.storage.from("materials").createSignedUrls(paths, 300)
+      ? db.storage.from("materials").createSignedUrls(paths, 3600)
       : Promise.resolve({ data: null, error: null }),
     testIds.length
-      ? db.from("test_questions").select("id,test_id,prompt,order_index").in("test_id", testIds).order("order_index")
-      : Promise.resolve({ data: [], error: null }),
+      ? readAll((from, to) => db.from("test_questions").select("id,test_id,prompt,order_index").in("test_id", testIds).order("order_index").order("id").range(from, to))
+      : [],
     testIds.length
-      ? db.from("test_attempts").select("test_id,student_id").in("test_id", testIds)
-      : Promise.resolve({ data: [], error: null }),
+      ? readAll((from, to) => db.from("test_attempts").select("test_id,student_id").in("test_id", testIds).order("id").range(from, to))
+      : [],
   ]);
 
   if (profilesRes.error) {
     throw new Error(vi.groups.errors.studentsUnavailable);
   }
-  if (chunkCounts.some((c) => c.error) || questionsRes.error || attemptsRes.error) {
+  if (chunkCounts.some((c) => c.error)) {
     throw new Error(vi.groups.errors.groupDataUnavailable);
   }
 
@@ -129,9 +130,11 @@ export default async function GroupPage({
     (profilesRes.data ?? []).map((p) => [p.id, p.full_name || vi.teacherGroups.unnamedStudent]),
   );
 
+  const nicknames = new Map((profilesRes.data ?? []).map((p) => [p.id, p.nickname]));
   const memberItems = memberships.map((m) => ({
     id: m.student_id,
     name: profileNames.get(m.student_id) || vi.teacherGroups.unnamedStudent,
+    nickname: nicknames.get(m.student_id) ?? null,
     joined_at: m.joined_at,
     status: m.status === "pending" ? ("pending" as const) : ("active" as const),
   }));
@@ -175,16 +178,16 @@ export default async function GroupPage({
   }));
 
   const questionCounts = new Map<string, number>();
-  for (const row of questionsRes.data ?? []) {
+  for (const row of questions) {
     questionCounts.set(row.test_id, (questionCounts.get(row.test_id) ?? 0) + 1);
   }
 
   // Hint targets: grouped by test, prompts cut here so the page does not carry every question in full.
-  const hintQuestions = tests.flatMap((test) => (questionsRes.data ?? []).filter((q) => q.test_id === test.id)
+  const hintQuestions = tests.flatMap((test) => questions.filter((q) => q.test_id === test.id)
     .map((q, i) => ({ id: q.id, label: vi.hints.question(test.title, i + 1, q.prompt.replace(/\s+/g, " ").slice(0, 80)) })));
 
   const submissionCounts = new Map<string, number>();
-  for (const row of attemptsRes.data ?? []) {
+  for (const row of attempts) {
     submissionCounts.set(row.test_id, (submissionCounts.get(row.test_id) ?? 0) + 1);
   }
 
@@ -218,15 +221,14 @@ export default async function GroupPage({
   const openEscalationCount = sortedEscalations.filter((e) => e.status === "open").length;
   const studentList = activeMembers.map((m) => ({ id: m.id, name: m.name }));
   // M8-13: inputs for the early-warning box (activity in the last 3 days, published tests past due without a submission).
-  const recent = await db.from("activity_events").select("student_id").eq("group_id", id)
-    .gte("created_at", new Date(Date.now() - INACTIVE_DAYS * 86_400_000).toISOString());
-  if (recent.error) throw new Error(vi.groups.errors.groupDataUnavailable);
+  const recent = await readAll((from, to) => db.from("activity_events").select("student_id").eq("group_id", id)
+    .gte("created_at", new Date(Date.now() - INACTIVE_DAYS * 86_400_000).toISOString()).order("id").range(from, to));
   const pastDue = tests.filter((t) => t.is_published && t.due_date && Date.parse(t.due_date) < Date.now());
   const early = {
     joinedAt: new Map(activeMembers.map((m) => [m.id, m.joined_at])),
-    activeIds: new Set((recent.data ?? []).map((e) => e.student_id)),
+    activeIds: new Set(recent.map((e) => e.student_id)),
     lateCounts: countBy(
-      lateSubmissions(pastDue.map((t) => ({ ...t, group_id: id })), activeMembers.map((m) => ({ group_id: id, student_id: m.id, joined_at: m.joined_at })), attemptsRes.data ?? []),
+      lateSubmissions(pastDue.map((t) => ({ ...t, group_id: id })), activeMembers.map((m) => ({ group_id: id, student_id: m.id, joined_at: m.joined_at })), attempts),
       (row) => row.studentId,
     ),
   };

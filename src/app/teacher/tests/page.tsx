@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { classContext } from "@/lib/learning-data"
+import { readAll } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi"
 import { withRequestLocale } from "@/lib/i18n/server"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
@@ -12,14 +13,14 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
   const tests=group?await db.from("tests").select("*").eq("group_id",group.id).order("created_at",{ascending:false}):null
   const ids=tests?.data?.map(t=>t.id)??[]
   const [questions,attempts,students,sessions]=ids.length?await Promise.all([
-    db.from("test_questions").select("*").in("test_id",ids).order("order_index"),
-    db.from("test_attempts").select("*").in("test_id",ids).order("submitted_at",{ascending:false}),
+    readAll((a,b)=>db.from("test_questions").select("*").in("test_id",ids).order("order_index").order("id").range(a,b)),
+    readAll((a,b)=>db.from("test_attempts").select("*").in("test_id",ids).order("submitted_at",{ascending:false}).order("id").range(a,b)),
     db.from("profiles").select("id,full_name").eq("role","student"),
-    db.from("exam_sessions").select("test_id,student_id,recordings").in("test_id",ids).eq("status","submitted")
+    readAll((a,b)=>db.from("exam_sessions").select("id,test_id,student_id,recordings").in("test_id",ids).eq("status","submitted").order("id").range(a,b))
   ]):[null,null,null,null]
-  if(tests?.error||questions?.error||attempts?.error||students?.error||sessions?.error)throw new Error(vi.pages.teacherTests.loadError)
+  if(tests?.error||students?.error)throw new Error(vi.pages.teacherTests.loadError)
   // M7-05: spoken answers play through 15-minute signed URLs (Storage policy exam_recordings_teacher_read); a missing object just has no player.
-  const recordings=new Map((sessions?.data??[]).flatMap(s=>Object.entries(s.recordings&&typeof s.recordings==="object"&&!Array.isArray(s.recordings)?s.recordings:{})
+  const recordings=new Map((sessions??[]).flatMap(s=>Object.entries(s.recordings&&typeof s.recordings==="object"&&!Array.isArray(s.recordings)?s.recordings:{})
     .flatMap(([q,path])=>typeof path==="string"?[[`${s.test_id}:${s.student_id}:${q}`,path] as const]:[])))
   const signed=recordings.size?await db.storage.from("exam-recordings").createSignedUrls([...new Set(recordings.values())],900):null
   const urls=new Map(signed?.data?.flatMap(u=>u.path&&u.signedUrl&&!u.error?[[u.path,u.signedUrl] as const]:[])??[])
@@ -29,8 +30,8 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
     <details key={group.id} className="learn-box learn-details"><summary>{vi.pages.teacherTests.newTest}</summary><TestBuilder groupId={group.id}/></details>
     {!ids.length&&<Empty title={vi.pages.teacherTests.empty}/>}
     {tests?.data?.map(t=>{
-      const qs=questions?.data?.filter(q=>q.test_id===t.id)??[]
-      const submissions=attempts?.data?.filter(a=>a.test_id===t.id)??[]
+      const qs=questions?.filter(q=>q.test_id===t.id)??[]
+      const submissions=attempts?.filter(a=>a.test_id===t.id)??[]
       return <section key={t.id} className="learn-box"><div className="learn-row"><h2>{t.title}</h2><span className="learn-badge" data-tone={t.is_published?"ok":"warn"}>{t.is_published?vi.pages.teacherTests.published:vi.pages.teacherTests.draft}</span></div>
         <p className="learn-subtle">{vi.pages.teacherTests.meta(qs.length,submissions.length)}{t.due_date&&vi.pages.teacherTests.due(dateLabel(t.due_date,true))}</p>
         {t.lockdown!=="off"&&<div><Link className="learn-link" href={`/teacher/tests/${t.id}/integrity`}>{vi.integrity.link}</Link></div>}

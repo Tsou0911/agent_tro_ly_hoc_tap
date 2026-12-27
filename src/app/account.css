@@ -31,6 +31,7 @@
 .workspace-sidebar nav a[aria-current] { background:var(--accent-soft); color:var(--accent-strong); font-weight:600 }
 .workspace-account { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-top:1px solid var(--line); padding:.75rem .5rem 0; font-size:.9375rem }
 .workspace-account span { overflow-wrap:anywhere }
+.workspace-account a { display:block; padding-block:.75rem; overflow:hidden; text-overflow:ellipsis; text-decoration:underline; text-underline-offset:.2em }
 @media(min-width:801px){ .workspace-account { flex-wrap:wrap } .workspace-account > span { flex-basis:100% } }
 .workspace-account button { padding:.5rem; border-radius:.375rem }
 .workspace-account button:hover { background:var(--page) }

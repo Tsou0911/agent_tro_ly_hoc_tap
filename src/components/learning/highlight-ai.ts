@@ -77,6 +77,12 @@ export function findPinnedLog(
   return null
 }
 
+/** False when the text at that place is no longer what was asked about (other pasted text, edited material). */
+export function logMatchesText(log: PinnedAiLog, text: string): boolean {
+  const at = text.slice(log.start, log.end).replace(/\s+/gu, " ").trim().slice(0, MAX_LOG_QUOTE_CHARS)
+  return normalizePhrase(at) === normalizePhrase(log.quote)
+}
+
 export function upsertPinnedLog(logs: PinnedAiLog[], entry: PinnedAiLog): PinnedAiLog[] {
   const norm = normalizePhrase(entry.quote)
   const sanitized: PinnedAiLog = {

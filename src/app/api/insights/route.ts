@@ -1,12 +1,10 @@
 import { z } from "zod";
-import { checkDb, requireGroup, respond, session } from "@/lib/api";
+import { checkDb, readAll, requireGroup, respond, session } from "@/lib/api";
 import { contentInsights } from "@/lib/progress/insights";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const DAY_MS = 86_400_000;
-// shortcut: reads at most 5,000 tutor answers per 7 days; page with .range() if one class ever asks more.
-const MAX_TURNS = 5000;
 
 /** M8-12: which material chunks the tutor cited most in the last 7 days, for the class teacher only. */
 export function GET(req: Request) {
@@ -19,11 +17,11 @@ export function GET(req: Request) {
       .eq("group_id", group.id).eq("status", "active");
     checkDb(members.error);
     // tutor_messages RLS lets only the student read their own turns; ownership was checked above.
-    const turns = await createAdminClient().from("tutor_messages").select("student_id,response_type,citations")
+    const admin = createAdminClient();
+    const turns = await readAll((from, to) => admin.from("tutor_messages").select("student_id,response_type,citations")
       .eq("group_id", group.id).eq("role", "assistant")
       .gte("created_at", new Date(Date.now() - 7 * DAY_MS).toISOString())
-      .order("created_at", { ascending: false }).limit(MAX_TURNS);
-    checkDb(turns.error);
-    return contentInsights(turns.data ?? [], members.count ?? 0);
+      .order("created_at", { ascending: false }).order("id").range(from, to));
+    return contentInsights(turns, members.count ?? 0);
   });
 }

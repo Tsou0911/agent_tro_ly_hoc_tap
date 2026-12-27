@@ -4,14 +4,15 @@ import { LLM_PRESETS } from "@/lib/llm/presets";
 import { trialDailyCap } from "@/lib/llm/resolve";
 import { PageIntro, Empty } from "@/components/learning/common";
 import { AiSettingsForm } from "@/components/learning/ai-settings";
+import { getActiveLocale, LOCALE_META } from "@/lib/i18n";
 import { vi } from "@/lib/i18n/vi";
 import { withRequestLocale } from "@/lib/i18n/server";
 
 const t = vi.aiSettings;
-const fmt = new Intl.NumberFormat("vi-VN");
 
 export default async function TeacherAiPage() {
   return withRequestLocale(async () => {
+  const fmt = new Intl.NumberFormat(LOCALE_META[getActiveLocale()].langCode);
   const { db, groups } = await classContext();
   const { data: { user } } = await db.auth.getUser();
   if (!user) throw new Error(vi.api.signIn);

@@ -72,9 +72,12 @@ export function PATCH(req: Request) {
       })
       .eq("id", input.id)
       .eq("group_id", existing.data.group_id)
+      // A second tab must not replace the reply the student already has.
+      .eq("status", "open")
       .select("id")
-      .single();
+      .maybeSingle();
     checkDb(result.error);
+    if (!result.data) throw new HttpError(409, vi.api.alreadyAnswered);
     return result.data;
   });
 }

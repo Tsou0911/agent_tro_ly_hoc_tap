@@ -13,6 +13,7 @@ vi.mock("@/lib/llm/client", () => ({
   transcribe: (...args: unknown[]) => transcribeMock(...args),
   sttModel: () => "whisper",
 }));
+vi.mock("@/lib/llm/stt-budget", () => ({ requireSttBudget: async () => {} }));
 vi.mock("@/lib/llm/resolve", () => ({
   withLlm: (_g: unknown, _s: unknown, run: (llm: unknown) => unknown, noAi: () => unknown) => (state.ai ? run({}) : noAi()),
 }));

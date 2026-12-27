@@ -1,5 +1,5 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { AudioLines, BookOpen, Headphones, Mic, PencilLine, Sparkles, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Notice, RequestError, request, useAction } from "./client"
@@ -30,22 +30,24 @@ export function Practice({groupId,userId,materials,practiceSets,language,excerpt
   ]
   const [mode,setMode]=useState<Mode|"reading">(initialMode)
   const [pick,setPick]=useState<PracticePick|null>(null)
+  const unsaved=useRef(false)
+  const mayLeave=()=>!unsaved.current||window.confirm(P.confirmLeave)
   const [picks,setPicks]=useState(0)
   const suggestOp=useAction()
   const [lockedNow,setLockedNow]=useState(false) // here, not in Exercise: changing skill must not bring the hints back during an exam
   // C-35: the suggestion (level + topic) applies only while its mode is selected.
   const picked=pick?.mode===mode?pick:null
   return <section className="learn-box"><h2>{P.chooseSkill}</h2><div className="learn-actions">
-    {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>setMode(id)}><Icon size={17}/>{label}</Button>)}
-    <Button type="button" variant="outline" disabled={suggestOp.pending} onClick={()=>void suggestOp.run(async()=>{
+    {choices.map(({id,label,icon:Icon})=><Button key={id} type="button" variant={mode===id?"default":"outline"} aria-pressed={mode===id} onClick={()=>{if(id!==mode&&mayLeave())setMode(id)}}><Icon size={17}/>{label}</Button>)}
+    <Button type="button" variant="outline" disabled={suggestOp.pending} onClick={()=>mayLeave()&&void suggestOp.run(async()=>{
       const next=await request<PracticePick>(`practice?group_id=${encodeURIComponent(groupId)}`,undefined,"GET")
       setPick(next);setPicks(n=>n+1);setMode(next.mode)
     },"",false)}><Sparkles size={17}/>{P.suggest}</Button>
   </div>{picked&&<p className="learn-subtle" role="status">{P.suggestLine(P.modes[picked.mode],vi.mastery.levels[picked.level],P.suggestReasons[picked.reason_code])}</p>}<Notice notice={suggestOp.notice}/>
   {mode==="reading"?<Reading groupId={groupId} userId={userId} language={language} materials={materials} practiceSets={practiceSets} locked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>
-  :<Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} userId={userId} language={language} excerpts={excerpts} mode={mode} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>}</section>
+  :<Exercise key={groupId+mode+(picked?"pick"+picks:"")} groupId={groupId} userId={userId} language={language} excerpts={excerpts} mode={mode} unsaved={unsaved} level={picked?.level} initialTopic={picked?picked.topic??undefined:mode===initialMode?initialTopic:undefined} examLocked={examLocked||lockedNow} onLocked={()=>setLockedNow(true)} hints={hints} memory={memory}/>}</section>
 }
-function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;userId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
+function Exercise({groupId,userId,language,excerpts,mode,unsaved,level,initialTopic,examLocked,onLocked,hints,memory}:{groupId:string;userId:string;language:string;excerpts:Excerpt[];hints:Hint[];memory?:MewmewMemory;onLocked:()=>void;mode:Mode;unsaved:RefObject<boolean>;level?:PracticePick["level"];initialTopic?:string;examLocked:boolean}) {
   const prompts:Record<Mode,string>=P.prompts
   const op=useAction()
   const classLang=findLanguage(language)?.code??"en-US"
@@ -84,6 +86,7 @@ function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,exam
     setSessionId(crypto.randomUUID())
     return ()=>{mounted.current=false;capture.current?.stop();capture.current=null;cancelSpeech()}
   },[])
+  useEffect(()=>{unsaved.current=!feedback&&Boolean(input.trim()||turns.length);return ()=>{unsaved.current=false}},[unsaved,feedback,input,turns])
   async function begin() {
     if(started)return
     await request("practice",{action:"begin",group_id:groupId,session_id:sessionId})
@@ -142,6 +145,8 @@ function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,exam
     segment.current=Date.now()
     setRecognizing(true)
   }
+  // The form with the button just pressed is gone: go on from the feedback.
+  const feedbackHeading=useCallback((el:HTMLHeadingElement|null)=>el?.focus(),[])
   function reset() {
     setFeedback("");setInput("");setTurns([]);setHeard(false);setStarted(false);setVoiceError("")
     setSessionId(crypto.randomUUID());setRecorded(false);since.current=Date.now();seconds.current=0
@@ -154,7 +159,7 @@ function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,exam
     blocked={ownText.length>MAX_PART_CHARS?vi.mewmew.pastedTooLong(ownText.length,MAX_PART_CHARS):undefined}
     context={sessionId?{kind:"practice",session_id:sessionId,mode,topic:topic.trim()||prompts[mode],work:mode==="speaking"?fullText.slice(-3500):input,
       ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText}),...(notes.note.trim()&&{note:notes.note.slice(-2000)})}:null}/>
-  return <div className="mewmew-layout">{feedback?<div className="learn-list"><h3>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
+  return <div className="mewmew-layout">{feedback?<div className="learn-list"><h3 tabIndex={-1} ref={feedbackHeading}>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi} lang={feedbackVi?findLanguage(language)?.code:undefined}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
   :<div className="learn-form">
     <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
     {mode!=="writing"&&<label>{P.voiceLanguage}<select value={lang} onChange={e=>setLang(e.target.value)}>{LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.native}</option>)}</select></label>}
@@ -175,12 +180,12 @@ function Exercise({groupId,userId,language,excerpts,mode,level,initialTopic,exam
       {mode==="speaking"&&<><div className="learn-actions">{voiceEnabled()&&<Button type="button" variant="outline" disabled={op.pending||!supported.mic} onClick={()=>void op.run(async()=>mic(),"",false)}><Mic size={16}/>{recognizing?P.stopRecording:P.useMic}</Button>}
         <Button type="button" variant="outline" disabled={op.pending||recognizing||!input.trim()||!topic.trim()||turns.length>=16} onClick={()=>void op.run(async()=>{
           const content=input.trim()
-          const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,level,input_summary:content,history:turns.slice(-8)})
+          const {reply}=await request<{reply:string}>("practice",{action:"roleplay",group_id:groupId,topic,level,input_summary:content,history:turns.slice(-8).map(t=>({...t,content:t.content.slice(0,2000)}))})
           setTurns(list=>[...list,{role:"user",content},{role:"assistant",content:reply}]);setInput("")
         },"",false)}>{P.sendLine}</Button></div>
         {voiceEnabled()&&<p className="learn-subtle">{supported.mic?P.micCounts:P.noRecognition}</p>}</>}
-      <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&!heard)} onClick={()=>void op.run(async()=>{
-        const result=await request<{feedback:string;feedback_vi?:string|null;no_ai?:boolean;recorded:boolean}>("practice",{group_id:groupId,session_id:sessionId,mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)})
+      <div><Button type="button" disabled={op.pending||recognizing||!topic.trim()||(!input.trim()&&!turns.length)||(mode==="listening"&&supported.speaker&&!heard&&!voiceError)} onClick={()=>void op.run(async()=>{
+        const result=await request<{feedback:string;feedback_vi?:string|null;no_ai?:boolean;recorded:boolean}>("practice",{group_id:groupId,session_id:sessionId,mode,topic,level,input_summary:mode==="speaking"?fullText.slice(-3500):input.trim(),duration_seconds:Math.max(0,Math.min(14_400,Math.floor(mode==="speaking"?seconds.current:(Date.now()-since.current)/1000)))})
         if(!result.feedback)throw new RequestError(P.noFeedback)
         setNoAi(Boolean(result.no_ai))
         setFeedbackVi(result.feedback_vi??null)
