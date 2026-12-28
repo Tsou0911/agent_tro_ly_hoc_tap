@@ -8,9 +8,10 @@ export type HskLevel = (typeof HSK_LEVELS)[number];
 
 export type LevelSystem = "CEFR" | "HSK";
 
-export const MVP_SEED_LEVELS: Record<SelfLearnLanguageCode, readonly string[]> = {
-  "en-US": ["A1", "A2", "B1"],
-  "zh-CN": ["HSK1", "HSK2", "HSK3"],
+/** Levels the bank has content for (exercise.test.ts compares them with the seeds). */
+export const SELF_LEARN_LEVELS: Record<SelfLearnLanguageCode, readonly string[]> = {
+  "en-US": ["A1", "A2", "B1", "B2"],
+  "zh-CN": HSK_LEVELS,
 };
 
 export function levelSystemFor(language: SelfLearnLanguageCode): LevelSystem {

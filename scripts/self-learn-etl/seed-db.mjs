@@ -24,8 +24,8 @@ if (!url || !serviceKey) {
 }
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-// S2-12: English is one bank in several files: the CEFR-J core, A1–A2 and B1 (TOEIC-style, one file per builder).
-const seedFiles = ["self-learn-en.json", "self-learn-zh.json", ...readdirSync(join(process.cwd(), "supabase", "seeds")).filter((f) => /^self-learn-en-.+\.json$/.test(f)).sort()];
+// One bank per language in several files, one per builder (S2-12, S2-14).
+const seedFiles = ["self-learn-en.json", "self-learn-zh.json", ...readdirSync(join(process.cwd(), "supabase", "seeds")).filter((f) => /^self-learn-(en|zh)-.+\.json$/.test(f)).sort()];
 
 for (const file of seedFiles) {
   const seed = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));

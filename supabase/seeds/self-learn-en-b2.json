@@ -1,0 +1,3392 @@
+{
+  "version": 1,
+  "language": "en-US",
+  "level_system": "CEFR",
+  "generated_at": "2026-12-28T00:00:00.000Z",
+  "knowledge_items": [
+    {
+      "slug": "en-b2-word-7ee7184c",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "phase — giai đoạn",
+      "title_target": "phase",
+      "summary_vi": "Từ vựng B2: phase, nghĩa trong câu ví dụ: giai đoạn.",
+      "body_vi": "\"Phase\" là một giai đoạn trong quá trình, nên \"the set-up phase\" là giai đoạn xếp quân trước ván cờ. Các từ chỉ khí hậu, ý kiến hay khoảng cách không ghép được với \"set-up\" để chỉ thời gian.\n\nCâu ví dụ: Tatoeba #11535502 (megamanenm), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "The rooks are placed in the corners during the set-up phase.",
+          "vi": "Các quân xe được đặt ở các góc trong giai đoạn xếp quân."
+        }
+      ],
+      "search_keywords": "phase giai đoạn b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-f2b798f6",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "times — thời kỳ, hoàn cảnh",
+      "title_target": "times",
+      "summary_vi": "Từ vựng B2: times, nghĩa trong câu ví dụ: thời kỳ, hoàn cảnh.",
+      "body_vi": "\"Times\" ở số nhiều có nghĩa là thời kỳ, hoàn cảnh sống; \"when times get tough\" nghĩa là khi gặp lúc khó khăn. Đồng hồ, trần nhà hay cái bóng không thể \"trở nên khó khăn\".\n\nCâu ví dụ: Tatoeba #920426 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "It must be nice having someone who sticks around even when times get tough.",
+          "vi": "Hẳn là thật tuyệt khi có một người luôn ở bên ngay cả những lúc khó khăn."
+        }
+      ],
+      "search_keywords": "times thời kỳ, hoàn cảnh b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-929447e3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "decent — tử tế, khá tốt",
+      "title_target": "decent",
+      "summary_vi": "Từ vựng B2: decent, nghĩa trong câu ví dụ: tử tế, khá tốt.",
+      "body_vi": "\"Decent\" chỉ thứ có chất lượng khá tốt, chấp nhận được, chứ không phải sang trọng. \"Fluent\" dùng cho khả năng ngôn ngữ, \"thirsty\" là khát, còn \"cloudy\" thường tả trời nhiều mây.\n\nCâu ví dụ: Tatoeba #903810 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "I think it's time for me to buy a decent car.",
+          "vi": "Tôi nghĩ đã đến lúc mình phải mua một chiếc ô tô tử tế."
+        }
+      ],
+      "search_keywords": "decent tử tế, khá tốt b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-97b74273",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "willing — sẵn lòng, sẵn sàng",
+      "title_target": "willing",
+      "summary_vi": "Từ vựng B2: willing, nghĩa trong câu ví dụ: sẵn lòng, sẵn sàng.",
+      "body_vi": "Đây là câu thành ngữ nói về việc muốn làm nhưng không đủ sức hoặc nghị lực, gần với \"lực bất tòng tâm\". \"Willing\" (sẵn lòng) tạo thế đối lập với \"weak\"; các tính từ chỉ chất liệu gỗ, trời mưa hay sự đông đúc không hợp với \"spirit\".\n\nCâu ví dụ: Tatoeba #2454 (Zifre), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "The spirit is willing, but the flesh is weak.",
+          "vi": "Tinh thần thì sẵn sàng, nhưng thể xác lại yếu đuối."
+        }
+      ],
+      "search_keywords": "willing sẵn lòng, sẵn sàng b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-d8cbd080",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "villagers — dân làng",
+      "title_target": "villagers",
+      "summary_vi": "Từ vựng B2: villagers, nghĩa trong câu ví dụ: dân làng.",
+      "body_vi": "\"Villager\" là người dân trong làng, còn \"village\" là ngôi làng; đuôi \"-er\" ở đây chỉ người. Cụm \"go in search of\" (đi tìm) cần chủ ngữ là người, không phải địa điểm hay đồ vật.\n\nCâu ví dụ: Tatoeba #274592 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "The villagers went in search of the missing child.",
+          "vi": "Dân làng đã đi tìm đứa trẻ mất tích."
+        }
+      ],
+      "search_keywords": "villagers dân làng b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-d81e8213",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "devil — quỷ dữ (trong thành ngữ: người vừa được nhắc tới)",
+      "title_target": "devil",
+      "summary_vi": "Từ vựng B2: devil, nghĩa trong câu ví dụ: quỷ dữ (trong thành ngữ: người vừa được nhắc tới).",
+      "body_vi": "\"Talk of the devil\" là thành ngữ dùng khi người vừa được nhắc tới bỗng xuất hiện, giống câu \"nhắc Tào Tháo, Tào Tháo đến\". Đại từ \"he\" cho thấy cần một nhân vật, không phải thời tiết, nhà bếp hay tấm vé.\n\nCâu ví dụ: Tatoeba #28532 (Dejo), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "Talk of the devil and he is sure to appear.",
+          "vi": "Vừa nhắc Tào Tháo, Tào Tháo đến ngay."
+        }
+      ],
+      "search_keywords": "devil quỷ dữ (trong thành ngữ: người vừa được nhắc tới) b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-bc64132c",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "boiling — sôi",
+      "title_target": "boiling",
+      "summary_vi": "Từ vựng B2: boiling, nghĩa trong câu ví dụ: sôi.",
+      "body_vi": "Sau \"start\" có thể dùng động từ dạng V-ing: \"starts boiling\" là bắt đầu sôi. Vế sau \"let it boil\" kèm \"more minutes\" cho biết nó đã sôi rồi, nên các từ chỉ đóng băng, sủa hay tuyết rơi đều vô lý.\n\nCâu ví dụ: Tatoeba #13895306 (frpzzd), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "Once it starts boiling, let it boil for about fifteen more minutes.",
+          "vi": "Khi bắt đầu sôi, hãy để sôi thêm khoảng mười lăm phút nữa."
+        }
+      ],
+      "search_keywords": "boiling sôi b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-98ded198",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "planning — dự định",
+      "title_target": "planning",
+      "summary_vi": "Từ vựng B2: planning, nghĩa trong câu ví dụ: dự định.",
+      "body_vi": "\"Plan on + V-ing\" nghĩa là dự định làm gì; \"was planning on\" diễn tả một dự định trong quá khứ. \"Arrive\", \"listen\" và \"belong\" không đi với cấu trúc \"on + V-ing\" theo nghĩa này.\n\nCâu ví dụ: Tatoeba #1863 (Zifre), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "I was planning on going to the beach today, but then it started to rain.",
+          "vi": "Hôm nay tôi định đi biển, nhưng rồi trời lại bắt đầu mưa."
+        }
+      ],
+      "search_keywords": "planning dự định b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-e1b832c8",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "carbon — cacbon",
+      "title_target": "carbon",
+      "summary_vi": "Từ vựng B2: carbon, nghĩa trong câu ví dụ: cacbon.",
+      "body_vi": "\"Carbon dioxide\" là tên khí CO2, gồm một nguyên tử cacbon và hai nguyên tử oxy. \"Dioxide\" đã chỉ phần oxy nên không ghép thêm \"oxygen\", còn nhựa và giấy không phải nguyên tố hóa học.\n\nCâu ví dụ: Tatoeba #280858 (CM), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "The amount of carbon dioxide has increased by 10 percent.",
+          "vi": "Lượng khí CO2 đã tăng 10 phần trăm."
+        }
+      ],
+      "search_keywords": "carbon cacbon b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-f86f4786",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "fame — danh tiếng",
+      "title_target": "fame",
+      "summary_vi": "Từ vựng B2: fame, nghĩa trong câu ví dụ: danh tiếng.",
+      "body_vi": "\"For all + danh từ\" ở đây nghĩa là \"mặc dù có\", tạo ý tương phản với \"unhappy\". Vì vậy cần một điều tích cực đi cùng \"wealth\"; nghèo khó, khốn khổ hay nỗi buồn đều làm mất sự tương phản đó.\n\nCâu ví dụ: Tatoeba #67026 (Lumi_alt), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "For all his wealth and fame, he is unhappy.",
+          "vi": "Dù giàu có và nổi tiếng, anh ấy vẫn không hạnh phúc."
+        }
+      ],
+      "search_keywords": "fame danh tiếng b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-8a496e4d",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "conversion — sự quy đổi, chuyển đổi",
+      "title_target": "conversion",
+      "summary_vi": "Từ vựng B2: conversion, nghĩa trong câu ví dụ: sự quy đổi, chuyển đổi.",
+      "body_vi": "\"Conversion rate\" là tỷ lệ quy đổi, ở đây là giữa hai loại tiền tệ. Đừng nhầm với \"conversation\" (cuộc trò chuyện), một từ viết gần giống nhưng nghĩa khác hẳn.\n\nCâu ví dụ: Tatoeba #2366861 (AlanF_US), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "Do you know the conversion rate between dollars and euros?",
+          "vi": "Bạn có biết tỷ giá quy đổi giữa đô la và euro không?"
+        }
+      ],
+      "search_keywords": "conversion sự quy đổi, chuyển đổi b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-02a13d72",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "wreck — làm hỏng, hủy hoại",
+      "title_target": "wreck",
+      "summary_vi": "Từ vựng B2: wreck, nghĩa trong câu ví dụ: làm hỏng, hủy hoại.",
+      "body_vi": "\"Wreck\" nghĩa là làm hỏng nặng; \"wreck your eyesight\" là cách nói thân mật cho việc làm hại thị lực. Thị lực không phải thứ có thể mượn, mời hay nấu.\n\nCâu ví dụ: Tatoeba #4757214 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "You're going to wreck your eyesight if you play games all the time.",
+          "vi": "Bạn sẽ làm hỏng mắt nếu lúc nào cũng chơi game."
+        }
+      ],
+      "search_keywords": "wreck làm hỏng, hủy hoại b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-271721b2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "tub — bồn tắm",
+      "title_target": "tub",
+      "summary_vi": "Từ vựng B2: tub, nghĩa trong câu ví dụ: bồn tắm.",
+      "body_vi": "\"Hot tub\" là bồn nước nóng để ngâm mình thư giãn; \"liters\" và \"fill\" cho thấy cần một vật chứa nước. \"Hot dog\" cũng là cụm quen thuộc nhưng chỉ món bánh mì kẹp xúc xích, không đổ đầy bằng lít nước.\n\nCâu ví dụ: Tatoeba #3087409 (Hybrid), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "How many liters does it take to fill a hot tub?",
+          "vi": "Cần bao nhiêu lít nước để đổ đầy một bồn tắm nước nóng?"
+        }
+      ],
+      "search_keywords": "tub bồn tắm b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-c6a7d156",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "disguised — cải trang",
+      "title_target": "disguised",
+      "summary_vi": "Từ vựng B2: disguised, nghĩa trong câu ví dụ: cải trang.",
+      "body_vi": "\"Disguised as\" nghĩa là cải trang thành ai đó; phân từ quá khứ ở đây bổ sung trạng thái cho chủ ngữ \"he\". Các từ mang nghĩa được dịch, được sửa chữa hay bị nuốt không hợp với một người bước vào ngân hàng.\n\nCâu ví dụ: Tatoeba #1316537 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "He entered the bank disguised as a guard.",
+          "vi": "Anh ta cải trang thành bảo vệ để vào ngân hàng."
+        }
+      ],
+      "search_keywords": "disguised cải trang b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-f91fa0b8",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "lyrics — lời bài hát",
+      "title_target": "lyrics",
+      "summary_vi": "Từ vựng B2: lyrics, nghĩa trong câu ví dụ: lời bài hát.",
+      "body_vi": "\"Lyrics\" là lời bài hát và thường dùng ở số nhiều. Nguyên liệu và công thức gắn với nấu ăn, hành khách gắn với phương tiện đi lại, nên không đi với \"song\".\n\nCâu ví dụ: Tatoeba #13618968 (araneo), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "Unfortunately, I can't find the lyrics for this song.",
+          "vi": "Tiếc là tôi không tìm được lời của bài hát này."
+        }
+      ],
+      "search_keywords": "lyrics lời bài hát b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-1e7de5cc",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "tulips — hoa tulip",
+      "title_target": "tulips",
+      "summary_vi": "Từ vựng B2: tulips, nghĩa trong câu ví dụ: hoa tulip.",
+      "body_vi": "\"Such as\" dùng để nêu ví dụ cho danh từ đứng trước, nên sau \"flowers such as\" phải là tên các loài hoa. Cà rốt, khoai tây và bắp cải là rau củ, không phải ví dụ về hoa.\n\nCâu ví dụ: Tatoeba #311590 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "She grows flowers such as tulips, pansies and daisies.",
+          "vi": "Cô ấy trồng các loại hoa như tulip, păng-xê và cúc."
+        }
+      ],
+      "search_keywords": "tulips hoa tulip b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-f2b4898e",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "resign — từ chức",
+      "title_target": "resign",
+      "summary_vi": "Từ vựng B2: resign, nghĩa trong câu ví dụ: từ chức.",
+      "body_vi": "\"Resign as + chức vụ\" nghĩa là từ chức khỏi vị trí nào đó; \"be forced to + động từ nguyên mẫu\" là bị buộc phải làm gì. \"Belong\" (thuộc về), \"contain\" (chứa) và \"consist\" (bao gồm) không đi với \"as prime minister\".\n\nCâu ví dụ: Tatoeba #299272 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "He was forced to resign as prime minister.",
+          "vi": "Ông ấy bị buộc phải từ chức thủ tướng."
+        }
+      ],
+      "search_keywords": "resign từ chức b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-7ea2245f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "exaggeration — sự nói quá, sự phóng đại",
+      "title_target": "exaggeration",
+      "summary_vi": "Từ vựng B2: exaggeration, nghĩa trong câu ví dụ: sự nói quá, sự phóng đại.",
+      "body_vi": "\"It is no exaggeration to say/call...\" là mẫu câu cố định, nghĩa là \"không hề nói quá khi...\". Lời mời, nhiệt độ hay dân số đều không liên quan đến việc gọi ai đó là thiên tài.\n\nCâu ví dụ: Tatoeba #307900 (CM), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "It is no exaggeration to call him a genius.",
+          "vi": "Gọi anh ấy là thiên tài thì cũng không phải là nói quá."
+        }
+      ],
+      "search_keywords": "exaggeration sự nói quá, sự phóng đại b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-c771841f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "quoted — báo giá",
+      "title_target": "quoted",
+      "summary_vi": "Từ vựng B2: quoted, nghĩa trong câu ví dụ: báo giá.",
+      "body_vi": "Trong thương mại, \"quote a price\" nghĩa là báo giá cho khách hàng. Không thể \"mời\", \"thở\" hay \"giáo dục\" một mức giá.\n\nCâu ví dụ: Tatoeba #243697 (CM), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "Please note that we have quoted the lowest possible price.",
+          "vi": "Xin lưu ý rằng chúng tôi đã báo mức giá thấp nhất có thể."
+        }
+      ],
+      "search_keywords": "quoted báo giá b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-3a530f39",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "sincere — chân thành, thật lòng",
+      "title_target": "sincere",
+      "summary_vi": "Từ vựng B2: sincere, nghĩa trong câu ví dụ: chân thành, thật lòng.",
+      "body_vi": "\"Sincere\" tả người nói thật lòng; \"be being + tính từ\" nhấn mạnh thái độ ngay lúc nói. \"Wooden\" (bằng gỗ), \"annual\" (hằng năm) và \"crowded\" (đông đúc) không diễn tả thái độ khi bày tỏ tình cảm.\n\nCâu ví dụ: Tatoeba #869411 (CM), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "I'm being sincere when I say that I love you.",
+          "vi": "Tôi thật lòng khi nói rằng tôi yêu bạn."
+        }
+      ],
+      "search_keywords": "sincere chân thành, thật lòng b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-33495cf3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "spite — (in spite of) mặc dù, bất chấp",
+      "title_target": "spite",
+      "summary_vi": "Từ vựng B2: spite, nghĩa trong câu ví dụ: (in spite of) mặc dù, bất chấp.",
+      "body_vi": "\"In spite of + danh từ\" nghĩa là \"mặc dù\", nối hai ý trái ngược nhau; \"cannot help + V-ing\" là không thể không làm gì. \"In case of\" (trong trường hợp), \"in front of\" (phía trước) và \"in charge of\" (phụ trách) đều sai nghĩa ở đây.\n\nCâu ví dụ: Tatoeba #313394 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "I cannot help loving her in spite of her many faults.",
+          "vi": "Tôi không thể không yêu cô ấy, dù cô ấy có nhiều khuyết điểm."
+        }
+      ],
+      "search_keywords": "spite (in spite of) mặc dù, bất chấp b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-163ccb63",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "sail — lái thuyền, đi thuyền",
+      "title_target": "sail",
+      "summary_vi": "Từ vựng B2: sail, nghĩa trong câu ví dụ: lái thuyền, đi thuyền.",
+      "body_vi": "\"Sail\" là đi hoặc lái thuyền, rất hợp với \"port\" (cảng); \"in the direction of\" nghĩa là về hướng. Chỗ trống cần một động từ chỉ sự di chuyển, nên \"đun sôi\", \"sở hữu\" hay \"mượn\" đều vô nghĩa.\n\nCâu ví dụ: Tatoeba #22988 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "We began to sail in the direction of the port.",
+          "vi": "Chúng tôi bắt đầu lái thuyền về hướng cảng."
+        }
+      ],
+      "search_keywords": "sail lái thuyền, đi thuyền b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-1d46ce4f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "implying — ám chỉ, ngụ ý",
+      "title_target": "implying",
+      "summary_vi": "Từ vựng B2: implying, nghĩa trong câu ví dụ: ám chỉ, ngụ ý.",
+      "body_vi": "\"Imply\" là ám chỉ, nói gián tiếp, và cần tân ngữ, ở đây chính là \"what\". \"Sneeze\" (hắt hơi), \"arrive\" (đến nơi) và \"sleep\" (ngủ) không nhận tân ngữ như vậy nên câu sẽ sai.\n\nCâu ví dụ: Tatoeba #305116 (AlanF_US), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "None of them could understand what she was implying.",
+          "vi": "Không ai trong số họ hiểu được cô ấy đang ám chỉ điều gì."
+        }
+      ],
+      "search_keywords": "implying ám chỉ, ngụ ý b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-word-59f84bcd",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "estate — (real estate) bất động sản",
+      "title_target": "estate",
+      "summary_vi": "Từ vựng B2: estate, nghĩa trong câu ví dụ: (real estate) bất động sản.",
+      "body_vi": "\"Real estate\" là cụm danh từ cố định, nghĩa là bất động sản (nhà, đất). Thời tiết, trọng lực hay giao thông không phải thứ được mua bán nên không thể \"overpriced\" (bị định giá quá cao).\n\nCâu ví dụ: Tatoeba #318661 (CK), CC BY 2.0 FR.",
+      "examples": [
+        {
+          "target": "I agree with the opinion that real estate is overpriced.",
+          "vi": "Tôi đồng ý với ý kiến cho rằng bất động sản đang bị định giá quá cao."
+        }
+      ],
+      "search_keywords": "estate (real estate) bất động sản b2 tu vung",
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "en-b2-tatoeba-gap",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "skill": "vocab",
+      "mode": "practice",
+      "title_vi": "Từ vựng · Chọn từ điền vào câu",
+      "description_vi": "Chọn từ đúng nghĩa và đúng ngữ cảnh. Câu do người bản ngữ viết.",
+      "estimated_minutes": 10,
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "skill": "reading",
+      "mode": "practice",
+      "title_vi": "Đọc · Hiểu nghĩa câu",
+      "description_vi": "Đọc câu và chọn nghĩa tiếng Việt chính xác nhất.",
+      "estimated_minutes": 10,
+      "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: CEFR-J Wordlist 1.5 (Tono Lab, TUFS)."
+    }
+  ],
+  "questions": [
+    {
+      "slug": "en-b2-tatoeba-gap-11535502",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-7ee7184c",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 0,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The rooks are placed in the corners during the set-up ___.",
+      "options": [
+        "distance",
+        "opinion",
+        "climate",
+        "phase"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "phase"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Phase\" là một giai đoạn trong quá trình, nên \"the set-up phase\" là giai đoạn xếp quân trước ván cờ. Các từ chỉ khí hậu, ý kiến hay khoảng cách không ghép được với \"set-up\" để chỉ thời gian.\n\nCâu đầy đủ: The rooks are placed in the corners during the set-up phase.\nNghĩa: Các quân xe được đặt ở các góc trong giai đoạn xếp quân.\nNguồn: Tatoeba #11535502 (megamanenm), bản dịch tham khảo #13860756 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-920426",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-f2b798f6",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 1,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "It must be nice having someone who sticks around even when ___ get tough.",
+      "options": [
+        "clocks",
+        "times",
+        "shadows",
+        "ceilings"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "times"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Times\" ở số nhiều có nghĩa là thời kỳ, hoàn cảnh sống; \"when times get tough\" nghĩa là khi gặp lúc khó khăn. Đồng hồ, trần nhà hay cái bóng không thể \"trở nên khó khăn\".\n\nCâu đầy đủ: It must be nice having someone who sticks around even when times get tough.\nNghĩa: Hẳn là thật tuyệt khi có một người luôn ở bên ngay cả những lúc khó khăn.\nNguồn: Tatoeba #920426 (CK), bản dịch tham khảo #11534367 (OneJanuary), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-903810",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-929447e3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 2,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I think it's time for me to buy a ___ car.",
+      "options": [
+        "cloudy",
+        "thirsty",
+        "decent",
+        "fluent"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "decent"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Decent\" chỉ thứ có chất lượng khá tốt, chấp nhận được, chứ không phải sang trọng. \"Fluent\" dùng cho khả năng ngôn ngữ, \"thirsty\" là khát, còn \"cloudy\" thường tả trời nhiều mây.\n\nCâu đầy đủ: I think it's time for me to buy a decent car.\nNghĩa: Tôi nghĩ đã đến lúc mình phải mua một chiếc ô tô tử tế.\nNguồn: Tatoeba #903810 (CK), bản dịch tham khảo #6546680 (duythanh), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-2454",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-97b74273",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 3,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The spirit is ___, but the flesh is weak.",
+      "options": [
+        "rainy",
+        "crowded",
+        "wooden",
+        "willing"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "willing"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Đây là câu thành ngữ nói về việc muốn làm nhưng không đủ sức hoặc nghị lực, gần với \"lực bất tòng tâm\". \"Willing\" (sẵn lòng) tạo thế đối lập với \"weak\"; các tính từ chỉ chất liệu gỗ, trời mưa hay sự đông đúc không hợp với \"spirit\".\n\nCâu đầy đủ: The spirit is willing, but the flesh is weak.\nNghĩa: Tinh thần thì sẵn sàng, nhưng thể xác lại yếu đuối.\nNguồn: Tatoeba #2454 (Zifre), bản dịch tham khảo #8994393 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-274592",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-d8cbd080",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 4,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The ___ went in search of the missing child.",
+      "options": [
+        "blankets",
+        "bridges",
+        "villages",
+        "villagers"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "villagers"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Villager\" là người dân trong làng, còn \"village\" là ngôi làng; đuôi \"-er\" ở đây chỉ người. Cụm \"go in search of\" (đi tìm) cần chủ ngữ là người, không phải địa điểm hay đồ vật.\n\nCâu đầy đủ: The villagers went in search of the missing child.\nNghĩa: Dân làng đã đi tìm đứa trẻ mất tích.\nNguồn: Tatoeba #274592 (CK), bản dịch tham khảo #1542977 (Aomori), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-28532",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-d81e8213",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 5,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Talk of the ___ and he is sure to appear.",
+      "options": [
+        "weather",
+        "ticket",
+        "devil",
+        "kitchen"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "devil"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Talk of the devil\" là thành ngữ dùng khi người vừa được nhắc tới bỗng xuất hiện, giống câu \"nhắc Tào Tháo, Tào Tháo đến\". Đại từ \"he\" cho thấy cần một nhân vật, không phải thời tiết, nhà bếp hay tấm vé.\n\nCâu đầy đủ: Talk of the devil and he is sure to appear.\nNghĩa: Vừa nhắc Tào Tháo, Tào Tháo đến ngay.\nNguồn: Tatoeba #28532 (Dejo), bản dịch tham khảo #8990751 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13895306",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-bc64132c",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 6,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Once it starts ___, let it boil for about fifteen more minutes.",
+      "options": [
+        "snowing",
+        "boiling",
+        "freezing",
+        "barking"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "boiling"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Sau \"start\" có thể dùng động từ dạng V-ing: \"starts boiling\" là bắt đầu sôi. Vế sau \"let it boil\" kèm \"more minutes\" cho biết nó đã sôi rồi, nên các từ chỉ đóng băng, sủa hay tuyết rơi đều vô lý.\n\nCâu đầy đủ: Once it starts boiling, let it boil for about fifteen more minutes.\nNghĩa: Khi bắt đầu sôi, hãy để sôi thêm khoảng mười lăm phút nữa.\nNguồn: Tatoeba #13895306 (frpzzd), bản dịch tham khảo #13896813 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1863",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-98ded198",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 7,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I was ___ on going to the beach today, but then it started to rain.",
+      "options": [
+        "planning",
+        "listening",
+        "arriving",
+        "belonging"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "planning"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Plan on + V-ing\" nghĩa là dự định làm gì; \"was planning on\" diễn tả một dự định trong quá khứ. \"Arrive\", \"listen\" và \"belong\" không đi với cấu trúc \"on + V-ing\" theo nghĩa này.\n\nCâu đầy đủ: I was planning on going to the beach today, but then it started to rain.\nNghĩa: Hôm nay tôi định đi biển, nhưng rồi trời lại bắt đầu mưa.\nNguồn: Tatoeba #1863 (Zifre), bản dịch tham khảo #5851 (haibuihoang), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-280858",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-e1b832c8",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 8,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The amount of ___ dioxide has increased by 10 percent.",
+      "options": [
+        "paper",
+        "oxygen",
+        "carbon",
+        "plastic"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "carbon"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Carbon dioxide\" là tên khí CO2, gồm một nguyên tử cacbon và hai nguyên tử oxy. \"Dioxide\" đã chỉ phần oxy nên không ghép thêm \"oxygen\", còn nhựa và giấy không phải nguyên tố hóa học.\n\nCâu đầy đủ: The amount of carbon dioxide has increased by 10 percent.\nNghĩa: Lượng khí CO2 đã tăng 10 phần trăm.\nNguồn: Tatoeba #280858 (CM), bản dịch tham khảo #9011202 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-67026",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-f86f4786",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 9,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "For all his wealth and ___, he is unhappy.",
+      "options": [
+        "misery",
+        "sadness",
+        "fame",
+        "poverty"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "fame"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"For all + danh từ\" ở đây nghĩa là \"mặc dù có\", tạo ý tương phản với \"unhappy\". Vì vậy cần một điều tích cực đi cùng \"wealth\"; nghèo khó, khốn khổ hay nỗi buồn đều làm mất sự tương phản đó.\n\nCâu đầy đủ: For all his wealth and fame, he is unhappy.\nNghĩa: Dù giàu có và nổi tiếng, anh ấy vẫn không hạnh phúc.\nNguồn: Tatoeba #67026 (Lumi_alt), bản dịch tham khảo #9419030 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-2366861",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-8a496e4d",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 10,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Do you know the ___ rate between dollars and euros?",
+      "options": [
+        "conversation",
+        "pronunciation",
+        "conversion",
+        "invitation"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "conversion"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Conversion rate\" là tỷ lệ quy đổi, ở đây là giữa hai loại tiền tệ. Đừng nhầm với \"conversation\" (cuộc trò chuyện), một từ viết gần giống nhưng nghĩa khác hẳn.\n\nCâu đầy đủ: Do you know the conversion rate between dollars and euros?\nNghĩa: Bạn có biết tỷ giá quy đổi giữa đô la và euro không?\nNguồn: Tatoeba #2366861 (AlanF_US), bản dịch tham khảo #13598291 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-4757214",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-02a13d72",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 11,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "You're going to ___ your eyesight if you play games all the time.",
+      "options": [
+        "borrow",
+        "invite",
+        "cook",
+        "wreck"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "wreck"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Wreck\" nghĩa là làm hỏng nặng; \"wreck your eyesight\" là cách nói thân mật cho việc làm hại thị lực. Thị lực không phải thứ có thể mượn, mời hay nấu.\n\nCâu đầy đủ: You're going to wreck your eyesight if you play games all the time.\nNghĩa: Bạn sẽ làm hỏng mắt nếu lúc nào cũng chơi game.\nNguồn: Tatoeba #4757214 (CK), bản dịch tham khảo #9033733 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-3087409",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-271721b2",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 12,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "How many liters does it take to fill a hot ___?",
+      "options": [
+        "temper",
+        "tub",
+        "summer",
+        "dog"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "tub"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Hot tub\" là bồn nước nóng để ngâm mình thư giãn; \"liters\" và \"fill\" cho thấy cần một vật chứa nước. \"Hot dog\" cũng là cụm quen thuộc nhưng chỉ món bánh mì kẹp xúc xích, không đổ đầy bằng lít nước.\n\nCâu đầy đủ: How many liters does it take to fill a hot tub?\nNghĩa: Cần bao nhiêu lít nước để đổ đầy một bồn tắm nước nóng?\nNguồn: Tatoeba #3087409 (Hybrid), bản dịch tham khảo #5144912 (truongap), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1316537",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-c6a7d156",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 13,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "He entered the bank ___ as a guard.",
+      "options": [
+        "swallowed",
+        "disguised",
+        "translated",
+        "repaired"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "disguised"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Disguised as\" nghĩa là cải trang thành ai đó; phân từ quá khứ ở đây bổ sung trạng thái cho chủ ngữ \"he\". Các từ mang nghĩa được dịch, được sửa chữa hay bị nuốt không hợp với một người bước vào ngân hàng.\n\nCâu đầy đủ: He entered the bank disguised as a guard.\nNghĩa: Anh ta cải trang thành bảo vệ để vào ngân hàng.\nNguồn: Tatoeba #1316537 (CK), bản dịch tham khảo #9733960 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13618968",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-f91fa0b8",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 14,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Unfortunately, I can't find the ___ for this song.",
+      "options": [
+        "recipes",
+        "passengers",
+        "lyrics",
+        "ingredients"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "lyrics"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Lyrics\" là lời bài hát và thường dùng ở số nhiều. Nguyên liệu và công thức gắn với nấu ăn, hành khách gắn với phương tiện đi lại, nên không đi với \"song\".\n\nCâu đầy đủ: Unfortunately, I can't find the lyrics for this song.\nNghĩa: Tiếc là tôi không tìm được lời của bài hát này.\nNguồn: Tatoeba #13618968 (araneo), bản dịch tham khảo #13619322 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-311590",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-1e7de5cc",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 15,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "She grows flowers such as ___, pansies and daisies.",
+      "options": [
+        "potatoes",
+        "tulips",
+        "carrots",
+        "cabbages"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "tulips"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Such as\" dùng để nêu ví dụ cho danh từ đứng trước, nên sau \"flowers such as\" phải là tên các loài hoa. Cà rốt, khoai tây và bắp cải là rau củ, không phải ví dụ về hoa.\n\nCâu đầy đủ: She grows flowers such as tulips, pansies and daisies.\nNghĩa: Cô ấy trồng các loại hoa như tulip, păng-xê và cúc.\nNguồn: Tatoeba #311590 (CK), bản dịch tham khảo #8995774 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-299272",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-f2b4898e",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 16,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "He was forced to ___ as prime minister.",
+      "options": [
+        "belong",
+        "contain",
+        "consist",
+        "resign"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "resign"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Resign as + chức vụ\" nghĩa là từ chức khỏi vị trí nào đó; \"be forced to + động từ nguyên mẫu\" là bị buộc phải làm gì. \"Belong\" (thuộc về), \"contain\" (chứa) và \"consist\" (bao gồm) không đi với \"as prime minister\".\n\nCâu đầy đủ: He was forced to resign as prime minister.\nNghĩa: Ông ấy bị buộc phải từ chức thủ tướng.\nNguồn: Tatoeba #299272 (CK), bản dịch tham khảo #491943 (khungla), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-307900",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-7ea2245f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 17,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "It is no ___ to call him a genius.",
+      "options": [
+        "temperature",
+        "invitation",
+        "exaggeration",
+        "population"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "exaggeration"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"It is no exaggeration to say/call...\" là mẫu câu cố định, nghĩa là \"không hề nói quá khi...\". Lời mời, nhiệt độ hay dân số đều không liên quan đến việc gọi ai đó là thiên tài.\n\nCâu đầy đủ: It is no exaggeration to call him a genius.\nNghĩa: Gọi anh ấy là thiên tài thì cũng không phải là nói quá.\nNguồn: Tatoeba #307900 (CM), bản dịch tham khảo #9011003 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-243697",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-c771841f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 18,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Please note that we have ___ the lowest possible price.",
+      "options": [
+        "invited",
+        "quoted",
+        "educated",
+        "breathed"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "quoted"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Trong thương mại, \"quote a price\" nghĩa là báo giá cho khách hàng. Không thể \"mời\", \"thở\" hay \"giáo dục\" một mức giá.\n\nCâu đầy đủ: Please note that we have quoted the lowest possible price.\nNghĩa: Xin lưu ý rằng chúng tôi đã báo mức giá thấp nhất có thể.\nNguồn: Tatoeba #243697 (CM), bản dịch tham khảo #1541877 (Aomori), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-869411",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-3a530f39",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 19,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I'm being ___ when I say that I love you.",
+      "options": [
+        "sincere",
+        "annual",
+        "wooden",
+        "crowded"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "sincere"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Sincere\" tả người nói thật lòng; \"be being + tính từ\" nhấn mạnh thái độ ngay lúc nói. \"Wooden\" (bằng gỗ), \"annual\" (hằng năm) và \"crowded\" (đông đúc) không diễn tả thái độ khi bày tỏ tình cảm.\n\nCâu đầy đủ: I'm being sincere when I say that I love you.\nNghĩa: Tôi thật lòng khi nói rằng tôi yêu bạn.\nNguồn: Tatoeba #869411 (CM), bản dịch tham khảo #11534302 (OneJanuary), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-313394",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-33495cf3",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 20,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I cannot help loving her in ___ of her many faults.",
+      "options": [
+        "charge",
+        "case",
+        "front",
+        "spite"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "spite"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"In spite of + danh từ\" nghĩa là \"mặc dù\", nối hai ý trái ngược nhau; \"cannot help + V-ing\" là không thể không làm gì. \"In case of\" (trong trường hợp), \"in front of\" (phía trước) và \"in charge of\" (phụ trách) đều sai nghĩa ở đây.\n\nCâu đầy đủ: I cannot help loving her in spite of her many faults.\nNghĩa: Tôi không thể không yêu cô ấy, dù cô ấy có nhiều khuyết điểm.\nNguồn: Tatoeba #313394 (CK), bản dịch tham khảo #3228499 (monday0rsunday), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-22988",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-163ccb63",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 21,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "We began to ___ in the direction of the port.",
+      "options": [
+        "boil",
+        "own",
+        "sail",
+        "borrow"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "sail"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Sail\" là đi hoặc lái thuyền, rất hợp với \"port\" (cảng); \"in the direction of\" nghĩa là về hướng. Chỗ trống cần một động từ chỉ sự di chuyển, nên \"đun sôi\", \"sở hữu\" hay \"mượn\" đều vô nghĩa.\n\nCâu đầy đủ: We began to sail in the direction of the port.\nNghĩa: Chúng tôi bắt đầu lái thuyền về hướng cảng.\nNguồn: Tatoeba #22988 (CK), bản dịch tham khảo #3481589 (tucm), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-305116",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-1d46ce4f",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 22,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "None of them could understand what she was ___.",
+      "options": [
+        "sneezing",
+        "implying",
+        "sleeping",
+        "arriving"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "implying"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Imply\" là ám chỉ, nói gián tiếp, và cần tân ngữ, ở đây chính là \"what\". \"Sneeze\" (hắt hơi), \"arrive\" (đến nơi) và \"sleep\" (ngủ) không nhận tân ngữ như vậy nên câu sẽ sai.\n\nCâu đầy đủ: None of them could understand what she was implying.\nNghĩa: Không ai trong số họ hiểu được cô ấy đang ám chỉ điều gì.\nNguồn: Tatoeba #305116 (AlanF_US), bản dịch tham khảo #1543700 (Aomori), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-318661",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": "en-b2-word-59f84bcd",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 23,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I agree with the opinion that real ___ is overpriced.",
+      "options": [
+        "estate",
+        "gravity",
+        "traffic",
+        "weather"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "estate"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Real estate\" là cụm danh từ cố định, nghĩa là bất động sản (nhà, đất). Thời tiết, trọng lực hay giao thông không phải thứ được mua bán nên không thể \"overpriced\" (bị định giá quá cao).\n\nCâu đầy đủ: I agree with the opinion that real estate is overpriced.\nNghĩa: Tôi đồng ý với ý kiến cho rằng bất động sản đang bị định giá quá cao.\nNguồn: Tatoeba #318661 (CK), bản dịch tham khảo #5149405 (truongap), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1286921",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 24,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The ___ was so hot, it burned my tongue.",
+      "options": [
+        "noise",
+        "lesson",
+        "dip",
+        "shadow"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "dip"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Dip\" khi là danh từ chỉ món xốt dùng để chấm đồ ăn; \"so + tính từ (that)...\" nghĩa là quá... đến mức. Phải là món ăn thì mới làm bỏng lưỡi được, còn tiếng ồn, cái bóng hay bài học thì không.\n\nCâu đầy đủ: The dip was so hot, it burned my tongue.\nNghĩa: Nước chấm nóng đến mức làm tôi bỏng cả lưỡi.\nNguồn: Tatoeba #1286921 (CM), bản dịch tham khảo #8990854 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-8991131",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 25,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Police are ___ the cause of the accident.",
+      "options": [
+        "decorating",
+        "wearing",
+        "investigating",
+        "inviting"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "investigating"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Investigate the cause of...\" là điều tra nguyên nhân của việc gì; \"police\" luôn đi với động từ số nhiều (\"are\"). Không thể \"mời\", \"mặc\" hay \"trang trí\" một nguyên nhân.\n\nCâu đầy đủ: Police are investigating the cause of the accident.\nNghĩa: Cảnh sát đang điều tra nguyên nhân của vụ tai nạn.\nNguồn: Tatoeba #8991131 (mccarras), bản dịch tham khảo #8991764 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13564374",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 26,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Sorry, I don't want to ___ you from your studies.",
+      "options": [
+        "describe",
+        "translate",
+        "distract",
+        "celebrate"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "distract"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Cấu trúc \"distract somebody from something\" nghĩa là làm ai mất tập trung khỏi việc gì. \"Translate\" (dịch), \"celebrate\" (ăn mừng) và \"describe\" (miêu tả) không tạo thành câu có nghĩa với \"you from your studies\".\n\nCâu đầy đủ: Sorry, I don't want to distract you from your studies.\nNghĩa: Xin lỗi, tôi không muốn làm bạn xao nhãng việc học.\nNguồn: Tatoeba #13564374 (araneo), bản dịch tham khảo #13565032 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-11865673",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 27,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Not only did she ___ academically, but she also demonstrated exceptional leadership skills throughout her school years.",
+      "options": [
+        "arrive",
+        "knock",
+        "excel",
+        "melt"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "excel"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Excel academically\" nghĩa là học tập xuất sắc; khi \"Not only\" đứng đầu câu thì phải đảo ngữ: \"did she excel\". \"Arrive\" (đến nơi), \"melt\" (tan chảy) và \"knock\" (gõ) không kết hợp được với \"academically\".\n\nCâu đầy đủ: Not only did she excel academically, but she also demonstrated exceptional leadership skills throughout her school years.\nNghĩa: Cô ấy không chỉ học tập xuất sắc mà còn thể hiện kỹ năng lãnh đạo nổi bật trong suốt những năm đi học.\nNguồn: Tatoeba #11865673 (Amastan), bản dịch tham khảo #14039325 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-49130",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 28,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Only members of the company are ___ to use the facilities.",
+      "options": [
+        "melted",
+        "entitled",
+        "divided",
+        "painted"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "entitled"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Be entitled to + động từ\" nghĩa là có quyền làm gì. \"Painted\" (được sơn), \"melted\" (bị tan chảy) và \"divided\" (bị chia ra) không hợp nghĩa khi nói về quyền sử dụng của thành viên.\n\nCâu đầy đủ: Only members of the company are entitled to use the facilities.\nNghĩa: Chỉ thành viên của công ty mới có quyền sử dụng các cơ sở vật chất này.\nNguồn: Tatoeba #49130 (zumley), bản dịch tham khảo #13870208 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13895886",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 29,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Isn't it about time for a spelling ___?",
+      "options": [
+        "passenger",
+        "pillow",
+        "reform",
+        "forest"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "reform"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Spelling reform\" là cải cách chính tả; \"it's about time for + danh từ\" nghĩa là đã đến lúc cần có điều gì. Hành khách, cái gối hay khu rừng đều không ghép được với \"spelling\".\n\nCâu đầy đủ: Isn't it about time for a spelling reform?\nNghĩa: Chẳng phải đã đến lúc cải cách chính tả rồi sao?\nNguồn: Tatoeba #13895886 (frpzzd), bản dịch tham khảo #13896196 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-10561249",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 30,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The accident happened at an ___ that didn't have a traffic light.",
+      "options": [
+        "intersection",
+        "umbrella",
+        "opinion",
+        "ingredient"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "intersection"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Intersection\" là nơi các con đường giao nhau, thường có \"traffic light\" (đèn giao thông). Chỗ trống cần một danh từ chỉ địa điểm, nên \"ý kiến\", \"cái ô\" hay \"nguyên liệu\" đều vô lý.\n\nCâu đầy đủ: The accident happened at an intersection that didn't have a traffic light.\nNghĩa: Vụ tai nạn xảy ra ở một giao lộ không có đèn giao thông.\nNguồn: Tatoeba #10561249 (CK), bản dịch tham khảo #13565169 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-306243",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 31,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "They are ___ their money for the purchase of a house.",
+      "options": [
+        "wearing",
+        "teaching",
+        "saving",
+        "boiling"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "saving"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Save money for something\" là để dành tiền cho việc gì; \"the purchase of a house\" là việc mua nhà. Không ai \"đun sôi\", \"dạy\" hay \"mặc\" tiền để mua nhà cả.\n\nCâu đầy đủ: They are saving their money for the purchase of a house.\nNghĩa: Họ đang tiết kiệm tiền để mua nhà.\nNguồn: Tatoeba #306243 (CK), bản dịch tham khảo #9765740 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13655802",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 32,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "A film has to have a beginning, middle and end... but not ___ in that order.",
+      "options": [
+        "angrily",
+        "necessarily",
+        "fluently",
+        "hungrily"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "necessarily"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Not necessarily\" nghĩa là \"không nhất thiết\", dùng để nói điều gì đó không bắt buộc phải đúng. \"Angrily\" (giận dữ), \"fluently\" (trôi chảy) và \"hungrily\" (một cách thèm thuồng) không bổ nghĩa được cho \"in that order\".\n\nCâu đầy đủ: A film has to have a beginning, middle and end... but not necessarily in that order.\nNghĩa: Một bộ phim phải có mở đầu, phần giữa và kết thúc... nhưng không nhất thiết phải theo thứ tự đó.\nNguồn: Tatoeba #13655802 (araneo), bản dịch tham khảo #13657126 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-29128",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 33,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The slightest mistake may lead to a ___ disaster.",
+      "options": [
+        "delicious",
+        "cheerful",
+        "polite",
+        "fatal"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "fatal"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Fatal\" nghĩa là gây chết người, hợp với \"disaster\" (thảm họa); \"lead to\" là dẫn đến. \"Polite\" (lịch sự), \"delicious\" (ngon) và \"cheerful\" (vui vẻ) không thể dùng để tả một thảm họa.\n\nCâu đầy đủ: The slightest mistake may lead to a fatal disaster.\nNghĩa: Sai lầm nhỏ nhất cũng có thể dẫn đến một thảm họa chết người.\nNguồn: Tatoeba #29128 (CM), bản dịch tham khảo #9068775 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-314818",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 34,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "She is ___ how to drive a car.",
+      "options": [
+        "cooking",
+        "learning",
+        "losing",
+        "sleeping"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "learning"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Cấu trúc \"learn how to + động từ nguyên mẫu\" nghĩa là học cách làm việc gì. Các động từ chỉ việc ngủ, nấu ăn hay đánh mất không đi với \"how to drive\".\n\nCâu đầy đủ: She is learning how to drive a car.\nNghĩa: Cô ấy đang học cách lái xe ô tô.\nNguồn: Tatoeba #314818 (CK), bản dịch tham khảo #5181836 (truongap), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1584",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 35,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Seeing that you're not surprised, I think you must have ___.",
+      "options": [
+        "known",
+        "drawn",
+        "built",
+        "worn"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "known"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Must have + quá khứ phân từ\" dùng để suy đoán chắc chắn về việc đã xảy ra. Người nghe không ngạc nhiên nên suy ra họ đã biết trước; các từ nghĩa là mặc, xây, vẽ không hợp với suy luận này.\n\nCâu đầy đủ: Seeing that you're not surprised, I think you must have known.\nNghĩa: Thấy bạn không ngạc nhiên, tôi nghĩ chắc hẳn bạn đã biết rồi.\nNguồn: Tatoeba #1584 (AlanF_US), bản dịch tham khảo #5776 (khoaharp), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-323755",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 36,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "As far as the eye could reach, nothing was to be seen but a field of ___.",
+      "options": [
+        "bread",
+        "wheat",
+        "milk",
+        "soup"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "wheat"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"A field of wheat\" là cánh đồng lúa mì, còn \"nothing but\" nghĩa là không gì ngoài. Bánh mì, súp và sữa là đồ ăn thức uống, không mọc thành cánh đồng.\n\nCâu đầy đủ: As far as the eye could reach, nothing was to be seen but a field of wheat.\nNghĩa: Nhìn hết tầm mắt, chẳng thấy gì ngoài một cánh đồng lúa mì.\nNguồn: Tatoeba #323755 (Dejo), bản dịch tham khảo #6535212 (Hung), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-64481",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 37,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The date of the festival ___ with that of the exam.",
+      "options": [
+        "argues",
+        "coincides",
+        "sleeps",
+        "speaks"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "coincides"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Coincide with\" nghĩa là trùng với, thường dùng khi hai sự kiện diễn ra cùng lúc. Một ngày tháng không thể tranh cãi, nói chuyện hay ngủ.\n\nCâu đầy đủ: The date of the festival coincides with that of the exam.\nNghĩa: Ngày diễn ra lễ hội trùng với ngày thi.\nNguồn: Tatoeba #64481 (CM), bản dịch tham khảo #8929255 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-2035",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 38,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I have to do ___ while it's still sunny.",
+      "options": [
+        "furniture",
+        "traffic",
+        "luggage",
+        "laundry"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "laundry"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Do laundry\" là cụm cố định nghĩa là giặt quần áo, và trời nắng giúp đồ mau khô. Các từ chỉ hành lý, đồ nội thất hay giao thông không kết hợp với \"do\" theo cách này.\n\nCâu đầy đủ: I have to do laundry while it's still sunny.\nNghĩa: Tôi phải giặt đồ trong lúc trời còn nắng.\nNguồn: Tatoeba #2035 (AlanF_US), bản dịch tham khảo #5886 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1513",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 39,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "\"This is what I was looking for!\" he ___.",
+      "options": [
+        "arrived",
+        "slept",
+        "exclaimed",
+        "disappeared"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "exclaimed"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Exclaim\" là động từ tường thuật, dùng khi ai đó thốt lên vì vui mừng hay ngạc nhiên, hợp với dấu chấm than. Các động từ nghĩa là đến nơi, ngủ, biến mất không dùng để dẫn lời nói.\n\nCâu đầy đủ: \"This is what I was looking for!\" he exclaimed.\nNghĩa: \"Đây chính là thứ tôi đang tìm!\" anh ấy reo lên.\nNguồn: Tatoeba #1513 (adiante19), bản dịch tham khảo #5753 (khoaharp), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-272432",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 40,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "A budget ___ will occur because of a revenue shortfall.",
+      "options": [
+        "gain",
+        "deficit",
+        "excess",
+        "surplus"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "deficit"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Budget deficit\" là thâm hụt ngân sách, tức là chi nhiều hơn thu. \"Revenue shortfall\" nghĩa là thiếu hụt nguồn thu, nên kết quả không thể là dư thừa hay có lời.\n\nCâu đầy đủ: A budget deficit will occur because of a revenue shortfall.\nNghĩa: Thâm hụt ngân sách sẽ xảy ra do nguồn thu bị thiếu hụt.\nNguồn: Tatoeba #272432 (CM), bản dịch tham khảo #5168524 (truongap), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-8085173",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 41,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The existence of the soul ___ a question for scientists.",
+      "options": [
+        "remains",
+        "drinks",
+        "wears",
+        "keeps"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "remains"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Remain\" là động từ nối, theo sau có thể là danh từ hoặc tính từ, nghĩa là vẫn còn là. \"Keep\" cũng gợi ý giữ nguyên nhưng không đứng trước \"a question\" để mang nghĩa này.\n\nCâu đầy đủ: The existence of the soul remains a question for scientists.\nNghĩa: Sự tồn tại của linh hồn vẫn còn là một câu hỏi đối với các nhà khoa học.\nNguồn: Tatoeba #8085173 (GiaCatNguyen), bản dịch tham khảo #7884857 (quyhoang), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-7240178",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 42,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I didn't know I was ___ until I was thirteen years old.",
+      "options": [
+        "invented",
+        "adopted",
+        "printed",
+        "poured"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "adopted"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Be adopted\" nghĩa là được nhận làm con nuôi, còn \"not... until\" nghĩa là mãi đến khi... mới. Các từ nghĩa là được phát minh, in ra, rót ra không dùng cho con người trong ngữ cảnh này.\n\nCâu đầy đủ: I didn't know I was adopted until I was thirteen years old.\nNghĩa: Mãi đến năm mười ba tuổi tôi mới biết mình là con nuôi.\nNguồn: Tatoeba #7240178 (CK), bản dịch tham khảo #9815436 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-326647",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 43,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The market for luxury goods is ___ fast.",
+      "options": [
+        "cooking",
+        "sleeping",
+        "swimming",
+        "growing"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "growing"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Grow\" không chỉ nói về người hay cây cối mà còn dùng cho thị trường, nghĩa là tăng trưởng. Thị trường không thể ngủ, bơi hay nấu ăn.\n\nCâu đầy đủ: The market for luxury goods is growing fast.\nNghĩa: Thị trường hàng xa xỉ đang tăng trưởng nhanh.\nNguồn: Tatoeba #326647 (CM), bản dịch tham khảo #9011032 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-10257048",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 44,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "When I eat a lot at night, I have ___.",
+      "options": [
+        "calendars",
+        "nightmares",
+        "bridges",
+        "umbrellas"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "nightmares"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Have nightmares\" là cụm từ nghĩa là gặp ác mộng. Câu nói về hậu quả của việc ăn nhiều vào buổi tối, nên các từ chỉ ô, cây cầu hay cuốn lịch đều vô nghĩa.\n\nCâu đầy đủ: When I eat a lot at night, I have nightmares.\nNghĩa: Khi ăn nhiều vào buổi tối, tôi hay gặp ác mộng.\nNguồn: Tatoeba #10257048 (LimeGreenTeknii), bản dịch tham khảo #10257713 (hothuyhien), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-313346",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 45,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "She parked her car in a ___ lot.",
+      "options": [
+        "honest",
+        "vacant",
+        "polite",
+        "thirsty"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "vacant"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Vacant\" nghĩa là trống, chưa có ai sử dụng; \"a vacant lot\" là khu đất trống. Các tính từ nghĩa là khát, lịch sự, trung thực dùng để tả người, không tả khu đất.\n\nCâu đầy đủ: She parked her car in a vacant lot.\nNghĩa: Cô ấy đỗ xe ở một bãi đất trống.\nNguồn: Tatoeba #313346 (CK), bản dịch tham khảo #5767729 (yippe), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-46307",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 46,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The boy ___ his hair because he wanted to be noticed.",
+      "options": [
+        "dyed",
+        "borrowed",
+        "invited",
+        "cooked"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "dyed"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Dye one's hair\" nghĩa là nhuộm tóc; quá khứ là \"dyed\", dễ nhầm với \"died\" (đã chết) vì phát âm giống nhau. Không ai nấu, mượn hay mời mái tóc của chính mình.\n\nCâu đầy đủ: The boy dyed his hair because he wanted to be noticed.\nNghĩa: Cậu bé nhuộm tóc vì muốn được chú ý.\nNguồn: Tatoeba #46307 (CK), bản dịch tham khảo #3780727 (bluesapphjre), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-2117",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 47,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "A rabbit has long ears and a short ___.",
+      "options": [
+        "beak",
+        "horn",
+        "tail",
+        "wing"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "tail"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Tail\" là cái đuôi, và đuôi ngắn là đặc điểm quen thuộc của thỏ. Thỏ không có mỏ, cánh hay sừng.\n\nCâu đầy đủ: A rabbit has long ears and a short tail.\nNghĩa: Thỏ có đôi tai dài và cái đuôi ngắn.\nNguồn: Tatoeba #2117 (Zifre), bản dịch tham khảo #5911 (khoaharp), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13564096",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 48,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Astronomers use azimuth and ___ to describe the location of a star in the sky.",
+      "options": [
+        "altitude",
+        "temperature",
+        "gravity",
+        "humidity"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "altitude"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Altitude\" là độ cao, trong thiên văn là góc của ngôi sao so với đường chân trời, đi cặp với \"azimuth\" (góc phương vị) để xác định vị trí. Nhiệt độ, trọng lực hay độ ẩm không cho biết ngôi sao nằm ở đâu trên bầu trời.\n\nCâu đầy đủ: Astronomers use azimuth and altitude to describe the location of a star in the sky.\nNghĩa: Các nhà thiên văn học dùng góc phương vị và độ cao để mô tả vị trí của một ngôi sao trên bầu trời.\nNguồn: Tatoeba #13564096 (rul), bản dịch tham khảo #13565060 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-33531",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 49,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I want to emphasize this point in ___.",
+      "options": [
+        "particular",
+        "separate",
+        "similar",
+        "typical"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "particular"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"In particular\" là cụm cố định nghĩa là \"đặc biệt, nói riêng\". Các tính từ còn lại không đứng một mình sau \"in\" để tạo thành cụm trạng từ như vậy.\n\nCâu đầy đủ: I want to emphasize this point in particular.\nNghĩa: Tôi muốn đặc biệt nhấn mạnh điểm này.\nNguồn: Tatoeba #33531 (CK), bản dịch tham khảo #8993871 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-246448",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 50,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Take back what you said about me being ___.",
+      "options": [
+        "generous",
+        "brilliant",
+        "stingy",
+        "honest"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "stingy"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Take back what you said\" là yêu cầu rút lại lời nói, thường là lời chê bai, nên cần một tính từ mang nghĩa xấu như \"stingy\" (keo kiệt). Hào phóng, xuất sắc hay trung thực đều là lời khen, không có lý do gì để đòi rút lại.\n\nCâu đầy đủ: Take back what you said about me being stingy.\nNghĩa: Hãy rút lại những gì bạn đã nói về việc tôi keo kiệt.\nNguồn: Tatoeba #246448 (CM), bản dịch tham khảo #5754223 (yippe), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-67334",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 51,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "I spent all the ___ I had on this.",
+      "options": [
+        "debts",
+        "opinions",
+        "neighbors",
+        "savings"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "savings"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Savings\" (luôn có -s) là tiền tiết kiệm, đi với cấu trúc \"spend + tiền + on something\". Nợ nần, ý kiến hay hàng xóm không phải là thứ có thể đem ra tiêu.\n\nCâu đầy đủ: I spent all the savings I had on this.\nNghĩa: Tôi đã tiêu hết số tiền tiết kiệm mình có vào thứ này.\nNguồn: Tatoeba #67334 (CK), bản dịch tham khảo #9015892 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-296371",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 52,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "He cleared his ___ before starting the lecture.",
+      "options": [
+        "throat",
+        "ankle",
+        "elbow",
+        "shoulder"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "throat"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Clear one's throat\" là cụm cố định nghĩa là \"hắng giọng\", việc người ta hay làm trước khi nói. Khuỷu tay, vai hay mắt cá chân không kết hợp với \"clear\" theo nghĩa này.\n\nCâu đầy đủ: He cleared his throat before starting the lecture.\nNghĩa: Anh ấy hắng giọng trước khi bắt đầu bài giảng.\nNguồn: Tatoeba #296371 (CS), bản dịch tham khảo #9014817 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-11535468",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 53,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "You're not allowed to ___ your turn in a game of chess.",
+      "options": [
+        "paint",
+        "swallow",
+        "borrow",
+        "skip"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "skip"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Skip your turn\" nghĩa là bỏ lượt, không đi nước nào; trong cờ vua, đến lượt thì bắt buộc phải đi. Nuốt, mượn hay sơn đều không kết hợp được với \"turn\" (lượt chơi).\n\nCâu đầy đủ: You're not allowed to skip your turn in a game of chess.\nNghĩa: Bạn không được phép bỏ lượt của mình trong một ván cờ vua.\nNguồn: Tatoeba #11535468 (megamanenm), bản dịch tham khảo #13860764 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-4922024",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 54,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "When ___ touches metal, a chemical reaction happens.",
+      "options": [
+        "light",
+        "acid",
+        "shadow",
+        "music"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "acid"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Acid\" là axit, chất có thể gây ra phản ứng hóa học (chemical reaction) khi tiếp xúc với nhiều kim loại. Âm nhạc, ánh sáng hay bóng tối không phải là hóa chất nên không hợp với câu.\n\nCâu đầy đủ: When acid touches metal, a chemical reaction happens.\nNghĩa: Khi axit tiếp xúc với kim loại, một phản ứng hóa học sẽ xảy ra.\nNguồn: Tatoeba #4922024 (gustonrankin), bản dịch tham khảo #4929476 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-27975",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 55,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The doctor forbade me from taking part in the ___.",
+      "options": [
+        "marathon",
+        "medicine",
+        "trophy",
+        "stadium"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "marathon"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Take part in\" nghĩa là tham gia, theo sau phải là một hoạt động hay sự kiện như \"marathon\". Thuốc, sân vận động và chiếc cúp là đồ vật hoặc địa điểm, không phải thứ để tham gia.\n\nCâu đầy đủ: The doctor forbade me from taking part in the marathon.\nNghĩa: Bác sĩ đã cấm tôi tham gia cuộc chạy marathon.\nNguồn: Tatoeba #27975 (Lumi), bản dịch tham khảo #1570305 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-1409030",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 56,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "He ___ having to spend Christmas in the hospital.",
+      "options": [
+        "borrowed",
+        "dreaded",
+        "invited",
+        "repaired"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "dreaded"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Dread + V-ing\" nghĩa là rất sợ một điều không vui sắp phải trải qua. Mời, sửa chữa hay mượn không đi với \"having to do something\" và cũng không tạo thành câu có nghĩa.\n\nCâu đầy đủ: He dreaded having to spend Christmas in the hospital.\nNghĩa: Anh ấy rất sợ phải trải qua Giáng sinh trong bệnh viện.\nNguồn: Tatoeba #1409030 (CK), bản dịch tham khảo #9756331 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13917077",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 57,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "You should delete any unnecessary words from your ___.",
+      "options": [
+        "furniture",
+        "luggage",
+        "thesis",
+        "kitchen"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "thesis"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Thesis\" là luận văn, một văn bản gồm nhiều từ ngữ nên có thể xóa bớt từ thừa. Đồ nội thất, hành lý hay nhà bếp không chứa từ ngữ để mà xóa.\n\nCâu đầy đủ: You should delete any unnecessary words from your thesis.\nNghĩa: Bạn nên xóa mọi từ không cần thiết khỏi luận văn của mình.\nNguồn: Tatoeba #13917077 (end), bản dịch tham khảo #13918408 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-5907693",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 58,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "This is much less money than we ___.",
+      "options": [
+        "listened",
+        "apologized",
+        "arrived",
+        "expected"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "expected"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Less than we expected\" nghĩa là ít hơn chúng tôi dự kiến, dùng để so sánh thực tế với mong đợi. Đến, xin lỗi và lắng nghe là các nội động từ, không thể dùng với \"money\" làm đối tượng so sánh ở đây.\n\nCâu đầy đủ: This is much less money than we expected.\nNghĩa: Số tiền này ít hơn nhiều so với chúng tôi mong đợi.\nNguồn: Tatoeba #5907693 (CK), bản dịch tham khảo #6275324 (moriole), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-13391975",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 59,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Heron's Formula shows how the area of a ___ can be expressed as a function of its side lengths.",
+      "options": [
+        "sphere",
+        "cylinder",
+        "triangle",
+        "circle"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "triangle"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "Công thức Heron tính diện tích tam giác (triangle) khi biết độ dài ba cạnh. Hình tròn, hình cầu và hình trụ không có các cạnh thẳng nên không thể tính theo \"side lengths\".\n\nCâu đầy đủ: Heron's Formula shows how the area of a triangle can be expressed as a function of its side lengths.\nNghĩa: Công thức Heron cho thấy diện tích của một tam giác có thể được biểu diễn dưới dạng hàm số theo độ dài các cạnh của nó.\nNguồn: Tatoeba #13391975 (frpzzd), bản dịch tham khảo #13472127 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-6046784",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 60,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "They have announced a new ___ of their operating system.",
+      "options": [
+        "language",
+        "version",
+        "village",
+        "weather"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "version"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"A new version of\" nghĩa là một phiên bản mới của cái gì đó, rất hay dùng với phần mềm và hệ điều hành (operating system). Thời tiết, ngôn ngữ hay ngôi làng không kết hợp hợp lý với \"of their operating system\".\n\nCâu đầy đủ: They have announced a new version of their operating system.\nNghĩa: Họ đã công bố một phiên bản mới của hệ điều hành của mình.\nNguồn: Tatoeba #6046784 (mailohilohi), bản dịch tham khảo #13594952 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-11535557",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 61,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "If your king has been checkmated then that ___ you lost.",
+      "options": [
+        "opens",
+        "eats",
+        "means",
+        "sings"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "means"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"That means (that)...\" dùng để nêu ý nghĩa hoặc hệ quả của điều vừa nói: bị chiếu hết nghĩa là thua. Ăn, hát hay mở không thể đi với một mệnh đề theo sau như \"you lost\".\n\nCâu đầy đủ: If your king has been checkmated then that means you lost.\nNghĩa: Nếu vua của bạn đã bị chiếu hết thì điều đó có nghĩa là bạn đã thua.\nNguồn: Tatoeba #11535557 (megamanenm), bản dịch tham khảo #13860745 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-gap-273147",
+      "exercise_set_slug": "en-b2-tatoeba-gap",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 62,
+      "question_type": "mcq",
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The advertising ___ generated a lot of business for the company.",
+      "options": [
+        "campaign",
+        "mistake",
+        "ceiling",
+        "illness"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "campaign"
+        ],
+        "normalizer_profile": "en-US",
+        "static_explanation_vi": "\"Advertising campaign\" là cụm từ quen thuộc nghĩa là chiến dịch quảng cáo; \"generate business\" là tạo ra khách hàng, doanh thu. Lỗi lầm, trần nhà hay bệnh tật không hợp với \"advertising\" và cũng không mang lại việc kinh doanh cho công ty.\n\nCâu đầy đủ: The advertising campaign generated a lot of business for the company.\nNghĩa: Chiến dịch quảng cáo đã mang lại nhiều khách hàng và doanh thu cho công ty.\nNguồn: Tatoeba #273147 (CK), bản dịch tham khảo #13841044 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-1422",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 0,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I found a solution, but I found it so fast that it can't be the right solution.",
+      "options": [
+        "Tôi đã tìm ra một lời giải, nhưng tìm ra nhanh đến mức nó không thể là lời giải đúng được.",
+        "Tôi đã tìm ra một lời giải, nhưng tìm ra nhanh đến mức nó chắc chắn là lời giải đúng.",
+        "Tôi vẫn chưa tìm ra lời giải, dù tôi tìm nhanh đến mức không ai có thể theo kịp.",
+        "Tôi đã tìm ra một lời giải, nhưng tìm ra chậm đến mức nó không thể là lời giải đúng được."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi đã tìm ra một lời giải, nhưng tìm ra nhanh đến mức nó không thể là lời giải đúng được."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Cấu trúc \"so + trạng từ + that\" nghĩa là \"đến mức mà\". \"Can't be\" ở đây diễn tả suy luận chắc chắn rằng điều gì đó không đúng, chứ không nói về khả năng làm việc gì.\n\nCâu đầy đủ: I found a solution, but I found it so fast that it can't be the right solution.\nNghĩa: Tôi đã tìm ra một lời giải, nhưng tìm ra nhanh đến mức nó không thể là lời giải đúng được.\nNguồn: Tatoeba #1422 (AlanF_US), bản dịch tham khảo #5717 (khoaharp), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-62622",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 1,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "We hoped we'd be able to win the game.",
+      "options": [
+        "Chúng tôi đã hy vọng mình sẽ có thể thắng trận đấu.",
+        "Chúng tôi đã lo rằng mình sẽ không thể thắng trận đấu.",
+        "Chúng tôi đã hy vọng họ sẽ có thể thắng trận đấu.",
+        "Chúng tôi đã biết chắc mình sẽ có thể thắng trận đấu."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Chúng tôi đã hy vọng mình sẽ có thể thắng trận đấu."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"We'd be able to\" là dạng rút gọn của \"we would be able to\". Vì động từ chính \"hoped\" ở quá khứ nên \"will\" lùi thì thành \"would\".\n\nCâu đầy đủ: We hoped we'd be able to win the game.\nNghĩa: Chúng tôi đã hy vọng mình sẽ có thể thắng trận đấu.\nNguồn: Tatoeba #62622 (CK), bản dịch tham khảo #1542987 (Aomori), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-12041141",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 2,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "Punctuality is of great importance in your new job.",
+      "options": [
+        "Việc đúng giờ có tầm quan trọng rất lớn trong công việc mới của bạn.",
+        "Sự cẩn thận có tầm quan trọng rất lớn trong công việc mới của bạn.",
+        "Việc đúng giờ không quá quan trọng trong công việc mới của bạn.",
+        "Việc đúng giờ từng rất quan trọng trong công việc cũ của bạn."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Việc đúng giờ có tầm quan trọng rất lớn trong công việc mới của bạn."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Punctuality\" là danh từ chỉ sự đúng giờ. Cụm \"be of great importance\" tương đương \"be very important\" nhưng trang trọng hơn.\n\nCâu đầy đủ: Punctuality is of great importance in your new job.\nNghĩa: Việc đúng giờ có tầm quan trọng rất lớn trong công việc mới của bạn.\nNguồn: Tatoeba #12041141 (ceviri_atolyesi), bản dịch tham khảo #12132352 (phongvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-7762155",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 3,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "Identify all the traffic lights in this picture.",
+      "options": [
+        "Hãy xóa tất cả các đèn giao thông trong bức ảnh này.",
+        "Hãy xác định một chiếc đèn giao thông bất kỳ trong bức ảnh này.",
+        "Hãy xác định tất cả các biển báo giao thông trong bức ảnh này.",
+        "Hãy xác định tất cả các đèn giao thông trong bức ảnh này."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Hãy xác định tất cả các đèn giao thông trong bức ảnh này."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Traffic light\" là đèn giao thông, còn biển báo giao thông là \"traffic sign\". \"Identify\" nghĩa là nhận ra, xác định, và \"all\" yêu cầu tìm toàn bộ chứ không chỉ một cái.\n\nCâu đầy đủ: Identify all the traffic lights in this picture.\nNghĩa: Hãy xác định tất cả các đèn giao thông trong bức ảnh này.\nNguồn: Tatoeba #7762155 (Hybrid), bản dịch tham khảo #13565156 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-3839368",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 4,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "Be careful or he'll stab you in the back.",
+      "options": [
+        "Hãy cẩn thận, vì anh ta đã từng đâm sau lưng bạn rồi.",
+        "Hãy yên tâm, anh ta sẽ không bao giờ đâm sau lưng bạn đâu.",
+        "Hãy cẩn thận, nếu không bạn sẽ đâm sau lưng anh ta đấy.",
+        "Hãy cẩn thận, nếu không anh ta sẽ đâm sau lưng bạn đấy."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Hãy cẩn thận, nếu không anh ta sẽ đâm sau lưng bạn đấy."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Stab someone in the back\" là thành ngữ chỉ việc phản bội người tin tưởng mình. Sau câu mệnh lệnh, \"or\" mang nghĩa \"nếu không thì\".\n\nCâu đầy đủ: Be careful or he'll stab you in the back.\nNghĩa: Hãy cẩn thận, nếu không anh ta sẽ đâm sau lưng bạn đấy.\nNguồn: Tatoeba #3839368 (Hybrid), bản dịch tham khảo #3839529 (letuananh), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-13580374",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 5,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I can listen to just about any genre and like it.",
+      "options": [
+        "Tôi chỉ có thể nghe đúng một thể loại và thấy thích nó.",
+        "Tôi có thể nghe hầu như bất kỳ thể loại nào và đều thấy thích.",
+        "Tôi hầu như không thể nghe thể loại nào mà thấy thích.",
+        "Tôi có thể nghe hầu như bất kỳ thể loại nào nhưng chẳng thích."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi có thể nghe hầu như bất kỳ thể loại nào và đều thấy thích."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Just about\" ở đây nghĩa là \"gần như, hầu như\", không phải \"chỉ\". \"Just about any genre\" là hầu như bất kỳ thể loại nào.\n\nCâu đầy đủ: I can listen to just about any genre and like it.\nNghĩa: Tôi có thể nghe hầu như bất kỳ thể loại nào và đều thấy thích.\nNguồn: Tatoeba #13580374 (rul), bản dịch tham khảo #13581066 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-5226704",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 6,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I'm convinced we can finish this by tomorrow.",
+      "options": [
+        "Tôi không tin chúng ta có thể hoàn thành việc này trước ngày mai hoặc muộn nhất là trong ngày mai.",
+        "Tôi tin chắc chúng ta có thể hoàn thành việc này trước ngày mai hoặc muộn nhất là trong ngày mai.",
+        "Tôi tin chắc chúng ta có thể bắt đầu việc này trước ngày mai hoặc muộn nhất là trong ngày mai.",
+        "Tôi tin chắc họ có thể hoàn thành việc này trước ngày mai hoặc muộn nhất là trong ngày mai."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi tin chắc chúng ta có thể hoàn thành việc này trước ngày mai hoặc muộn nhất là trong ngày mai."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"I'm convinced (that)...\" diễn tả niềm tin chắc chắn. \"By tomorrow\" chỉ hạn chót, tức là muộn nhất đến ngày mai phải xong.\n\nCâu đầy đủ: I'm convinced we can finish this by tomorrow.\nNghĩa: Tôi tin chắc chúng ta có thể hoàn thành việc này trước ngày mai hoặc muộn nhất là trong ngày mai.\nNguồn: Tatoeba #5226704 (CK), bản dịch tham khảo #6275215 (moriole), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-2268114",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 7,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The engineers drew up plans for a new dock.",
+      "options": [
+        "Các kỹ sư đã lập bản thiết kế cho một con tàu mới.",
+        "Các kỹ sư sắp lập bản thiết kế cho một bến tàu mới.",
+        "Các kỹ sư đã lập bản thiết kế cho một bến tàu mới.",
+        "Các kỹ sư đã hủy bản thiết kế cho một bến tàu mới."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Các kỹ sư đã lập bản thiết kế cho một bến tàu mới."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Draw up\" (quá khứ là \"drew up\") nghĩa là soạn thảo, lập ra kế hoạch, bản thiết kế hay hợp đồng. \"Dock\" là bến tàu, không phải con tàu.\n\nCâu đầy đủ: The engineers drew up plans for a new dock.\nNghĩa: Các kỹ sư đã lập bản thiết kế cho một bến tàu mới.\nNguồn: Tatoeba #2268114 (_undertoad), bản dịch tham khảo #3467902 (tucm), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-7796085",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 8,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "My motorbike uses up a lot of gas.",
+      "options": [
+        "Xe máy của tôi tốn rất ít xăng.",
+        "Xe máy của tôi ngốn rất nhiều xăng.",
+        "Ô tô của tôi ngốn rất nhiều xăng.",
+        "Xe máy của tôi chứa được rất nhiều xăng."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Xe máy của tôi ngốn rất nhiều xăng."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Use up\" nghĩa là tiêu thụ, dùng hết. Trong tiếng Anh Mỹ, \"gas\" thường chỉ xăng (gasoline), người Anh gọi là \"petrol\".\n\nCâu đầy đủ: My motorbike uses up a lot of gas.\nNghĩa: Xe máy của tôi ngốn rất nhiều xăng.\nNguồn: Tatoeba #7796085 (sharris123), bản dịch tham khảo #4302189 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-67756",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 9,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "Those who are suffering from hunger in Africa need urgent help.",
+      "options": [
+        "Những người đang chịu cảnh đói ở châu Phi cần được giúp đỡ lâu dài.",
+        "Những người từng chịu cảnh đói ở châu Phi đã được giúp đỡ khẩn cấp.",
+        "Những người đang chịu bệnh tật ở châu Phi cần được giúp đỡ khẩn cấp.",
+        "Những người đang chịu cảnh đói ở châu Phi cần được giúp đỡ khẩn cấp."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Những người đang chịu cảnh đói ở châu Phi cần được giúp đỡ khẩn cấp."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Those who...\" nghĩa là \"những người mà...\", và \"suffer from\" là chịu đựng điều gì đó. \"Urgent\" nghĩa là khẩn cấp, cần làm ngay, khác với \"long-term\" là lâu dài.\n\nCâu đầy đủ: Those who are suffering from hunger in Africa need urgent help.\nNghĩa: Những người đang chịu cảnh đói ở châu Phi cần được giúp đỡ khẩn cấp.\nNguồn: Tatoeba #67756 (CK), bản dịch tham khảo #1542196 (Aomori), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-5861556",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 10,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The two nations have had no diplomatic relations for nearly three decades.",
+      "options": [
+        "Hai quốc gia đã không có quan hệ ngoại giao trong gần ba thập kỷ nay.",
+        "Hai quốc gia đã có quan hệ ngoại giao trong gần ba thập kỷ nay.",
+        "Hai quốc gia đã không có quan hệ ngoại giao trong hơn ba thập kỷ nay.",
+        "Hai quốc gia đã không có quan hệ thương mại trong gần ba thập kỷ nay."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Hai quốc gia đã không có quan hệ ngoại giao trong gần ba thập kỷ nay."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Thì hiện tại hoàn thành \"have had\" đi với \"for\" diễn tả tình trạng kéo dài từ quá khứ đến nay. \"Nearly\" nghĩa là gần, chưa tới, còn \"no\" trước danh từ mang nghĩa phủ định.\n\nCâu đầy đủ: The two nations have had no diplomatic relations for nearly three decades.\nNghĩa: Hai quốc gia đã không có quan hệ ngoại giao trong gần ba thập kỷ nay.\nNguồn: Tatoeba #5861556 (Amastan), bản dịch tham khảo #8960959 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-312347",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 11,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "She wished for a more relaxing life, but that was impossible under the circumstances.",
+      "options": [
+        "Cô ấy ước có một cuộc sống thư thả hơn, và trong hoàn cảnh đó thì điều ấy là có thể.",
+        "Cô ấy ước có một cuộc sống thư thả hơn, nhưng trong hoàn cảnh đó thì điều ấy là không thể.",
+        "Cô ấy đã có một cuộc sống thư thả hơn, dù trong hoàn cảnh đó điều ấy tưởng như không thể.",
+        "Cô ấy ước có một cuộc sống sôi động hơn, nhưng trong hoàn cảnh đó thì điều ấy là không thể."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Cô ấy ước có một cuộc sống thư thả hơn, nhưng trong hoàn cảnh đó thì điều ấy là không thể."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Wish for\" + danh từ nghĩa là ước có điều gì, chưa chắc đã đạt được. \"Under the circumstances\" là cụm cố định, nghĩa là \"trong hoàn cảnh đó\".\n\nCâu đầy đủ: She wished for a more relaxing life, but that was impossible under the circumstances.\nNghĩa: Cô ấy ước có một cuộc sống thư thả hơn, nhưng trong hoàn cảnh đó thì điều ấy là không thể.\nNguồn: Tatoeba #312347 (CK), bản dịch tham khảo #8992578 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-13879535",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 12,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "This video will guide you through creating your profile.",
+      "options": [
+        "Video này đã hướng dẫn bạn từng bước tạo hồ sơ của mình.",
+        "Video này sẽ hướng dẫn bạn từng bước tạo hồ sơ của mình.",
+        "Video này sẽ hướng dẫn bạn từng bước xóa hồ sơ của mình.",
+        "Bạn sẽ quay video này để hướng dẫn cách tạo hồ sơ của mình."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Video này sẽ hướng dẫn bạn từng bước tạo hồ sơ của mình."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Guide someone through something\" nghĩa là hướng dẫn ai đó đi qua từng bước của một quá trình. Sau giới từ \"through\", động từ phải ở dạng V-ing: \"creating\".\n\nCâu đầy đủ: This video will guide you through creating your profile.\nNghĩa: Video này sẽ hướng dẫn bạn từng bước tạo hồ sơ của mình.\nNguồn: Tatoeba #13879535 (menaud), bản dịch tham khảo #13881425 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-294891",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 13,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "He lost a fortune in the stock market.",
+      "options": [
+        "Anh ấy đã mất cả một gia tài trên thị trường chứng khoán.",
+        "Anh ấy đã mất cả một gia tài trên thị trường bất động sản.",
+        "Anh ấy đã kiếm được cả một gia tài trên thị trường chứng khoán.",
+        "Anh ấy đã mất một khoản tiền nhỏ trên thị trường chứng khoán."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Anh ấy đã mất cả một gia tài trên thị trường chứng khoán."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Fortune\" ở đây là một khoản tiền rất lớn, không phải \"vận may\". \"Lose a fortune\" là mất rất nhiều tiền, trái nghĩa với \"make a fortune\"; \"stock market\" là thị trường chứng khoán.\n\nCâu đầy đủ: He lost a fortune in the stock market.\nNghĩa: Anh ấy đã mất cả một gia tài trên thị trường chứng khoán.\nNguồn: Tatoeba #294891 (CK), bản dịch tham khảo #9003262 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-292074",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 14,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "He is too much of a coward to attempt it.",
+      "options": [
+        "Anh ta quá lười biếng nên không muốn thử làm việc đó.",
+        "Anh ta quá hèn nhát nên không dám thử làm việc đó.",
+        "Anh ta tuy hèn nhát nhưng vẫn dám thử làm việc đó.",
+        "Anh ta không hề hèn nhát nên đã dám thử làm việc đó."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Anh ta quá hèn nhát nên không dám thử làm việc đó."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Cấu trúc \"too much of a + danh từ + to V\" nghĩa là \"quá... đến mức không thể làm gì\", nên câu mang nghĩa phủ định dù không có \"not\". \"Coward\" là kẻ hèn nhát, không phải người lười biếng.\n\nCâu đầy đủ: He is too much of a coward to attempt it.\nNghĩa: Anh ta quá hèn nhát nên không dám thử làm việc đó.\nNguồn: Tatoeba #292074 (CK), bản dịch tham khảo #1548748 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-329120",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 15,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The whole world needs to tackle the problem of climate change together.",
+      "options": [
+        "Cả thế giới cần cùng nhau giải quyết vấn đề ô nhiễm nguồn nước.",
+        "Cả thế giới đã cùng nhau giải quyết xong vấn đề biến đổi khí hậu.",
+        "Mỗi nước cần tự mình giải quyết vấn đề biến đổi khí hậu.",
+        "Cả thế giới cần cùng nhau giải quyết vấn đề biến đổi khí hậu."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Cả thế giới cần cùng nhau giải quyết vấn đề biến đổi khí hậu."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Tackle\" nghĩa là bắt tay giải quyết một vấn đề khó, còn \"need to\" chỉ việc cần làm chứ chưa hoàn thành. \"Together\" nhấn mạnh sự chung sức, trái với việc mỗi nước tự làm riêng.\n\nCâu đầy đủ: The whole world needs to tackle the problem of climate change together.\nNghĩa: Cả thế giới cần cùng nhau giải quyết vấn đề biến đổi khí hậu.\nNguồn: Tatoeba #329120 (fcbond), bản dịch tham khảo #9017227 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-326346",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 16,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The workers pushed for a raise in salary.",
+      "options": [
+        "Các công nhân đã gây sức ép đòi giảm giờ làm.",
+        "Các công nhân đã từ chối đề nghị tăng lương.",
+        "Các công nhân đã gây sức ép đòi tăng lương.",
+        "Các công nhân đã được tăng lương như mong muốn."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Các công nhân đã gây sức ép đòi tăng lương."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Push for something\" nghĩa là thúc ép, vận động để đạt được điều gì, chưa cho biết kết quả có đạt được hay không. \"A raise in salary\" là việc tăng lương.\n\nCâu đầy đủ: The workers pushed for a raise in salary.\nNghĩa: Các công nhân đã gây sức ép đòi tăng lương.\nNguồn: Tatoeba #326346 (CK), bản dịch tham khảo #9734496 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-6549881",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 17,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I am not authorized to answer that question.",
+      "options": [
+        "Tôi không có đủ kiến thức để trả lời câu hỏi đó.",
+        "Tôi không có thời gian để trả lời câu hỏi đó.",
+        "Tôi không có thẩm quyền trả lời câu hỏi đó.",
+        "Tôi không có thẩm quyền đặt ra câu hỏi đó."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi không có thẩm quyền trả lời câu hỏi đó."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Be authorized to do something\" nghĩa là được trao quyền hoặc được cho phép chính thức để làm gì. Câu này nói về quyền hạn, không nói về kiến thức hay thời gian.\n\nCâu đầy đủ: I am not authorized to answer that question.\nNghĩa: Tôi không có thẩm quyền trả lời câu hỏi đó.\nNguồn: Tatoeba #6549881 (Hybrid), bản dịch tham khảo #12056266 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-309402",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 18,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "With her help, my French improved little by little.",
+      "options": [
+        "Nhờ tôi giúp đỡ, tiếng Pháp của cô ấy đã dần dần tiến bộ.",
+        "Nhờ cô ấy giúp đỡ, tiếng Pháp của tôi đã tiến bộ vượt bậc.",
+        "Dù cô ấy giúp đỡ, tiếng Pháp của tôi vẫn không tiến bộ.",
+        "Nhờ cô ấy giúp đỡ, tiếng Pháp của tôi đã dần dần tiến bộ."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Nhờ cô ấy giúp đỡ, tiếng Pháp của tôi đã dần dần tiến bộ."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Little by little\" nghĩa là từng chút một, dần dần, trái với tiến bộ nhanh vượt bậc. \"With her help\" cho biết cô ấy là người giúp, còn \"my French\" là tiếng Pháp của người nói.\n\nCâu đầy đủ: With her help, my French improved little by little.\nNghĩa: Nhờ cô ấy giúp đỡ, tiếng Pháp của tôi đã dần dần tiến bộ.\nNguồn: Tatoeba #309402 (CM), bản dịch tham khảo #1575828 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-284200",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 19,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I was relieved to hear that he was safe.",
+      "options": [
+        "Tôi thấy lo lắng khi nghe tin anh ấy không an toàn.",
+        "Tôi thấy ngạc nhiên khi nghe tin anh ấy vẫn an toàn.",
+        "Anh ấy thấy nhẹ nhõm khi nghe tin tôi vẫn an toàn.",
+        "Tôi thấy nhẹ nhõm khi nghe tin anh ấy vẫn an toàn."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi thấy nhẹ nhõm khi nghe tin anh ấy vẫn an toàn."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Relieved\" diễn tả cảm giác nhẹ nhõm khi hết lo lắng, khác với \"surprised\" (ngạc nhiên). Cấu trúc \"be relieved to hear that...\" dùng khi nghe được tin khiến mình yên lòng.\n\nCâu đầy đủ: I was relieved to hear that he was safe.\nNghĩa: Tôi thấy nhẹ nhõm khi nghe tin anh ấy vẫn an toàn.\nNguồn: Tatoeba #284200 (CK), bản dịch tham khảo #9003273 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-282912",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 20,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "He suddenly started doing an impression of an announcer and we all cracked up.",
+      "options": [
+        "Anh ấy bỗng nhiên bắt chước một phát thanh viên và tất cả chúng tôi đều nổi giận.",
+        "Anh ấy bỗng nhiên chế giễu một phát thanh viên và tất cả chúng tôi bỏ đi.",
+        "Anh ấy bỗng nhiên bắt chước một phát thanh viên và tất cả chúng tôi cười phá lên.",
+        "Anh ấy bỗng nhiên gây ấn tượng với một phát thanh viên và tất cả chúng tôi cười phá lên."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Anh ấy bỗng nhiên bắt chước một phát thanh viên và tất cả chúng tôi cười phá lên."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Do an impression of someone\" nghĩa là bắt chước giọng nói, điệu bộ của ai đó, khác với \"make an impression on\" (gây ấn tượng với). \"Crack up\" là cụm thân mật nghĩa là cười phá lên.\n\nCâu đầy đủ: He suddenly started doing an impression of an announcer and we all cracked up.\nNghĩa: Anh ấy bỗng nhiên bắt chước một phát thanh viên và tất cả chúng tôi cười phá lên.\nNguồn: Tatoeba #282912 (CK), bản dịch tham khảo #1581200 (ngdongit), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-3137192",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 21,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I can bring in some more sophisticated equipment if you think we need it.",
+      "options": [
+        "Tôi có thể mang đến một số thiết bị tinh vi hơn nếu bạn nghĩ chúng ta cần.",
+        "Tôi đã mang đến một số thiết bị tinh vi hơn vì bạn nghĩ chúng ta cần.",
+        "Tôi có thể mang đến một số thiết bị rẻ tiền hơn nếu bạn nghĩ chúng ta cần.",
+        "Tôi có thể mang đến một số thiết bị đơn giản hơn nếu bạn nghĩ chúng ta cần."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi có thể mang đến một số thiết bị tinh vi hơn nếu bạn nghĩ chúng ta cần."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Sophisticated\" khi nói về máy móc nghĩa là tinh vi, hiện đại, trái với đơn giản. \"Can... if...\" là lời đề nghị kèm điều kiện, việc mang thiết bị đến chưa xảy ra.\n\nCâu đầy đủ: I can bring in some more sophisticated equipment if you think we need it.\nNghĩa: Tôi có thể mang đến một số thiết bị tinh vi hơn nếu bạn nghĩ chúng ta cần.\nNguồn: Tatoeba #3137192 (CK), bản dịch tham khảo #9010189 (Kenbi93), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-1318",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 22,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The last person I told my idea to thought I was nuts.",
+      "options": [
+        "Người gần đây nhất nghe tôi kể ý tưởng của mình đã nghĩ tôi rất thông minh.",
+        "Người gần đây nhất kể cho tôi nghe ý tưởng của họ đã nghĩ tôi bị điên.",
+        "Người đầu tiên nghe tôi kể ý tưởng của mình đã nghĩ tôi bị điên.",
+        "Người gần đây nhất nghe tôi kể ý tưởng của mình đã nghĩ tôi bị điên."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Người gần đây nhất nghe tôi kể ý tưởng của mình đã nghĩ tôi bị điên."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"I told my idea to\" là mệnh đề quan hệ rút gọn bổ nghĩa cho \"the last person\", nên người nói là người kể ý tưởng, còn động từ chính của câu là \"thought\". \"Nuts\" là từ thân mật nghĩa là điên rồ.\n\nCâu đầy đủ: The last person I told my idea to thought I was nuts.\nNghĩa: Người gần đây nhất nghe tôi kể ý tưởng của mình đã nghĩ tôi bị điên.\nNguồn: Tatoeba #1318 (Zifre), bản dịch tham khảo #12529249 (thanhcona40), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-247522",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 23,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "At our high school, French is an elective.",
+      "options": [
+        "Ở trường cấp ba của chúng tôi, tiếng Pháp là môn tự chọn.",
+        "Ở trường cấp hai của chúng tôi, tiếng Pháp là môn tự chọn.",
+        "Ở trường cấp ba của chúng tôi, tiếng Pháp là môn bắt buộc.",
+        "Ở trường cấp ba của chúng tôi, tiếng Pháp là môn được yêu thích nhất."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Ở trường cấp ba của chúng tôi, tiếng Pháp là môn tự chọn."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Elective\" là môn tự chọn, trái nghĩa với \"compulsory/required subject\" (môn bắt buộc). \"High school\" là trường cấp ba, còn cấp hai thường gọi là \"middle school\" hoặc \"junior high school\".\n\nCâu đầy đủ: At our high school, French is an elective.\nNghĩa: Ở trường cấp ba của chúng tôi, tiếng Pháp là môn tự chọn.\nNguồn: Tatoeba #247522 (CK), bản dịch tham khảo #5772359 (yippe), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-45007",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 24,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The bird was half as large as an eagle.",
+      "options": [
+        "Con chim đó to gấp rưỡi con đại bàng.",
+        "Con chim đó to gấp đôi con đại bàng.",
+        "Con chim đó to bằng nửa con đại bàng.",
+        "Con chim đó to bằng con đại bàng."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Con chim đó to bằng nửa con đại bàng."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Cấu trúc \"half as + tính từ + as\" nghĩa là chỉ bằng một nửa so với vật được so sánh. Muốn nói gấp đôi phải dùng \"twice as large as\", còn bằng nhau thì dùng \"as large as\".\n\nCâu đầy đủ: The bird was half as large as an eagle.\nNghĩa: Con chim đó to bằng nửa con đại bàng.\nNguồn: Tatoeba #45007 (orcrist), bản dịch tham khảo #9082295 (dotheduyet1999), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-287164",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 25,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "The desire he has had for years has been fulfilled.",
+      "options": [
+        "Mong ước anh ấy ấp ủ nhiều năm nay vẫn chưa được thực hiện.",
+        "Mong ước anh ấy ấp ủ nhiều năm nay đã được thực hiện.",
+        "Mong ước anh ấy ấp ủ nhiều năm nay sắp được thực hiện.",
+        "Mong ước anh ấy mới có gần đây đã được thực hiện."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Mong ước anh ấy ấp ủ nhiều năm nay đã được thực hiện."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Has been fulfilled\" là thì hiện tại hoàn thành ở thể bị động, cho biết mong ước đã thành hiện thực. Mệnh đề \"he has had for years\" bổ nghĩa cho \"the desire\", chỉ mong ước có từ nhiều năm nay.\n\nCâu đầy đủ: The desire he has had for years has been fulfilled.\nNghĩa: Mong ước anh ấy ấp ủ nhiều năm nay đã được thực hiện.\nNguồn: Tatoeba #287164 (CM), bản dịch tham khảo #1577537 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-323724",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 26,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "My eyes are very sensitive to the light.",
+      "options": [
+        "Mắt tôi rất nhạy cảm với ánh sáng.",
+        "Mắt tôi không nhạy cảm với ánh sáng.",
+        "Mắt tôi rất dễ chịu với ánh sáng.",
+        "Da tôi rất nhạy cảm với ánh sáng."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Mắt tôi rất nhạy cảm với ánh sáng."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Be sensitive to\" nghĩa là \"nhạy cảm với\", luôn đi với giới từ \"to\". Đừng nhầm \"sensitive\" (nhạy cảm) với \"sensible\" (hợp lý, biết điều).\n\nCâu đầy đủ: My eyes are very sensitive to the light.\nNghĩa: Mắt tôi rất nhạy cảm với ánh sáng.\nNguồn: Tatoeba #323724 (CM), bản dịch tham khảo #6535189 (Hung), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-1371",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 27,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I am a flawed person, but these are flaws that can easily be fixed.",
+      "options": [
+        "Tôi là người có nhiều khuyết điểm, nhưng đó là những khuyết điểm có thể dễ dàng sửa được.",
+        "Tôi là người có nhiều khuyết điểm, nhưng đó là những khuyết điểm đã được sửa xong.",
+        "Tôi là người có nhiều khuyết điểm, nhưng đó là những khuyết điểm rất khó sửa được.",
+        "Tôi là người có nhiều ưu điểm, nhưng đó là những ưu điểm có thể dễ dàng mất đi."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi là người có nhiều khuyết điểm, nhưng đó là những khuyết điểm có thể dễ dàng sửa được."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Flawed\" là tính từ chỉ người hoặc vật có khuyết điểm, còn \"flaw\" là danh từ \"khuyết điểm\". Cấu trúc bị động \"can be fixed\" nghĩa là \"có thể sửa được\", chỉ khả năng chứ không phải việc đã làm xong.\n\nCâu đầy đủ: I am a flawed person, but these are flaws that can easily be fixed.\nNghĩa: Tôi là người có nhiều khuyết điểm, nhưng đó là những khuyết điểm có thể dễ dàng sửa được.\nNguồn: Tatoeba #1371 (Zifre), bản dịch tham khảo #5703 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-13564391",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 28,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "I have more than two hundred recipes in that notebook.",
+      "options": [
+        "Tôi có hơn hai nghìn công thức nấu ăn trong cuốn sổ đó.",
+        "Tôi có hơn hai trăm hóa đơn mua hàng trong cuốn sổ đó.",
+        "Tôi có hơn hai trăm công thức nấu ăn trong cuốn sổ đó.",
+        "Tôi có gần hai trăm công thức nấu ăn trong cuốn sổ đó."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Tôi có hơn hai trăm công thức nấu ăn trong cuốn sổ đó."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Recipe\" là công thức nấu ăn, dễ nhầm với \"receipt\" (hóa đơn, biên lai). \"More than\" nghĩa là \"hơn\", và \"hundred\" không thêm \"s\" khi đứng sau một con số cụ thể.\n\nCâu đầy đủ: I have more than two hundred recipes in that notebook.\nNghĩa: Tôi có hơn hai trăm công thức nấu ăn trong cuốn sổ đó.\nNguồn: Tatoeba #13564391 (araneo), bản dịch tham khảo #13565027 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-3774755",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 29,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "Her long hair cascaded down over her shoulders.",
+      "options": [
+        "Mái tóc ngắn của cô ấy chỉ vừa chạm bờ vai.",
+        "Mái tóc dài của cô ấy buông xõa xuống bờ vai.",
+        "Chiếc khăn dài của cô ấy buông xuống bờ vai.",
+        "Mái tóc dài của cô ấy được búi cao trên đầu."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Mái tóc dài của cô ấy buông xõa xuống bờ vai."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Cascade\" vốn chỉ dòng thác đổ, khi dùng với tóc thì gợi hình ảnh mái tóc buông xõa mềm mại. \"Down over her shoulders\" cho biết tóc phủ xuống qua vai.\n\nCâu đầy đủ: Her long hair cascaded down over her shoulders.\nNghĩa: Mái tóc dài của cô ấy buông xõa xuống bờ vai.\nNguồn: Tatoeba #3774755 (Hybrid), bản dịch tham khảo #5759062 (yippe), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-2470562",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 30,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "A chemical reaction takes place in one or more steps.",
+      "options": [
+        "Một phản ứng hóa học chỉ diễn ra qua một bước duy nhất.",
+        "Một phản ứng hóa học luôn diễn ra qua nhiều bước.",
+        "Một phản ứng hóa học dừng lại sau một hoặc nhiều bước.",
+        "Một phản ứng hóa học diễn ra qua một hoặc nhiều bước."
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Một phản ứng hóa học diễn ra qua một hoặc nhiều bước."
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "\"Take place\" nghĩa là \"diễn ra, xảy ra\" và không dùng ở thể bị động. \"One or more\" nghĩa là \"một hoặc nhiều hơn\", tức là có thể chỉ có một bước.\n\nCâu đầy đủ: A chemical reaction takes place in one or more steps.\nNghĩa: Một phản ứng hóa học diễn ra qua một hoặc nhiều bước.\nNguồn: Tatoeba #2470562 (BoriQa), bản dịch tham khảo #4929477 (trieuho), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-b2-tatoeba-meaning-13502173",
+      "exercise_set_slug": "en-b2-tatoeba-meaning",
+      "knowledge_item_slug": null,
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "order_index": 31,
+      "question_type": "mcq",
+      "prompt_vi": "Câu này có nghĩa là gì?",
+      "prompt_target": "How many species of birds do you think there are?",
+      "options": [
+        "Bạn nghĩ có tất cả bao nhiêu loài cá?",
+        "Bạn nghĩ có bao nhiêu con chim ở đây?",
+        "Bạn nghĩ có tất cả bao nhiêu loài chim?",
+        "Bạn đã nhìn thấy tất cả bao nhiêu loài chim?"
+      ],
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "Bạn nghĩ có tất cả bao nhiêu loài chim?"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Khi chèn \"do you think\" vào câu hỏi, phần sau trở lại trật tự câu kể: \"there are\" chứ không phải \"are there\". \"Species\" nghĩa là \"loài\", có dạng số ít và số nhiều giống nhau.\n\nCâu đầy đủ: How many species of birds do you think there are?\nNghĩa: Bạn nghĩ có tất cả bao nhiêu loài chim?\nNguồn: Tatoeba #13502173 (CK), bản dịch tham khảo #13503048 (leucammieuvu), CC BY 2.0 FR.",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

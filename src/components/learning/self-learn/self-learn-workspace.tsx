@@ -5,7 +5,7 @@ import { BookOpen, ClipboardCheck, Lock, RotateCcw, Search, Sparkles } from "luc
 import { Button } from "@/components/ui/button";
 import { vi } from "@/lib/i18n/vi";
 import { SELF_LEARN_LANGUAGES, type SelfLearnLanguageCode } from "@/lib/languages";
-import { CEFR_LEVELS, HSK_LEVELS } from "@/lib/exercise/taxonomy";
+import { SELF_LEARN_LEVELS } from "@/lib/exercise/taxonomy";
 import { forgetDraft, QuestionRunner, readDraft, type ExamDraft } from "./question-runner";
 import {
   acceptedText,
@@ -19,7 +19,7 @@ import {
 
 type Mode = "learn" | "practice" | "mock_test" | "review";
 
-// shortcut: loads a whole language (about 110 items) and filters in the browser; page by category when one passes 200.
+// shortcut: loads a whole language (up to 177 notes, checked by exercise.test.ts) and filters in the browser; page by category when one passes 200.
 const KNOWLEDGE_LIMIT = "200";
 
 /** Keeps the order of the list, one heading per level. */
@@ -63,7 +63,7 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const levels = language === "zh-CN" ? HSK_LEVELS : CEFR_LEVELS;
+  const levels = SELF_LEARN_LEVELS[language];
 
   /** Loads one list. Only the newest request may change the screen, and a failed one leaves the list empty. */
   const load = useCallback(async (path: string, apply: (data: { items?: KnowledgeItemView[]; sets?: ExerciseSetView[]; mistakes?: MistakeItemView[] }) => void) => {
@@ -322,28 +322,16 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
       {error && <p className="learn-subtle" role="alert">{error}</p>}
 
       {mode !== "review" && !loading && labels.size > 1 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={S.categoryLabel}>
-          {[["", S.categoryAll] as const, ...labels].map(([key, label]) => (
-            <Button
-              key={key}
-              type="button"
-              variant={activeCategory === key ? "default" : "outline"}
-              size="sm"
-              className="min-h-[44px]"
-              aria-pressed={activeCategory === key}
-              onClick={() => setCategory(key)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+        <select className="learn-input min-h-[44px] sm:max-w-xs" aria-label={S.categoryLabel} value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
+          {[["", S.categoryAll] as const, ...labels].map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
       )}
 
       {/* Mode 1: Learn with 0-LLM Tier 1 search + Tier 2 explicit Mewmew */}
       {mode === "learn" && (
         <section className="learn-list">
           <form
-            className="learn-box flex flex-col gap-2 sm:flex-row"
+            className="learn-box sm:grid-cols-[minmax(0,1fr)_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               setAppliedQuery(searchText.trim());

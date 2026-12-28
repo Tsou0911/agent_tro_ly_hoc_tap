@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gradeExerciseAttempt, gradeQuestion, type PrivateAnswerItem } from "./grader";
 import { normalizeAnswer, normalizeEnUs, normalizeZhCn, stripPinyinTones } from "./normalizer";
 import { selfLearnSeedFileSchema } from "./schemas";
-import { defaultCefrLevel, isValidDisplayLevel, levelSystemFor } from "./taxonomy";
+import { defaultCefrLevel, isValidDisplayLevel, levelSystemFor, SELF_LEARN_LEVELS } from "./taxonomy";
 
 describe("exercise taxonomy", () => {
   it("maps language to native level system without forcing HSK <-> CEFR equivalence", () => {
@@ -166,9 +166,29 @@ describe("deterministic grader", () => {
 });
 
 describe("generated open-source ETL seed files (EN & ZH)", () => {
+  it("fits every language in the lists of the self-learn page, which cut the rest without a message", () => {
+    const total: Record<string, { notes: number; sets: number }> = {};
+    const dir = join(process.cwd(), "supabase", "seeds");
+    const levels: Record<string, Set<string>> = {};
+    for (const file of readdirSync(dir).filter((name) => name.startsWith("self-learn-") && name.endsWith(".json"))) {
+      const seed = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      const sum = (total[seed.language] ??= { notes: 0, sets: 0 });
+      sum.notes += seed.knowledge_items.length;
+      sum.sets += seed.exercise_sets.length;
+      for (const item of seed.knowledge_items) (levels[seed.language] ??= new Set()).add(item.display_level);
+    }
+    for (const [language, found] of Object.entries(levels)) expect([...found].sort()).toEqual([...SELF_LEARN_LEVELS[language as "en-US"]]);
+    for (const [language, { notes, sets }] of Object.entries(total)) {
+      expect(notes, language).toBeLessThanOrEqual(200); // KNOWLEDGE_LIMIT in self-learn-workspace.tsx
+      expect(sets, language).toBeLessThanOrEqual(60); // GET /api/self-learn/exercises
+    }
+  });
+
   for (const [file, expectedLang, expectedSystem] of [
     ["self-learn-en.json", "en-US", "CEFR"],
     ["self-learn-zh.json", "zh-CN", "HSK"],
+    ["self-learn-zh-tatoeba.json", "zh-CN", "HSK"],
+    ["self-learn-en-b2.json", "en-US", "CEFR"],
   ] as const) {
     it(`validates supabase/seeds/${file} against selfLearnSeedFileSchema and referential integrity`, () => {
       const raw = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));
@@ -193,6 +213,12 @@ describe("generated open-source ETL seed files (EN & ZH)", () => {
         }
         if (q.question_type === "sentence_ordering") {
           expect(q.answer.accepted_answers.length, q.slug).toBeGreaterThanOrEqual(2);
+          expect([...q.options].sort(), q.slug).toEqual([...q.answer.accepted_answers].sort());
+          expect(q.options, q.slug).not.toEqual(q.answer.accepted_answers);
+        }
+        if (q.question_type === "mcq") {
+          expect(new Set(q.options).size, q.slug).toBe(q.options.length);
+          expect(q.options.filter((o) => q.answer.accepted_answers.includes(o)).length, q.slug).toBe(1);
         }
       }
     });

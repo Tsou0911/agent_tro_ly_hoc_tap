@@ -138,7 +138,7 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 
 | | ID | Việc | Kết quả |
 |---|---|---|---|
-| [~] | S2-01 | Migration + schema.sql: student_annotations, knowledge_concepts, concept_links (RLS, khóa khi thi, tối đa 100 vết bôi/tài liệu) và RPC student_class_overview | Bảng + RLS + trigger giới hạn + RPC; PGlite connected_data 19/19; lc-reviewer APPROVE + lc-security-auditor PASS; chờ merge sau M9-03 (2026-12-21 15:16) |
+| [x] | S2-01 | Migration + schema.sql: student_annotations, knowledge_concepts, concept_links (RLS, khóa khi thi, tối đa 100 vết bôi/tài liệu) và RPC student_class_overview | **Đã gỡ 28/12/2026** theo quyết định của chủ dự án: chưa có code nào dùng (migration 202612280301). Bôi vàng và ghi chú vẫn lưu trên máy (M9-03) |
 | [~] | S2-06 | Đề khác nhau mỗi lần mở: rút câu chưa làm, đảo câu và lựa chọn, làm lại (0 token, không đổi DB) | drawExam rút câu chưa gặp trước, giữ nguyên nhóm bài đọc; làm lại đề này / đề khác; chỉ chấm câu đã rút. lc-reviewer APPROVE, 998 test, build OK, đạt với Supabase local (2026-12-22 11:50) |
 | [~] | S2-07 | Trang ôn luyện kiểu Study4: hai cột, bảng số câu, bôi vàng và ghi chú | Hai cột, bảng số câu, đồng hồ, đánh dấu xem lại, bôi màu và ghi chú trên máy. QA Chrome 360/390/1280 và với Supabase local (2026-12-22 11:50) |
 | [~] | S2-08 | Dịch nghĩa đoạn được chọn: từ vựng đã duyệt → bản dịch đã lưu → AI | POST /api/self-learn/translate + translation_cache (migration 202612220101, cần áp lên DB thật); chỉ dịch chữ có trong câu hỏi. Đạt với Supabase local và LLM thật (2026-12-22 11:50) |
@@ -160,6 +160,8 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 | [~] | AUD-09 | Đợt sửa 27/12: khóa khi thi, lộ đáp án qua AI, giới hạn lạm dụng, thứ tự lưu bài thi | Migration 202612270101–202612270901, nằm trong 9ffcc57; chờ merge |
 | [~] | AUD-10 | Đợt sửa 28/12: quên mật khẩu, lượt nghe khi thi, xóa đề, sửa đáp án và chấm lại, xóa tài khoản, test trình duyệt | Migration 202612280101, `e2e/exam.e2e.ts`, `scripts/delete-account.ts`; chờ merge |
 | [~] | AUD-11 | Giới hạn dữ liệu giám sát mỗi phiên thi (audit 28/12, MEDIUM) | Migration 202612280201, kiểm trong `exam_telemetry.sql`; chờ merge |
+| [~] | AUD-12 | Audit toàn dự án 28/12: file tải lên làm treo server, ghi không giới hạn vào database, tốn AI khi soạn đề | Sửa 7 HIGH và 7 MEDIUM, migration 202612280401 (deploy app trước); 4 lỗi lc-reviewer tìm thêm ở lần soát thứ hai đã sửa, chưa soát lần ba (2026-12-28 19:55) |
+| [~] | S2-14 | Kho Tự học: tiếng Trung HSK1–HSK6 và tiếng Anh B2 từ Tatoeba, xếp từ thấp đến cao | 523 câu mới từ Tatoeba (Trung HSK1–HSK6: 428, Anh B2: 95), 150 ghi chú từ vựng; Gemini giải mù và Claude soát từng câu; local đã nạp (2026-12-28 16:28) |
 | [~] | S2-11 | AI đề xuất câu hỏi theo trọng tâm tài liệu, giáo viên chọn và giao | Bốn cổng đạt; trình duyệt 22/22 với AI giả lập; AI thật thử với 1 tài liệu ngữ pháp tiếng Anh; chưa review độc lập (2026-12-24 10:02) |
 | [~] | S2-12 | Kho ôn luyện TOEIC gốc theo lộ trình sách của chủ dự án (không chép đề có bản quyền) | English bank A1-B1 reviewed question by question: 489 questions, 113 recordings match their scripts and play in the browser; one shared player; no speaking or free-writing sets yet (2026-12-24 13:52) |
 | [~] | S2-13 | Kho Tự học: luyện viết và nói tiếng Anh A1–B1 | 87 writing/speaking questions A1-B1, open_response type, AI comments on request; 4 gates + browser on local DB; needs review, migration then seed on production (2026-12-24 17:15) |

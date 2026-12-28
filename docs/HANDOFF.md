@@ -5,10 +5,10 @@ Cập nhật: 2026-12-28. Đọc file này **trước** khi làm tiếp. Bảng 
 ## 1. Ảnh chụp hiện tại
 
 - Nhánh làm việc: `feat/S2-01-connected-data`. 4 cổng đạt: `typecheck`, `lint`, **1.366 test / 105 file** (1 skip), `build`.
-- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 55 file `supabase/migrations/` (một `DIFF` đã biết: constraint `NOT VALID` của weekly_reflections), và đạt **32/32** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
+- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 56 file `supabase/migrations/` (một `DIFF` đã biết: constraint `NOT VALID` của weekly_reflections), và đạt **31/31** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
 - Các cụm mới sau M8 trên nhánh `feat/S2-01-connected-data`:
   - **M9**: `M9-01`, `M9-02a`, `M9-02b`, `M9-02c` đã `[x]`; `M9-03` (luyện Đọc + `practice_sets`) đang chờ QA trình duyệt. Bộ benchmark `evals/mewmew` + `npm run eval:mewmew` đã sẵn sàng trong working tree.
-  - **S2**: `S2-01`, `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; commit 9ffcc57) ở trạng thái `review`.
+  - **S2**: `S2-01` đã gỡ (28/12, `202612280301`), S2-02 không làm; `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; commit 9ffcc57) ở trạng thái `review`.
   - **AUD (23–24/12/2026)**: `AUD-01..AUD-07` (`ready_to_merge`), `AUD-08` (`review`).
 - **Đợt 28/12 (AUD-10)**: quên mật khẩu, giữ lượt nghe khi mạng lỗi, xóa đề chưa ai làm, sửa đáp án và chấm lại, `scripts/delete-account.ts` (OPS_MONITORING mục 1b), `npm run test:e2e`. Áp migration `202612280101` **trước** khi deploy.
 - Chưa merge `main` (việc của chủ dự án). Khi deploy `S2-13` lên môi trường thật: áp migration `202612240101_open_response.sql` trước, sau đó chạy `scripts/self-learn-etl/seed-db.mjs`, rồi deploy app.
@@ -152,6 +152,12 @@ Chỉ đọc code. Chưa xem: seed, phần lớn component phía client, cấu h
 | LOW | `begin_practice` không giới hạn số dòng `practice_starts` | Chưa sửa |
 | LOW | `/api/test-review`: một lượt quota có thể thành tối đa 16 lần gọi AI | Chưa sửa |
 | LOW | Trang quên mật khẩu lộ email nào có tài khoản; đặt được mật khẩu mới trong phiên đăng nhập thường | ✅ đã sửa 28/12 |
+
+## 6d. Audit toàn dự án và kho câu hỏi mới (28/12)
+
+- **AUD-12**: hai agent Claude và một lượt Gemini (Antigravity) audit độc lập; không thấy lộ đáp án, đọc dữ liệu người khác hay chiếm quyền. Đã sửa 7 lỗi HIGH và 7 lỗi MEDIUM; danh sách và phần còn mở ở `.agents/tasks/AUD-12.md`. **Deploy app trước, rồi mới chạy migration `202612280401_write_limits.sql`**: migration bỏ quyền xóa file tài liệu trực tiếp mà app cũ còn dùng.
+- **S2-14**: thêm 523 câu từ Tatoeba (tiếng Trung HSK1–HSK6, tiếng Anh B2). Chạy `seed-db.mjs` sau khi deploy. Local đã nạp.
+- **Giao diện** (28/12): sửa đầu trang trên điện thoại, tên ngôn ngữ lớp theo ngôn ngữ giao diện (`classLanguage`), bộ lọc và ô tìm ở Tự học, tô đáp án đúng/sai sau khi chấm, nút Làm bài, thống nhất từ "học viên". Kiểm bằng ảnh chụp 1280 và 390 px.
 
 ## 7. Ghi chú rủi ro đã chấp nhận
 

@@ -1088,12 +1088,14 @@ ${sourceRows || "| `local-fallback` | Built-in deterministic starter | MIT | off
 - **Complete HSK Vocabulary** (\`drkameleon/complete-hsk-vocabulary\`): MIT License. Used for Simplified Chinese (\`zh-CN\`) HSK 1–3 Hanzi, Pinyin, and base definitions.
 - **HSK Sentences Audio** (\`no7z/hsk-sentences-audio\`): MIT License (code) / CC-BY-SA 4.0 (sentence data). Text/segmentation only in MVP; heavy MP3 assets are excluded to stay within Supabase Free 1 GB Storage.
 - **CEFR-J Vocabulary & Grammar Profile** (\`openlanguageprofiles/olp-en-cefrj\`): Open research resource (Tono Lab, Tokyo University of Foreign Studies). Used for \`en-US\` CEFR A1–B1 vocabulary headwords, parts of speech, and grammar taxonomy.
+- **Tatoeba** (https://tatoeba.org): sentences under CC BY 2.0 FR. Used by \`self-learn-zh-tatoeba.json\` and \`self-learn-en-b2.json\` (S2-14). Each explanation names the sentence number and its author; gaps, options, Vietnamese translations and explanations were added by this project. Levels come from Complete HSK Vocabulary (MIT) and the CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies.
 
 ## Generated Seed Counts
 
 - **English core (\`en-US\`, CEFR A1–B1):** ${enSeed.knowledge_items.length} knowledge items, ${enSeed.exercise_sets.length} exercise sets, ${enSeed.questions.length} questions (\`supabase/seeds/self-learn-en.json\`).
 - **Original English content (A1–B1, TOEIC-style):** \`supabase/seeds/self-learn-en-a1-a2.json\` and \`self-learn-en-b1.json\`, same bank as above. Written for this project; course books gave only the lesson plan, no text was copied.
 - **Simplified Chinese (\`zh-CN\`, HSK 1–3):** ${zhSeed.knowledge_items.length} knowledge items, ${zhSeed.exercise_sets.length} exercise sets, ${zhSeed.questions.length} questions (\`supabase/seeds/self-learn-zh.json\`).
+- **Tatoeba (S2-14):** Chinese HSK 1–6: 126 notes, 18 sets, 428 questions; English B2: 24 notes, 2 sets, 95 questions.
 `;
 
 writeFileSync(join(process.cwd(), "docs", "DATA_ATTRIBUTION.md"), attributionDoc, "utf8");
