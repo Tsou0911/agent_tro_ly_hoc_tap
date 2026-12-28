@@ -78,6 +78,8 @@ type ExamSession = Entity & {
   last_seq: number; last_heartbeat_at: string | null; violations: number
   /** M7-04: autosaved answers, question id → answer (same shape as test_attempts.answers). */
   draft_answers: Json
+  /** Autosaves so far; save_exam_answers limits them. */
+  draft_saves: number
   /** M7-05: question id → object path in the exam-recordings bucket (save_exam_recording). */
   recordings: Json
   /** Audit fix: recordings uploaded in this session (each costs one STT call; capped in save_exam_recording). */

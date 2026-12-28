@@ -22,7 +22,8 @@ export function isValidSebRequest(req: Request, configKey: string): boolean {
 
 /**
  * M8-08: a `lockdown='strict'` test answers only requests from Safe Exam Browser with this test's Config Key.
- * The key sits in test_seb_keys, which only service_role reads, so students cannot forge the header.
+ * The key sits in test_seb_keys, which only service_role reads. It is computed from the .seb file students receive, so a
+ * student who opens that file can still forge the header: this deters, it does not prove SEB is running.
  * Returns the test's lockdown, or null when the student cannot see the test or session (the RPC that follows refuses it).
  */
 export async function requireSeb(req: Request, ctx: Session, ref: { testId: string } | { sessionId: string }) {

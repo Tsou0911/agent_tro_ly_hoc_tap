@@ -1,6 +1,7 @@
 # STUDENT EXPERIENCE V2 — Thiết kế dữ liệu liên kết & Trải nghiệm học viên
 
 > **Trạng thái:** Bản thiết kế đề xuất (chờ chủ dự án duyệt trước khi đưa task vào `docs/MASTER_PLAN.md`).
+> **28/12/2026:** chủ dự án bỏ tầng dữ liệu liên kết (S2-01, S2-02: mục 1). Các bảng và `student_class_overview` đã gỡ khỏi schema (migration 202612280301).
 > **Mục tiêu:** Nâng cấp trải nghiệm role **Học viên** theo 4 trụ cột:
 > 1. **Dashboard lấy lớp học làm trung tâm:** Vào `/student` thấy ngay các lớp đã tham gia cùng cảnh báo *Sắp hết hạn · Chưa nộp · Bài tập mới*.
 > 2. **Xem tài liệu PDF trực tiếp + Bôi vàng & Ghi chú:** Không mở tab ngoài; đồng bộ vết bôi & ghi chú lên Postgres thay vì chỉ `localStorage`.

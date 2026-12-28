@@ -1,5 +1,6 @@
 -- AUD-04: only the server uploads to materials and exam-audio; storage_quota_left (100 MB per teacher over all their groups
--- and both buckets, at least 64 KiB per file) is for the server only; teachers still read and delete. Rolled back.
+-- and both buckets, at least 64 KiB per file) is for the server only; teachers still read both
+-- and delete exam audio; material files go only through the server (write_limits.sql). Rolled back.
 begin;
 
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -88,14 +89,15 @@ begin
   perform set_config('storage.allow_delete_query', 'true', true);
   delete from storage.objects where name in (a1 || 'big.pdf', '00000000-0000-4000-8000-000000000ea2/big.mp3');
   get diagnostics n = row_count;
-  if n <> 2 then raise exception 'FAIL teacher cannot delete'; end if;
-  raise notice 'ok   a full teacher still reads and deletes in both buckets';
+  if n <> 1 then raise exception 'FAIL a teacher must delete exam audio only, deleted %', n; end if;
+  raise notice 'ok   a full teacher still reads both buckets and deletes exam audio';
 end $$;
 reset role;
 
 set local role service_role;
 do $$
 begin
+  delete from storage.objects where name = '00000000-0000-4000-8000-000000000ea1/big.pdf';
   if not pg_temp.fits('00000000-0000-4000-8000-000000000ea1', 62914560) then raise exception 'FAIL deleting frees no space'; end if;
   raise notice 'ok   deleting frees space';
 end $$;

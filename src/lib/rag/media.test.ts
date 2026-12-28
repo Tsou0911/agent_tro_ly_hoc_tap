@@ -8,18 +8,18 @@ vi.mock("../llm/client", () => ({
   transcribe: (...args: unknown[]) => transcribeMock(...args),
 }));
 
-// pdf.js is not exercised here: the fake renders two pages through the parser's own pagerender.
+// pdf.js is not exercised here: the fake holds two pages.
 const pdfPages = [
   [{ str: "Unit one", transform: [0, 0, 0, 0, 0, 700] }, { str: "grammar", transform: [0, 0, 0, 0, 0, 680] }],
   [{ str: "Unit two ", transform: [0, 0, 0, 0, 0, 700] }, { str: "listening", transform: [0, 0, 0, 0, 0, 700] }],
 ];
-vi.mock("pdf-parse/lib/pdf-parse.js", () => ({
-  default: async (_buffer: Buffer, options: { pagerender: (page: object) => Promise<string> }) => {
-    let text = "";
-    for (const [i, items] of pdfPages.entries()) {
-      text += "\n\n" + await options.pagerender({ pageNumber: i + 1, getTextContent: async () => ({ items }) });
-    }
-    return { text };
+vi.mock("pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js", () => ({
+  default: {
+    getDocument: async () => ({
+      numPages: pdfPages.length,
+      getPage: async (number: number) => ({ getTextContent: async () => ({ items: pdfPages[number - 1] }) }),
+      destroy: async () => {},
+    }),
   },
 }));
 
@@ -109,4 +109,11 @@ describe("parseDocument media (M6-04)", () => {
     transcribeMock.mockResolvedValue(null);
     await expect(parseDocument(new File([new Uint8Array([1])], "bai.mp3"))).rejects.toMatchObject({ status: 502 });
   });
+});
+
+it("reads hostile cue text in linear time", () => {
+  const started = performance.now();
+  parseCues("00:00:01,000 --> 00:00:02,000\n" + "<".repeat(900_000));
+  parseCues("1".repeat(900_000) + " --> 00:00:02,000\nx");
+  expect(performance.now() - started).toBeLessThan(2000); // took minutes
 });

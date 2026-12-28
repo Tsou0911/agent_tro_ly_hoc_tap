@@ -200,6 +200,7 @@ create table public.exam_sessions (
   draft_answers jsonb not null default '{}',
   draft_page uuid, -- the page load and number of the newest autosave: an older one arriving late must not win
   draft_seq integer,
+  draft_saves integer not null default 0 constraint exam_sessions_draft_saves_check check (draft_saves >= 0), -- autosaves so far, limited by save_exam_answers
   -- M7-05: question id → object path in exam-recordings, written only by save_exam_recording.
   recordings jsonb not null default '{}',
   recording_uploads integer not null default 0 constraint exam_sessions_recording_uploads_check check (recording_uploads >= 0),
@@ -512,67 +513,6 @@ create table public.practice_sets (
     references public.materials(id, group_id) on delete cascade
 );
 
--- S2-01: highlights, notes and the pinned AI explanation of one student on one material. Written only by the server
--- (/api/annotations, service_role) after auth + membership + material_visible + exam-lock checks (rules 2, 12, 14).
-create table public.student_annotations (
-  id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references public.groups(id) on delete cascade,
-  student_id uuid not null references public.profiles(id) on delete cascade,
-  material_id uuid not null,
-  chunk_index integer,
-  page integer constraint student_annotations_page_check check (page is null or page > 0),
-  -- 'text': {"part":0,"start":120,"end":165}; 'pdf': {"page":3,"rects":[[x,y,w,h]],"prefix":"…","suffix":"…"}
-  anchor_kind text not null constraint student_annotations_anchor_kind_check check (anchor_kind in ('text', 'pdf')),
-  anchor jsonb not null constraint student_annotations_anchor_check
-    check (jsonb_typeof(anchor) = 'object' and octet_length(anchor::text) <= 4000),
-  quote text not null constraint student_annotations_quote_check check (btrim(quote) <> '' and char_length(quote) <= 500),
-  color text not null default 'yellow' constraint student_annotations_color_check check (color in ('yellow', 'green', 'blue', 'pink')),
-  note text not null default '' constraint student_annotations_note_check check (char_length(note) <= 2000),
-  -- The thread lives in mewmew_messages (context_key = 'ann:' || id); this copy reopens it at 0 tokens after 30 days.
-  last_ai_summary text constraint student_annotations_summary_check
-    check (last_ai_summary is null or char_length(last_ai_summary) <= 2000),
-  last_ai_citations jsonb not null default '[]' constraint student_annotations_citations_check
-    check (jsonb_typeof(last_ai_citations) = 'array' and octet_length(last_ai_citations::text) <= 4000),
-  ai_asked_count integer not null default 0 constraint student_annotations_ai_asked_check check (ai_asked_count >= 0),
-  -- Id made on the device: a one-time upload of localStorage highlights (M9-03) never creates duplicates.
-  client_key text constraint student_annotations_client_key_check check (client_key is null or char_length(client_key) between 1 and 64),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint student_annotations_client_key unique (student_id, material_id, client_key),
-  constraint student_annotations_material_fkey foreign key (material_id, group_id)
-    references public.materials(id, group_id) on delete cascade,
-  constraint student_annotations_chunk_fkey foreign key (material_id, chunk_index)
-    references public.material_chunks(material_id, chunk_index) on delete set null (chunk_index)
-);
-
--- S2-01: concepts of a class (vocab, grammar, skill, topic) and their edges to chunks, hints, questions and annotations.
--- Both written only by the server, by code (0 tokens).
-create table public.knowledge_concepts (
-  id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references public.groups(id) on delete cascade,
-  slug text not null constraint knowledge_concepts_slug_check check (btrim(slug) <> '' and char_length(slug) <= 120),
-  label text not null constraint knowledge_concepts_label_check check (btrim(label) <> '' and char_length(label) <= 160),
-  kind text not null default 'topic' constraint knowledge_concepts_kind_check check (kind in ('vocab', 'grammar', 'skill', 'topic')),
-  short_explain text constraint knowledge_concepts_explain_check check (short_explain is null or char_length(short_explain) <= 600),
-  created_at timestamptz not null default now(),
-  constraint knowledge_concepts_group_slug_key unique (group_id, slug),
-  constraint knowledge_concepts_id_group_key unique (id, group_id)
-);
-
-create table public.concept_links (
-  id uuid primary key default gen_random_uuid(),
-  group_id uuid not null references public.groups(id) on delete cascade,
-  concept_id uuid not null,
-  target_kind text not null constraint concept_links_target_kind_check check (target_kind in ('chunk', 'hint', 'question', 'annotation')),
-  target_id uuid not null,
-  source text not null default 'auto' constraint concept_links_source_check check (source in ('teacher', 'practice_set', 'auto', 'student')),
-  weight real not null default 1.0 constraint concept_links_weight_check check (weight > 0 and weight <= 5.0),
-  created_at timestamptz not null default now(),
-  constraint concept_links_target_key unique (concept_id, target_kind, target_id),
-  constraint concept_links_concept_fkey foreign key (concept_id, group_id)
-    references public.knowledge_concepts(id, group_id) on delete cascade
-);
-
 -- Starts are kept separate from results. A start must never appear as a completion.
 create table learning_private.test_starts (
   test_id uuid not null references public.tests(id) on delete cascade,
@@ -608,12 +548,6 @@ create index tutor_messages_owner_idx on public.tutor_messages (group_id, studen
 create index mewmew_messages_owner_idx on public.mewmew_messages (group_id, student_id, context_key, created_at desc);
 create index lesson_hints_group_idx on public.lesson_hints (group_id, created_at);
 create index practice_sets_group_idx on public.practice_sets (group_id, material_id);
-create index student_annotations_student_mat_idx
-  on public.student_annotations (student_id, material_id, created_at desc);
-create index student_annotations_heatmap_idx
-  on public.student_annotations (group_id, material_id, chunk_index);
-create index concept_links_target_idx on public.concept_links (group_id, target_kind, target_id);
-create index concept_links_concept_idx on public.concept_links (group_id, concept_id, target_kind);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
 
 alter table public.profiles enable row level security;
@@ -646,9 +580,6 @@ alter table public.tutor_messages enable row level security;
 alter table public.mewmew_messages enable row level security;
 alter table public.lesson_hints enable row level security;
 alter table public.student_memory enable row level security;
-alter table public.student_annotations enable row level security;
-alter table public.knowledge_concepts enable row level security;
-alter table public.concept_links enable row level security;
 alter table learning_private.test_starts enable row level security;
 alter table learning_private.practice_starts enable row level security;
 
@@ -767,26 +698,17 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
-create function learning_private.question_review_open(p_question_id uuid, p_group_id uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (
-    select 1 from public.test_questions q
-    join public.tests t on t.id = q.test_id
-    join public.test_attempts a on a.test_id = t.id
-    where q.id = p_question_id and t.group_id = p_group_id
-      and a.student_id = (select auth.uid()) and learning_private.is_group_student(p_group_id)
-      and a.status = 'graded' and t.due_date is not null and t.due_date <= now()
-  );
-$$;
-
 create function public.record_consent(p_kind text, p_granted boolean, p_version text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'student') then
     raise insufficient_privilege;
   end if;
-  -- The same choice sent again adds no row, and only 50 changes a day are kept; withdrawing always goes through.
-  if (select row(c.granted, c.policy_version) is distinct from row(p_granted, p_version) from (select 1) one
+  -- The same choice sent again adds no row, nor does refusing twice under different versions; only 50 changes a day are kept,
+  -- and withdrawing always goes through.
+  if (p_granted or coalesce((select c.granted from public.consents c
+        where c.student_id = (select auth.uid()) and c.kind = p_kind order by c.created_at desc, c.id desc limit 1), true))
+    and (select row(c.granted, c.policy_version) is distinct from row(p_granted, p_version) from (select 1) one
       left join lateral (select granted, policy_version from public.consents
         where student_id = (select auth.uid()) and kind = p_kind order by created_at desc, id desc limit 1) c on true) then
     if p_granted and (select count(*) from public.consents c
@@ -1009,6 +931,13 @@ begin
   end if;
   if (select sum(char_length(chunk.content)) from unnest(p_chunks) as chunk(content)) > 2000000 then
     raise exception 'Tài liệu quá dài.';
+  end if;
+  -- The storage quota counts file bytes; a small compressed file can still hold much text. One save at a time per teacher.
+  perform pg_advisory_xact_lock(hashtextextended('material-text:' || auth.uid()::text, 0));
+  -- A chunk counts as at least 500 characters: a row costs space however short its text is.
+  if (select coalesce(sum(greatest(char_length(c.content), 500)), 0) from public.material_chunks c join public.groups g on g.id = c.group_id
+      where g.teacher_id = auth.uid()) + (select coalesce(sum(greatest(char_length(chunk.content), 500)), 0) from unnest(p_chunks) as chunk(content)) > 10000000 then
+    raise exception 'Tài liệu của bạn đã chứa quá nhiều chữ. Hãy xóa bớt tài liệu cũ.';
   end if;
   if coalesce(cardinality(p_chunks), 0) = 0 or array_ndims(p_chunks) <> 1
     or exists (select 1 from unnest(p_chunks) as chunk(content) where nullif(btrim(chunk.content), '') is null) then
@@ -1433,23 +1362,10 @@ create trigger limit_rows before insert on public.lesson_hints
 for each row execute function learning_private.limit_rows('group_id', '500');
 create trigger limit_rows before insert on public.tests
 for each row execute function learning_private.limit_rows('creator_id', '40', '1 day');
-
--- S2-01 D6 backstop for the route cap: at most 100 annotations per student and material (serialized, after-row for batch inserts).
-create function learning_private.limit_annotations() returns trigger
-language plpgsql set search_path = '' as $$
-begin
-  perform pg_advisory_xact_lock(hashtextextended('ann:' || new.student_id::text || ':' || new.material_id::text, 0));
-  if (select count(*) from public.student_annotations a
-      where a.student_id = new.student_id and a.material_id = new.material_id) > 100 then
-    raise exception 'annotation_limit' using errcode = '23514', hint = 'At most 100 annotations per student and material.';
-  end if;
-  return new;
-end;
-$$;
-
-create trigger limit_annotations
-after insert or update of student_id, material_id on public.student_annotations
-for each row execute function learning_private.limit_annotations();
+create trigger limit_rows before insert on public.weekly_reflections
+for each row execute function learning_private.limit_rows('student_id', '20', '1 day');
+create trigger limit_rows before insert on public.practice_sessions
+for each row execute function learning_private.limit_rows('student_id', '100', '1 day'); -- reading practice uses no AI, so no other cap covers it
 
 create function learning_private.log_practice_completion() returns trigger
 language plpgsql set search_path = '' as $$
@@ -1863,11 +1779,18 @@ begin
     raise exception 'Bài kiểm tra đã hết hạn.';
   end if;
   checked := learning_private.checked_answers(exam_session.test_id, p_answers);
+  -- Students can call this directly, and every save rewrites the whole draft: the page saves about 6 times a minute.
+  if exam_session.draft_saves >= 60 + 15 * ceil(extract(epoch from clock_timestamp() - exam_session.started_at) / 60) then
+    raise exception 'Bạn lưu bài quá nhanh. Hãy đợi một phút rồi thử lại.';
+  end if;
+  if octet_length((exam_session.draft_answers || checked)::text) > 300000 then
+    raise exception 'Bài làm quá dài. Hãy rút gọn câu trả lời.';
+  end if;
   -- A save that a later one from the same page overtook only fills in answers still missing.
   if p_page = exam_session.draft_page and p_seq <= exam_session.draft_seq then
-    update public.exam_sessions s set draft_answers = checked || s.draft_answers where s.id = p_session_id;
+    update public.exam_sessions s set draft_answers = checked || s.draft_answers, draft_saves = s.draft_saves + 1 where s.id = p_session_id;
   else
-    update public.exam_sessions s set draft_answers = s.draft_answers || checked, draft_page = p_page, draft_seq = p_seq
+    update public.exam_sessions s set draft_answers = s.draft_answers || checked, draft_page = p_page, draft_seq = p_seq, draft_saves = s.draft_saves + 1
     where s.id = p_session_id;
   end if;
   return clock_timestamp();
@@ -1934,7 +1857,8 @@ begin
     select t.group_id into exam_group from public.tests t
     where t.id = exam_session.test_id and learning_private.is_active_student(t.group_id, caller_id);
   end if;
-  if exam_group is null or p_ext is null or p_ext not in ('webm', 'ogg', 'm4a', 'mp3') or not exists (
+  -- Only the server sends a transcript, after a counted upload: called directly, this would be an autosave without limits.
+  if (p_transcript is not null and coalesce(auth.role(), '') <> 'service_role') or exam_group is null or p_ext is null or p_ext not in ('webm', 'ogg', 'm4a', 'mp3') or not exists (
     select 1 from public.test_questions q
     where q.id = p_question_id and q.test_id = exam_session.test_id and q.question_type = 'speaking'
   ) then
@@ -2272,67 +2196,6 @@ returns void language sql security definer set search_path = '' as $$
   where student_id = p_student_id and day = (now() at time zone 'Asia/Ho_Chi_Minh')::date;
 $$;
 
--- S2-01: dashboard of the calling student: one row per active class with deadline and "new" counts (rule 6: plain SQL).
--- security definer only to read the teacher's name; every row is scoped to auth.uid()'s active memberships and repeats
--- the read rules of tests (published), test_attempts (own), materials (material_visible) and escalations (own).
--- shortcut: tests have no published_at, so "new" uses created_at.
-create function public.student_class_overview()
-returns table (
-  group_id uuid, name text, language text, teacher_name text,
-  due_soon_count integer, missing_count integer, new_tests_count integer, new_materials_count integer,
-  next_deadline_at timestamptz, next_deadline_title text, next_deadline_kind text, unread_escalations_count integer
-)
-language sql stable security definer set search_path = '' as $$
-  with my_groups as (
-    select g.id, g.name, g.language, g.teacher_id
-    from public.memberships m
-    join public.groups g on g.id = m.group_id
-    join public.profiles p on p.id = m.student_id
-    where m.student_id = (select auth.uid()) and m.status = 'active' and p.role = 'student'
-  ),
-  open_tests as (
-    select t.group_id, t.title, t.due_date, t.created_at
-    from public.tests t join my_groups mg on mg.id = t.group_id
-    where t.is_published
-      and not exists (select 1 from public.test_attempts a where a.test_id = t.id and a.student_id = (select auth.uid()))
-  ),
-  open_aims as (
-    select a.group_id, a.title, ((cp.period_end + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh') as deadline
-    from (
-      select a.id, a.group_id, a.title
-      from public.aims a join my_groups mg on mg.id = a.group_id
-      where (now() at time zone 'Asia/Ho_Chi_Minh')::date between a.start_date and a.end_date
-    ) a
-    cross join lateral learning_private.aim_current_period(a.id) cp
-    cross join lateral learning_private.calculate_window_progress(a.id, (select auth.uid()), cp.period_start, cp.period_end) pr
-    where ((cp.period_end + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh') > now()
-      and coalesce(pr.percent, 0) < 100
-  ),
-  deadlines as (
-    select ot.group_id, ot.due_date as at, ot.title, 'test'::text as kind from open_tests ot where ot.due_date > now()
-    union all
-    select oa.group_id, oa.deadline, oa.title, 'aim'::text from open_aims oa
-  )
-  select mg.id, mg.name, mg.language, tp.full_name,
-    ((select count(*) from open_tests ot where ot.group_id = mg.id
-        and ot.due_date > now() and ot.due_date <= now() + interval '48 hours')
-      + (select count(*) from open_aims oa where oa.group_id = mg.id and oa.deadline <= now() + interval '48 hours'))::integer,
-    (select count(*) from open_tests ot where ot.group_id = mg.id and ot.due_date <= now())::integer,
-    (select count(*) from open_tests ot where ot.group_id = mg.id
-        and ot.created_at > now() - interval '7 days' and (ot.due_date is null or ot.due_date > now()))::integer,
-    (select count(*) from public.materials mt where mt.group_id = mg.id
-        and coalesce(mt.release_at, mt.created_at) > now() - interval '7 days'
-        and public.material_visible(mt.id)
-        and not exists (select 1 from public.material_completions c where c.material_id = mt.id and c.student_id = (select auth.uid())))::integer,
-    nd.at, nd.title, nd.kind,
-    (select count(*) from public.escalations e where e.group_id = mg.id and e.student_id = (select auth.uid())
-        and e.status = 'answered' and e.answered_at > now() - interval '7 days')::integer
-  from my_groups mg
-  left join public.profiles tp on tp.id = mg.teacher_id
-  left join lateral (select d.at, d.title, d.kind from deadlines d where d.group_id = mg.id order by d.at limit 1) nd on true
-  order by mg.name;
-$$;
-
 -- Explicit grants keep protected writes behind their authorized RPCs or server client.
 revoke all on table
   public.profiles, public.groups, public.memberships, public.aims, public.materials, public.material_chunks,
@@ -2399,17 +2262,11 @@ revoke all on public.voice_baselines from public, anon, authenticated, service_r
 grant select, insert, update, delete on public.voice_baselines to service_role;
 revoke all on function public.material_visible(uuid) from public, anon, authenticated, service_role;
 grant execute on function public.material_visible(uuid) to authenticated;
-revoke all on public.student_annotations, public.knowledge_concepts, public.concept_links from public, anon, authenticated, service_role;
-grant select on public.student_annotations, public.knowledge_concepts, public.concept_links to authenticated;
-grant select, insert, update, delete on public.student_annotations, public.knowledge_concepts, public.concept_links to service_role;
-revoke all on function public.student_class_overview() from public, anon, authenticated, service_role;
-grant execute on function public.student_class_overview() to authenticated;
 
 revoke all on all functions in schema learning_private from public, anon, authenticated, service_role, supabase_auth_admin;
 grant usage on schema learning_private to authenticated, service_role, supabase_auth_admin;
 grant execute on function learning_private.is_group_teacher(uuid), learning_private.is_group_student(uuid),
-  learning_private.is_teacher_of_student(uuid), learning_private.review_open(uuid),
-  learning_private.question_review_open(uuid, uuid) to authenticated;
+  learning_private.is_teacher_of_student(uuid), learning_private.review_open(uuid) to authenticated;
 grant execute on function learning_private.create_profile() to supabase_auth_admin;
 grant execute on function learning_private.log_practice_completion() to service_role;
 
@@ -2546,35 +2403,6 @@ create policy practice_sets_read on public.practice_sets for select to authentic
 using (
   learning_private.is_group_teacher(group_id)
   or (status = 'published' and public.material_visible(material_id))
-);
-
--- S2-01: only the student's own rows of released material, never during an exam. Teachers read none (heatmap goes via an RPC).
-create policy student_annotations_own on public.student_annotations for select to authenticated
-using (
-  student_id = (select auth.uid()) and learning_private.is_group_student(group_id)
-  and not (select public.active_test_lock()) and public.material_visible(material_id)
-);
-
-create policy knowledge_concepts_read on public.knowledge_concepts for select to authenticated
-using (
-  learning_private.is_group_teacher(group_id)
-  or (learning_private.is_group_student(group_id) and not (select public.active_test_lock()))
-);
-
--- A student sees an edge only when they can see its target (the subqueries run under the target table's RLS).
--- Teachers see every edge of their class except those to students' annotations.
-create policy concept_links_read on public.concept_links for select to authenticated
-using (
-  (learning_private.is_group_teacher(group_id) and target_kind <> 'annotation')
-  or (learning_private.is_group_student(group_id) and not (select public.active_test_lock()) and (
-    (target_kind = 'chunk' and exists (
-      select 1 from public.material_chunks c where c.id = concept_links.target_id and c.group_id = concept_links.group_id))
-    or (target_kind = 'hint' and exists (
-      select 1 from public.lesson_hints h where h.id = concept_links.target_id and h.group_id = concept_links.group_id))
-    or (target_kind = 'question' and learning_private.question_review_open(target_id, concept_links.group_id))
-    or (target_kind = 'annotation' and exists (
-      select 1 from public.student_annotations a where a.id = concept_links.target_id and a.group_id = concept_links.group_id))
-  ))
 );
 
 create policy aims_read on public.aims for select to authenticated
@@ -2801,8 +2629,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('exam-recordings', 'exam-recordings', false, 10 * 1024 * 1024, array['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg']);
 create policy exam_recordings_teacher_read on storage.objects for select to authenticated
 using (bucket_id = 'exam-recordings' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
-create policy learning_materials_remove on storage.objects for delete to authenticated
-using (bucket_id = 'materials' and learning_private.is_group_teacher(learning_private.material_path_group(name)));
+-- No DELETE policy for materials: the server removes the file together with its text, or the quota would free up alone.
 
 -- Phase C: Additive Self-Learning Knowledge Base, Questions, Private Answers, Exercise Sets, Attempts & Responses.
 create table public.knowledge_items (

@@ -64,7 +64,7 @@ function setupSupabase(opts: MockSessionOpts = {}) {
   const adminDelete = vi.fn(() => adminChain);
   const adminFrom = vi.fn(() => ({ delete: adminDelete }));
 
-  createAdminClientMock.mockReturnValue({ from: adminFrom });
+  createAdminClientMock.mockReturnValue({ from: adminFrom, storage: { from: () => ({ remove: storageRemove }) } });
 
   const db = {
     auth: {
@@ -74,9 +74,6 @@ function setupSupabase(opts: MockSessionOpts = {}) {
       }),
     },
     rpc: vi.fn(() => ({ single: () => Promise.resolve(rpcResult) })),
-    storage: {
-      from: vi.fn(() => ({ remove: storageRemove })),
-    },
     from: vi.fn((table: string) => {
       if (table === "profiles") {
         return {

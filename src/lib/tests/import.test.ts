@@ -134,3 +134,9 @@ describe("keys that used to go wrong", () => {
     expect(parseTest("1. When?\nA. at 6 a.m. B. at 7 a.m.", "1. B").questions[0]).toMatchObject({ options: ["at 6 a.m.", "at 7 a.m."], answers: ["at 7 a.m."] });
   });
 });
+
+it("reads a key with one enormous numbered line quickly", () => {
+  const started = performance.now();
+  parseAnswerKey("1. a " + "5. a ".repeat(120_000) + "\n2. " + "b ".repeat(300_000));
+  expect(performance.now() - started).toBeLessThan(4000); // took 16 s
+});

@@ -103,6 +103,7 @@ export function parseAnswerKey(raw: string): Map<number, string[]> {
   return short?.size ? short : readKey(raw);
 }
 
+const MAX_TABLE_LINE = 2000;
 function readKey(raw: string) {
   const key = new Map<number, string[]>();
   let last = 0;
@@ -139,8 +140,9 @@ function readKey(raw: string) {
     }
     // "1. went  2. gone": a later mark counts only when it continues the sequence, so "1. 10.30" stays one answer.
     // In columns ("1. went  6. gone" above "2. took  7. done") the neighbouring line has the same step.
-    const inColumns = (first: number, n: number) => [-1, 1].some((step) =>
-      new RegExp(`^\\(?${first + step}\\s*[.):].*\\s\\(?${n + step}\\s*[.):]`).test(lines[i + step] ?? ""));
+    // No printed table is thousands of characters wide, and each mark scans the neighbours again.
+    const inColumns = (first: number, n: number) => line.length <= MAX_TABLE_LINE && [-1, 1].some((step) =>
+      new RegExp(`^\\(?${first + step}\\s*[.):].*\\s\\(?${n + step}\\s*[.):]`).test((lines[i + step] ?? "").slice(0, MAX_TABLE_LINE)));
     const marks: { n: number; start: number; end: number }[] = [];
     for (const match of line.matchAll(new RegExp(`(?<=^|\\s)(?:${LABEL}\\s*)?\\(?(\\d{1,3})\\s*[.):：、．–-]+\\s*`, "giu"))) {
       const n = Number(match[1]);

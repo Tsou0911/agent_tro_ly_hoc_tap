@@ -219,7 +219,8 @@ export function chunkTimed(segments: readonly TimedText[], targetChars = 900): P
   return { chunks, meta };
 }
 
-const CUE_TIME = /(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{3})/;
+// Bounded, and tags below never span another "<": a long run of digits or "<" must not take quadratic time.
+const CUE_TIME = /(?:(?<!\d)(\d{1,3}):)?(\d{1,2}):(\d{2})[.,](\d{3})/;
 function cueMs(value: string): number | null {
   const match = value.match(CUE_TIME);
   if (!match) return null;
@@ -236,35 +237,58 @@ export function parseCues(raw: string): TimedText[] {
     if (at < 0) continue;
     const [from, to] = lines[at].split("-->").map(cueMs);
     if (from === null || to === null || from === undefined || to === undefined) continue;
-    const text = lines.slice(at + 1).join(" ").replace(/<[^>]*>|\{[^}]*\}/g, "").trim();
+    const text = lines.slice(at + 1).join(" ").replace(/<[^<>]*>|\{[^{}]*\}/g, "").trim();
     if (text) cues.push({ start_ms: from, end_ms: Math.max(from, to), text });
   }
   return cues;
 }
 
+const MAX_TEXT = 1_000_000;
+/** The upload route has 60 s for reading, storing and embedding. */
+const MAX_PDF_MS = 20_000;
+const MAX_PDF_PAGES = 5000;
+const MAX_BROKEN_PAGES = 20;
+
 /** pdf-parse's default page text (a newline when the baseline moves), kept per page for citations. */
 async function pdfPages(data: Uint8Array): Promise<string[]> {
   const pages: string[] = [];
-  // Import the parser entry directly to avoid pdf-parse v1's CLI sample-file branch.
-  const parse = (await import("pdf-parse/lib/pdf-parse.js")).default;
-  await parse(data, {
-    pagerender: async (page) => {
+  let length = 0;
+  let broken = 0;
+  const stopAt = Date.now() + MAX_PDF_MS;
+  // pdf.js itself, not pdf-parse's loop: that one looks up every declared page with no time limit and hides the failures.
+  const pdfjs = (await import("pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js")).default;
+  pdfjs.disableWorker = true;
+  const doc = await pdfjs.getDocument(data);
+  try {
+    if (doc.numPages > MAX_PDF_PAGES) throw new HttpError(413, vi.serverErrors.parseTooLong); // a tiny file can declare millions
+    for (let number = 1; number <= doc.numPages; number++) {
+      // Many pages can share one compressed stream.
+      // shortcut: one huge stream on a single page still runs to its end; parse in a worker with a time limit if that is abused.
+      if (length > MAX_TEXT || Date.now() > stopAt) throw new HttpError(413, vi.serverErrors.parseTooLong);
       let text = "";
       let lastY: number | undefined;
       let endX = 0;
-      for (const item of (await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false })).items) {
-        const [size, , , , x, y] = item.transform;
-        // Columns on one line ("A. goes   B. went") are separate items with no space character between them.
-        const apart = x - endX > Math.abs(size) / 5 ? " " : "";
-        text += lastY === undefined ? item.str : lastY === y ? apart + item.str : "\n" + item.str;
-        lastY = y;
-        endX = x + (item.width ?? 0);
+      try {
+        const page = await doc.getPage(number);
+        for (const item of (await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false })).items) {
+          const [size, , , , x, y] = item.transform;
+          // Columns on one line ("A. goes   B. went") are separate items with no space character between them.
+          const apart = x - endX > Math.abs(size) / 5 ? " " : "";
+          text += lastY === undefined ? item.str : lastY === y ? apart + item.str : "\n" + item.str;
+          lastY = y;
+          endX = x + (item.width ?? 0);
+        }
+      } catch (error) {
+        // A few damaged pages are left empty; a file made of them is not a document, and each lookup can walk the whole file.
+        if (++broken > MAX_BROKEN_PAGES) throw error;
       }
-      pages[page.pageNumber - 1] = text;
-      return text;
-    },
-  });
-  return Array.from(pages, (text) => text ?? "");
+      pages.push(text);
+      length += text.length;
+    }
+  } finally {
+    void doc.destroy();
+  }
+  return pages;
 }
 
 /** Text files as people save them: UTF-8, or UTF-16 from Notepad ("Unicode"). Anything else is refused, not stored as junk. */
@@ -278,7 +302,7 @@ function decodeText(buffer: Buffer): string {
 }
 
 function checkLength(text: string) {
-  if (text.length > 1_000_000) throw new HttpError(413, vi.serverErrors.parseTooLong);
+  if (text.length > MAX_TEXT) throw new HttpError(413, vi.serverErrors.parseTooLong);
 }
 
 const clean = (text: string) => text.replace(/^\uFEFF/, "").replace(/\u0000/g, "").normalize("NFC");
@@ -288,7 +312,8 @@ export async function readPdf(file: File): Promise<string[]> {
   let pages: string[];
   try {
     pages = (await pdfPages(new Uint8Array(await file.arrayBuffer()))).map(clean);
-  } catch {
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
     throw new HttpError(422, vi.serverErrors.parseUnreadable);
   }
   checkLength(pages.join("\n\n"));
@@ -297,26 +322,46 @@ export async function readPdf(file: File): Promise<string[]> {
 
 const MAX_UNZIPPED_BYTES = 64 * 1024 * 1024;
 /** Tags and attributes become objects in memory (about 0.5 KB each); a long real document has some 300,000. */
-const MAX_XML_MARKS = 1_000_000;
+const MAX_XML_MARKS = 400_000;
 
-/** Unpacks every entry within limits before mammoth does it without any: a 300 KB file can hold enough tags to crash the server. */
-export function checkDocxSize(zip: Buffer) {
+/** Words and quotes: the XML parser also makes an object for each attribute without a value (`<p a b c>`). */
+const MAX_XML_GAPS = 1_500_000;
+
+/**
+ * The docx as mammoth reads it. Every part is unpacked and measured here when mammoth asks for it, so nothing reaches its
+ * XML parser unmeasured: a 300 KB file can hold enough tags to crash the server, and one part can be asked for many times.
+ */
+function openDocx(zip: Buffer) {
   const end = zip.lastIndexOf("PK\x05\x06", undefined, "latin1");
   if (end < 0) throw new Error("not a zip");
-  let [total, marks] = [0, 0];
-  let at = zip.readUInt32LE(end + 16);
-  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
-    if (zip.readUInt32LE(at) !== 0x02014b50) throw new Error("bad zip entry");
-    const [method, packed, header] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 42)];
-    const start = header + 30 + zip.readUInt16LE(header + 26) + zip.readUInt16LE(header + 28);
-    const raw = zip.subarray(start, start + packed);
-    // Throws past the limit, whatever size the entry declares.
-    const data = method === 0 ? raw : inflateRawSync(raw, { maxOutputLength: MAX_UNZIPPED_BYTES - total + 1 });
-    total += data.length;
-    for (const byte of data) if (byte === 0x3c || byte === 0x3d) marks++;
-    if (total > MAX_UNZIPPED_BYTES || marks > MAX_XML_MARKS) throw new HttpError(413, vi.serverErrors.parseTooLong);
-    at += 46 + zip.readUInt16LE(at + 28) + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  const parts = new Map<string, number>();
+  for (let at = zip.readUInt32LE(end + 16); at < end && zip.readUInt32LE(at) === 0x02014b50;) {
+    const nameEnd = at + 46 + zip.readUInt16LE(at + 28);
+    parts.set(zip.toString("utf8", at + 46, nameEnd), at);
+    at = nameEnd + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
   }
+  let [total, marks, gaps] = [0, 0, 0];
+  return {
+    exists: (name: string) => parts.has(name),
+    read: async (name: string) => {
+      const at = parts.get(name)!;
+      const [method, packed, header] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 42)];
+      const start = header + 30 + zip.readUInt16LE(header + 26) + zip.readUInt16LE(header + 28);
+      const raw = zip.subarray(start, start + packed);
+      // Throws past the limit, whatever size the entry declares.
+      const data = method === 0 ? raw : inflateRawSync(raw, { maxOutputLength: MAX_UNZIPPED_BYTES - total + 1 });
+      total += data.length;
+      let before = 0;
+      for (const byte of data) {
+        if (byte === 0x3c || byte === 0x3d) marks++; // < =
+        // Whatever ends an attribute name there: a run of characters up to the space, a quote, or U+0080 (C2 80).
+        else if (byte <= 0x20 ? before > 0x20 : byte === 0x22 || byte === 0x27 || (byte === 0x80 && before === 0xc2)) gaps++;
+        before = byte;
+      }
+      if (total > MAX_UNZIPPED_BYTES || marks > MAX_XML_MARKS || gaps > MAX_XML_GAPS) throw new HttpError(413, vi.serverErrors.parseTooLong);
+      return data.toString("utf8");
+    },
+  };
 }
 
 export async function parseDocument(file: File, opts?: { groupId?: string }): Promise<ParsedMaterial> {
@@ -358,8 +403,8 @@ export async function parseDocument(file: File, opts?: { groupId?: string }): Pr
 
   let content: string;
   try {
-    if (ext === "docx") checkDocxSize(buffer);
-    content = ext === "docx" ? (await mammoth.extractRawText({ buffer })).value : decodeText(buffer);
+    // `file` is mammoth's own way in for an opened zip (lib/unzip.js); its types leave it out.
+    content = ext === "docx" ? (await mammoth.extractRawText({ file: openDocx(buffer) } as unknown as { buffer: Buffer })).value : decodeText(buffer);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(422, vi.serverErrors.parseUnreadable);

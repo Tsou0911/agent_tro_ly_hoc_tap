@@ -12,13 +12,16 @@ const migrations = names.map((name) => ({ name, raw: readFileSync(`${DIR}/${name
 const all = (sql: string, re: RegExp) => [...sql.matchAll(re)].map((m) => m[1]);
 const ident = String.raw`([a-z0-9_."]+)`;
 
-/** Policies whose last statement over all migrations, in order, is a drop: schema.sql must not have them. */
-function droppedPolicies(sqls: string[]) {
+/** Policies, tables or functions whose last statement over all migrations, in order, is a drop: schema.sql must not have them. */
+function droppedLast(kind: "policy" | "table" | "function", sqls: string[]) {
   const last = new Map<string, string>();
-  for (const [, verb, name] of sqls.join("\n").matchAll(/(create|drop) policy (?:if exists )?([a-z0-9_"]+)/g)) last.set(name, verb);
+  for (const [, verb, name] of sqls.join("\n").matchAll(new RegExp(String.raw`(create|drop) (?:or replace )?${kind} (?:if (?:not )?exists )?${ident}`, "g"))) last.set(name, verb);
   return [...last].filter(([, verb]) => verb === "drop").map(([name]) => name);
 }
-const dropped = droppedPolicies(migrations.map((m) => m.sql));
+const sqls = migrations.map((m) => m.sql);
+const dropped = droppedLast("policy", sqls);
+const droppedTables = droppedLast("table", sqls);
+const droppedFunctions = droppedLast("function", sqls);
 
 describe("supabase migrations", () => {
   it("are named <12-digit version>_<slug>.sql with unique versions", () => {
@@ -57,8 +60,8 @@ describe("supabase migrations", () => {
 
   it.each(migrations)("$name only creates objects that schema.sql also has", ({ sql }) => {
     const created = [
-      ...all(sql, new RegExp(String.raw`create (?:or replace )?function ${ident}\s*\(`, "g")).map((f) => `function ${f}(`),
-      ...all(sql, new RegExp(String.raw`create table (?:if not exists )?${ident}`, "g")).map((t) => `table ${t}`),
+      ...all(sql, new RegExp(String.raw`create (?:or replace )?function ${ident}\s*\(`, "g")).filter((f) => !droppedFunctions.includes(f)).map((f) => `function ${f}(`),
+      ...all(sql, new RegExp(String.raw`create table (?:if not exists )?${ident}`, "g")).filter((t) => !droppedTables.includes(t)).map((t) => `table ${t}`),
       ...all(sql, /create policy ([a-z0-9_"]+)/g).filter((p) => !dropped.includes(p)).map((p) => `policy ${p}`),
       ...all(sql, /add constraint ([a-z0-9_]+)/g).map((c) => `constraint ${c}`),
       ...all(sql, /add column (?:if not exists )?([a-z0-9_]+)/g).map((c) => ` ${c} `),
@@ -68,9 +71,12 @@ describe("supabase migrations", () => {
     expect(missing).toEqual([]);
   });
 
-  it("only a policy whose last statement is a drop counts as removed, and schema.sql no longer creates it", () => {
-    expect(droppedPolicies(["drop policy if exists a on t; create policy a on t;", "create policy b on t;", "drop policy if exists b on t;"])).toEqual(["b"]);
+  it("only what a drop removed last counts as removed, and schema.sql no longer creates it", () => {
+    expect(droppedLast("policy", ["drop policy if exists a on t; create policy a on t;", "create policy b on t;", "drop policy if exists b on t;"])).toEqual(["b"]);
     expect(dropped).toContain("exam_audio_teacher_upload");
     expect(dropped.filter((p) => schema.includes(`create policy ${p} `))).toEqual([]);
+    expect(droppedTables).toContain("public.student_annotations");
+    expect(droppedTables.filter((t) => schema.includes(`create table ${t} `))).toEqual([]);
+    expect(droppedFunctions.filter((f) => schema.includes(`function ${f}(`))).toEqual([]);
   });
 });

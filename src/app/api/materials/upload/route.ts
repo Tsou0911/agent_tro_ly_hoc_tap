@@ -132,7 +132,8 @@ export function DELETE(req: Request) {
       throw new HttpError(404, vi.api.notFound);
     }
 
-    const removedStorage = await ctx.db.storage.from("materials").remove([material.data.file_url]);
+    const admin = createAdminClient(); // no DELETE policy: a file removed alone would free the quota but keep its text
+    const removedStorage = await admin.storage.from("materials").remove([material.data.file_url]);
     if (removedStorage.error) {
       const msg = removedStorage.error.message.toLowerCase();
       const statusCode = "statusCode" in removedStorage.error ? String(removedStorage.error.statusCode) : "";
@@ -142,7 +143,6 @@ export function DELETE(req: Request) {
       }
     }
 
-    const admin = createAdminClient();
     const deleted = await admin
       .from("materials")
       .delete()
