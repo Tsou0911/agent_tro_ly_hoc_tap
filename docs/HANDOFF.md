@@ -5,7 +5,7 @@ Cập nhật: 2026-12-28. Đọc file này **trước** khi làm tiếp. Bảng 
 ## 1. Ảnh chụp hiện tại
 
 - Nhánh làm việc: `feat/S2-01-connected-data`. 4 cổng đạt: `typecheck`, `lint`, **1.366 test / 105 file** (1 skip), `build`.
-- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 54 file `supabase/migrations/` (một `DIFF` đã biết: constraint `NOT VALID` của weekly_reflections), và đạt **32/32** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
+- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 55 file `supabase/migrations/` (một `DIFF` đã biết: constraint `NOT VALID` của weekly_reflections), và đạt **32/32** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
 - Các cụm mới sau M8 trên nhánh `feat/S2-01-connected-data`:
   - **M9**: `M9-01`, `M9-02a`, `M9-02b`, `M9-02c` đã `[x]`; `M9-03` (luyện Đọc + `practice_sets`) đang chờ QA trình duyệt. Bộ benchmark `evals/mewmew` + `npm run eval:mewmew` đã sẵn sàng trong working tree.
   - **S2**: `S2-01`, `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; commit 9ffcc57) ở trạng thái `review`.
@@ -147,7 +147,7 @@ Chỉ đọc code. Chưa xem: seed, phần lớn component phía client, cấu h
 
 | Mức | Vấn đề | Trạng thái |
 |---|---|---|
-| MEDIUM | `record_exam_events` không giới hạn số dòng mỗi phiên thi: một HV có thể gửi `heartbeat` liên tục tới khi đầy database 500 MB | **Chưa sửa**, nên sửa trước khi thi có giám sát |
+| MEDIUM | `record_exam_events` không giới hạn số dòng mỗi phiên thi: một HV có thể gửi `heartbeat` liên tục tới khi đầy database 500 MB | ✅ sửa 28/12 (`202612280201`): 100 heartbeat + 4/phút, 2.000 vi phạm mỗi phiên |
 | MEDIUM | Ghi âm khi thi không tính vào ngân sách STT và dung lượng Storage | **Chưa sửa**, phải sửa trước khi bật `NEXT_PUBLIC_VOICE_ENABLED` (đang tắt) |
 | LOW | `begin_practice` không giới hạn số dòng `practice_starts` | Chưa sửa |
 | LOW | `/api/test-review`: một lượt quota có thể thành tối đa 16 lần gọi AI | Chưa sửa |

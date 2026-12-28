@@ -1976,6 +1976,8 @@ grant execute on function public.refund_exam_recording(uuid) to service_role;
 -- server-observed signals, then applies tests.violation_policy in the same transaction. Service role only: the route
 -- checked the student and the current consent and took IP/user agent from the request, so a client cannot spoof them.
 -- Violations = stored client events other than heartbeat; server signals feed the risk score (M8-05), not the policy.
+-- Room per session, so nobody can fill the shared database: 100 heartbeats plus 4 per minute since the start (the page
+-- sends 2), and 2000 violations. Events past it are dropped, not refused; the report then shows them as missing.
 -- action: 'none' | 'warn' | 'locked' (now or earlier) | 'submitted' (by this batch; a submitted session refuses more).
 create function public.record_exam_events(p_student_id uuid, p_session_id uuid, p_events jsonb, p_ip text, p_user_agent text)
 returns jsonb
@@ -1989,6 +1991,7 @@ declare
   added integer;
   total integer;
   outcome text := 'none';
+  heartbeat_room integer;
 begin
   -- Row lock: batches of one session apply one after another, so counts and the policy see every earlier batch.
   select * into exam_session from public.exam_sessions s
@@ -2024,11 +2027,19 @@ begin
   join public.exam_events x on x.session_id = p_session_id and x.seq = e.seq
   where x.type <> e.type or x.client_at is distinct from e.client_at;
 
-  -- A retried batch resends the same seq numbers: each is stored once.
+  select 100 + 4 * ceil(extract(epoch from clock_timestamp() - exam_session.started_at) / 60)::integer - count(*) into heartbeat_room
+  from public.exam_events x where x.session_id = p_session_id and x.type = 'heartbeat';
+
+  -- A retried batch resends the same seq numbers: each is stored once. No user agent here: the session keeps the first
+  -- one and device_change another one.
   with stored as (
-    insert into public.exam_events (session_id, seq, type, client_at, ip, user_agent, meta)
-    select p_session_id, e.seq, e.type, e.client_at, client_ip, p_user_agent, coalesce(e.meta, '{}')
-    from jsonb_to_recordset(p_events) as e(seq integer, type text, client_at timestamptz, meta jsonb)
+    insert into public.exam_events (session_id, seq, type, client_at, ip, meta)
+    select p_session_id, e.seq, e.type, e.client_at, client_ip, case when e.type = 'heartbeat' then '{}' else coalesce(e.meta, '{}') end
+    from (
+      select b.*, row_number() over (partition by b.type = 'heartbeat' order by b.seq) as n
+      from jsonb_to_recordset(p_events) as b(seq integer, type text, client_at timestamptz, meta jsonb)
+    ) e
+    where e.n <= case when e.type = 'heartbeat' then heartbeat_room else 2000 - exam_session.violations end
     on conflict (session_id, seq) do nothing
     returning seq, type
   )

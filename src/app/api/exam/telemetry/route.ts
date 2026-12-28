@@ -15,7 +15,7 @@ const batch = z.object({
     seq: z.number().int().min(1).max(2_000_000_000),
     type: z.enum(CLIENT_EVENT_TYPES),
     client_at: z.string().datetime({ offset: true }),
-    meta: z.record(z.string().max(40), z.string().max(200)).refine((m) => Object.keys(m).length <= 5).optional(),
+    meta: z.record(z.string().max(40), z.string().max(40)).refine((m) => Object.keys(m).length <= 1).optional(), // the page sends one short value
   }).strict()).min(1).max(MAX_BATCH),
 }).strict();
 

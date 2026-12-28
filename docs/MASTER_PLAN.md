@@ -159,6 +159,7 @@ Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
 | [~] | AUD-08 | Bugs found by running the real app | Live run on local Supabase passes; not reviewed independently (88e661f, waiting for merge) (2026-12-24 00:01) |
 | [~] | AUD-09 | Đợt sửa 27/12: khóa khi thi, lộ đáp án qua AI, giới hạn lạm dụng, thứ tự lưu bài thi | Migration 202612270101–202612270901, nằm trong 9ffcc57; chờ merge |
 | [~] | AUD-10 | Đợt sửa 28/12: quên mật khẩu, lượt nghe khi thi, xóa đề, sửa đáp án và chấm lại, xóa tài khoản, test trình duyệt | Migration 202612280101, `e2e/exam.e2e.ts`, `scripts/delete-account.ts`; chờ merge |
+| [~] | AUD-11 | Giới hạn dữ liệu giám sát mỗi phiên thi (audit 28/12, MEDIUM) | Migration 202612280201, kiểm trong `exam_telemetry.sql`; chờ merge |
 | [~] | S2-11 | AI đề xuất câu hỏi theo trọng tâm tài liệu, giáo viên chọn và giao | Bốn cổng đạt; trình duyệt 22/22 với AI giả lập; AI thật thử với 1 tài liệu ngữ pháp tiếng Anh; chưa review độc lập (2026-12-24 10:02) |
 | [~] | S2-12 | Kho ôn luyện TOEIC gốc theo lộ trình sách của chủ dự án (không chép đề có bản quyền) | English bank A1-B1 reviewed question by question: 489 questions, 113 recordings match their scripts and play in the browser; one shared player; no speaking or free-writing sets yet (2026-12-24 13:52) |
 | [~] | S2-13 | Kho Tự học: luyện viết và nói tiếng Anh A1–B1 | 87 writing/speaking questions A1-B1, open_response type, AI comments on request; 4 gates + browser on local DB; needs review, migration then seed on production (2026-12-24 17:15) |
