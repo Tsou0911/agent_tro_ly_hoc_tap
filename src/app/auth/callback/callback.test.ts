@@ -27,6 +27,12 @@ describe("/auth/callback", () => {
     expect(await location("?code=c&next=//evil.example/join/23ff8c83")).toBe("/student");
   });
 
+  it("opens the new-password page from a reset link, or asks for a new link", async () => {
+    expect(await location("?code=c&next=/reset-password")).toBe("/reset-password");
+    state.ok = false;
+    expect(await location("?code=c&next=/reset-password")).toBe("/forgot-password?retry=1");
+  });
+
   it("sends a failed confirmation to login and keeps the invite", async () => {
     state.ok = false;
     expect(await location("?code=c&next=/join/23ff8c83")).toBe("/login?confirm=retry&next=%2Fjoin%2F23ff8c83");

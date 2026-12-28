@@ -7,6 +7,7 @@ import { autoAction, clockDrift, clockJumped, clockOffset, restoreStep, secondsL
 import { getActiveLocale, LOCALE_META } from "@/lib/i18n"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, RequestError, request, useAction } from "../client"
+import { ExamAudio } from "./exam-audio"
 import { SpeakingAnswer } from "./speaking-answer"
 import { ExamStartedContext } from "./exam-lockdown"
 
@@ -275,19 +276,8 @@ export function ExamAttempt({ testId, lang }: { testId: string; lang?: string })
   const shown = exam.questions.filter(q => q.section_id === section.id)
   const answeredCount = exam.questions.filter(q => isAnswered(q.question_type, answers[q.id])).length
   const blankCount = exam.questions.length - answeredCount
-  const playsLeft = Math.max(0, (section.max_plays ?? 0) - section.plays_used)
   const setPlays = (id: string, used: number) =>
     setExam(e => e && { ...e, sections: e.sections.map(s => (s.id === id ? { ...s, plays_used: used } : s)) })
-  const listen = (id: string) => op.run(async () => {
-    try {
-      const result = await request<{ url: string; plays_used: number }>("exam/audio", { session_id: exam.session.id, section_id: id })
-      setPlays(id, result.plays_used)
-      await new Audio(result.url).play().catch(() => { throw new Error(x.audioFailed) })
-    } catch (err) {
-      if (err instanceof RequestError && err.code === "NO_PLAYS_LEFT") setPlays(id, section.max_plays ?? 0)
-      throw err
-    }
-  }, "", false)
 
   return <form className="learn-form learn-exam" onBlur={() => void save()} onKeyDown={e => {
     // Enter in a one-line answer must not hand in the only attempt.
@@ -309,7 +299,7 @@ export function ExamAttempt({ testId, lang }: { testId: string; lang?: string })
       <h2 ref={heading} tabIndex={-1}>{x.section(step.index + 1, exam.sections.length, section.title ?? x.general)}</h2>
       {sectionLeft !== null && <p className="learn-subtle" role="timer">{x.sectionTimeLeft(Math.floor(sectionLeft / 60), sectionLeft % 60)}</p>}
       {section.passage && <p className="learn-wrap" lang={lang}>{section.passage}</p>}
-      {section.has_audio && section.id && <div><Button type="button" variant="outline" disabled={op.pending || expired || playsLeft === 0} onClick={() => void listen(section.id as string)}>{playsLeft > 0 ? x.listen(playsLeft) : x.noPlaysLeft}</Button></div>}
+      {section.has_audio && section.id && <ExamAudio key={section.id} sessionId={exam.session.id} sectionId={section.id} section={section} disabled={op.pending || expired} onPlays={used => setPlays(section.id as string, used)} />}
     </section>}
     {shown.map(q => <fieldset disabled={op.pending || expired || sectionLeft === 0} className="learn-question" key={q.id}>
       <legend className="font-semibold px-1">{t.questionHeader(exam.questions.indexOf(q) + 1, q.points)}</legend>

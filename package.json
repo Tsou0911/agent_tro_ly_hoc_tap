@@ -12,7 +12,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "delete-account": "tsx --env-file=.env.local scripts/delete-account.ts",
     "eval:tutor": "tsx --conditions=react-server --env-file=.env.local scripts/eval-tutor.ts",
     "eval:mewmew": "tsx --conditions=react-server --env-file=.env.local scripts/eval-mewmew.ts",
     "eval:guardrails": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/guardrails.test.ts"
@@ -37,6 +39,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.0.0",
     "@types/pdf-parse": "^1.1.5",
     "@types/react": "^19.0.0",

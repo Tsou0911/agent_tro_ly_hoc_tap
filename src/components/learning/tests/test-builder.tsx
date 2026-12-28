@@ -2,7 +2,7 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { countBlanks } from "@/lib/exam/answers"
+import { countBlanks, parseGapKey } from "@/lib/exam/answers"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, Submit, request, useAction, val } from "../client"
 import type { DraftQuestion } from "@/lib/ai/test-draft"
@@ -71,10 +71,9 @@ export function TestBuilder({ groupId, addRef }: { groupId: string; addRef?: Ref
         const options = listed.length ? listed : undefined
         let answer = val(data, "key" + id)
         if (kind === "gap_fill") {
-          // " / " separates accepted answers of one blank; grading expects "|" there.
-          const blanks = answer.split("|").map(s => s.trim().split(/\s+\/\s+/).join(" | "))
-          if (blanks.some(s => !s) || blanks.length !== countBlanks(val(data, "q" + id))) throw invalid(ex.blanksInvalid)
-          answer = JSON.stringify(blanks)
+          const key = parseGapKey(answer, countBlanks(val(data, "q" + id)))
+          if (!key) throw invalid(ex.blanksInvalid)
+          answer = key
         }
         if ((kind === "mcq" || options) && (!options || new Set(options).size !== options.length || options.length < 2 || !options.includes(answer))) throw invalid(t.mcqInvalid)
         const section = sections.findIndex(s => s.id === Number(val(data, "sec" + id))) + 1

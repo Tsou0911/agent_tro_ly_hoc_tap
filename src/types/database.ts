@@ -67,7 +67,7 @@ type TestSection = Entity & {
   test_id: string; order_index: number; title: string; time_limit_mins: number | null
   passage: string | null; audio_path: string | null; max_plays: number | null
 }
-type Question = Entity & {
+export type Question = Entity & {
   test_id: string; order_index: number; question_type: QuestionType; prompt: string; options: Json; correct_answer: string | null
   rubric: string | null; points: number; section_id: string | null
 }
@@ -276,6 +276,8 @@ export type Database = {
       resume_exam: Rpc<{ p_session_id: string },'active' | 'submitted'>
       record_exam_events: Rpc<{ p_student_id: string; p_session_id: string; p_events: Json; p_ip: string | null; p_user_agent: string | null },ExamTelemetryResult>
       submit_test: Rpc<{ p_test_id: string; p_answers: Json; p_student_id?: string },string>
+      delete_test: Rpc<{ p_test_id: string },string[]>
+      fix_answer_key: Rpc<{ p_question_id: string; p_correct_answer: string },number>
       grade_attempt: Rpc<{ p_attempt_id: string; p_score: number },undefined>
       aim_progress: Rpc<{ p_aim_id: string; p_student_id: string },AimProgress[]>
       bump_llm_usage: Rpc<{ p_group_id: string; p_source: LlmUsageSource; p_cap: number; p_owner_cap?: number | null; p_global_cap?: number | null },boolean>

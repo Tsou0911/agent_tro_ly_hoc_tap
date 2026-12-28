@@ -1,15 +1,16 @@
 # HANDOFF — trạng thái để lượt chạy sau làm tiếp
 
-Cập nhật: 2026-12-26. Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
+Cập nhật: 2026-12-28. Đọc file này **trước** khi làm tiếp. Bảng trạng thái chính vẫn là [MASTER_PLAN.md](MASTER_PLAN.md).
 
 ## 1. Ảnh chụp hiện tại
 
-- Nhánh làm việc: `feat/S2-01-connected-data`. 4 cổng đạt: `typecheck`, `lint`, **1.160 test / 98 file** (1 skip), `build`.
-- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 44 file `supabase/migrations/` (0 dòng `DIFF`), và đạt **24/24** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
+- Nhánh làm việc: `feat/S2-01-connected-data`. 4 cổng đạt: `typecheck`, `lint`, **1.366 test / 105 file** (1 skip), `build`.
+- SQL **đã chạy trên Postgres thật** (PGlite, không cần Docker): `schema.sql` cài mới, chạy lại toàn bộ 54 file `supabase/migrations/` (một `DIFF` đã biết: constraint `NOT VALID` của weekly_reflections), và đạt **32/32** file `supabase/tests/*.sql`. Lệnh ở [supabase/README.md](../supabase/README.md).
 - Các cụm mới sau M8 trên nhánh `feat/S2-01-connected-data`:
   - **M9**: `M9-01`, `M9-02a`, `M9-02b`, `M9-02c` đã `[x]`; `M9-03` (luyện Đọc + `practice_sets`) đang chờ QA trình duyệt. Bộ benchmark `evals/mewmew` + `npm run eval:mewmew` đã sẵn sàng trong working tree.
-  - **S2**: `S2-01`, `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; chưa commit) ở trạng thái `review`.
+  - **S2**: `S2-01`, `S2-06`, `S2-07`, `S2-08` ở trạng thái `ready_to_merge`; `S2-11`, `S2-12`, `S2-13` (87 bài Viết/Nói `open_response` A1–B1 + `/api/self-learn/feedback` + 30 MP3 mẫu; commit 9ffcc57) ở trạng thái `review`.
   - **AUD (23–24/12/2026)**: `AUD-01..AUD-07` (`ready_to_merge`), `AUD-08` (`review`).
+- **Đợt 28/12 (AUD-10)**: quên mật khẩu, giữ lượt nghe khi mạng lỗi, xóa đề chưa ai làm, sửa đáp án và chấm lại, `scripts/delete-account.ts` (OPS_MONITORING mục 1b), `npm run test:e2e`. Áp migration `202612280101` **trước** khi deploy.
 - Chưa merge `main` (việc của chủ dự án). Khi deploy `S2-13` lên môi trường thật: áp migration `202612240101_open_response.sql` trước, sau đó chạy `scripts/self-learn-etl/seed-db.mjs`, rồi deploy app.
 
 ## 2. Đã xong trong lượt này ([x] trong MASTER_PLAN)
@@ -59,7 +60,7 @@ Không còn việc dở, không còn agent hay worktree nào đang chạy. Mọi
 ## 4. Cần kiểm tra khi bật Docker (chưa làm được)
 
 1. `bash scripts/db-verify.sh` trên Supabase thật (RLS của Storage và GoTrue thật, PGlite chỉ giả lập), thử upload PDF/`.vtt`/`.mp3` (M6-04).
-2. Audit bảo mật độc lập lần 2 (`lc-security-auditor`) trên `35d2506..HEAD`: lần 1 FAIL vì HIGH-1/HIGH-2, đã sửa cả hai nhưng chưa audit lại.
+2. Audit bảo mật độc lập lần 2 (`lc-security-auditor`) trên `35d2506..HEAD`: ✅ xong 28/12: PASS, HIGH-1/HIGH-2 đã đóng, xem mục 6c.
 3. QA trình duyệt cho C-31, C-32, C-35, P1-02, M6-02, M6-06, M8-07, M8-10 (Antigravity; kịch bản trong `.agents/tasks/<ID>.md`).
 
 ## 5. Bị chặn
@@ -71,7 +72,7 @@ Không còn việc dở, không còn agent hay worktree nào đang chạy. Mọi
 - M8-07: `VOICE_MISMATCH` cần dịch vụ xác minh người nói + duyệt pháp lý.
 - M8-09: Tauri/Android chỉ làm khi SEB không đáp ứng.
 
-## 5b. Đợt phá thử Tutor và Mewmew (27/12/2026, chưa commit)
+## 5b. Đợt phá thử Tutor và Mewmew (27/12/2026, commit 9ffcc57)
 
 Ca phá do model Antigravity viết, đã nhập vào `evals/{tutor,mewmew}/cases.json` (82 ca mỗi agent). Chạy với `ag/gemini-4-hydrogen-low`: Tutor 82/82, Mewmew 80/82 (một ca lỗi mẫu chấm đã sửa, còn `MB-11` lúc đạt lúc không). Trước khi sửa, bộ 40 ca cũ: Tutor 30–31/40, Mewmew 36–37/40.
 
@@ -118,15 +119,15 @@ Chủ dự án đã quyết (27/12/2026): hàm SQL `reveals_answer` chỉ trả 
 
 Biết mà để lại: sinh câu cho bộ luyện tập đếm theo bản đã lưu, nên GV xóa bớt câu thì phải Lưu trước khi sinh thêm (AC14).
 
-Kiểm tra trước deploy (27/12/2026, chưa commit): lượt lưu bài thi tới muộn không còn đè đáp án mới (`202612270901`); AI chính sập thì Tutor gọi được nhà cung cấp dự phòng (trước đây hết 2 lượt gọi trước khi tới dự phòng); `consent_rows.sql` không còn lúc đạt lúc không trên PGlite.
+Kiểm tra trước deploy (27/12/2026, commit 9ffcc57): lượt lưu bài thi tới muộn không còn đè đáp án mới (`202612270901`); AI chính sập thì Tutor gọi được nhà cung cấp dự phòng (trước đây hết 2 lượt gọi trước khi tới dự phòng); `consent_rows.sql` không còn lúc đạt lúc không trên PGlite.
 
 Chưa làm: chưa thử ghi âm khi thi và Safe Exam Browser thật.
 
 ## 6. Hàng đợi tiếp theo (theo thứ tự)
 
-Không còn task code nào làm được ngay. Thứ tự đề xuất: (1) bật Docker + 9router → mục 4; (2) audit lần 2; (3) `npm run eval:tutor` để chốt C-22…C-26; (4) chủ dự án push/merge và làm C-10.
+Không còn task code nào làm được ngay. Thứ tự đề xuất: (1) bật Docker + 9router → mục 4; (2) `npm run eval:tutor` để chốt C-22…C-26; (3) chủ dự án push/merge và làm C-10.
 
-## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đã sửa, chờ audit lại
+## 6b. Audit bảo mật 35d2506..e078398 (18/12): FAIL → đã sửa, audit lại 28/12: PASS
 
 | Mức | Vấn đề | Trạng thái |
 |---|---|---|
@@ -140,13 +141,25 @@ Không còn task code nào làm được ngay. Thứ tự đề xuất: (1) bậ
 | LOW | Tài liệu vẫn đọc được khi đang thi | ✅ `material_visible` thêm `not active_test_lock()` |
 | LOW | URL ký 60 giây tải cả file → lượt nghe đếm theo URL, không theo lần nghe | Chấp nhận tạm (rủi ro §7) |
 
+## 6c. Audit bảo mật lần 2 (28/12, `35d2506..HEAD` + phần chưa commit): PASS
+
+Chỉ đọc code. Chưa xem: seed, phần lớn component phía client, cấu hình Supabase/Vercel thật.
+
+| Mức | Vấn đề | Trạng thái |
+|---|---|---|
+| MEDIUM | `record_exam_events` không giới hạn số dòng mỗi phiên thi: một HV có thể gửi `heartbeat` liên tục tới khi đầy database 500 MB | **Chưa sửa**, nên sửa trước khi thi có giám sát |
+| MEDIUM | Ghi âm khi thi không tính vào ngân sách STT và dung lượng Storage | **Chưa sửa**, phải sửa trước khi bật `NEXT_PUBLIC_VOICE_ENABLED` (đang tắt) |
+| LOW | `begin_practice` không giới hạn số dòng `practice_starts` | Chưa sửa |
+| LOW | `/api/test-review`: một lượt quota có thể thành tối đa 16 lần gọi AI | Chưa sửa |
+| LOW | Trang quên mật khẩu lộ email nào có tài khoản; đặt được mật khẩu mới trong phiên đăng nhập thường | ✅ đã sửa 28/12 |
+
 ## 7. Ghi chú rủi ro đã chấp nhận
 
 - M8-05: trọng số và ngưỡng là giá trị khởi đầu, phải hiệu chỉnh sau đợt thi thử. Chưa có `FAST_READING` (client chưa ghi thời gian từng câu). HV bỏ dở quá nửa bài mà không nộp cũng bị mức "Trung bình" (mất tín hiệu).
 - M8-10: mở khóa không đặt lại số vi phạm, thêm một lần là khóa lại. Quyết định "Không công nhận" không tự đổi điểm.
 - SEC-01: HV rút đồng ý giữa giờ thi thì không lưu/nộp tiếp được; bài được chốt từ bản tự lưu lúc 02:00.
 - Audit 18/12: giờ từng phần chỉ ở client; URL audio 60 giây cho tải cả file (nghe lại không giới hạn nếu HV lưu file).
-- M7-04: giờ từng phần chỉ kiểm ở trình duyệt (server chỉ kiểm hạn cả bài). Đóng trình duyệt trước hạn → bản nháp chưa nộp, chưa có attempt (cần job chốt bài, gộp vào M8-14). Tạo URL ký lỗi vẫn tính 1 lượt nghe. HV vẫn gọi trực tiếp `begin_test`/`submit_test` được, bỏ qua phiên thi: M8-02 phải chặn với bài có `lockdown <> 'off'`.
+- M7-04: giờ từng phần chỉ kiểm ở trình duyệt (server chỉ kiểm hạn cả bài). Đóng trình duyệt trước hạn → bản nháp chưa nộp, chưa có attempt (cần job chốt bài, gộp vào M8-14). Tạo URL ký lỗi, hoặc mất trả lời của server, vẫn tính 1 lượt nghe; tải file lỗi thì không (28/12). HV vẫn gọi trực tiếp `begin_test`/`submit_test` được, bỏ qua phiên thi: M8-02 phải chặn với bài có `lockdown <> 'off'`.
 
 - `retrieve()` gọi `embed()` bằng khóa nền tảng ngoài `withLlm` (giống P1-01), không tính vào quota.
 - Bộ lọc số không bắt số viết bằng chữ ("ba học viên").

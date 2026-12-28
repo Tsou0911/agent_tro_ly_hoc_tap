@@ -19,6 +19,7 @@ Trong cửa sổ PowerShell khác, chỉ chạy seed khi URL Supabase là `http:
 
 ```powershell
 npm.cmd run seed
+npm.cmd run test:e2e   # làm một bài thi trong Chrome, tự tạo và xóa tài khoản thử
 $env:RUN_LLM_TESTS = "1"
 try { npm.cmd run eval:guardrails } finally { Remove-Item Env:RUN_LLM_TESTS }
 npm.cmd exec --yes --package=supabase@3.6.0 -- supabase stop --workdir local
@@ -103,7 +104,7 @@ LLM_TRIAL_GLOBAL_DAILY_CAP=400
 
 Ghi SHA, URL, thời điểm, thiết bị, người thử, kết quả và liên kết lỗi đã che thông tin cá nhân. Dùng hai giáo viên, một học viên trong lớp và một ngoài lớp. Xem thêm [ca kiểm thử RPC](SCHEMA_V2_NOTES.md).
 
-- [ ] Khách nhận 200 và `status=ok` từ `/api/health`, 401 từ `/api/groups`. Đăng ký từ link mời, xác nhận email, quay về đúng lớp. Vào bằng mã, link và QR không tạo thành viên trùng.
+- [ ] Khách nhận 200 và `status=ok` từ `/api/health`, 401 từ `/api/groups`. Đăng ký từ link mời, xác nhận email, quay về đúng lớp. Quên mật khẩu: nhận được email, đặt mật khẩu mới, mật khẩu cũ không còn dùng được. Vào bằng mã, link và QR không tạo thành viên trùng.
 - [ ] Tải PDF và DOCX có chữ, thử sát giới hạn 4 MiB và vượt giới hạn. Thành viên đọc được, người ngoài không tải được tệp riêng hoặc xem tiến độ lớp.
 - [ ] Hỏi có nguồn trả trích dẫn đúng tệp và đoạn. Thiếu nguồn chuyển giáo viên và nhận được phản hồi. Hỏi ngoài môn bị từ chối. Yêu cầu làm hộ chỉ nhận gợi ý.
 - [ ] Học viên không thấy đề nháp, đáp án hoặc rubric trong phản hồi. Tải lại không đặt lại giờ. Nộp muộn hoặc hai lần bị chặn. Kiểm tra điểm tự động, bài tự luận chờ chấm và giáo viên khác không chấm được.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkDb, HttpError, jsonBody, requireGroup, respond, session, type Session } from "@/lib/api";
+import { checkDb, HttpError, jsonBody, reportFailure, requireGroup, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { requireExamAccess, SEB_KEY_RE } from "@/lib/exam/seb";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,6 +66,17 @@ const submission = z.object({
 const grade = z.object({ id: uuid, teacher_score: z.number().min(0).max(100) }).strict();
 /** due_date: a new one for a draft whose date has passed; without it the saved date stays. */
 const publish = z.object({ test_id: uuid, is_published: z.literal(true), due_date: z.string().datetime({ offset: true }).optional() }).strict();
+
+const fixKey = z.object({ question_id: uuid, correct_answer: z.string().trim().min(1).max(2000) }).strict();
+const remove = z.object({ test_id: uuid }).strict();
+
+/** The teacher's own test, else 404/403. */
+async function requireOwnTest(ctx: Session, id: string) {
+  const test = await ctx.db.from("tests").select("id,group_id").eq("id", id).maybeSingle();
+  checkDb(test.error);
+  if (!test.data) throw new HttpError(404, vi.api.notFound);
+  await requireGroup(ctx, test.data.group_id);
+}
 
 /** Nobody can start a test after its due date, and the whole class would be listed as late. */
 function requireFutureDue(due: string | null | undefined) {
@@ -160,7 +171,16 @@ export function PUT(req: Request) {
 export function PATCH(req: Request) {
   return respond(async () => {
     const ctx = await session("teacher");
-    const input = z.union([grade, publish]).parse(await jsonBody(req));
+    const input = z.union([grade, publish, fixKey]).parse(await jsonBody(req));
+    if ("question_id" in input) {
+      const question = await ctx.db.from("test_questions").select("test_id").eq("id", input.question_id).maybeSingle();
+      checkDb(question.error);
+      if (!question.data) throw new HttpError(404, vi.api.notFound);
+      await requireOwnTest(ctx, question.data.test_id);
+      const fixed = await ctx.db.rpc("fix_answer_key", { p_question_id: input.question_id, p_correct_answer: input.correct_answer });
+      checkDb(fixed.error);
+      return { rescored: fixed.data };
+    }
     if ("test_id" in input) {
       const testRow = await ctx.db
         .from("tests")
@@ -202,5 +222,22 @@ export function PATCH(req: Request) {
     const result = await ctx.db.rpc("grade_attempt", { p_attempt_id: input.id, p_score: input.teacher_score });
     checkDb(result.error);
     return { id: input.id };
+  });
+}
+
+/** Only a test nobody has started (delete_test refuses the rest). */
+export function DELETE(req: Request) {
+  return respond(async () => {
+    const ctx = await session("teacher");
+    const input = remove.parse(await jsonBody(req));
+    await requireOwnTest(ctx, input.test_id);
+    const deleted = await ctx.db.rpc("delete_test", { p_test_id: input.test_id });
+    checkDb(deleted.error);
+    if (deleted.data?.length) {
+      // The test is gone already: a file left behind is reported, not shown as a failed deletion.
+      const files = await createAdminClient().storage.from("exam-audio").remove(deleted.data);
+      if (files.error) await reportFailure(files.error);
+    }
+    return { id: input.test_id };
   });
 }

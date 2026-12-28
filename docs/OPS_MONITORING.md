@@ -96,7 +96,7 @@ psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -c "update auth.users set confirmation_tok
      -c "\copy c (id, student_id, kind, granted, policy_version, created_at) from '../consents.csv' csv header" \
      -c "insert into public.consents (id, student_id, kind, granted, policy_version, created_at) select id, student_id, kind, granted, policy_version, created_at from c where student_id in (select id from public.profiles) on conflict (id) do nothing"
    ```
-   In **Authentication → Users**, delete every account that no longer exists in the old project. If it does not open, use the requests you received for both. Then, in the SQL Editor:
+   In **Authentication → Users**, delete every account that no longer exists in the old project or is listed in `account-deletions.log`. If it does not open, use the requests you received for both. Then, in the SQL Editor:
    ```sql
    delete from public.writing_baselines b where (select c.granted from public.consents c
      where c.student_id = b.student_id and c.kind = 'writing_baseline' order by c.created_at desc limit 1) is not true;
@@ -117,6 +117,17 @@ psql "$NEW_DB_URL" -v ON_ERROR_STOP=1 -c "update auth.users set confirmation_tok
 10. Set the environment variables and Auth settings, then sign in as one teacher and one student and open a material. Delete the downloaded and decrypted files, `../consents.csv` included.
 
 **In a drill** the copy holds real student data: turn sign-ups off, configure no SMTP, do not set `LLM_KEY_SECRET`, and sign in only with your own accounts. Afterwards delete the staging project and every downloaded or decrypted file, `../consents.csv` included.
+
+## 1b. Delete an account on request (LEGAL-01)
+
+`scripts/delete-account.ts` deletes the account, every row that belongs to it (all tables cascade from `auth.users`) and its Storage files. **For a teacher this includes their classes and all students' work in them**: agree with the class first.
+
+1. Check that the request comes from the account's owner (a reply from its email address). Copy the user ID from **Authentication → Users**.
+2. The script uses the project in `.env.local`. Dry run; check the host, email and counts it prints:
+   `npm run delete-account -- <user-id>`
+3. Delete: `npm run delete-account -- <user-id> --yes`. If it stops with an error, run the same command again: files go first, the account last.
+4. The script adds a line without name or email to `account-deletions.log` (not in Git). Keep that file somewhere safe: it is the record, and after restoring a backup these accounts must be deleted again (restore step 7).
+5. Answer the requester. Copies outside the script's reach: encrypted backups (gone after 14 days), your own copies of the Storage buckets, Supabase's auth log, and text already sent to AI providers.
 
 ## 2. Error Monitoring (`src/lib/monitoring/sentry.ts`)
 

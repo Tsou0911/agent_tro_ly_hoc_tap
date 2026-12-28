@@ -88,6 +88,8 @@ Mẹo để gia sư trả lời tốt:
 
 Sinh viên **không bao giờ** thấy đáp án hay tiêu chí chấm.
 
+**Sai đáp án sau khi công bố:** ở trang **Bài kiểm tra**, mở **Xem đề và hướng dẫn chấm** → **Sửa đáp án**. Mọi bài đã nộp được chấm lại ngay; điểm bạn đã nhập tay giữ nguyên. **Xóa bài kiểm tra** chỉ dùng được khi chưa có sinh viên nào bắt đầu làm.
+
 ### A5. Trả lời Hộp thư
 
 Câu hỏi đến Hộp thư theo hai đường: gia sư AI tự chuyển khi tài liệu không có câu trả lời, hoặc sinh viên bấm **Hỏi thêm giáo viên**.

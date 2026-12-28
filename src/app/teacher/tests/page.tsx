@@ -5,7 +5,7 @@ import { vi } from "@/lib/i18n/vi"
 import { withRequestLocale } from "@/lib/i18n/server"
 import { GroupTabs, PageIntro, Empty, dateLabel } from "@/components/learning/common"
 import { TestBuilder } from "@/components/learning/tests/test-builder"
-import { Grade, Publish } from "@/components/learning/tests/teacher-actions"
+import { DeleteTest, FixKey, Grade, Publish } from "@/components/learning/tests/teacher-actions"
 
 export default async function TeacherTests({searchParams}:{searchParams:Promise<{group?:string}>}) {
   return withRequestLocale(async () => {
@@ -35,7 +35,8 @@ export default async function TeacherTests({searchParams}:{searchParams:Promise<
       return <section key={t.id} className="learn-box"><div className="learn-row"><h2>{t.title}</h2><span className="learn-badge" data-tone={t.is_published?"ok":"warn"}>{t.is_published?vi.pages.teacherTests.published:vi.pages.teacherTests.draft}</span></div>
         <p className="learn-subtle">{vi.pages.teacherTests.meta(qs.length,submissions.length)}{t.due_date&&vi.pages.teacherTests.due(dateLabel(t.due_date,true))}</p>
         {t.lockdown!=="off"&&<div><Link className="learn-link" href={`/teacher/tests/${t.id}/integrity`}>{vi.integrity.link}</Link></div>}
-        {!t.is_published&&<Publish id={t.id}/>}<details className="learn-details"><summary>{vi.pages.teacherTests.keyHeading}</summary>{qs.map((q,i)=><article key={q.id} className="learn-item"><strong>{i+1}. {q.prompt}</strong><p>{[q.correct_answer,q.rubric].filter(Boolean).join(" · ")} · {vi.pages.teacherTests.points(q.points)}</p></article>)}</details>
+        {!t.is_published&&<Publish id={t.id}/>}<details className="learn-details"><summary>{vi.pages.teacherTests.keyHeading}</summary>{qs.map((q,i)=><article key={q.id} className="learn-item"><strong>{i+1}. {q.prompt}</strong><p>{[q.correct_answer,q.rubric].filter(Boolean).join(" · ")} · {vi.pages.teacherTests.points(q.points)}</p>{q.correct_answer!==null&&<FixKey question={q}/>}</article>)}</details>
+        {!submissions.length&&<DeleteTest id={t.id} title={t.title}/>}
         {submissions.map(a=>{
           const answers=a.answers&&typeof a.answers==="object"&&!Array.isArray(a.answers)?a.answers:{}
           return <details key={a.id} className="learn-item learn-details"><summary>{names.get(a.student_id)||vi.teacherGroups.unnamedStudent} · {a.teacher_score??a.auto_score}/100 · {a.status==="graded"?vi.pages.teacherTests.graded:vi.pages.teacherTests.awaiting}</summary>

@@ -64,7 +64,7 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
       </div></fieldset><label>{vi.auth.displayName}<input className="field" name="name" autoComplete="name" maxLength={100} required/></label></>}
       <label>{vi.auth.email}<input className="field" name="email" type="email" autoComplete="email" required/></label>
       <div><label htmlFor="password">{vi.auth.password}{register && <small>{vi.auth.minimumPassword}</small>}</label><div className="password-field"><input className="field" id="password" name="password" type={show?"text":"password"} autoComplete={register?"new-password":"current-password"} minLength={register?8:1} required/>
-      <button type="button" onClick={()=>setShow(!show)} aria-label={show?vi.auth.hidePassword:vi.auth.showPassword}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></div>
+      <button type="button" onClick={()=>setShow(!show)} aria-label={show?vi.auth.hidePassword:vi.auth.showPassword}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>{!register && <div className="auth-alt"><Link href="/forgot-password">{vi.auth.forgotLink}</Link></div>}</div>
       <Button disabled={busy} type="submit">{busy && <LoaderCircle className="animate-spin" size={16}/>} {register?vi.auth.registerAction:vi.auth.loginAction}</Button>
       {message && <p className="notice" role="status">{message}</p>}
     </form>
