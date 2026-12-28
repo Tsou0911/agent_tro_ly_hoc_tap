@@ -9,7 +9,7 @@ const P = vi.pages.materials
 export function MarkDone({ materialId }: { materialId: string }) {
   const op = useAction()
   return <div>
-    <Button type="button" size="sm" disabled={op.pending} onClick={() => void op.run(async () => {
+    <Button type="button" size="sm" variant="secondary" disabled={op.pending} onClick={() => void op.run(async () => {
       await request("materials/complete", { material_id: materialId })
     }, P.marked)}>{op.pending ? vi.common.processing : P.markDone}</Button>
     <Notice notice={op.notice}/>

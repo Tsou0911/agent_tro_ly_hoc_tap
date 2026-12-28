@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpenCheck, ClipboardList, GraduationCap, KeyRound, LayoutDashboard, LogOut, MessagesSquare } from "lucide-react";
+import { BookOpenCheck, ClipboardList, GraduationCap, KeyRound, LayoutDashboard, LogOut, MessagesSquare, UserRound } from "lucide-react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { vi } from "@/lib/i18n/vi";
@@ -77,7 +77,11 @@ export function WorkspaceNav({ role, name, openEscalations }: { role: Role; name
         })}
       </nav>
       <div className="workspace-account">
-        <span>{role === "student" ? <Link href="/student/profile" title={vi.profile.title} aria-current={pathname === "/student/profile" ? "page" : undefined}>{name}</Link> : name}</span>
+        <span className="account-name">{role === "student" ? (
+          <Link href="/student/profile" title={vi.profile.title} aria-label={name} aria-current={pathname === "/student/profile" ? "page" : undefined}>
+            <UserRound size={18} aria-hidden="true" /><span>{name}</span>
+          </Link>
+        ) : <span>{name}</span>}</span>
         <LanguageSwitcher compact />
         <button title={vi.workspace.signOut} aria-label={vi.workspace.signOut} onClick={signOut}>
           <LogOut size={18} />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { vi } from "@/lib/i18n/vi";
+import { classLanguage } from "@/lib/languages";
 import { dateLabel, Empty } from "./common";
 import { InviteActions } from "./groups";
 import { GROUP_TAB_KEYS } from "./class/types";
@@ -29,7 +30,7 @@ export function ClassCard({ group: g }: { group: ClassCardData }) {
         {g.openQuestionCount > 0 && <span className="learn-badge" data-tone="warn">{t.questionBadge(g.openQuestionCount)}</span>}
       </div>
       <p className="learn-subtle">
-        {g.language} · {t.memberBadge(g.memberCount)} · {t.aimBadge(g.activeAimCount)} · {vi.groups.classCode} {g.join_code}
+        {classLanguage(g.language)} · {t.memberBadge(g.memberCount)} · {t.aimBadge(g.activeAimCount)} · {vi.groups.classCode} {g.join_code}
       </p>
 
       <nav aria-label={t.quickAccess(g.name)} className="learn-links">

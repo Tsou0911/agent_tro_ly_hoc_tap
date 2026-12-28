@@ -7,6 +7,7 @@ import { Progress } from "@/components/learning/progress";
 import { readAll } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
 import { withRequestLocale } from "@/lib/i18n/server";
+import { classLanguage } from "@/lib/languages";
 import { INACTIVE_DAYS } from "@/lib/progress/early-warning";
 import { countBy, lateSubmissions } from "@/lib/progress/overview";
 import { createClient } from "@/lib/supabase/server";
@@ -239,7 +240,7 @@ export default async function GroupPage({
         {vi.teacherGroups.classesLink}
       </Link>
       <PageIntro title={group.name}>
-        {group.language} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(activeMembers.length)}
+        {classLanguage(group.language)} · {vi.groups.classCode} {group.join_code} · {vi.teacherGroups.studentsSuffix(activeMembers.length)}
       </PageIntro>
 
       <ClassTabs

@@ -94,10 +94,10 @@ export function ClassTabs(props: ClassTabsProps) {
       </section>
     ),
     report: (
-      <>
+      <div className="learn-list">
         <ReportPanel groupId={groupId} />
         <InsightsPanel groupId={groupId} />
-      </>
+      </div>
     ),
   };
 

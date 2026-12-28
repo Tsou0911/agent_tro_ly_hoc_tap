@@ -37,9 +37,9 @@ body { margin:0; color:var(--text); background:var(--page); font-family:"Segoe U
 .week li>span { color:var(--muted); font-weight:600 }
 .home-footer { margin-top:2.5rem; padding-block:1.25rem; border-top:1px solid var(--line) }
 @media(max-width:700px){.role-grid{grid-template-columns:1fr}.home h1{font-size:1.625rem}.home section{padding-top:1.75rem}.week li{grid-template-columns:1fr;gap:.25rem}}
-@media(max-width:400px){.brand{font-size:1rem}}
-/* The link keeps its aria-label; the name would run under the language box. */
-@media(max-width:360px){.workspace-sidebar .brand>span:last-child{display:none}}
+@media(max-width:400px){.brand{font-size:1rem}/* The hero has its own login button. */.site-header a[href="/login"]{display:none}}
+/* The link keeps its aria-label; the name would run under the profile icon and the language box. */
+@media(max-width:430px){.workspace-sidebar .brand>span:last-child{display:none}}
 
 @layer components {
 .field { @apply w-full rounded-md border bg-white px-3 py-2 text-base; border-color:var(--line-field); }

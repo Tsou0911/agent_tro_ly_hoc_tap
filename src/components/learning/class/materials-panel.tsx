@@ -77,7 +77,7 @@ export function MaterialsPanel({ groupId, materials, onPick }: { groupId: string
       </section>
       <div className="learn-list">
         <section className="learn-box">
-          <h2>{vi.groups.uploadMaterials}</h2>
+          <h2>{vi.groups.upload}</h2>
           <MaterialUpload groupId={groupId} onUploaded={setUploadedId} />
         </section>
         {uploadedId && <UploadProposals key={uploadedId} groupId={groupId} materialId={uploadedId} onPick={(questions) => {

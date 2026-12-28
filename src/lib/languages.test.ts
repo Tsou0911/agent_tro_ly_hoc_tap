@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findLanguage, isSelfLearnLanguage, isVietnamese, languageName, LANGUAGES, SELF_LEARN_LANGUAGES } from "./languages";
+import { classLanguage, findLanguage, isSelfLearnLanguage, isVietnamese, languageName, LANGUAGES, SELF_LEARN_LANGUAGES } from "./languages";
 import { vi as strings } from "./i18n/vi";
 
 it("isVietnamese tells a translation from text left in the class language", () => {
@@ -38,4 +38,9 @@ describe("findLanguage", () => {
     expect(isSelfLearnLanguage("ko-KR")).toBe(false);
     expect(isSelfLearnLanguage("de-DE")).toBe(false);
   });
+});
+
+it("shows a listed class language in the UI language and keeps a teacher's own text", () => {
+  expect(["Chinese", "中文", " english "].map(classLanguage)).toEqual(["Tiếng Trung", "Tiếng Trung", "Tiếng Anh"]);
+  expect(classLanguage("Tiếng Nhật N5")).toBe("Tiếng Nhật N5");
 });

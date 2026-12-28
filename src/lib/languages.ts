@@ -41,6 +41,13 @@ export function findLanguage(text: string): Entry | undefined {
   return best?.language;
 }
 
+/** The class language on screen: "Chinese" becomes "Tiếng Trung"; a teacher's own text ("Tiếng Nhật N5") stays as written. */
+export function classLanguage(text: string) {
+  const own = text.trim().toLowerCase();
+  const entry = LANGUAGES.find((l) => own === l.native.toLowerCase() || l.aliases.includes(own));
+  return entry ? vi.languages[entry.code] : text;
+}
+
 /** How prompts name the class language: "日本語 (japanese)". Only names from the list enter a system prompt, never the teacher's text. */
 export function languageName(text: string) {
   const language = findLanguage(text);

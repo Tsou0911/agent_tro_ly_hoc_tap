@@ -7,7 +7,7 @@ import { createRecognizer, isRecognitionSupported, type RecognizerHandle } from 
 import { voiceEnabled } from "@/lib/speech/enabled"
 import { cancelSpeech, isSynthesisSupported, speak } from "@/lib/speech/speak"
 import { vi } from "@/lib/i18n/vi"
-import { LANGUAGES, SAMPLE_PASSAGES, findLanguage } from "@/lib/languages"
+import { LANGUAGES, SAMPLE_PASSAGES, classLanguage, findLanguage } from "@/lib/languages"
 import { MAX_PART_CHARS } from "@/lib/rag/passage"
 import { Mewmew, type Hint, type MewmewMemory } from "./mewmew"
 import { noteKey, Notes, useNote } from "./notes"
@@ -161,7 +161,7 @@ function Exercise({groupId,userId,language,excerpts,mode,unsaved,level,initialTo
       ...(material?{material_id:material.materialId,chunk_index:material.index}:ownText.trim()&&{pasted:ownText}),...(notes.note.trim()&&{note:notes.note.slice(-2000)})}:null}/>
   return <div className="mewmew-layout">{feedback?<div className="learn-list"><h3 tabIndex={-1} ref={feedbackHeading}>{P.feedbackHeading}</h3>{noAi&&<p className="learn-subtle" role="note">{P.noAiLabel}</p>}<Translatable className="learn-feedback" text={feedback} translation={feedbackVi} lang={feedbackVi?findLanguage(language)?.code:undefined}/><div><Button type="button" variant="outline" onClick={reset}>{P.again}</Button></div></div>
   :<div className="learn-form">
-    <label>{P.topic(language)}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
+    <label>{P.topic(classLanguage(language))}<textarea value={topic} onChange={e=>setTopic(e.target.value)} maxLength={500} rows={2}/></label>
     {mode!=="writing"&&<label>{P.voiceLanguage}<select value={lang} onChange={e=>setLang(e.target.value)}>{LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.native}</option>)}</select></label>}
     {mode==="listening"&&<>
       <label>{P.listenSource}<select value={source} onChange={e=>{if(supported.speaker)stopSound();setSource(e.target.value);setHeard(false)}}>{excerpts.map(ex=><option key={ex.id} value={ex.id}>{P.excerptOption(ex.title,ex.index)}</option>)}<option value="sample">{P.customOption}</option></select></label>

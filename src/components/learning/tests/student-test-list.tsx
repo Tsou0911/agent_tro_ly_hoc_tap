@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
 import { reviewOpen, type StudentTestStatus } from "@/lib/tests/grading"
 import { dateLabel } from "../common"
@@ -71,7 +72,7 @@ export function StudentTestCard({ test, attempt, status }: { test: CardTest; att
         </div>
       ) : (
         // M7-04: every test is taken on the exam page (sections, autosave, all question types).
-        status === "open" && <div><Link className="learn-link" href={`/student/tests/${test.id}`}>{vi.tests.taking.open}</Link></div>
+        status === "open" && <div><Button asChild size="sm"><Link href={`/student/tests/${test.id}`}>{vi.tests.taking.open}</Link></Button></div>
       )}
     </section>
   )

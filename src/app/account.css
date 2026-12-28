@@ -33,6 +33,7 @@
 .workspace-account span { overflow-wrap:anywhere }
 .workspace-account a { display:block; padding-block:.75rem; overflow:hidden; text-overflow:ellipsis; text-decoration:underline; text-underline-offset:.2em }
 @media(min-width:801px){ .workspace-account { flex-wrap:wrap } .workspace-account > span { flex-basis:100% } }
+.account-name svg { display:none }
 .workspace-account button { padding:.5rem; border-radius:.375rem }
 .workspace-account button:hover { background:var(--page) }
 .workspace-main { min-width:0; padding:1.75rem }
@@ -48,4 +49,11 @@
   .workspace-account { margin:0; padding:0; border:0; min-width:0; justify-content:flex-end }
   .workspace-account span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .workspace-main { padding:1rem }
+}
+/* A phone has no room for the name beside the brand: students get an icon that opens their profile. */
+@media(max-width:560px){
+  .account-name { flex:none }
+  .account-name span { display:none }
+  .account-name svg { display:block }
+  .account-name a { display:grid; place-items:center; min-width:44px; min-height:44px; padding:0 }
 }

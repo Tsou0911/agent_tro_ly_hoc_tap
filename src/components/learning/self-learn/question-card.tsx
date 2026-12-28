@@ -121,6 +121,8 @@ export function QuestionCard({ question: q, number, answer, flagged, result, att
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {q.options.map((opt) => {
             const chosen = answer === opt;
+            // After grading: the right option in green, a wrong choice in red, each with an icon as well.
+            const mark = result?.accepted_answers.includes(opt) ? "ok" : result && chosen ? "bad" : undefined;
             return (
               <button
                 key={opt}
@@ -128,12 +130,18 @@ export function QuestionCard({ question: q, number, answer, flagged, result, att
                 aria-pressed={chosen}
                 disabled={locked}
                 onClick={() => onAnswer(opt)}
-                className={`min-h-[44px] rounded-md border px-3 py-2 text-left text-sm transition ${
-                  chosen
+                className={`flex min-h-[44px] items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition ${
+                  mark === "ok"
+                    ? "border-[color:var(--ok)] bg-[color:var(--ok-soft)] font-semibold"
+                    : mark === "bad"
+                    ? "border-[color:var(--bad)] bg-[color:var(--bad-soft)] font-semibold"
+                    : chosen
                     ? "border-primary bg-primary-soft font-semibold"
                     : "border-border bg-background hover:bg-muted/50"
                 }`}
               >
+                {mark === "ok" && <CheckCircle2 size={16} className="shrink-0 text-[color:var(--ok)]" aria-hidden="true" />}
+                {mark === "bad" && <XCircle size={16} className="shrink-0 text-[color:var(--bad)]" aria-hidden="true" />}
                 <span lang={q.language}>{opt}</span>
               </button>
             );

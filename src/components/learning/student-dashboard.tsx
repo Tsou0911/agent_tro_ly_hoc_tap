@@ -4,6 +4,7 @@ import Link from "next/link"
 import { AlertTriangle, ArrowRight, BookOpen, ClipboardList, Mic, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { vi } from "@/lib/i18n/vi"
+import { classLanguage } from "@/lib/languages"
 import { Empty, dateLabel } from "./common"
 import { JoinClass } from "./groups"
 import type { ClassSummary, UrgentItem } from "./student-dashboard-data"
@@ -86,7 +87,7 @@ export function StudentClassesOverview({ classes, urgent }: { classes: ClassSumm
                   <h3>
                     <Link className="learn-link" href={`/student?group=${c.group.id}`}>{c.group.name}</Link>
                   </h3>
-                  <span className="learn-badge">{c.group.language}</span>
+                  <span className="learn-badge">{classLanguage(c.group.language)}</span>
                 </div>
 
                 <div className="student-class-badges">

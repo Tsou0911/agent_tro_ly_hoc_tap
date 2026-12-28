@@ -4,6 +4,7 @@ import { JoinClass } from "@/components/learning/groups"
 import { PageIntro } from "@/components/learning/common"
 import { joinDestination } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
+import { classLanguage } from "@/lib/languages"
 import { withRequestLocale } from "@/lib/i18n/server"
 import { LanguageSwitcher } from "@/lib/i18n/client"
 import { configured } from "@/lib/supabase/config"
@@ -37,7 +38,7 @@ async function Invitation({ path }: { path: string }) {
   if (!group) return <p role="alert">{vi.groups.errors.groupNotFound}</p>
   return <>
     <div className="learn-item">
-      <div className="learn-row"><h2>{group.name}</h2><span className="learn-badge">{group.language}</span></div>
+      <div className="learn-row"><h2>{group.name}</h2><span className="learn-badge">{classLanguage(group.language)}</span></div>
       <p className="learn-subtle">{vi.groups.classCode} {code}</p>
     </div>
     <JoinClass invitationCode={code}/>
