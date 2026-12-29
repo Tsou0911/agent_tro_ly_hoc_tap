@@ -1,202 +1,113 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Lock, RotateCcw, Search, Sparkles } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { BookOpen, ClipboardCheck, Languages, Layers, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_DRAW } from "@/lib/exercise/draw";
+import type { Track } from "@/lib/exercise/practice";
 import { vi } from "@/lib/i18n/vi";
-import { SELF_LEARN_LANGUAGES, type SelfLearnLanguageCode } from "@/lib/languages";
-import { SELF_LEARN_LEVELS } from "@/lib/exercise/taxonomy";
-import { forgetDraft, QuestionRunner, readDraft, type ExamDraft } from "./question-runner";
-import {
-  acceptedText,
-  gradeLabel,
-  type ExerciseSetView,
-  type KnowledgeItemView,
-  type MistakeItemView,
-  type QuestionView,
-  type SelfLearnAskResponse,
-} from "./types";
+import { isSelfLearnLanguage, SELF_LEARN_LANGUAGES } from "@/lib/languages";
+import { Flashcards } from "./flashcards";
+import { Examples, MemoryBadge } from "./item-parts";
+import { KnowledgeAsk } from "./knowledge-ask";
+import { forgetDraft, QuestionRunner, readDraft } from "./question-runner";
+import { Review } from "./review";
+import { decksOf, groupsOf, matches } from "./tree";
+import type { ExerciseView, PracticeData, PracticeItem, QuestionView } from "./types";
 
-type Mode = "learn" | "practice" | "mock_test" | "review";
+const TRACKS = [["grammar", BookOpen], ["vocab", Languages]] as const;
+const CARD_ROUND = 20;
+/** Where the student is. It lives in the address, so the back button and a reload keep the place. */
+type Place = Partial<Record<"lang" | "track" | "group" | "level" | "topic" | "item" | "view", string>>;
+const hrefOf = (place: Place) => `/student/self-learn?${new URLSearchParams(Object.entries(place).filter((e): e is [string, string] => e[1] !== undefined))}`;
 
-// shortcut: loads a whole language (up to 177 notes, checked by exercise.test.ts) and filters in the browser; page by category when one passes 200.
-const KNOWLEDGE_LIMIT = "200";
-
-/** Keeps the order of the list, one heading per level. */
-function byLevel<T extends { display_level: string }>(items: T[]) {
-  return [...new Set(items.map((item) => item.display_level))].map((level) => ({ level, items: items.filter((item) => item.display_level === level) }));
-}
+type Active = { at: string; exam: number } & (
+  | { exercise: ExerciseView; questions: QuestionView[]; unseenLeft: number | null }
+  | { cards: PracticeItem[] }
+);
 
 export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: string; initialLocked?: boolean }) {
   const S = vi.selfLearn;
+  const router = useRouter();
+  const params = useSearchParams();
+  const at = params.toString();
+  const get = (key: keyof Place) => params.get(key) ?? undefined;
+  const lang = get("lang") ?? "";
+  const language = isSelfLearnLanguage(lang) ? lang : "en-US";
+  const track = TRACKS.map(([key]) => key).find((key): key is Track => key === get("track"));
+  const here = { lang: language, track };
+
   const [locked, setLocked] = useState(initialLocked);
-  const [language, setLanguage] = useState<SelfLearnLanguageCode>("en-US");
-  const [level, setLevel] = useState<string>("");
-  const [mode, setMode] = useState<Mode>("learn");
-  const [category, setCategory] = useState(""); // a topic in Learn, a skill in the exercise modes
-
-  // Learn mode (Tier 0/1 0-LLM KB search)
-  const [searchText, setSearchText] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
-  const [knowledgeItems, setKnowledgeItems] = useState<KnowledgeItemView[]>([]);
-  const [highlightedKbId, setHighlightedKbId] = useState<string | null>(null);
-
-  // Practice / Mock Test mode
-  const [sets, setSets] = useState<ExerciseSetView[]>([]);
-  const [activeSet, setActiveSet] = useState<{ exam: number; set: ExerciseSetView; questions: QuestionView[]; unseenLeft: number; draft?: ExamDraft } | null>(null);
-
-  const opening = useRef(0); // the newest request for an exam; leaving also makes older ones stale
-
-  const loads = useRef(0); // the newest request for a list
-  const scrollTo = useRef<string | null>(null); // the note a link asked for
-
-  // Review mode
-  const [mistakes, setMistakes] = useState<MistakeItemView[]>([]);
-
-  // Tier 2 explicit Mewmew ask in Learn mode
-  const [openKbAsk, setOpenKbAsk] = useState<Record<string, boolean>>({});
-  const [kbAskInput, setKbAskInput] = useState<Record<string, string>>({});
-  const [kbAskPending, setKbAskPending] = useState<Record<string, boolean>>({});
-  const [kbAskError, setKbAskError] = useState<Record<string, string>>({});
-  const [kbAskReplies, setKbAskReplies] = useState<Record<string, SelfLearnAskResponse>>({});
-
-  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState<{ key: string; data: PracticeData } | null>(null);
+  const [version, setVersion] = useState(0); // raised after an exercise or cards: the memory changed
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [active, setActive] = useState<Active | null>(null);
+  const opening = useRef(0); // only the newest request may open an exercise
+  const onLocked = useCallback(() => setLocked(true), []);
 
-  const levels = SELF_LEARN_LEVELS[language];
-
-  /** Loads one list. Only the newest request may change the screen, and a failed one leaves the list empty. */
-  const load = useCallback(async (path: string, apply: (data: { items?: KnowledgeItemView[]; sets?: ExerciseSetView[]; mistakes?: MistakeItemView[] }) => void) => {
-    const turn = ++loads.current;
-    opening.current += 1;
-    setLoading(true);
+  const key = `${language}:${track}`;
+  const data = loaded?.key === key ? loaded.data : null;
+  useEffect(() => {
+    if (!track || locked) return;
+    let left = false;
     setError("");
-    apply({});
-    try {
-      const res = await fetch(`/api/self-learn/${path}`);
-      if (res.status === 423) {
-        setLocked(true);
-        return;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/self-learn/practice?${new URLSearchParams({ language, track })}`);
+        if (left) return;
+        if (res.status === 423) return setLocked(true);
+        const body = await res.json();
+        if (left) return;
+        if (res.ok) setLoaded({ key: `${language}:${track}`, data: body });
+        else setError(body?.error || S.loadError);
+      } catch {
+        if (!left) setError(S.loadError);
       }
-      const data = await res.json();
-      if (turn !== loads.current) return;
-      if (res.ok) apply(data);
-      else setError(data?.error || S.loadError);
-    } catch {
-      if (turn === loads.current) setError(S.loadError);
-    } finally {
-      if (turn === loads.current) setLoading(false);
-    }
-  }, [S.loadError]);
+    })();
+    return () => { left = true; };
+  }, [language, track, locked, version, S.loadError]);
 
-  const loadReview = useCallback((lang: SelfLearnLanguageCode) =>
-    load(`attempts?${new URLSearchParams({ mistakes: "1", language: lang })}`, (data) => setMistakes(data.mistakes ?? [])), [load]);
-
+  // An exercise left by a reload or by the exam lock comes back with its answers. In an effect: the server has no sessionStorage.
   useEffect(() => {
-    if (locked) return;
-    const qs = new URLSearchParams({ language });
-    if (level) qs.set("level", level);
-    if (mode === "learn") {
-      qs.set("limit", KNOWLEDGE_LIMIT);
-      if (appliedQuery) qs.set("q", appliedQuery);
-      void load(`knowledge?${qs}`, (data) => setKnowledgeItems(data.items ?? []));
-    } else if (mode === "review") void loadReview(language);
-    else {
-      qs.set("mode", mode);
-      void load(`exercises?${qs}`, (data) => setSets(data.sets ?? []));
-    }
-  }, [locked, mode, language, level, appliedQuery, load, loadReview]);
+    const draft = readDraft(userId);
+    if (draft) setActive((prev) => prev ?? { at: window.location.search.slice(1), exam: 0, exercise: draft.exercise, questions: draft.questions, unseenLeft: draft.unseenLeft });
+  }, [userId]);
 
-  // Once the linked note is on screen, go to it (one time per link).
+  const itemId = get("item");
   useEffect(() => {
-    const card = scrollTo.current && document.getElementById(`kb-${scrollTo.current}`);
-    if (!card) return;
-    scrollTo.current = null;
-    card.scrollIntoView({ block: "start" });
-  }, [knowledgeItems, loading, activeSet]);
+    if (data && itemId) document.getElementById(`kb-${itemId}`)?.scrollIntoView({ block: "start" });
+  }, [data, itemId]);
 
-  /** Opens one note in Learn; the filters are cleared because they may hide it. */
-  function showKnowledge(id: string) {
-    scrollTo.current = id;
-    setHighlightedKbId(id);
-    setCategory("");
-    setLevel("");
-    setSearchText("");
-    setAppliedQuery("");
-    setMode("learn");
-  }
-
-  /** Draws a new exam from the set, or brings back the questions of one earlier attempt. */
-  async function openExerciseSet(setId: string, retryAttemptId?: string) {
+  /** Draws an exercise, or brings back the questions of one earlier attempt. */
+  async function openExercise(exercise: ExerciseView, retry?: string) {
     const turn = ++opening.current;
-    setLoading(true);
+    setBusy(true);
     setError("");
     try {
-      const qs = new URLSearchParams({ set_id: setId });
-      if (retryAttemptId) qs.set("retry", retryAttemptId);
-      const res = await fetch(`/api/self-learn/exercises?${qs.toString()}`);
-      if (res.status === 423) {
-        setLocked(true);
-        return;
-      }
-      const data = await res.json();
+      const res = await fetch(`/api/self-learn/exercises?${new URLSearchParams(retry ? { retry } : exercise.query)}`);
+      if (res.status === 423) return setLocked(true);
+      const body = await res.json();
       if (turn !== opening.current) return;
-      if (!res.ok) {
-        setError(data?.error || S.loadError);
-        return;
-      }
-      setActiveSet((prev) => ({ exam: (prev?.exam ?? 0) + 1, set: data.set, questions: data.questions ?? [], unseenLeft: data.unseen_left ?? 0 }));
+      if (!res.ok) setError(body?.error || S.loadError);
+      else if (!body.questions?.length) setError(S.nothingToReview);
+      else setActive((prev) => ({ at, exam: (prev?.exam ?? 0) + 1, exercise, questions: body.questions, unseenLeft: body.unseen_left }));
     } catch {
       if (turn === opening.current) setError(S.loadError);
     } finally {
-      if (turn === opening.current) setLoading(false);
+      if (turn === opening.current) setBusy(false);
     }
   }
 
-  async function handleAskOnKnowledge(item: KnowledgeItemView) {
-    const prompt = (kbAskInput[item.id] ?? "").trim();
-    if (!prompt) return;
-    setKbAskPending((p) => ({ ...p, [item.id]: true }));
-    setKbAskError((p) => ({ ...p, [item.id]: "" }));
-    try {
-      const res = await fetch("/api/self-learn/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          language: item.language,
-          level: item.display_level,
-          knowledge_item_id: item.id,
-          question: prompt,
-        }),
-      });
-      if (res.status === 423) {
-        setLocked(true);
-        return;
-      }
-      const data = await res.json();
-      if (res.ok) setKbAskReplies((p) => ({ ...p, [item.id]: data as SelfLearnAskResponse }));
-      else setKbAskError((p) => ({ ...p, [item.id]: data?.error || S.loadError }));
-    } catch {
-      setKbAskError((p) => ({ ...p, [item.id]: S.loadError }));
-    } finally {
-      setKbAskPending((p) => ({ ...p, [item.id]: false }));
-    }
+  function close() {
+    opening.current += 1;
+    setBusy(false);
+    setError("");
+    setActive(null);
+    setVersion((v) => v + 1);
   }
-
-  // An exam left by a reload or by the exam lock comes back with its answers. In an effect: the server has no sessionStorage.
-  useEffect(() => {
-    const draft = readDraft(userId);
-    if (!draft) return;
-    setLanguage(draft.set.language);
-    setActiveSet((prev) => prev ?? { exam: 0, set: draft.set, questions: draft.questions, unseenLeft: draft.unseenLeft, draft });
-  }, [userId]);
-
-  const labels = new Map<string, string>(
-    mode === "learn" ? knowledgeItems.map((item) => [item.topic, item.topic]) : sets.map((s) => [s.skill, S.skills[s.skill] ?? s.skill]),
-  );
-  const activeCategory = labels.has(category) ? category : ""; // the chosen one may not exist at another level
-  const shownItems = knowledgeItems.filter((item) => !activeCategory || item.topic === activeCategory);
-  const shownSets = sets.filter((s) => !activeCategory || s.skill === activeCategory);
 
   if (locked) {
     return (
@@ -206,367 +117,209 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
           <div className="space-y-2">
             <h2>{S.examLockedTitle}</h2>
             <p className="learn-subtle">{S.examLockedBody}</p>
-            <Button asChild size="sm" className="min-h-[44px]">
-              <Link href="/student/tests">{S.examLockedCta}</Link>
-            </Button>
+            <Button asChild size="sm" className="min-h-[44px]"><Link href="/student/tests">{S.examLockedCta}</Link></Button>
           </div>
         </div>
       </section>
     );
   }
 
-  if (activeSet) {
+  // Leaving through the browser's back button changes the address, which hides the exercise that belongs to the old one.
+  if (active?.at === at) {
+    if ("cards" in active) return <Flashcards key={active.exam} words={active.cards} onClose={close} onLocked={onLocked} />;
+    const { exercise } = active;
     return (
       <QuestionRunner
-        key={activeSet.exam}
-        set={activeSet.set}
-        questions={activeSet.questions}
-        unseenLeft={activeSet.unseenLeft}
-        draft={activeSet.draft}
-        userId={userId}
-        restarting={loading}
-        restartError={error}
-        onRestart={(attemptId) => void openExerciseSet(activeSet.set.id, attemptId)}
-        onBack={() => {
-          opening.current += 1;
-          setLoading(false);
-          setError("");
-          forgetDraft(userId);
-          setActiveSet(null);
-          if (mode === "review") void loadReview(language);
-        }}
-        onLocked={() => setLocked(true)}
-        onInspectKnowledge={(kbId) => {
-          opening.current += 1;
-          setActiveSet(null);
-          showKnowledge(kbId);
-        }}
+        key={active.exam} exercise={exercise} questions={active.questions} unseenLeft={active.unseenLeft} userId={userId}
+        restarting={busy} restartError={error}
+        onRestart={(attemptId) => void openExercise(exercise, attemptId)}
+        onBack={() => { forgetDraft(userId); close(); }}
+        onLocked={onLocked}
+        onInspectKnowledge={(id) => { close(); router.push(hrefOf({ lang: exercise.query.language, track: exercise.query.track, item: id })); }}
       />
+    );
+  }
+
+  const openCards = (cards: PracticeItem[]) => setActive((prev) => ({ at, exam: (prev?.exam ?? 0) + 1, cards }));
+  const itemHref = (item: PracticeItem) => hrefOf({ ...here, item: item.id });
+  const items = data?.items ?? [];
+  const groups = groupsOf(track ?? "grammar", items);
+  const chosen = items.find((item) => item.id === itemId);
+  // A link to one note is enough: its group and deck follow from it.
+  const topic = chosen?.topic ?? get("topic");
+  const level = chosen?.display_level ?? get("level");
+  const wanted = chosen ? (track === "vocab" ? chosen.collection : chosen.display_level) : get("group");
+  const group = wanted !== undefined && groups.includes(wanted) ? wanted : groups[0] ?? "";
+  const decks = decksOf(track ?? "grammar", items, group);
+  const deck = topic === undefined ? undefined : decks.find((d) => d.topic === topic && d.level === level);
+  const groupName = (name: string) => name || S.byLevel(items[0]?.level_system ?? "");
+  const reviewing = get("view") === "review";
+  const found = search.trim() ? items.filter((item) => matches(item, search)) : null;
+
+  const crumbs: { label: string; href?: string }[] = track ? [{ label: S.practice, href: hrefOf({ lang: language }) }, { label: S.tracks[track], href: hrefOf(here) }] : [];
+  if (reviewing && track) crumbs.push({ label: S.review[track] });
+  else if (deck) {
+    crumbs.push({ label: groupName(group), href: hrefOf({ ...here, group }) }, { label: deck.topic, href: hrefOf({ ...here, group, level: deck.level, topic: deck.topic }) });
+    if (track === "grammar" && chosen) crumbs.push({ label: chosen.title_vi });
+  }
+
+  function body() {
+    if (!track) {
+      return (
+        <section className="learn-list" aria-labelledby="practice-heading">
+          <h2 id="practice-heading" className="text-lg font-semibold">{S.practice}</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {TRACKS.map(([name, Icon]) => (
+              <Link key={name} href={hrefOf({ lang: language, track: name })} className="learn-box block space-y-2 hover:border-primary">
+                <h3 className="flex items-center gap-2 text-lg font-semibold"><Icon size={20} aria-hidden="true" /> {S.tracks[name]}</h3>
+                <p className="learn-subtle">{S.trackIntro[name]}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      );
+    }
+    if (!data) return error ? null : <p className="learn-subtle" role="status">{S.loading}</p>;
+    if (reviewing) {
+      return (
+        <Review
+          key={`${key}:${version}`} language={language} track={track} data={data} busy={busy} itemHref={itemHref} onCards={openCards} onLocked={onLocked}
+          onExercise={(review) => void openExercise({ key: `review:${key}`, title: S.review[track], level: "", query: { language, track, review } })}
+        />
+      );
+    }
+
+    if (deck && track === "grammar" && chosen) {
+      return (
+        <article className="learn-box space-y-3">
+          <div className="flex flex-wrap gap-2"><span className="learn-badge">{chosen.display_level}</span><MemoryBadge item={chosen} /></div>
+          <h2 className="text-lg font-semibold">{chosen.title_vi}</h2>
+          {chosen.title_target && <p className="font-medium text-primary" lang={language}>{chosen.title_target}</p>}
+          <p>{chosen.summary_vi}</p>
+          <p className="learn-wrap whitespace-pre-line">{chosen.body_vi}</p>
+          <Examples item={chosen} />
+          {chosen.questions > 0 ? (
+            <Button type="button" className="min-h-[44px] justify-self-start" disabled={busy} onClick={() => void openExercise({ key: chosen.id, title: chosen.title_vi, level: chosen.display_level, query: { language, track, item_id: chosen.id } })}>
+              <ClipboardCheck size={16} aria-hidden="true" /> {S.doExercise(chosen.questions)}
+            </Button>
+          ) : <p className="learn-subtle">{S.noExercise}</p>}
+          <KnowledgeAsk key={chosen.id} item={chosen} onLocked={onLocked} />
+        </article>
+      );
+    }
+
+    if (deck && track === "grammar") {
+      return (
+        <section className="learn-list">
+          <h2 className="text-lg font-semibold">{deck.topic} · {deck.level}</h2>
+          <div className="grid gap-3 md:grid-cols-2">{deck.items.map((item) => <LessonLink key={item.id} item={item} href={itemHref(item)} />)}</div>
+        </section>
+      );
+    }
+
+    if (deck) {
+      const questions = deck.items.reduce((sum, item) => sum + item.questions, 0) + (group === "" ? data.unlinked[deck.level] ?? 0 : 0);
+      const toLearn = deck.items.filter((item) => item.due || item.stage === "new").sort((a, b) => Number(b.due) - Number(a.due)).slice(0, CARD_ROUND);
+      return (
+        <section className="learn-list">
+          <div className="learn-box space-y-3">
+            <h2 className="text-lg font-semibold">{deck.topic} · {deck.level}</h2>
+            <div className="flex flex-wrap gap-2">
+              {toLearn.length > 0 && <Button type="button" className="min-h-[44px]" onClick={() => openCards(toLearn)}><Layers size={16} aria-hidden="true" /> {S.learnCards(toLearn.length)}</Button>}
+              {questions > 0 && (
+                <Button
+                  type="button" variant="outline" className="min-h-[44px]" disabled={busy}
+                  onClick={() => void openExercise({ key: `${key}:${group}:${deck.level}:${deck.topic}`, title: deck.topic, level: deck.level, query: { language, track: "vocab", level: deck.level, collection: group, topic: deck.topic } })}
+                >
+                  <ClipboardCheck size={16} aria-hidden="true" /> {S.doExercise(Math.min(questions, DEFAULT_DRAW))}
+                </Button>
+              )}
+            </div>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {deck.items.map((item) => (
+              <li key={item.id} id={`kb-${item.id}`} className={`learn-box space-y-2 ${item.id === itemId ? "ring-2 ring-primary" : ""}`}>
+                <div className="learn-row"><strong className="text-lg" lang={language}>{item.title_target}</strong><span className="flex flex-wrap gap-1"><MemoryBadge item={item} /></span></div>
+                <p className="text-sm">{item.summary_vi}</p>
+                <Examples item={item} />
+                <details className="text-sm"><summary className="flex min-h-[44px] cursor-pointer items-center">{S.details}</summary><p className="learn-wrap learn-subtle whitespace-pre-line">{item.body_vi}</p></details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+
+    const due = items.filter((item) => item.due).length;
+    return (
+      <>
+        <section className="learn-box space-y-2">
+          <h2>{S.review[track]}</h2>
+          <p className="learn-subtle">{due > 0 ? S.dueCount[track](due) : S.noDue}{data.mistakes > 0 && ` · ${S.mistakeCount(data.mistakes)}`}</p>
+          <Button asChild size="sm" variant={due + data.mistakes > 0 ? "default" : "outline"} className="min-h-[44px] justify-self-start"><Link href={hrefOf({ ...here, view: "review" })}>{S.openReview}</Link></Button>
+        </section>
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={S.searchPlaceholder} aria-label={S.searchPlaceholder} className="learn-input min-h-[44px]" />
+        {found ? (found.length === 0 ? <p className="learn-box learn-subtle" role="status">{S.emptyKnowledge}</p> : (
+          <div className="grid gap-3 md:grid-cols-2">{found.map((item) => <LessonLink key={item.id} item={item} href={itemHref(item)} />)}</div>
+        )) : (
+          <>
+            <nav className="flex flex-wrap gap-2" aria-label={S.groupLabel[track]}>
+              {groups.map((name) => (
+                <Button key={name} asChild size="sm" variant={name === group ? "default" : "outline"} className="min-h-[44px]">
+                  <Link href={hrefOf({ ...here, group: name })} scroll={false} aria-current={name === group ? "true" : undefined}>{groupName(name)}</Link>
+                </Button>
+              ))}
+            </nav>
+            <div className="grid gap-3 md:grid-cols-2">
+              {decks.map((d) => (
+                <Link key={`${d.level}:${d.topic}`} href={hrefOf({ ...here, group, level: d.level, topic: d.topic })} className="learn-box block space-y-2 hover:border-primary">
+                  <span className="learn-badge justify-self-start">{d.level}</span>
+                  <h3 className="text-base font-semibold">{d.topic}</h3>
+                  <p className="learn-subtle">{S.deckStats[track](d.items.length, d.items.filter((item) => item.stage === "strong").length)}</p>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </>
     );
   }
 
   return (
     <div className="learn-list">
-      {/* Language Switcher (strictly selfLearnEnabled: en-US & zh-CN) + Level Filter */}
-      <section className="learn-box space-y-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={S.languageLabel}>
-          {SELF_LEARN_LANGUAGES.map((entry) => {
-            const active = language === entry.code;
-            return (
-              <Button
-                key={entry.code}
-                type="button"
-                variant={active ? "default" : "outline"}
-                size="sm"
-                className="min-h-[44px]"
-                aria-pressed={active}
-                onClick={() => {
-                  setLanguage(entry.code as SelfLearnLanguageCode);
-                  setLevel("");
-                  setAppliedQuery("");
-                  setSearchText("");
-                  setHighlightedKbId(null);
-                }}
-              >
-                {vi.languages[entry.code]} ({entry.native})
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={level === "" ? "default" : "outline"}
-            size="sm"
-            className="min-h-[44px]"
-            aria-pressed={level === ""}
-            onClick={() => setLevel("")}
-          >
-            {S.levelAll}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={S.languageLabel}>
+        {SELF_LEARN_LANGUAGES.map((entry) => (
+          <Button key={entry.code} asChild size="sm" variant={language === entry.code ? "default" : "outline"} className="min-h-[44px]">
+            <Link href={hrefOf({ lang: entry.code, track })} aria-current={language === entry.code ? "true" : undefined} onClick={() => setSearch("")}>{vi.languages[entry.code]} ({entry.native})</Link>
           </Button>
-          {levels.map((lvl) => (
-            <Button
-              key={lvl}
-              type="button"
-              variant={level === lvl ? "default" : "outline"}
-              size="sm"
-              className="min-h-[44px]"
-              aria-pressed={level === lvl}
-              onClick={() => setLevel(lvl)}
-            >
-              {lvl}
-            </Button>
-          ))}
-        </div>
-
-        {/* 4 Modes: Learn, Practice, Mock Test, Review */}
-        <div className="flex flex-wrap gap-2 border-t border-border pt-3" role="tablist">
-          {(["learn", "practice", "mock_test", "review"] as const).map((m) => (
-            <Button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              variant={mode === m ? "default" : "outline"}
-              size="sm"
-              className="min-h-[44px]"
-              onClick={() => setMode(m)}
-            >
-              {S.modes[m]}
-            </Button>
-          ))}
-        </div>
-      </section>
-
-      {error && <p className="learn-subtle" role="alert">{error}</p>}
-
-      {mode !== "review" && !loading && labels.size > 1 && (
-        <select className="learn-input min-h-[44px] sm:max-w-xs" aria-label={S.categoryLabel} value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
-          {[["", S.categoryAll] as const, ...labels].map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
+        ))}
+      </div>
+      {crumbs.length > 0 && (
+        <nav aria-label={S.breadcrumb}>
+          <ol className="flex flex-wrap items-center gap-x-2 text-sm">
+            {crumbs.map((crumb, i) => (
+              <li key={i} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true">›</span>}
+                {crumb.href && i < crumbs.length - 1
+                  ? <Link className="inline-flex min-h-[44px] items-center underline" href={crumb.href} onClick={() => setSearch("")}>{crumb.label}</Link>
+                  : <span aria-current="page">{crumb.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
       )}
-
-      {/* Mode 1: Learn with 0-LLM Tier 1 search + Tier 2 explicit Mewmew */}
-      {mode === "learn" && (
-        <section className="learn-list">
-          <form
-            className="learn-box sm:grid-cols-[minmax(0,1fr)_auto]"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setAppliedQuery(searchText.trim());
-            }}
-          >
-            <input
-              type="search"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder={S.searchPlaceholder}
-              aria-label={S.searchPlaceholder}
-              className="min-h-[44px] flex-1 rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
-            />
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" className="min-h-[44px]">
-                <Search size={15} aria-hidden="true" /> {S.searchButton}
-              </Button>
-              {appliedQuery && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="min-h-[44px]"
-                  onClick={() => {
-                    setSearchText("");
-                    setAppliedQuery("");
-                  }}
-                >
-                  {S.clearSearch}
-                </Button>
-              )}
-            </div>
-          </form>
-
-          {loading ? (
-            <p className="learn-subtle">{S.loading}</p>
-          ) : error && knowledgeItems.length === 0 ? null : knowledgeItems.length === 0 ? (
-            <div className="learn-box">
-              <p className="learn-subtle">{S.emptyKnowledge}</p>
-            </div>
-          ) : (
-            byLevel(shownItems).map((group) => (
-            <div key={group.level} className="space-y-3">
-            <h2 className="text-lg font-semibold">{S.levelHeading(group.level)}</h2>
-            <div className="grid gap-3 md:grid-cols-2">
-              {group.items.map((item) => {
-                const isHighlighted = highlightedKbId === item.id;
-                return (
-                  <article
-                    key={item.id}
-                    id={`kb-${item.id}`}
-                    className={`learn-box flex flex-col justify-between gap-3 ${isHighlighted ? "ring-2 ring-primary" : ""}`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="learn-badge">{item.display_level}</span>
-                        <span className="learn-badge">{item.topic}</span>
-                      </div>
-                      <h3 className="text-base font-semibold">{item.title_vi}</h3>
-                      {item.title_target && <p className="text-sm font-medium text-primary" lang={item.language}>{item.title_target}</p>}
-                      <p className="text-sm">{item.summary_vi}</p>
-                      <p className="learn-subtle whitespace-pre-line">{item.body_vi}</p>
-                      {Array.isArray(item.examples) && item.examples.length > 0 && (
-                        <ul className="space-y-1 rounded-md bg-muted/40 p-2 text-sm">
-                          {item.examples.map((ex, i) => (
-                            <li key={i}>
-                              <strong lang={item.language}>{ex.target}</strong>
-                              {ex.pinyin ? <span className="learn-subtle"> ({ex.pinyin})</span> : null}
-                              {" — "}
-                              <span>{ex.vi}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-
-                    <div className="space-y-2 border-t border-border pt-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        className="min-h-[44px]"
-                        onClick={() => setOpenKbAsk((p) => ({ ...p, [item.id]: !p[item.id] }))}
-                      >
-                        <Sparkles size={15} aria-hidden="true" /> {S.tier2Button}
-                      </Button>
-
-                      {openKbAsk[item.id] && (
-                        <div className="space-y-2 rounded-md border border-border bg-muted/30 p-2">
-                          <div className="flex flex-col gap-2 sm:flex-row">
-                            <input
-                              type="text"
-                              value={kbAskInput[item.id] ?? ""}
-                              onChange={(e) => setKbAskInput((p) => ({ ...p, [item.id]: e.target.value }))}
-                              placeholder={S.tier2Placeholder}
-                              aria-label={S.tier2Placeholder}
-                              maxLength={1200}
-                              className="min-h-[44px] flex-1 rounded-md border border-[color:var(--line-field)] bg-background px-3 py-2 text-sm"
-                            />
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="min-h-[44px]"
-                              disabled={Boolean(kbAskPending[item.id])}
-                              onClick={() => void handleAskOnKnowledge(item)}
-                            >
-                              {kbAskPending[item.id] ? S.tier2Sending : S.tier2Send}
-                            </Button>
-                          </div>
-                          {kbAskError[item.id] && <p className="learn-msg" data-error="true" role="alert">{kbAskError[item.id]}</p>}
-                          <div role="status">{kbAskReplies[item.id] && (
-                            <div className="space-y-1">
-                              <span className="learn-badge" data-tone={kbAskReplies[item.id].type === "no_ai" ? "warn" : "ok"}>
-                                {kbAskReplies[item.id].type === "no_ai" ? S.tier2NoAiBadge : S.tier2AiBadge}
-                              </span>
-                              <p className="learn-wrap text-sm whitespace-pre-line">{kbAskReplies[item.id].answer}</p>
-                              {kbAskReplies[item.id].sources?.length > 0 && <p className="learn-subtle">{S.askSources(kbAskReplies[item.id].sources.map((s) => s.title_vi).join(" · "))}</p>}
-                            </div>
-                          )}</div>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            </div>
-            ))
-          )}
-        </section>
-      )}
-
-      {/* Mode 2 & 3: Practice & Mock Test */}
-      {(mode === "practice" || mode === "mock_test") && (
-        <section className="learn-list">
-          {loading ? (
-            <p className="learn-subtle">{S.loading}</p>
-          ) : error && sets.length === 0 ? null : sets.length === 0 ? (
-            <div className="learn-box">
-              <p className="learn-subtle">{S.emptySets}</p>
-            </div>
-          ) : (
-            byLevel(shownSets).map((group) => (
-            <div key={group.level} className="space-y-3">
-            <h2 className="text-lg font-semibold">{S.levelHeading(group.level)}</h2>
-            <div className="grid gap-3 md:grid-cols-2">
-              {group.items.map((s) => (
-                <article key={s.id} className="learn-box flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="learn-badge">{s.display_level}</span>
-                      <span className="learn-badge">{S.estimatedMins(s.estimated_minutes)}</span>
-                    </div>
-                    <h3 className="text-base font-semibold">{s.title_vi}</h3>
-                    {s.description_vi && <p className="learn-subtle">{s.description_vi}</p>}
-                  </div>
-                  <div>
-                    <Button type="button" size="sm" className="min-h-[44px]" onClick={() => void openExerciseSet(s.id)}>
-                      <ClipboardCheck size={15} aria-hidden="true" /> {S.startSet}
-                    </Button>
-                  </div>
-                </article>
-              ))}
-            </div>
-            </div>
-            ))
-          )}
-        </section>
-      )}
-
-      {/* Mode 4: Review missed questions */}
-      {mode === "review" && (
-        <section className="learn-list">
-          {loading ? (
-            <p className="learn-subtle">{S.loading}</p>
-          ) : error && mistakes.length === 0 ? null : mistakes.length === 0 ? (
-            <div className="learn-box">
-              <p className="learn-subtle">{S.emptyReview}</p>
-            </div>
-          ) : (
-            <div className="learn-list">
-              {mistakes.map((m) => {
-                const prevText = Array.isArray(m.submitted_answer) ? acceptedText(m.question.question_type, m.question.language, m.submitted_answer) : m.submitted_answer;
-                const accepted = m.graded_snapshot?.accepted_answers ?? [];
-                return (
-                  <article key={m.id} className="learn-box space-y-2">
-                    <div className="learn-row">
-                      <span className="learn-badge">{m.question.display_level}</span>
-                      <span className="learn-badge" data-tone={m.grade_status === "partially_correct" ? "warn" : "bad"}>
-                        {gradeLabel(m.question.question_type, m.grade_status)}
-                      </span>
-                    </div>
-                    {m.exercise_set_title && <p className="learn-subtle">{m.exercise_set_title}</p>}
-                    {m.question.passage && <p className="learn-wrap learn-subtle">{m.question.passage}</p>}
-                    <p className="font-medium">{m.question.prompt_vi}</p>
-                    {m.question.prompt_target && <p className="font-semibold" lang={m.question.language}>{m.question.prompt_target}</p>}
-                    <p className="text-sm">
-                      <strong>{S.reviewYourAnswer}:</strong> {prevText || "—"}
-                    </p>
-                    {accepted.length > 0 && (
-                      <p className="text-sm">
-                        <strong>{m.question.question_type === "open_response" ? S.open.model : S.reviewCorrectAnswer}:</strong> {acceptedText(m.question.question_type, m.question.language, accepted)}
-                      </p>
-                    )}
-                    {m.graded_snapshot?.static_explanation_vi && (
-                      <p className="learn-feedback" data-tone="ok">{m.graded_snapshot.static_explanation_vi}</p>
-                    )}
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-[44px]"
-                        onClick={() => void openExerciseSet(m.question.exercise_set_id, m.attempt_id)}
-                      >
-                        <RotateCcw size={15} aria-hidden="true" /> {S.reviewRetryCta}
-                      </Button>
-                      {m.question.knowledge_item_id && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-[44px]"
-                          onClick={() => showKnowledge(m.question.knowledge_item_id!)}
-                        >
-                          <BookOpen size={15} aria-hidden="true" /> {S.tier0KnowledgeLink}
-                        </Button>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
+      {error && <p className="learn-msg" data-error="true" role="alert">{error}</p>}
+      {body()}
     </div>
+  );
+}
+
+function LessonLink({ item, href }: { item: PracticeItem; href: string }) {
+  return (
+    <Link href={href} className="learn-box block space-y-2 hover:border-primary">
+      <span className="flex flex-wrap gap-2"><span className="learn-badge">{item.display_level}</span><MemoryBadge item={item} /></span>
+      <h3 className="text-base font-semibold">{item.title_vi}</h3>
+      <p className="learn-subtle">{item.summary_vi}</p>
+    </Link>
   );
 }

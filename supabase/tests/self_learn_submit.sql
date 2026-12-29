@@ -51,7 +51,7 @@ begin
     raise exception 'FAIL accepted without responses';
   exception when invalid_parameter_value then null;
   end;
-  if (select count(*) from public.exercise_attempts) <> 1 or (select count(*) from public.exercise_responses) <> 2 then
+  if (select count(*) from public.exercise_attempts where student_id = '00000000-0000-4000-8000-000000000f0a') <> 1 or (select count(*) from public.exercise_responses where student_id = '00000000-0000-4000-8000-000000000f0a') <> 2 then
     raise exception 'FAIL a refused save left rows';
   end if;
   raise notice 'ok   a bad response row leaves neither attempt nor responses';
@@ -60,7 +60,7 @@ begin
   if pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1') <> '00000000-0000-4000-8000-000000000fa1' then
     raise exception 'FAIL the resend returned another id';
   end if;
-  if (select count(*) from public.exercise_attempts) <> 2 or (select count(*) from public.exercise_responses) <> 4 then
+  if (select count(*) from public.exercise_attempts where student_id = '00000000-0000-4000-8000-000000000f0a') <> 2 or (select count(*) from public.exercise_responses where student_id = '00000000-0000-4000-8000-000000000f0a') <> 4 then
     raise exception 'FAIL the same attempt sent twice is not saved once';
   end if;
   begin
@@ -74,11 +74,21 @@ begin
   exception when invalid_parameter_value then null;
   end;
   raise notice 'ok   an attempt sent twice is saved once, and its id is not usable by another student';
+  -- S2-15: an exercise of a lesson, deck or review has no set; a resend is still the same attempt.
+  for i in 1..2 loop
+    perform public.save_self_learn_attempt('00000000-0000-4000-8000-000000000f0a', null, 100, 1, 1,
+      '[{"question_id":"00000000-0000-4000-8000-000000000f11","question_version":1,"submitted_answer":"a","grade_status":"correct","score_ratio":1,"graded_snapshot":{}}]',
+      '00000000-0000-4000-8000-000000000fa2');
+  end loop;
+  if (select count(*) from public.exercise_attempts where exercise_set_id is null) <> 1 then
+    raise exception 'FAIL an attempt without a set is not saved once';
+  end if;
+  raise notice 'ok   an attempt without a set is saved once';
   for i in 1..60 loop
     begin
       perform pg_temp.save();
     exception when raise_exception then
-      if (select count(*) from public.exercise_attempts) <> 60 then raise exception 'FAIL daily cap reached at the wrong count'; end if;
+      if (select count(*) from public.exercise_attempts where student_id = '00000000-0000-4000-8000-000000000f0a') <> 60 then raise exception 'FAIL daily cap reached at the wrong count'; end if;
       perform pg_temp.save(p_id => '00000000-0000-4000-8000-000000000fa1');
       raise notice 'ok   60 attempts a day, and a resend of a saved one still works';
       return;

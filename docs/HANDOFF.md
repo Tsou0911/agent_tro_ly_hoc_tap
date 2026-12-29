@@ -156,6 +156,8 @@ Chỉ đọc code. Chưa xem: seed, phần lớn component phía client, cấu h
 ## 6d. Audit toàn dự án và kho câu hỏi mới (28/12)
 
 - **AUD-12**: hai agent Claude và một lượt Gemini (Antigravity) audit độc lập; không thấy lộ đáp án, đọc dữ liệu người khác hay chiếm quyền. Đã sửa 7 lỗi HIGH và 7 lỗi MEDIUM; danh sách và phần còn mở ở `.agents/tasks/AUD-12.md`. **Deploy app trước, rồi mới chạy migration `202612280401_write_limits.sql`**: migration bỏ quyền xóa file tài liệu trực tiếp mà app cũ còn dùng.
+- **S2-16, S2-17**: nội dung mở cho Luyện tập, mở thêm Nhật, Hàn, Đức; thêm thành ngữ, kết hợp từ, từ gần nghĩa và cùng họ: 1.060 từ và cụm từ, 138 bài ngữ pháp, 1.748 câu hỏi (73 bài ngữ pháp Đức, Hàn ghi "Chưa xếp cấp" vì nguồn không xếp cấp). `seed-db.mjs` tự lưu trữ (không xóa) mục đã bị rút khỏi seed. Nguồn, giấy phép, cách chạy và báo cáo chất lượng ở `docs/DATA_ATTRIBUTION.md`. Khi deploy: áp `202612290101_practice_tracks`, rồi `202612290201_level_systems`, chạy `seed-db.mjs`, rồi deploy app. Local đã nạp. Chưa có người bản ngữ soát.
+- **S2-15**: Tự học → Luyện tập gồm Ngữ pháp và Từ vựng. Khi deploy: áp migration `202612290101_practice_tracks`, chạy `seed-db.mjs`, rồi deploy app. Các bộ Nghe, Đọc, Viết, Nói vẫn ở trong DB nhưng không hiện. Local đã nạp.
 - **S2-14**: thêm 523 câu từ Tatoeba (tiếng Trung HSK1–HSK6, tiếng Anh B2). Chạy `seed-db.mjs` sau khi deploy. Local đã nạp.
 - **Giao diện** (28/12): sửa đầu trang trên điện thoại, tên ngôn ngữ lớp theo ngôn ngữ giao diện (`classLanguage`), bộ lọc và ô tìm ở Tự học, tô đáp án đúng/sai sau khi chấm, nút Làm bài, thống nhất từ "học viên". Kiểm bằng ảnh chụp 1280 và 390 px.
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { gradeExerciseAttempt, gradeQuestion, type PrivateAnswerItem } from "./grader";
 import { normalizeAnswer, normalizeEnUs, normalizeZhCn, stripPinyinTones } from "./normalizer";
 import { selfLearnSeedFileSchema } from "./schemas";
-import { defaultCefrLevel, isValidDisplayLevel, levelSystemFor, SELF_LEARN_LEVELS } from "./taxonomy";
+import { byLevel, defaultCefrLevel, isValidDisplayLevel, levelSystemFor, SELF_LEARN_LEVELS, UNGRADED } from "./taxonomy";
 
 describe("exercise taxonomy", () => {
   it("maps language to native level system without forcing HSK <-> CEFR equivalence", () => {
@@ -16,6 +16,10 @@ describe("exercise taxonomy", () => {
     expect(isValidDisplayLevel("CEFR", "A2")).toBe(true);
     expect(isValidDisplayLevel("CEFR", "HSK1")).toBe(false);
     expect(isValidDisplayLevel("HSK", "HSK2")).toBe(true);
+    expect([levelSystemFor("ja-JP"), levelSystemFor("ko-KR"), levelSystemFor("de-DE")]).toEqual(["JLPT", "TOPIK", "CEFR"]);
+    expect([defaultCefrLevel("JLPT", "N5"), defaultCefrLevel("TOPIK", "TOPIK I")]).toEqual([null, null]);
+    expect(["N1", UNGRADED, "N5", "N3"].sort(byLevel)).toEqual(["N5", "N3", "N1", UNGRADED]);
+    expect([isValidDisplayLevel("CEFR", UNGRADED), defaultCefrLevel("CEFR", UNGRADED)]).toEqual([true, null]);
   });
 });
 
@@ -165,23 +169,28 @@ describe("deterministic grader", () => {
   });
 });
 
-describe("generated open-source ETL seed files (EN & ZH)", () => {
-  it("fits every language in the lists of the self-learn page, which cut the rest without a message", () => {
-    const total: Record<string, { notes: number; sets: number }> = {};
+const VI_LETTER = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+const SCRIPT: Record<string, RegExp> = { "ja-JP": /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, "ko-KR": /\p{Script=Hangul}/u, "zh-CN": /\p{Script=Han}/u, "de-DE": /[a-zäöüß]/i, "en-US": /[a-z]/i };
+
+describe("generated open-source ETL seed files", () => {
+  it("gives every level of the taxonomy and every vocabulary deck something to learn (S2-15)", () => {
     const dir = join(process.cwd(), "supabase", "seeds");
     const levels: Record<string, Set<string>> = {};
+    const collections: Record<string, Set<string>> = {};
     for (const file of readdirSync(dir).filter((name) => name.startsWith("self-learn-") && name.endsWith(".json"))) {
       const seed = JSON.parse(readFileSync(join(dir, file), "utf8"));
-      const sum = (total[seed.language] ??= { notes: 0, sets: 0 });
-      sum.notes += seed.knowledge_items.length;
-      sum.sets += seed.exercise_sets.length;
-      for (const item of seed.knowledge_items) (levels[seed.language] ??= new Set()).add(item.display_level);
+      for (const item of seed.knowledge_items) {
+        (levels[seed.language] ??= new Set()).add(item.display_level);
+        if (item.collection) (collections[seed.language] ??= new Set()).add(item.collection);
+        if (item.kind === "vocab") expect(item.title_target, item.slug).not.toBe("");
+        else expect(item.collection ?? "", item.slug).toBe("");
+      }
     }
-    for (const [language, found] of Object.entries(levels)) expect([...found].sort()).toEqual([...SELF_LEARN_LEVELS[language as "en-US"]]);
-    for (const [language, { notes, sets }] of Object.entries(total)) {
-      expect(notes, language).toBeLessThanOrEqual(200); // KNOWLEDGE_LIMIT in self-learn-workspace.tsx
-      expect(sets, language).toBeLessThanOrEqual(60); // GET /api/self-learn/exercises
-    }
+    for (const [language, found] of Object.entries(levels)) expect([...found].sort(byLevel), language).toEqual([...SELF_LEARN_LEVELS[language as "en-US"], UNGRADED]);
+    expect([...collections["en-US"]].sort()).toEqual(["AI và học máy", "Chuyên ngành", "Giao tiếp hằng ngày", "Học thuật", "IELTS", "Kinh doanh và tài chính", "Kết hợp từ", "TOEIC", "Thành ngữ"].sort());
+    expect([...collections["zh-CN"]].sort()).toEqual(["Chuyên ngành", "Kết hợp từ", "Thành ngữ"].sort());
+    for (const language of ["ko-KR", "de-DE"]) expect([...collections[language]].sort()).toEqual(["Kết hợp từ", "Thành ngữ"].sort());
+    expect([...collections["ja-JP"]]).toEqual(["Thành ngữ"]);
   });
 
   for (const [file, expectedLang, expectedSystem] of [
@@ -189,6 +198,12 @@ describe("generated open-source ETL seed files (EN & ZH)", () => {
     ["self-learn-zh.json", "zh-CN", "HSK"],
     ["self-learn-zh-tatoeba.json", "zh-CN", "HSK"],
     ["self-learn-en-b2.json", "en-US", "CEFR"],
+    ["self-learn-zh-collections.json", "zh-CN", "HSK"],
+    ["self-learn-en-open.json", "en-US", "CEFR"],
+    ["self-learn-ja-open.json", "ja-JP", "JLPT"],
+    ["self-learn-ko-open.json", "ko-KR", "TOPIK"],
+    ["self-learn-de-open.json", "de-DE", "CEFR"],
+    ["self-learn-zh-open.json", "zh-CN", "HSK"],
   ] as const) {
     it(`validates supabase/seeds/${file} against selfLearnSeedFileSchema and referential integrity`, () => {
       const raw = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));
@@ -202,7 +217,7 @@ describe("generated open-source ETL seed files (EN & ZH)", () => {
       expect(setSlugs.size).toBe(parsed.exercise_sets.length);
 
       for (const item of parsed.knowledge_items) {
-        if (expectedSystem === "HSK") expect(item.cefr_level).toBeNull();
+        if (expectedSystem !== "CEFR" || item.display_level === UNGRADED) expect(item.cefr_level).toBeNull();
         else expect(item.cefr_level).toBe(item.display_level);
       }
 
@@ -223,4 +238,29 @@ describe("generated open-source ETL seed files (EN & ZH)", () => {
       }
     });
   }
+
+  it.each(["en", "ja", "ko", "de", "zh"])("self-learn-%s-open.json: every item is complete, sourced, in its language and there once (S2-16)", (code) => {
+    const seed = selfLearnSeedFileSchema.parse(JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", `self-learn-${code}-open.json`), "utf8")));
+    const asked = new Set(seed.questions.map((q) => q.knowledge_item_slug));
+    const titles = seed.knowledge_items.map((item) => `${item.kind} ${item.collection} ${item.title_target}`);
+    expect(new Set(titles).size).toBe(titles.length);
+    for (const item of seed.knowledge_items) {
+      expect(asked.has(item.slug), item.slug).toBe(true);
+      expect(item.source_attribution, item.slug).toMatch(/CC BY/);
+      expect(item.body_vi, item.slug).toContain(`Nguồn: ${item.source_attribution}`);
+      expect(item.body_vi.split("Nguồn:")[0], item.slug).toMatch(VI_LETTER);
+      expect(item.title_target, item.slug).toMatch(SCRIPT[item.language]);
+      expect(item.examples.length, item.slug).toBeGreaterThanOrEqual(item.kind === "vocab" ? 1 : 2);
+      if (item.kind === "vocab") expect(item.summary_vi, item.slug).toMatch(/^Từ loại: .+ Nghĩa: .+/);
+      if (code === "zh") expect(item.title_vi, item.slug).toMatch(/ \([a-zāáǎàēéěèīíǐìōóǒòūúǔùüǖǘǚǜ' ]+\) — /); // the search box promises pinyin
+      for (const example of item.examples) {
+        expect(example.target, item.slug).toMatch(SCRIPT[item.language]);
+        expect(example.vi, item.slug).not.toBe(example.target);
+        expect(example.target, item.slug).not.toMatch(/\s[,!?;。，！？]|\s\.(?!\.)/);
+        // The reading of a Japanese sentence is kana only, or a learner cannot use it.
+        if (code === "ja") expect(example.reading, item.slug).toMatch(/^[^\p{Script=Han}]+$/u);
+      }
+    }
+    for (const q of seed.questions) expect(q.answer.static_explanation_vi, q.slug).toMatch(/\nNghĩa: .+\nNguồn: /);
+  });
 });

@@ -52,13 +52,13 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
       }
 
       const selfAttempts = selfAttemptsRes?.data ?? []
-      const selfSetIds = [...new Set(selfAttempts.map((row) => row.exercise_set_id))]
+      const selfSetIds = [...new Set(selfAttempts.flatMap((row) => row.exercise_set_id ?? []))]
       // S2-13: writing and speaking tasks have no real score, so their sets stay out of the average.
       const openRes = selfSetIds.length > 0
         ? await db.from("questions").select("exercise_set_id").eq("domain", "self_learning").eq("question_type", "open_response").in("exercise_set_id", selfSetIds)
         : null
       const openSets = new Set((openRes?.data ?? []).map((q) => q.exercise_set_id))
-      const scored = selfAttempts.filter((row) => !openSets.has(row.exercise_set_id))
+      const scored = selfAttempts.filter((row) => !row.exercise_set_id || !openSets.has(row.exercise_set_id))
       const selfAvg = scored.length > 0
         ? Math.round(scored.reduce((sum, row) => sum + Number(row.score ?? 0), 0) / scored.length)
         : null // only writing or speaking so far: no score to show

@@ -1,110 +1,84 @@
 import { z } from "zod";
-import { checkDb, HttpError, readAll, requireNoActiveTest, respond, session } from "@/lib/api";
+import { checkDb, HttpError, readAll, requireNoActiveTest, respond, session, type Session } from "@/lib/api";
 import { vi } from "@/lib/i18n/vi";
-import { drawExam, drawSize } from "@/lib/exercise/draw";
+import { DEFAULT_DRAW, drawExam } from "@/lib/exercise/draw";
+import { isDue } from "@/lib/exercise/memory";
+import { loadTrack, trackSchema } from "@/lib/exercise/practice";
 import { selfLearnLanguageSchema } from "@/lib/exercise/schemas";
 
-const listQuerySchema = z.object({
-  language: selfLearnLanguageSchema,
-  level: z.string().trim().min(2).max(12).optional(),
-  mode: z.enum(["practice", "mock_test"]).optional(),
-}).strict();
+const part = { language: selfLearnLanguageSchema, track: trackSchema };
+const querySchema = z.union([
+  z.object({ retry: z.string().uuid() }).strict(),
+  z.object({ ...part, item_id: z.string().uuid() }).strict(),
+  z.object({ ...part, level: z.string().max(12), collection: z.string().max(60), topic: z.string().max(120) }).strict(),
+  z.object({ ...part, review: z.enum(["due", "mistakes"]) }).strict(),
+]);
+/** Ids go into the request address of the database, so a review reads only the ones it may ask. */
+const REVIEW_POOL = 60;
 
-const detailQuerySchema = z.object({
-  set_id: z.string().uuid(),
-  retry: z.string().uuid().optional(),
-}).strict();
+async function readQuestions(ctx: Session, ids: string[]) {
+  const rows = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const res = await ctx.db
+      .from("questions")
+      .select("id,knowledge_item_id,language,display_level,question_type,order_index,prompt_vi,prompt_target,passage,audio_url,options,points,version")
+      .eq("domain", "self_learning").eq("status", "verified")
+      .in("id", ids.slice(i, i + 100)).order("order_index");
+    checkDb(res.error);
+    rows.push(...(res.data ?? []));
+  }
+  return rows.map((q) => ({ ...q, options: q.options as string[] })); // checked: jsonb array
+}
 
 /**
- * Self-Learning Exercise Sets & Questions reader (0 LLM calls).
- * One set is a question pool: each open draws another exam from it, `retry` reshuffles the questions of an own attempt (S2-06).
+ * Draws the exercise of a grammar lesson, a vocabulary deck or a review (0 LLM calls). `retry` reshuffles an own attempt (S2-06).
  * Never queries learning_private.question_answers (Rule 3). Enforces exam lock (423).
  */
 export function GET(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     await requireNoActiveTest(ctx);
-    const raw = Object.fromEntries(new URL(req.url).searchParams);
+    const query = querySchema.parse(Object.fromEntries(new URL(req.url).searchParams));
+    const seed = crypto.randomUUID();
 
-    if (raw.set_id) {
-      const { set_id, retry } = detailQuerySchema.parse(raw);
-      const setRes = await ctx.db
-        .from("exercise_sets")
-        .select("id,slug,language,level_system,display_level,cefr_level,skill,mode,title_vi,description_vi,estimated_minutes,source_attribution")
-        .eq("id", set_id)
-        .eq("domain", "self_learning")
-        .eq("status", "verified")
-        .maybeSingle();
-      checkDb(setRes.error);
-      if (!setRes.data) throw new HttpError(404, vi.api.notFound);
-
-      const qRes = await ctx.db
-        .from("questions")
-        .select("id,slug,exercise_set_id,knowledge_item_id,language,level_system,display_level,cefr_level,question_type,order_index,prompt_vi,prompt_target,passage,audio_url,options,points,version")
-        .eq("exercise_set_id", set_id)
-        .eq("domain", "self_learning")
-        .eq("status", "verified")
-        .order("order_index", { ascending: true });
-      checkDb(qRes.error);
-      const pool = (qRes.data ?? []).map((q) => ({ ...q, options: q.options as string[] })); // checked: jsonb array
-
-      const seen = await readAll((from, to) =>
-        ctx.db
-          .from("exercise_responses")
-          .select("attempt_id,question_id,created_at,exercise_attempts!inner(exercise_set_id)")
-          .eq("exercise_attempts.exercise_set_id", set_id)
-          .eq("domain", "self_learning")
-          .eq("student_id", ctx.user.id)
-          .order("created_at", { ascending: true })
-          .order("id", { ascending: true })
-          .range(from, to),
-      );
-      const lastSeen = new Map(seen.map((r) => [r.question_id, r.created_at]));
-
-      let questions;
-      if (retry) {
-        const asked = new Set(seen.filter((r) => r.attempt_id === retry).map((r) => r.question_id));
-        const again = pool.filter((q) => asked.has(q.id));
-        if (again.length === 0) throw new HttpError(404, vi.api.notFound);
-        questions = drawExam(crypto.randomUUID(), again, new Map(), again.length);
-      } else {
-        questions = drawExam(crypto.randomUUID(), pool, lastSeen, drawSize(setRes.data.skill, pool));
-      }
-      const drawn = new Set(questions.map((q) => q.id));
-      return {
-        set: setRes.data,
-        questions,
-        pool_size: pool.length,
-        unseen_left: pool.filter((q) => !lastSeen.has(q.id) && !drawn.has(q.id)).length,
-      };
+    if ("retry" in query) {
+      const asked = await readAll((from, to) => ctx.db
+        .from("exercise_responses").select("question_id")
+        .eq("attempt_id", query.retry).eq("domain", "self_learning").eq("student_id", ctx.user.id)
+        .order("question_id").range(from, to));
+      const pool = await readQuestions(ctx, asked.map((r) => r.question_id));
+      if (pool.length === 0) throw new HttpError(404, vi.api.notFound);
+      return { questions: drawExam(seed, pool, new Map(), pool.length), unseen_left: null };
     }
 
-    const params = listQuerySchema.parse(raw);
-    let query = ctx.db
-      .from("exercise_sets")
-      .select("id,slug,language,level_system,display_level,cefr_level,skill,mode,title_vi,description_vi,estimated_minutes,source_attribution")
-      .eq("domain", "self_learning")
-      .eq("status", "verified")
-      .eq("language", params.language);
-    if (params.level) query = query.eq("display_level", params.level);
-    if (params.mode) query = query.eq("mode", params.mode);
+    const { items, questions, memory, mistakes, lastSeen } = await loadTrack(ctx, query.language, query.track);
 
-    const [setsRes, attemptsRes] = await Promise.all([
-      query.order("display_level").order("title_vi").limit(60),
-      ctx.db
-        .from("exercise_attempts")
-        .select("id,exercise_set_id,score,correct_count,total_count,submitted_at")
-        .eq("domain", "self_learning")
-        .eq("student_id", ctx.user.id)
-        .order("submitted_at", { ascending: false })
-        .limit(30),
-    ]);
-    checkDb(setsRes.error);
-    checkDb(attemptsRes.error);
+    if ("review" in query) {
+      const now = Date.now();
+      const wrong = new Set(mistakes.slice(0, DEFAULT_DRAW).map((a) => a.question_id));
+      const seenAt = (id: string) => lastSeen.get(id) ?? "";
+      const due = query.review === "mistakes" ? [] : questions
+        .filter((q) => !wrong.has(q.id) && q.knowledge_item_id && isDue(memory.get(q.knowledge_item_id) ?? null, now))
+        .map((q) => q.id)
+        .sort((a, b) => (seenAt(a) < seenAt(b) ? -1 : 1))
+        .slice(0, REVIEW_POOL);
+      const pool = await readQuestions(ctx, [...wrong, ...due]);
+      const again = drawExam(seed, pool.filter((q) => wrong.has(q.id)), lastSeen);
+      const rest = again.length < DEFAULT_DRAW ? drawExam(seed, pool.filter((q) => !wrong.has(q.id)), lastSeen, DEFAULT_DRAW - again.length) : [];
+      return { questions: [...again, ...rest], unseen_left: null };
+    }
 
-    return {
-      sets: setsRes.data ?? [],
-      recent_attempts: attemptsRes.data ?? [],
-    };
+    const inDeck = "item_id" in query
+      ? new Set([query.item_id])
+      : new Set(items.filter((i) => i.display_level === query.level && i.collection === query.collection && i.topic === query.topic).map((i) => i.id));
+    const ids = questions
+      .filter((q) => (q.knowledge_item_id
+        ? inDeck.has(q.knowledge_item_id)
+        : !("item_id" in query) && query.collection === "" && q.display_level === query.level && inDeck.size > 0))
+      .map((q) => q.id);
+    if (ids.length === 0) throw new HttpError(404, vi.api.notFound);
+    const drawn = drawExam(seed, await readQuestions(ctx, ids), lastSeen);
+    const asked = new Set(drawn.map((q) => q.id));
+    return { questions: drawn, unseen_left: ids.filter((id) => !lastSeen.has(id) && !asked.has(id)).length };
   });
 }

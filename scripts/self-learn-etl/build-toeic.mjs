@@ -207,7 +207,7 @@ const knowledge_items = tipResults.filter((t) => t.tip).map(({ lesson, tip }) =>
   level_system: "CEFR",
   display_level: level,
   cefr_level: level,
-  kind: "theory",
+  kind: lesson.parts.includes(5) ? "grammar" : "theory",
   topic: lesson.parts.includes(5) ? "Ngữ pháp tổng hợp" : lesson.parts.includes(7) ? "Đọc hiểu" : "Nghe hiểu",
   title_vi: titles[tipSlug(lesson.no)] ?? tip.title_vi,
   title_target: "",

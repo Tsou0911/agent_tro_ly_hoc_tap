@@ -2641,12 +2641,13 @@ create table public.knowledge_items (
   language text not null
     constraint knowledge_items_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
   level_system text not null
-    constraint knowledge_items_level_system_check check (level_system in ('CEFR', 'HSK')),
+    constraint knowledge_items_level_system_check check (level_system in ('CEFR', 'HSK', 'JLPT', 'TOPIK')),
   display_level text not null,
   cefr_level text
     constraint knowledge_items_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
   kind text not null
     constraint knowledge_items_kind_check check (kind in ('theory', 'grammar', 'vocab', 'sentence_pattern')),
+  collection text not null default '',
   topic text not null default '',
   title_vi text not null,
   title_target text not null default '',
@@ -2697,7 +2698,7 @@ create table public.exercise_sets (
   language text not null
     constraint exercise_sets_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
   level_system text not null
-    constraint exercise_sets_level_system_check check (level_system in ('CEFR', 'HSK')),
+    constraint exercise_sets_level_system_check check (level_system in ('CEFR', 'HSK', 'JLPT', 'TOPIK')),
   display_level text not null,
   cefr_level text
     constraint exercise_sets_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
@@ -2738,7 +2739,7 @@ create table public.questions (
   language text not null
     constraint questions_language_check check (language in ('en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'de-DE')),
   level_system text not null
-    constraint questions_level_system_check check (level_system in ('CEFR', 'HSK')),
+    constraint questions_level_system_check check (level_system in ('CEFR', 'HSK', 'JLPT', 'TOPIK')),
   display_level text not null,
   cefr_level text
     constraint questions_cefr_level_check check (cefr_level is null or cefr_level in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
@@ -2785,7 +2786,7 @@ create table learning_private.question_answers (
 
 create table public.exercise_attempts (
   id uuid primary key default gen_random_uuid(),
-  exercise_set_id uuid not null references public.exercise_sets(id) on delete cascade,
+  exercise_set_id uuid references public.exercise_sets(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   domain text not null default 'self_learning'
     constraint exercise_attempts_domain_check check (domain in ('self_learning', 'classroom')),
@@ -2923,7 +2924,7 @@ begin
   if v_attempt_id is null then
     -- Only the very same answers: other answers under an old id would be graded and shown without being recorded.
     if exists (select 1 from public.exercise_attempts a
-      where a.id = p_attempt_id and a.student_id = p_student_id and a.exercise_set_id = p_exercise_set_id)
+      where a.id = p_attempt_id and a.student_id = p_student_id and a.exercise_set_id is not distinct from p_exercise_set_id)
       and not exists (
         select 1 from jsonb_to_recordset(p_responses) as r(question_id uuid, submitted_answer jsonb)
         where not exists (select 1 from public.exercise_responses e
@@ -3031,5 +3032,23 @@ using (
   (student_id = (select auth.uid()) and not (select public.active_test_lock()))
   or (domain = 'classroom' and group_id is not null and learning_private.is_group_teacher(group_id))
 );
+
+-- S2-15: how well a student remembers a word after its last card (boxes: src/lib/exercise/memory.ts). Written by the server only.
+create table public.vocab_memory (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  knowledge_item_id uuid not null references public.knowledge_items(id) on delete cascade,
+  box smallint not null
+    constraint vocab_memory_box_check check (box between 0 and 5),
+  reviewed_at timestamptz not null default now(),
+  primary key (student_id, knowledge_item_id)
+);
+
+alter table public.vocab_memory enable row level security;
+revoke all on table public.vocab_memory from public, anon, authenticated, service_role;
+grant select on table public.vocab_memory to authenticated;
+grant select, insert, update, delete on table public.vocab_memory to service_role;
+
+create policy vocab_memory_read on public.vocab_memory for select to authenticated
+using (student_id = (select auth.uid()) and not (select public.active_test_lock()));
 
 commit;

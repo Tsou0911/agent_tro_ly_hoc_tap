@@ -4,7 +4,6 @@
  * into validated JSON seed files:
  *   - supabase/seeds/self-learn-en.json
  *   - supabase/seeds/self-learn-zh.json
- *   - docs/DATA_ATTRIBUTION.md
  *
  * Default mode is 100% deterministic (0 LLM calls).
  * Optional `--enrich-vi` flag enriches Vietnamese explanations via local 9router (http://localhost:20128/v1).
@@ -485,7 +484,7 @@ function buildEnglishSeed() {
         slug: "en-b1-mock-core",
         display_level: "B1",
         skill: "mixed",
-        mode: "mock_test",
+        mode: "practice",
         title_vi: "Đề nhanh · Hiện tại hoàn thành và câu điều kiện",
         description_vi: "Kiểm tra nhanh ngữ pháp, sắp xếp câu và đọc hiểu trình độ CEFR B1.",
         estimated_minutes: 8,
@@ -929,7 +928,7 @@ function buildChineseSeed() {
         slug: "zh-hsk3-mock-core",
         display_level: "HSK3",
         skill: "mixed",
-        mode: "mock_test",
+        mode: "practice",
         title_vi: "Đề luyện nhanh HSK 3 — Câu chữ 把 & 因为…所以…",
         description_vi: "Kiểm tra nhanh câu chữ 把, liên từ 因为…所以…, sắp xếp câu và đọc hiểu HSK 3.",
         estimated_minutes: 8,
@@ -1065,41 +1064,6 @@ for (const [out, seed] of [[enOut, enSeed], [zhOut, zhSeed]]) {
 writeFileSync(enOut, JSON.stringify(enSeed, null, 2), "utf8");
 writeFileSync(zhOut, JSON.stringify(zhSeed, null, 2), "utf8");
 
-// Generate docs/DATA_ATTRIBUTION.md
-const manifestPath = join(RAW_DIR, "manifest.json");
-const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : { sources: [] };
-const sourceRows = (manifest.sources ?? [])
-  .map((s) => `| \`${s.id}\` | ${s.repo} | ${s.license} | ${s.status} (${s.bytes} B) |`)
-  .join("\n");
-
-const attributionDoc = `# Self-Learning Open Data Attribution
-
-Generated offline by \`scripts/self-learn-etl/build-seed.mjs\` at \`${NOW_ISO}\`.
-Runtime Next.js routes **never** call external dataset APIs; all verified items are served from Supabase Postgres.
-
-## Datasets & Licenses
-
-| Source ID | Repository | License | ETL Fetch Status |
-|---|---|---|---|
-${sourceRows || "| `local-fallback` | Built-in deterministic starter | MIT | offline |"}
-
-## License Notes
-
-- **Complete HSK Vocabulary** (\`drkameleon/complete-hsk-vocabulary\`): MIT License. Used for Simplified Chinese (\`zh-CN\`) HSK 1–3 Hanzi, Pinyin, and base definitions.
-- **HSK Sentences Audio** (\`no7z/hsk-sentences-audio\`): MIT License (code) / CC-BY-SA 4.0 (sentence data). Text/segmentation only in MVP; heavy MP3 assets are excluded to stay within Supabase Free 1 GB Storage.
-- **CEFR-J Vocabulary & Grammar Profile** (\`openlanguageprofiles/olp-en-cefrj\`): Open research resource (Tono Lab, Tokyo University of Foreign Studies). Used for \`en-US\` CEFR A1–B1 vocabulary headwords, parts of speech, and grammar taxonomy.
-- **Tatoeba** (https://tatoeba.org): sentences under CC BY 2.0 FR. Used by \`self-learn-zh-tatoeba.json\` and \`self-learn-en-b2.json\` (S2-14). Each explanation names the sentence number and its author; gaps, options, Vietnamese translations and explanations were added by this project. Levels come from Complete HSK Vocabulary (MIT) and the CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies.
-
-## Generated Seed Counts
-
-- **English core (\`en-US\`, CEFR A1–B1):** ${enSeed.knowledge_items.length} knowledge items, ${enSeed.exercise_sets.length} exercise sets, ${enSeed.questions.length} questions (\`supabase/seeds/self-learn-en.json\`).
-- **Original English content (A1–B1, TOEIC-style):** \`supabase/seeds/self-learn-en-a1-a2.json\` and \`self-learn-en-b1.json\`, same bank as above. Written for this project; course books gave only the lesson plan, no text was copied.
-- **Simplified Chinese (\`zh-CN\`, HSK 1–3):** ${zhSeed.knowledge_items.length} knowledge items, ${zhSeed.exercise_sets.length} exercise sets, ${zhSeed.questions.length} questions (\`supabase/seeds/self-learn-zh.json\`).
-- **Tatoeba (S2-14):** Chinese HSK 1–6: 126 notes, 18 sets, 428 questions; English B2: 24 notes, 2 sets, 95 questions.
-`;
-
-writeFileSync(join(process.cwd(), "docs", "DATA_ATTRIBUTION.md"), attributionDoc, "utf8");
-
 console.log(`[build-seed] EN (en-US): ${enSeed.knowledge_items.length} knowledge_items, ${enSeed.exercise_sets.length} exercise_sets, ${enSeed.questions.length} questions`);
 console.log(`[build-seed] ZH (zh-CN): ${zhSeed.knowledge_items.length} knowledge_items, ${zhSeed.exercise_sets.length} exercise_sets, ${zhSeed.questions.length} questions`);
-console.log("[build-seed] Wrote supabase/seeds/self-learn-{en,zh}.json and docs/DATA_ATTRIBUTION.md");
+console.log("[build-seed] Wrote supabase/seeds/self-learn-{en,zh}.json");

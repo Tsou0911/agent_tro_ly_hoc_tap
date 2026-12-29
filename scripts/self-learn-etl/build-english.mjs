@@ -30,13 +30,28 @@ function build(banks) {
   for (const [level, bank] of banks) {
     const base = { language: "en-US", level_system: "CEFR", display_level: level, cefr_level: level };
     const noteSlug = (key) => `en-${key}-note`;
+    const words = []; // S2-15: each "word (meaning)" of a vocabulary note is a word of the TOEIC deck named after the note
     for (const n of bank.notes) {
+      if (n.kind === "vocab") {
+        const lists = n.body.split("\n").filter((line) => !/^(Mẹo|Lưu ý|Dễ nhầm):/.test(line)).join("\n");
+        for (const [, word, meaning] of lists.matchAll(/([a-z][a-z ]*) \(([^)]+)\)/g)) words.push({ word, meaning, note: n, slug: `en-${level.toLowerCase()}-toeic-${word.replaceAll(" ", "-")}` });
+      }
       knowledge_items.push({
-        slug: noteSlug(n.key), ...base, kind: n.kind, topic: n.topic, title_vi: n.title, title_target: n.target,
+        slug: noteSlug(n.key), ...base, kind: n.kind === "vocab" ? "theory" : n.kind, topic: n.topic, title_vi: n.title, title_target: n.target,
         summary_vi: n.summary, body_vi: n.body, examples: n.examples.map(([target, vi]) => ({ target, vi })),
         search_keywords: n.keywords, source_attribution: SOURCE,
       });
     }
+    for (const { word, meaning, note, slug } of words) {
+      knowledge_items.push({
+        slug, ...base, kind: "vocab", collection: "TOEIC", topic: note.title, title_vi: `${word} — ${meaning}`, title_target: word,
+        summary_vi: `${word}: ${meaning}.`, body_vi: `Nghĩa: ${meaning}.`, examples: [],
+        search_keywords: `${word} toeic ${level.toLowerCase()} tu vung`, source_attribution: SOURCE,
+      });
+    }
+    /** The word a vocabulary question asks for ("hired" → hire, "stock" → out of stock); null when the note does not list it. */
+    const wordSlug = (key, right) => words.find((w) => w.note.key === key && (right.startsWith(w.word) || w.word.endsWith(` ${right}`)))?.slug ?? null;
+    const isWords = (key) => words.some((w) => w.note.key === key);
     for (const set of bank.sets) {
       exercise_sets.push({
         slug: set.slug, ...base, skill: set.skill, mode: "practice", title_vi: set.title,
@@ -44,7 +59,7 @@ function build(banks) {
       });
       let order = 0;
       const add = (slug, note, row, right, explanation, profile = "exact") => questions.push({
-        slug, exercise_set_slug: set.slug, knowledge_item_slug: noteSlug(note), ...base, order_index: order++,
+        slug, exercise_set_slug: set.slug, knowledge_item_slug: isWords(note) ? wordSlug(note, String(right)) : noteSlug(note), ...base, order_index: order++,
         passage: null, audio_url: null, points: 1, prompt_target: "", ...row,
         answer: { accepted_answers: [right].flat(), normalizer_profile: profile, static_explanation_vi: explanation, distractor_notes_vi: {} },
       });

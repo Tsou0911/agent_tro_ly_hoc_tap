@@ -1,0 +1,1299 @@
+{
+  "version": 1,
+  "language": "en-US",
+  "level_system": "CEFR",
+  "generated_at": "2026-12-29T00:00:00.000Z",
+  "knowledge_items": [
+    {
+      "slug": "en-ielts-environment-emission",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "emission — khí thải, sự phát thải",
+      "title_target": "emission",
+      "summary_vi": "emission: khí thải, sự phát thải.",
+      "body_vi": "Thứ nhà máy xả ra (release) và có hại là khí thải.",
+      "examples": [
+        {
+          "target": "Factories must measure every harmful emission they release.",
+          "vi": "Các nhà máy phải đo mọi loại khí thải độc hại mà họ xả ra."
+        }
+      ],
+      "search_keywords": "emission ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-drought",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "drought — hạn hán",
+      "title_target": "drought",
+      "summary_vi": "drought: hạn hán.",
+      "body_vi": "Sáu tháng không mưa thì gây hạn hán; flood (lũ lụt) trái nghĩa.",
+      "examples": [
+        {
+          "target": "After six months without rain, the region suffered a severe drought.",
+          "vi": "Sau sáu tháng không mưa, vùng này bị hạn hán nghiêm trọng."
+        }
+      ],
+      "search_keywords": "drought ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-habitat",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "habitat — môi trường sống (của động, thực vật)",
+      "title_target": "habitat",
+      "summary_vi": "habitat: môi trường sống (của động, thực vật).",
+      "body_vi": "Rừng là nơi chim sinh sống, tức natural habitat.",
+      "examples": [
+        {
+          "target": "Cutting down the forest destroyed the natural habitat of many birds.",
+          "vi": "Việc chặt rừng đã phá hủy môi trường sống tự nhiên của nhiều loài chim."
+        }
+      ],
+      "search_keywords": "habitat ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-renewable",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "renewable — tái tạo được",
+      "title_target": "renewable",
+      "summary_vi": "renewable: tái tạo được.",
+      "body_vi": "Gió và nắng không cạn khi dùng nên là nguồn năng lượng tái tạo.",
+      "examples": [
+        {
+          "target": "Wind and sunlight are renewable sources of energy.",
+          "vi": "Gió và ánh nắng là các nguồn năng lượng tái tạo."
+        }
+      ],
+      "search_keywords": "renewable ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-extinct",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "extinct — tuyệt chủng",
+      "title_target": "extinct",
+      "summary_vi": "extinct: tuyệt chủng.",
+      "body_vi": "Loài không còn cá thể nào sống là loài đã tuyệt chủng: become extinct.",
+      "examples": [
+        {
+          "target": "Dinosaurs became extinct millions of years ago.",
+          "vi": "Khủng long đã tuyệt chủng hàng triệu năm trước."
+        }
+      ],
+      "search_keywords": "extinct ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-conserve",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "conserve — tiết kiệm, bảo tồn",
+      "title_target": "conserve",
+      "summary_vi": "conserve: tiết kiệm, bảo tồn.",
+      "body_vi": "Khóa vòi là để tiết kiệm nước; waste (lãng phí) trái nghĩa.",
+      "examples": [
+        {
+          "target": "Turn off the tap while brushing your teeth to conserve water.",
+          "vi": "Hãy khóa vòi nước khi đánh răng để tiết kiệm nước."
+        }
+      ],
+      "search_keywords": "conserve ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-contaminate",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "contaminate — làm nhiễm bẩn, làm ô nhiễm",
+      "title_target": "contaminate",
+      "summary_vi": "contaminate: làm nhiễm bẩn, làm ô nhiễm.",
+      "body_vi": "Hóa chất làm sông nhiễm bẩn; ba từ còn lại mang nghĩa có lợi.",
+      "examples": [
+        {
+          "target": "Chemicals from the factory may contaminate the river.",
+          "vi": "Hóa chất từ nhà máy có thể làm ô nhiễm dòng sông."
+        }
+      ],
+      "search_keywords": "contaminate ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-environment-sustainable",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Môi trường",
+      "title_vi": "sustainable — bền vững",
+      "title_target": "sustainable",
+      "summary_vi": "sustainable: bền vững.",
+      "body_vi": "Phương pháp giữ được đất cho thế hệ sau là phương pháp bền vững.",
+      "examples": [
+        {
+          "target": "The farm uses sustainable methods that protect the soil for future generations.",
+          "vi": "Trang trại dùng các phương pháp bền vững, bảo vệ đất cho thế hệ sau."
+        }
+      ],
+      "search_keywords": "sustainable ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-curriculum",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "curriculum — chương trình học",
+      "title_target": "curriculum",
+      "summary_vi": "curriculum: chương trình học.",
+      "body_vi": "Môn học được thêm vào chương trình học (curriculum).",
+      "examples": [
+        {
+          "target": "The school added computer science to its curriculum this year.",
+          "vi": "Năm nay trường đưa môn tin học vào chương trình học."
+        }
+      ],
+      "search_keywords": "curriculum ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-tuition",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "tuition — học phí",
+      "title_target": "tuition",
+      "summary_vi": "tuition: học phí.",
+      "body_vi": "Động từ pay đi với khoản tiền: học phí.",
+      "examples": [
+        {
+          "target": "Many students work part-time to pay their tuition.",
+          "vi": "Nhiều sinh viên làm thêm để đóng học phí."
+        }
+      ],
+      "search_keywords": "tuition ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-literacy",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "literacy — khả năng đọc viết",
+      "title_target": "literacy",
+      "summary_vi": "literacy: khả năng đọc viết.",
+      "body_vi": "Dạy đọc, viết thì nâng tỷ lệ biết chữ: literacy rate.",
+      "examples": [
+        {
+          "target": "The programme teaches adults to read and write in order to raise the literacy rate.",
+          "vi": "Chương trình dạy người lớn đọc và viết để nâng tỷ lệ biết chữ."
+        }
+      ],
+      "search_keywords": "literacy ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-compulsory",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "compulsory — bắt buộc",
+      "title_target": "compulsory",
+      "summary_vi": "compulsory: bắt buộc.",
+      "body_vi": "Vế sau có must (phải) nên cần từ nghĩa là bắt buộc; optional trái nghĩa.",
+      "examples": [
+        {
+          "target": "Primary education is compulsory, so every child must attend school.",
+          "vi": "Giáo dục tiểu học là bắt buộc nên mọi trẻ em phải đến trường."
+        }
+      ],
+      "search_keywords": "compulsory ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-assess",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "assess — đánh giá",
+      "title_target": "assess",
+      "summary_vi": "assess: đánh giá.",
+      "body_vi": "Bài kiểm tra dùng để đánh giá: assess + how much…",
+      "examples": [
+        {
+          "target": "Teachers use short tests to assess how much students have learned.",
+          "vi": "Giáo viên dùng bài kiểm tra ngắn để đánh giá học sinh đã học được bao nhiêu."
+        }
+      ],
+      "search_keywords": "assess ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-enrol",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "enrol — đăng ký học, ghi danh",
+      "title_target": "enrol",
+      "summary_vi": "enrol: đăng ký học, ghi danh.",
+      "body_vi": "Cụm cố định: enrol in a course (ghi danh vào khóa học).",
+      "examples": [
+        {
+          "target": "You must enrol in the course before the end of August.",
+          "vi": "Bạn phải đăng ký khóa học trước cuối tháng Tám."
+        }
+      ],
+      "search_keywords": "enrol ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-dropout",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "dropout — người bỏ học giữa chừng",
+      "title_target": "dropout",
+      "summary_vi": "dropout: người bỏ học giữa chừng.",
+      "body_vi": "Không có bằng vì bỏ học giữa chừng; graduate (người tốt nghiệp) thì có bằng.",
+      "examples": [
+        {
+          "target": "As a high school dropout, he had no diploma and struggled to find work.",
+          "vi": "Vì bỏ học cấp ba, anh ấy không có bằng và khó tìm việc."
+        }
+      ],
+      "search_keywords": "dropout ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-vocational",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "kind": "vocab",
+      "collection": "IELTS",
+      "topic": "Giáo dục",
+      "title_vi": "vocational — (thuộc) dạy nghề",
+      "title_target": "vocational",
+      "summary_vi": "vocational: (thuộc) dạy nghề.",
+      "body_vi": "Học làm thợ điện là học nghề: vocational school.",
+      "examples": [
+        {
+          "target": "At the vocational school, she trained to become an electrician.",
+          "vi": "Ở trường dạy nghề, cô ấy học để trở thành thợ điện."
+        }
+      ],
+      "search_keywords": "vocational ielts tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-database",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "database — cơ sở dữ liệu",
+      "title_target": "database",
+      "summary_vi": "database: cơ sở dữ liệu.",
+      "body_vi": "Hồ sơ được lưu (stored) trong cơ sở dữ liệu.",
+      "examples": [
+        {
+          "target": "All customer records are stored in a database.",
+          "vi": "Mọi hồ sơ khách hàng được lưu trong một cơ sở dữ liệu."
+        }
+      ],
+      "search_keywords": "database chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-encrypt",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "encrypt — mã hóa",
+      "title_target": "encrypt",
+      "summary_vi": "encrypt: mã hóa.",
+      "body_vi": "Muốn người khác không đọc được thì phải mã hóa.",
+      "examples": [
+        {
+          "target": "The app will encrypt your messages so that nobody else can read them.",
+          "vi": "Ứng dụng sẽ mã hóa tin nhắn để không ai khác đọc được."
+        }
+      ],
+      "search_keywords": "encrypt chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-bug",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "bug — lỗi phần mềm",
+      "title_target": "bug",
+      "summary_vi": "bug: lỗi phần mềm.",
+      "body_vi": "Lỗi trong mã nguồn làm chương trình sập gọi là bug.",
+      "examples": [
+        {
+          "target": "The program crashes because of a bug in the code.",
+          "vi": "Chương trình bị sập vì một lỗi trong mã nguồn."
+        }
+      ],
+      "search_keywords": "bug chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-backup",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "backup — bản sao lưu",
+      "title_target": "backup",
+      "summary_vi": "backup: bản sao lưu.",
+      "body_vi": "Phòng khi máy hỏng thì cần bản sao lưu: make a backup.",
+      "examples": [
+        {
+          "target": "Make a backup of your files in case the computer breaks.",
+          "vi": "Hãy tạo bản sao lưu các tệp phòng khi máy tính hỏng."
+        }
+      ],
+      "search_keywords": "backup chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-deploy",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "deploy — triển khai (phần mềm)",
+      "title_target": "deploy",
+      "summary_vi": "deploy: triển khai (phần mềm).",
+      "body_vi": "Đưa phiên bản mới lên máy chủ là deploy … to the server.",
+      "examples": [
+        {
+          "target": "The team will deploy the new version to the server tonight.",
+          "vi": "Tối nay nhóm sẽ triển khai phiên bản mới lên máy chủ."
+        }
+      ],
+      "search_keywords": "deploy chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-server",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "server — máy chủ",
+      "title_target": "server",
+      "summary_vi": "server: máy chủ.",
+      "body_vi": "Trang web chạy trên máy chủ; máy chủ dừng thì trang web không vào được.",
+      "examples": [
+        {
+          "target": "The website is down because the server has stopped working.",
+          "vi": "Trang web không vào được vì máy chủ ngừng hoạt động."
+        }
+      ],
+      "search_keywords": "server chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-interface",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "interface — giao diện",
+      "title_target": "interface",
+      "summary_vi": "interface: giao diện.",
+      "body_vi": "Các nút người dùng nhìn thấy thuộc về giao diện.",
+      "examples": [
+        {
+          "target": "The app has a simple interface, so new users can find every button easily.",
+          "vi": "Ứng dụng có giao diện đơn giản nên người mới dễ tìm thấy mọi nút."
+        }
+      ],
+      "search_keywords": "interface chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-browser",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Công nghệ thông tin",
+      "title_vi": "browser — trình duyệt",
+      "title_target": "browser",
+      "summary_vi": "browser: trình duyệt.",
+      "body_vi": "Liên kết web được mở bằng trình duyệt.",
+      "examples": [
+        {
+          "target": "Open the link in your browser to see the web page.",
+          "vi": "Hãy mở liên kết trong trình duyệt để xem trang web."
+        }
+      ],
+      "search_keywords": "browser chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "en-ielts-environment-gap",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "skill": "vocab",
+      "mode": "practice",
+      "title_vi": "IELTS · Môi trường",
+      "description_vi": "Chọn từ điền vào câu.",
+      "estimated_minutes": 5,
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-ielts-education-gap",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "skill": "vocab",
+      "mode": "practice",
+      "title_vi": "IELTS · Giáo dục",
+      "description_vi": "Chọn từ điền vào câu.",
+      "estimated_minutes": 5,
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "en-special-it-gap",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "skill": "vocab",
+      "mode": "practice",
+      "title_vi": "Chuyên ngành · Công nghệ thông tin",
+      "description_vi": "Chọn từ điền vào câu.",
+      "estimated_minutes": 5,
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "en-ielts-environment-emission-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-emission",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Factories must measure every harmful ___ they release.",
+      "options": [
+        "harvest",
+        "emission",
+        "drought",
+        "habitat"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "emission"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Thứ nhà máy xả ra (release) và có hại là khí thải.\n\nCâu đầy đủ: Factories must measure every harmful emission they release.\nNghĩa: Các nhà máy phải đo mọi loại khí thải độc hại mà họ xả ra.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-drought-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-drought",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "After six months without rain, the region suffered a severe ___.",
+      "options": [
+        "habitat",
+        "drought",
+        "emission",
+        "flood"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "drought"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Sáu tháng không mưa thì gây hạn hán; flood (lũ lụt) trái nghĩa.\n\nCâu đầy đủ: After six months without rain, the region suffered a severe drought.\nNghĩa: Sau sáu tháng không mưa, vùng này bị hạn hán nghiêm trọng.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-habitat-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-habitat",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Cutting down the forest destroyed the natural ___ of many birds.",
+      "options": [
+        "habitat",
+        "fuel",
+        "drought",
+        "emission"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "habitat"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Rừng là nơi chim sinh sống, tức natural habitat.\n\nCâu đầy đủ: Cutting down the forest destroyed the natural habitat of many birds.\nNghĩa: Việc chặt rừng đã phá hủy môi trường sống tự nhiên của nhiều loài chim.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-renewable-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-renewable",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Wind and sunlight are ___ sources of energy.",
+      "options": [
+        "renewable",
+        "extinct",
+        "scarce",
+        "toxic"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "renewable"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Gió và nắng không cạn khi dùng nên là nguồn năng lượng tái tạo.\n\nCâu đầy đủ: Wind and sunlight are renewable sources of energy.\nNghĩa: Gió và ánh nắng là các nguồn năng lượng tái tạo.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-extinct-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-extinct",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Dinosaurs became ___ millions of years ago.",
+      "options": [
+        "extinct",
+        "urban",
+        "renewable",
+        "sustainable"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "extinct"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Loài không còn cá thể nào sống là loài đã tuyệt chủng: become extinct.\n\nCâu đầy đủ: Dinosaurs became extinct millions of years ago.\nNghĩa: Khủng long đã tuyệt chủng hàng triệu năm trước.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-conserve-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-conserve",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Turn off the tap while brushing your teeth to ___ water.",
+      "options": [
+        "conserve",
+        "pollute",
+        "waste",
+        "emit"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "conserve"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Khóa vòi là để tiết kiệm nước; waste (lãng phí) trái nghĩa.\n\nCâu đầy đủ: Turn off the tap while brushing your teeth to conserve water.\nNghĩa: Hãy khóa vòi nước khi đánh răng để tiết kiệm nước.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-contaminate-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-contaminate",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Chemicals from the factory may ___ the river.",
+      "options": [
+        "conserve",
+        "contaminate",
+        "recycle",
+        "restore"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "contaminate"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Hóa chất làm sông nhiễm bẩn; ba từ còn lại mang nghĩa có lợi.\n\nCâu đầy đủ: Chemicals from the factory may contaminate the river.\nNghĩa: Hóa chất từ nhà máy có thể làm ô nhiễm dòng sông.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-environment-sustainable-gap",
+      "exercise_set_slug": "en-ielts-environment-gap",
+      "knowledge_item_slug": "en-ielts-environment-sustainable",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The farm uses ___ methods that protect the soil for future generations.",
+      "options": [
+        "extinct",
+        "harmful",
+        "sustainable",
+        "temporary"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "sustainable"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Phương pháp giữ được đất cho thế hệ sau là phương pháp bền vững.\n\nCâu đầy đủ: The farm uses sustainable methods that protect the soil for future generations.\nNghĩa: Trang trại dùng các phương pháp bền vững, bảo vệ đất cho thế hệ sau.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-curriculum-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-curriculum",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The school added computer science to its ___ this year.",
+      "options": [
+        "tuition",
+        "scholarship",
+        "attendance",
+        "curriculum"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "curriculum"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Môn học được thêm vào chương trình học (curriculum).\n\nCâu đầy đủ: The school added computer science to its curriculum this year.\nNghĩa: Năm nay trường đưa môn tin học vào chương trình học.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-tuition-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-tuition",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Many students work part-time to pay their ___.",
+      "options": [
+        "literacy",
+        "attendance",
+        "tuition",
+        "curriculum"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "tuition"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Động từ pay đi với khoản tiền: học phí.\n\nCâu đầy đủ: Many students work part-time to pay their tuition.\nNghĩa: Nhiều sinh viên làm thêm để đóng học phí.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-literacy-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-literacy",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The programme teaches adults to read and write in order to raise the ___ rate.",
+      "options": [
+        "scholarship",
+        "literacy",
+        "curriculum",
+        "dropout"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "literacy"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Dạy đọc, viết thì nâng tỷ lệ biết chữ: literacy rate.\n\nCâu đầy đủ: The programme teaches adults to read and write in order to raise the literacy rate.\nNghĩa: Chương trình dạy người lớn đọc và viết để nâng tỷ lệ biết chữ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-compulsory-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-compulsory",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Primary education is ___, so every child must attend school.",
+      "options": [
+        "optional",
+        "vocational",
+        "compulsory",
+        "gifted"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "compulsory"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Vế sau có must (phải) nên cần từ nghĩa là bắt buộc; optional trái nghĩa.\n\nCâu đầy đủ: Primary education is compulsory, so every child must attend school.\nNghĩa: Giáo dục tiểu học là bắt buộc nên mọi trẻ em phải đến trường.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-assess-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-assess",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Teachers use short tests to ___ how much students have learned.",
+      "options": [
+        "neglect",
+        "assess",
+        "graduate",
+        "enrol"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "assess"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Bài kiểm tra dùng để đánh giá: assess + how much…\n\nCâu đầy đủ: Teachers use short tests to assess how much students have learned.\nNghĩa: Giáo viên dùng bài kiểm tra ngắn để đánh giá học sinh đã học được bao nhiêu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-enrol-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-enrol",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "You must ___ in the course before the end of August.",
+      "options": [
+        "expel",
+        "assess",
+        "require",
+        "enrol"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "enrol"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Cụm cố định: enrol in a course (ghi danh vào khóa học).\n\nCâu đầy đủ: You must enrol in the course before the end of August.\nNghĩa: Bạn phải đăng ký khóa học trước cuối tháng Tám.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-dropout-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-dropout",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "As a high school ___, he had no diploma and struggled to find work.",
+      "options": [
+        "principal",
+        "lecturer",
+        "dropout",
+        "graduate"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "dropout"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Không có bằng vì bỏ học giữa chừng; graduate (người tốt nghiệp) thì có bằng.\n\nCâu đầy đủ: As a high school dropout, he had no diploma and struggled to find work.\nNghĩa: Vì bỏ học cấp ba, anh ấy không có bằng và khó tìm việc.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-ielts-education-vocational-gap",
+      "exercise_set_slug": "en-ielts-education-gap",
+      "knowledge_item_slug": "en-ielts-education-vocational",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B2",
+      "cefr_level": "B2",
+      "question_type": "mcq",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "At the ___ school, she trained to become an electrician.",
+      "options": [
+        "vocational",
+        "theoretical",
+        "primary",
+        "compulsory"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "vocational"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Học làm thợ điện là học nghề: vocational school.\n\nCâu đầy đủ: At the vocational school, she trained to become an electrician.\nNghĩa: Ở trường dạy nghề, cô ấy học để trở thành thợ điện.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-database-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-database",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "All customer records are stored in a ___.",
+      "options": [
+        "database",
+        "keyboard",
+        "browser",
+        "password"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "database"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Hồ sơ được lưu (stored) trong cơ sở dữ liệu.\n\nCâu đầy đủ: All customer records are stored in a database.\nNghĩa: Mọi hồ sơ khách hàng được lưu trong một cơ sở dữ liệu.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-encrypt-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-encrypt",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The app will ___ your messages so that nobody else can read them.",
+      "options": [
+        "upload",
+        "encrypt",
+        "publish",
+        "print"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "encrypt"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Muốn người khác không đọc được thì phải mã hóa.\n\nCâu đầy đủ: The app will encrypt your messages so that nobody else can read them.\nNghĩa: Ứng dụng sẽ mã hóa tin nhắn để không ai khác đọc được.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-bug-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-bug",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The program crashes because of a ___ in the code.",
+      "options": [
+        "backup",
+        "screen",
+        "bug",
+        "folder"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "bug"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Lỗi trong mã nguồn làm chương trình sập gọi là bug.\n\nCâu đầy đủ: The program crashes because of a bug in the code.\nNghĩa: Chương trình bị sập vì một lỗi trong mã nguồn.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-backup-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-backup",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Make a ___ of your files in case the computer breaks.",
+      "options": [
+        "bug",
+        "password",
+        "backup",
+        "virus"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "backup"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Phòng khi máy hỏng thì cần bản sao lưu: make a backup.\n\nCâu đầy đủ: Make a backup of your files in case the computer breaks.\nNghĩa: Hãy tạo bản sao lưu các tệp phòng khi máy tính hỏng.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-deploy-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-deploy",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The team will ___ the new version to the server tonight.",
+      "options": [
+        "browse",
+        "crash",
+        "scroll",
+        "deploy"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "deploy"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Đưa phiên bản mới lên máy chủ là deploy … to the server.\n\nCâu đầy đủ: The team will deploy the new version to the server tonight.\nNghĩa: Tối nay nhóm sẽ triển khai phiên bản mới lên máy chủ.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-server-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-server",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The website is down because the ___ has stopped working.",
+      "options": [
+        "printer",
+        "mouse",
+        "server",
+        "folder"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "server"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Trang web chạy trên máy chủ; máy chủ dừng thì trang web không vào được.\n\nCâu đầy đủ: The website is down because the server has stopped working.\nNghĩa: Trang web không vào được vì máy chủ ngừng hoạt động.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-interface-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-interface",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "The app has a simple ___, so new users can find every button easily.",
+      "options": [
+        "virus",
+        "password",
+        "interface",
+        "server"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "interface"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Các nút người dùng nhìn thấy thuộc về giao diện.\n\nCâu đầy đủ: The app has a simple interface, so new users can find every button easily.\nNghĩa: Ứng dụng có giao diện đơn giản nên người mới dễ tìm thấy mọi nút.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "en-special-it-browser-gap",
+      "exercise_set_slug": "en-special-it-gap",
+      "knowledge_item_slug": "en-special-it-browser",
+      "language": "en-US",
+      "level_system": "CEFR",
+      "display_level": "B1",
+      "cefr_level": "B1",
+      "question_type": "mcq",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "Open the link in your ___ to see the web page.",
+      "options": [
+        "browser",
+        "database",
+        "keyboard",
+        "backup"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "browser"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Liên kết web được mở bằng trình duyệt.\n\nCâu đầy đủ: Open the link in your browser to see the web page.\nNghĩa: Hãy mở liên kết trong trình duyệt để xem trang web.",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

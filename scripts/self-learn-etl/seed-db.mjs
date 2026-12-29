@@ -24,16 +24,20 @@ if (!url || !serviceKey) {
 }
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-// One bank per language in several files, one per builder (S2-12, S2-14).
-const seedFiles = ["self-learn-en.json", "self-learn-zh.json", ...readdirSync(join(process.cwd(), "supabase", "seeds")).filter((f) => /^self-learn-(en|zh)-.+\.json$/.test(f)).sort()];
+// One bank per language in several files, one per builder (S2-12, S2-14, S2-16).
+const seedFiles = ["self-learn-en.json", "self-learn-zh.json", ...readdirSync(join(process.cwd(), "supabase", "seeds")).filter((f) => /^self-learn-(en|zh|ja|ko|de)-.+\.json$/.test(f)).sort()];
+
+const inSeeds = { knowledge_items: new Set(), exercise_sets: new Set(), questions: new Set() };
 
 for (const file of seedFiles) {
   const seed = JSON.parse(readFileSync(join(process.cwd(), "supabase", "seeds", file), "utf8"));
   const reviewedAt = new Date().toISOString();
+  for (const table in inSeeds) for (const row of seed[table]) inSeeds[table].add(row.slug);
 
   // 1. Upsert knowledge_items by slug
   const kbRows = seed.knowledge_items.map((item) => ({
     ...item,
+    collection: item.collection ?? "", // rows of one upsert share their columns: a missing key would be sent as null
     domain: "self_learning",
     group_id: null,
     status: "verified",
@@ -95,15 +99,6 @@ for (const file of seedFiles) {
   if (qRes.error) throw new Error(`[seed-db] questions failed (${file}): ${qRes.error.message}`);
   const qIdBySlug = new Map((qRes.data ?? []).map((r) => [r.slug, r.id]));
 
-  // Questions dropped from the seed leave the bank; archived, not deleted, because students' past answers point at them.
-  const live = await admin.from("questions").select("id,slug").in("exercise_set_id", [...setIdBySlug.values()]).eq("author_id", SYSTEM_AUTHOR_ID).eq("status", "verified");
-  if (live.error) throw new Error(`[seed-db] reading live questions failed (${file}): ${live.error.message}`);
-  const retired = live.data.filter((q) => !qIdBySlug.has(q.slug)).map((q) => q.id);
-  if (retired.length) {
-    const res = await admin.from("questions").update({ status: "archived", updated_at: reviewedAt }).in("id", retired);
-    if (res.error) throw new Error(`[seed-db] archiving dropped questions failed (${file}): ${res.error.message}`);
-  }
-
   // 4. Upsert private answer keys via service_role-only SECURITY DEFINER RPC (avoids PostgREST PGRST106 on learning_private).
   const answerRows = seed.questions.map((q) => {
     const questionId = qIdBySlug.get(q.slug);
@@ -121,5 +116,21 @@ for (const file of seedFiles) {
   const ansRes = await admin.rpc("upsert_question_answers", { p_rows: answerRows });
   if (ansRes.error) throw new Error(`[seed-db] upsert_question_answers failed (${file}): ${ansRes.error.message}`);
 
-  console.log(`[seed-db] ${file}: upserted ${kbRows.length} KB, ${setRows.length} sets, ${qRows.length} questions + private answers, archived ${retired.length}`);
+  console.log(`[seed-db] ${file}: upserted ${kbRows.length} KB, ${setRows.length} sets, ${qRows.length} questions + private answers`);
+}
+
+// What left the seeds leaves the practice area; archived, not deleted, because students' past answers point at it.
+for (const [table, slugs] of Object.entries(inSeeds)) {
+  const retired = [];
+  for (let from = 0; ; from += 1000) { // the API gives at most 1000 rows a request
+    const live = await admin.from(table).select("id,slug").eq("author_id", SYSTEM_AUTHOR_ID).eq("status", "verified").order("id").range(from, from + 999);
+    if (live.error) throw new Error(`[seed-db] reading live ${table} failed: ${live.error.message}`);
+    retired.push(...live.data.filter((row) => !slugs.has(row.slug)).map((row) => row.id));
+    if (live.data.length < 1000) break;
+  }
+  for (let i = 0; i < retired.length; i += 100) { // ids travel in the URL
+    const res = await admin.from(table).update({ status: "archived", updated_at: new Date().toISOString() }).in("id", retired.slice(i, i + 100));
+    if (res.error) throw new Error(`[seed-db] archiving dropped ${table} failed: ${res.error.message}`);
+  }
+  console.log(`[seed-db] ${table}: archived ${retired.length} no longer in the seeds`);
 }

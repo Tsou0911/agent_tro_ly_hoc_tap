@@ -12,17 +12,18 @@ type Filter = [field: string, value: unknown];
 const state = { locked: false, tables: {} as Record<string, Row[]>, columns: [] as string[], ai: true, charged: 0, saves: [] as Row[], saveError: null as { code: string; message: string } | null };
 const llm = vi.fn();
 
-/** Small in-memory PostgREST: eq / in / order / range / limit over plain rows; "exercise_attempts.x" and "questions.x" follow the foreign key. */
+/** Small in-memory PostgREST: eq / in / order / range / limit over plain rows; "questions.x" and "exercise_sets.x" follow the foreign key. */
 function from(table: string) {
   const filters: Filter[] = [];
   let window: [number, number] = [0, 999];
   const value = (row: Row, field: string) => {
     const [parent, column] = field.split(".");
     if (!column) return row[field];
-    return state.tables[parent]?.find((p) => p.id === row[parent === "questions" ? "question_id" : "attempt_id"])?.[column];
+    return state.tables[parent]?.find((p) => p.id === row[parent === "questions" ? "question_id" : "exercise_set_id"])?.[column];
   };
   const sort: [field: string, up: boolean][] = [];
   let embed = false;
+  let embedSet = false;
   const rows = () =>
     (state.tables[table] ?? [])
       .filter((row) => filters.every(([f, v]) => (Array.isArray(v) ? v.includes(value(row, f)) : value(row, f) === v)))
@@ -31,10 +32,14 @@ function from(table: string) {
         return 0;
       })
       .slice(window[0], window[1] + 1)
-      .map((row) => (embed ? { ...row, questions: state.tables.questions.find((q) => q.id === row.question_id) } : row));
+      .map((row) => ({
+        ...row,
+        ...(embed && { questions: state.tables.questions.find((q) => q.id === row.question_id) }),
+        ...(embedSet && { exercise_sets: state.tables.exercise_sets.find((s) => s.id === row.exercise_set_id) }),
+      }));
   const c: Record<string, unknown> = {
     then: (resolve: (v: unknown) => void) => resolve({ data: rows(), error: null }),
-    select: (columns: string) => { state.columns.push(columns); embed = columns.includes("questions!inner("); return c; },
+    select: (columns: string) => { state.columns.push(columns); embed = columns.includes("questions!inner("); embedSet = columns.includes("exercise_sets!inner("); return c; },
     order: (f: string, opts?: { ascending?: boolean }) => { sort.push([f, opts?.ascending ?? true]); return c; },
     limit: (n: number) => { window = [0, n - 1]; return c; },
     range: (a: number, b: number) => { window = [a, b]; return c; },
@@ -93,13 +98,22 @@ const attempts = await import("./attempts/route");
 const translate = await import("./translate/route");
 const feedback = await import("./feedback/route");
 const askRoute = await import("./ask/route");
+const practice = await import("./practice/route");
+const vocab = await import("./vocab/route");
 
-type Exam = { questions: { id: string; options: string[] }[]; pool_size: number; unseen_left: number };
-const open = (query = "") => exercises.GET(new Request(`http://x/api/self-learn/exercises?set_id=${SET}${query}`));
+type Exam = { questions: { id: string; options: string[] }[]; unseen_left: number | null };
+const LESSON = uuid(7, 1);
+const WORD = uuid(7, 2);
+const draw = (query: Record<string, string>) => exercises.GET(new Request(`http://x/api/self-learn/exercises?${new URLSearchParams(query)}`));
+const GRAMMAR = { language: "en-US", track: "grammar" };
+const VOCAB = { language: "en-US", track: "vocab" };
+const open = () => draw({ ...GRAMMAR, item_id: LESSON });
+const load = async (query: Record<string, string>) =>
+  (await (await practice.GET(new Request(`http://x/api/self-learn/practice?${new URLSearchParams(query)}`))).json()) as { items: Row[]; unlinked: Row; mistakes: number };
 const submit = (ids: string[]) =>
   attempts.POST(new Request("http://x/api/self-learn/attempts", {
     method: "POST",
-    body: JSON.stringify({ exercise_set_id: SET, responses: ids.map((question_id, i) => ({ question_id, answer: i === 0 ? "a" : "" })) }),
+    body: JSON.stringify({ responses: ids.map((question_id, i) => ({ question_id, answer: i === 0 ? "a" : "" })) }),
   }));
 const ids = (exam: Exam) => exam.questions.map((q) => q.id);
 
@@ -114,9 +128,14 @@ beforeEach(() => {
   state.columns = [];
   state.tables = {
     profiles: [{ id: STUDENT, role: "student" }],
-    exercise_sets: [{ id: SET, domain: "self_learning", status: "verified", mode: "practice" }],
+    exercise_sets: [{ id: SET, domain: "self_learning", status: "verified", mode: "practice", skill: "grammar" }],
+    knowledge_items: [
+      { id: LESSON, language: "en-US", kind: "grammar", collection: "", topic: "Tenses", display_level: "A1", domain: "self_learning", status: "verified" },
+      { id: WORD, language: "en-US", kind: "vocab", collection: "TOEIC", topic: "Office", display_level: "A1", domain: "self_learning", status: "verified" },
+    ],
+    vocab_memory: [],
     questions: Array.from({ length: 40 }, (_, n) => ({
-      id: question(n), exercise_set_id: SET, domain: "self_learning", status: "verified", question_type: "mcq", points: 1, version: 1, passage: null, options: ["a", "b", "c"],
+      id: question(n), exercise_set_id: SET, knowledge_item_id: LESSON, language: "en-US", display_level: "A1", domain: "self_learning", status: "verified", question_type: "mcq", points: 1, version: 1, passage: null, options: ["a", "b", "c"],
     })),
     exercise_attempts: [],
     exercise_responses: [],
@@ -126,7 +145,7 @@ beforeEach(() => {
 describe("self-learn exam draw (S2-06)", () => {
   it("AC2, AC6: two exams in a row share no question and each is scored out of 20", async () => {
     const first = (await (await open()).json()) as Exam;
-    expect(first).toMatchObject({ pool_size: 40, unseen_left: 20 });
+    expect(first).toMatchObject({ unseen_left: 20 });
     expect(await (await submit(ids(first))).json()).toMatchObject({ total_count: 20, correct_count: 1, score: 5 });
 
     const second = (await (await open()).json()) as Exam;
@@ -135,7 +154,7 @@ describe("self-learn exam draw (S2-06)", () => {
     expect(ids(second).filter((id) => ids(first).includes(id))).toEqual([]);
   });
 
-  it("AC6: refuses a question of another set, a hidden one and a repeated one", async () => {
+  it("AC6: refuses an unknown question, a hidden one and a repeated one", async () => {
     state.tables.questions[1].status = "draft";
     for (const list of [[question(0), uuid(9, 9)], [question(0), question(1)], [question(0), question(0)]]) {
       expect((await submit(list)).status).toBe(400);
@@ -146,7 +165,7 @@ describe("self-learn exam draw (S2-06)", () => {
   it("retry gives the questions of the own attempt again", async () => {
     const exam = (await (await open()).json()) as Exam;
     const { attempt_id } = (await (await submit(ids(exam))).json()) as { attempt_id: string };
-    const again = (await (await open(`&retry=${attempt_id}`)).json()) as Exam;
+    const again = (await (await draw({ retry: attempt_id })).json()) as Exam;
     expect(ids(again).sort()).toEqual(ids(exam).sort());
   });
 
@@ -154,7 +173,7 @@ describe("self-learn exam draw (S2-06)", () => {
     const attempt = uuid(5, 1);
     state.tables.exercise_attempts = [{ id: attempt, exercise_set_id: SET, student_id: OTHER, domain: "self_learning" }];
     state.tables.exercise_responses = [{ attempt_id: attempt, question_id: question(0), student_id: OTHER, domain: "self_learning", created_at: "2026-12-21T00:00:00Z" }];
-    expect((await open(`&retry=${attempt}`)).status).toBe(404);
+    expect((await draw({ retry: attempt })).status).toBe(404);
   });
 
   it("AC5: asks for no answer or explanation, and both routes are closed during an exam", async () => {
@@ -170,7 +189,7 @@ describe("self-learn attempts (AUD-04)", () => {
   it("saves attempt and responses in one RPC call", async () => {
     expect((await submit([question(0), question(1)])).status).toBe(200);
     expect(state.saves).toHaveLength(1);
-    expect(state.saves[0]).toMatchObject({ p_student_id: STUDENT, p_exercise_set_id: SET, p_score: 50, p_correct_count: 1, p_total_count: 2 });
+    expect(state.saves[0]).toMatchObject({ p_student_id: STUDENT, p_exercise_set_id: null, p_score: 50, p_correct_count: 1, p_total_count: 2 });
     expect(state.tables.exercise_responses).toMatchObject([
       { question_id: question(0), student_id: STUDENT, submitted_answer: "a", grade_status: "correct", score_ratio: 1, graded_snapshot: { accepted_answers: ["a"] } },
       { question_id: question(1), student_id: STUDENT, submitted_answer: "", grade_status: "incorrect", score_ratio: 0 },
@@ -196,26 +215,25 @@ describe("self-learn attempts (AUD-04)", () => {
       id: uuid(6, age), question_id: question(n), student_id: STUDENT, domain: "self_learning", grade_status: "incorrect",
       created_at: new Date(Date.UTC(2026, 11, 22) - age * 60_000).toISOString(), ...row,
     });
-    const get = async (language?: string) =>
-      ((await (await attempts.GET(new Request(`http://x/api/self-learn/attempts?mistakes=1${language ? `&language=${language}` : ""}`))).json()) as { mistakes: Row[] }).mistakes;
+    const get = async (language = "en-US", track = "grammar") =>
+      ((await (await attempts.GET(new Request(`http://x/api/self-learn/attempts?mistakes=1&language=${language}&track=${track}`))).json()) as { mistakes: Row[] }).mistakes;
     const asked = (mistakes: Row[]) => mistakes.map((m) => m.question_id);
 
     beforeEach(() => {
-      state.tables.questions.forEach((q, i) => { q.language = i < 38 ? "en-US" : "zh-CN"; });
-      state.tables.exercise_sets[0].title_vi = "Bộ đề";
+      state.tables.questions.forEach((q, i) => { if (i >= 38) Object.assign(q, { language: "zh-CN", knowledge_item_id: null }); });
     });
 
     it("finds one language behind more than 40 newer mistakes of another", async () => {
       state.tables.exercise_responses = [...Array.from({ length: 60 }, (_, i) => wrong(i % 38, i)), wrong(39, 60)];
       const zh = await get("zh-CN");
-      expect(zh).toMatchObject([{ question_id: question(39), question: { id: question(39), language: "zh-CN" }, exercise_set_title: "Bộ đề" }]);
+      expect(zh).toMatchObject([{ question_id: question(39), question: { id: question(39), language: "zh-CN" } }]);
       expect(zh[0]).not.toHaveProperty("questions");
       expect(await get("en-US")).toHaveLength(38);
-      expect(await get()).toHaveLength(39);
     });
 
     it("keeps the newest mistake per question, newest first, and counts 40 questions rather than 40 answers", async () => {
       // Question 0 was missed 50 times, then 41 other questions once each; rows arrive in no useful order.
+      state.tables.questions.forEach((q) => Object.assign(q, { language: "en-US", knowledge_item_id: LESSON }));
       state.tables.questions.push(...[40, 41].map((n) => ({ ...state.tables.questions[0], id: question(n) })));
       state.tables.exercise_responses = [...Array.from({ length: 41 }, (_, i) => wrong(i + 1, 100 + i)), ...Array.from({ length: 50 }, (_, i) => wrong(0, 49 - i))];
       const all = await get();
@@ -234,6 +252,47 @@ describe("self-learn attempts (AUD-04)", () => {
       state.tables.exercise_responses = [wrong(1, 1), wrong(2, 2, { grade_status: "correct" }), wrong(3, 3, { student_id: OTHER }), wrong(4, 4, { grade_status: "partially_correct" })];
       expect(asked(await get("en-US"))).toEqual([question(4)]);
     });
+  });
+});
+
+describe("grammar and vocabulary are separate (S2-15)", () => {
+  const card = (item_id: string, remembered: boolean) =>
+    vocab.POST(new Request("http://x/api/self-learn/vocab", { method: "POST", body: JSON.stringify({ item_id, remembered }) }));
+
+  beforeEach(() => {
+    const [first] = state.tables.questions;
+    state.tables.exercise_sets.push({ id: uuid(2, 2), status: "verified", skill: "vocab" }, { id: uuid(2, 3), status: "verified", skill: "listening" });
+    state.tables.questions = [
+      { ...first, id: question(1) },
+      { ...first, id: question(2), knowledge_item_id: WORD },
+      { ...first, id: question(3), knowledge_item_id: null, exercise_set_id: uuid(2, 2) },
+      { ...first, id: question(4), knowledge_item_id: null, exercise_set_id: uuid(2, 3) },
+    ];
+  });
+
+  it("puts a question in the part of its note, else of its set, and leaves listening out", async () => {
+    expect(await load(GRAMMAR)).toMatchObject({ items: [{ id: LESSON, questions: 1, stage: "new", due: false }], unlinked: {}, mistakes: 0 });
+    expect(await load(VOCAB)).toMatchObject({ items: [{ id: WORD, questions: 1 }], unlinked: { A1: 1 } });
+    const deck = { ...VOCAB, level: "A1", collection: "TOEIC", topic: "Office" };
+    expect(ids((await (await draw(deck)).json()) as Exam)).toEqual([question(2)]);
+    expect((await draw({ ...deck, topic: "Nothing" })).status).toBe(404);
+  });
+
+  it("a wrong word changes the vocabulary review only", async () => {
+    state.tables.exercise_responses = [{ id: uuid(6, 1), attempt_id: uuid(4, 1), question_id: question(2), student_id: STUDENT, domain: "self_learning", grade_status: "incorrect", score_ratio: 0, created_at: "2026-12-20T00:00:00Z" }];
+    expect(await load(VOCAB)).toMatchObject({ mistakes: 1, items: [{ stage: "weak", due: true }] });
+    expect(await load(GRAMMAR)).toMatchObject({ mistakes: 0, items: [{ stage: "new" }] });
+    expect(ids((await (await draw({ ...VOCAB, review: "mistakes" })).json()) as Exam)).toEqual([question(2)]);
+    expect(ids((await (await draw({ ...GRAMMAR, review: "due" })).json()) as Exam)).toEqual([]);
+  });
+
+  it("saves a card for the signed-in student, refuses a grammar lesson and closes during an exam", async () => {
+    expect((await card(WORD, true)).status).toBe(200);
+    expect(state.tables.vocab_memory).toMatchObject([{ student_id: STUDENT, knowledge_item_id: WORD, box: 1 }]);
+    expect((await card(LESSON, true)).status).toBe(404);
+    state.locked = true;
+    expect((await card(WORD, true)).status).toBe(423);
+    expect(state.tables.vocab_memory).toHaveLength(1);
   });
 });
 

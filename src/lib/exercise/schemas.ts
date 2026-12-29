@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { CEFR_LEVELS } from "./taxonomy";
 
-export const selfLearnLanguageSchema = z.enum(["en-US", "zh-CN"]);
-export const levelSystemSchema = z.enum(["CEFR", "HSK"]);
+export const selfLearnLanguageSchema = z.enum(["en-US", "zh-CN", "ja-JP", "ko-KR", "de-DE"]);
+export const levelSystemSchema = z.enum(["CEFR", "HSK", "JLPT", "TOPIK"]);
 export const cefrLevelSchema = z.enum(CEFR_LEVELS).nullable();
 export const knowledgeKindSchema = z.enum(["theory", "grammar", "vocab", "sentence_pattern"]);
 export const exerciseQuestionTypeSchema = z.enum(["mcq", "fill_in_blank", "sentence_ordering", "reading", "listening", "open_response"]);
@@ -12,6 +12,7 @@ export const contentStatusSchema = z.enum(["draft", "pending_review", "verified"
 export const knowledgeExampleSchema = z.object({
   target: z.string().trim().min(1).max(400),
   pinyin: z.string().trim().max(400).optional(),
+  reading: z.string().trim().max(400).optional(), // kana of a Japanese sentence
   vi: z.string().trim().min(1).max(400),
 });
 
@@ -22,6 +23,7 @@ export const knowledgeItemSeedSchema = z.object({
   display_level: z.string().trim().min(2).max(12),
   cefr_level: cefrLevelSchema,
   kind: knowledgeKindSchema,
+  collection: z.string().trim().max(60).default(""),
   topic: z.string().trim().min(1).max(120),
   title_vi: z.string().trim().min(1).max(240),
   title_target: z.string().trim().max(240).default(""),
@@ -90,7 +92,6 @@ export const submittedAnswerSchema = z.union([
 
 export const submitExerciseAttemptSchema = z.object({
   attempt_id: z.string().uuid().optional(),
-  exercise_set_id: z.string().uuid(),
   responses: z
     .array(
       z.object({

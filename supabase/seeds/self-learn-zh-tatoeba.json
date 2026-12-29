@@ -5,6 +5,33 @@
   "generated_at": "2026-12-28T00:00:00.000Z",
   "knowledge_items": [
     {
+      "slug": "zh-hsk1-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Trật tự câu cơ bản: thời gian và nơi chốn đứng trước động từ",
+      "title_target": "Chủ ngữ + thời gian + 在 + nơi chốn + động từ + tân ngữ",
+      "summary_vi": "Tiếng Trung đặt thời gian và nơi chốn trước động từ, khác với tiếng Việt.",
+      "body_vi": "1. Khung câu: chủ ngữ + thời gian + 在 + nơi chốn + động từ + tân ngữ.\n2. Thời gian đứng trước hoặc ngay sau chủ ngữ, không đứng cuối câu.\n3. Nơi diễn ra hành động (在 + nơi chốn) đứng trước động từ.\n4. Câu hỏi với 吗 giữ nguyên trật tự câu kể, thêm 吗 vào cuối.",
+      "examples": [
+        {
+          "target": "我今天在家看书。",
+          "pinyin": "Wǒ jīntiān zài jiā kàn shū.",
+          "vi": "Hôm nay tôi đọc sách ở nhà."
+        },
+        {
+          "target": "你明天去学校吗？",
+          "pinyin": "Nǐ míngtiān qù xuéxiào ma?",
+          "vi": "Ngày mai bạn đến trường không?"
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk1 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
+    },
+    {
       "slug": "zh-hsk1-word-b655de68",
       "language": "zh-CN",
       "level_system": "HSK",
@@ -103,7 +130,7 @@
       "title_vi": "今天 (jīn tiān) — hôm nay",
       "title_target": "今天",
       "summary_vi": "Từ vựng HSK1: 今天 (jīn tiān), nghĩa trong câu ví dụ: hôm nay.",
-      "body_vi": "“今天” có thể đứng một mình ở đầu câu để chỉ thời gian. “时候” (lúc) cần có từ bổ nghĩa đi kèm, còn “分钟” (phút) và “小时” (tiếng) cần có số lượng phía trước.\n\nCâu ví dụ: Tatoeba #10765995 (Orion), CC BY 2.0 FR.",
+      "body_vi": "“今天” có thể đứng một mình ở đầu câu để chỉ thời gian. “时候” (lúc) cần có từ bổ nghĩa đi kèm, còn “分钟” (phút) và “小时” (tiếng) cần có số lượng phía trước.\nTừ gần nghĩa: 今日 (hôm nay; trang trọng hơn 今天, thường dùng trong văn viết, tin tức).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #10765995 (Orion), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "今天天气热吗？",
@@ -191,7 +218,7 @@
       "title_vi": "工作 (gōng zuò) — công việc",
       "title_target": "工作",
       "summary_vi": "Từ vựng HSK1: 工作 (gōng zuò), nghĩa trong câu ví dụ: công việc.",
-      "body_vi": "工作 ở đây là danh từ 'công việc', được cụm 你在这里的 bổ nghĩa phía trước. Thời tiết, buổi chiều hay tuần không phải thứ thuộc về một người để hỏi 'là gì' như vậy.\n\nCâu ví dụ: Tatoeba #5983594 (verdastelo9604), CC BY 2.0 FR.",
+      "body_vi": "工作 ở đây là danh từ 'công việc', được cụm 你在这里的 bổ nghĩa phía trước. Thời tiết, buổi chiều hay tuần không phải thứ thuộc về một người để hỏi 'là gì' như vậy.\nTừ gần nghĩa: 职务 (chức vụ, nhiệm vụ theo vị trí; trang trọng và hẹp nghĩa hơn 工作).\nCùng họ từ: 工作日 (danh từ: ngày làm việc); 工作量 (danh từ: khối lượng công việc).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5983594 (verdastelo9604), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你在这里的工作是什么？",
@@ -279,7 +306,7 @@
       "title_vi": "吃 (chī) — ăn",
       "title_target": "吃",
       "summary_vi": "Từ vựng HSK1: 吃 (chī), nghĩa trong câu ví dụ: ăn.",
-      "body_vi": "吃东西 là cụm quen thuộc nghĩa là 'ăn (thứ gì đó)', đặt sau 不想 để nói không muốn ăn. 坐 (ngồi), 住 (ở), 睡 (ngủ) không đi với tân ngữ 东西.\n\nCâu ví dụ: Tatoeba #5967296 (verdastelo9604), CC BY 2.0 FR.",
+      "body_vi": "吃东西 là cụm quen thuộc nghĩa là 'ăn (thứ gì đó)', đặt sau 不想 để nói không muốn ăn. 坐 (ngồi), 住 (ở), 睡 (ngủ) không đi với tân ngữ 东西.\nTừ gần nghĩa: 食用 (ăn, dùng làm thức ăn; trang trọng, thường gặp trên nhãn thực phẩm, ít dùng khi nói chuyện).\nCùng họ từ: 吃饭 (động từ: ăn cơm, dùng bữa); 好吃 (tính từ: ngon (đồ ăn)); 小吃 (danh từ: món ăn vặt).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5967296 (verdastelo9604), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我今天不想吃东西。",
@@ -301,7 +328,7 @@
       "title_vi": "明天 (míng tiān) — ngày mai",
       "title_target": "明天",
       "summary_vi": "Từ vựng HSK1: 明天 (míng tiān), nghĩa trong câu ví dụ: ngày mai.",
-      "body_vi": "明天下午 là 'chiều mai', cụm thời gian đặt sau chủ ngữ và trước động từ 在. Từ chỉ năm không ghép trực tiếp với 下午; chú ý phân biệt 明天 (ngày mai) và 明年 (năm sau).\n\nCâu ví dụ: Tatoeba #10966841 (xjjAstrus), CC BY 2.0 FR.",
+      "body_vi": "明天下午 là 'chiều mai', cụm thời gian đặt sau chủ ngữ và trước động từ 在. Từ chỉ năm không ghép trực tiếp với 下午; chú ý phân biệt 明天 (ngày mai) và 明年 (năm sau).\nTừ gần nghĩa: 明日 (ngày mai; trang trọng hơn 明天, thường dùng trong văn viết).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #10966841 (xjjAstrus), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你明天下午在哪里？",
@@ -323,7 +350,7 @@
       "title_vi": "三 (Sān) — ba (số 3)",
       "title_target": "三",
       "summary_vi": "Từ vựng HSK1: 三 (Sān), nghĩa trong câu ví dụ: ba (số 3).",
-      "body_vi": "Cấu trúc 我们 + số + 个 + 都 nghĩa là \"cả ... chúng tôi đều\", nên số phải từ hai trở lên, không dùng 一 hay 零. Muốn nói \"hai người\" phải dùng 两个, không nói 二个.\n\nCâu ví dụ: Tatoeba #410489 (GlossaMatik), CC BY 2.0 FR.",
+      "body_vi": "Cấu trúc 我们 + số + 个 + 都 nghĩa là \"cả ... chúng tôi đều\", nên số phải từ hai trở lên, không dùng 一 hay 零. Muốn nói \"hai người\" phải dùng 两个, không nói 二个.\nCùng họ từ: 三角 (danh từ: hình tam giác); 再三 (phó từ: nhiều lần, hết lần này đến lần khác).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #410489 (GlossaMatik), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我们三个都是学生。",
@@ -389,7 +416,7 @@
       "title_vi": "年 (Nián) — năm",
       "title_target": "年",
       "summary_vi": "Từ vựng HSK1: 年 (Nián), nghĩa trong câu ví dụ: năm.",
-      "body_vi": "这些年 nghĩa là \"những năm qua, mấy năm nay\", chỉ một khoảng thời gian dài. 岁 dùng để nói tuổi, 点 để nói giờ, 块 để nói tiền, nên đều không đi với 这些 để chỉ khoảng thời gian.\n\nCâu ví dụ: Tatoeba #10895457 (xjjAstrus), CC BY 2.0 FR.",
+      "body_vi": "这些年 nghĩa là \"những năm qua, mấy năm nay\", chỉ một khoảng thời gian dài. 岁 dùng để nói tuổi, 点 để nói giờ, 块 để nói tiền, nên đều không đi với 这些 để chỉ khoảng thời gian.\nCùng họ từ: 今年 (danh từ: năm nay); 去年 (danh từ: năm ngoái); 学年 (danh từ: năm học); 全年 (danh từ: cả năm).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #10895457 (xjjAstrus), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你这些年在做什么？",
@@ -455,7 +482,7 @@
       "title_vi": "朋友 (péng you) — bạn, bạn bè",
       "title_target": "朋友",
       "summary_vi": "Từ vựng HSK1: 朋友 (péng you), nghĩa trong câu ví dụ: bạn, bạn bè.",
-      "body_vi": "Cụm “A 的女儿” nghĩa là “con gái của A”, nên A phải là người như 朋友. Các từ còn lại chỉ đồ vật, không thể có con gái. 怎么了 dùng để hỏi “bị sao vậy, có chuyện gì”.\n\nCâu ví dụ: Tatoeba #10966849 (xjjAstrus), CC BY 2.0 FR.",
+      "body_vi": "Cụm “A 的女儿” nghĩa là “con gái của A”, nên A phải là người như 朋友. Các từ còn lại chỉ đồ vật, không thể có con gái. 怎么了 dùng để hỏi “bị sao vậy, có chuyện gì”.\nTừ gần nghĩa: 友人 (bạn bè; trang trọng hơn 朋友, chủ yếu dùng trong văn viết).\nCùng họ từ: 交朋友 (cụm động từ: kết bạn); 小朋友 (danh từ: bạn nhỏ, em nhỏ); 老朋友 (danh từ: bạn cũ, bạn lâu năm); 网友 (danh từ: bạn trên mạng, cư dân mạng).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #10966849 (xjjAstrus), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你朋友的女儿怎么了？",
@@ -477,7 +504,7 @@
       "title_vi": "多 (duō) — nhiều",
       "title_target": "多",
       "summary_vi": "Từ vựng HSK1: 多 (duō), nghĩa trong câu ví dụ: nhiều.",
-      "body_vi": "很多 đứng trực tiếp trước danh từ để chỉ số lượng nhiều, không cần 的. 大 (to), 冷 (lạnh), 热 (nóng) không chỉ số lượng và không hợp nghĩa ở đây.\n\nCâu ví dụ: Tatoeba #5903221 (xjjAstrus), CC BY 2.0 FR.",
+      "body_vi": "很多 đứng trực tiếp trước danh từ để chỉ số lượng nhiều, không cần 的. 大 (to), 冷 (lạnh), 热 (nóng) không chỉ số lượng và không hợp nghĩa ở đây.\nCùng họ từ: 增多 (động từ: tăng lên, nhiều thêm); 多年 (danh từ: nhiều năm); 多数 (danh từ: đa số, phần lớn); 多余 (tính từ: thừa, không cần thiết).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5903221 (xjjAstrus), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我有很多日本朋友。",
@@ -533,6 +560,33 @@
       "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: Complete HSK Vocabulary (MIT)."
     },
     {
+      "slug": "zh-hsk2-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Vị trí của phó từ: 也, 都, 不, 没, 已经",
+      "title_target": "Chủ ngữ + phó từ + động từ / tính từ",
+      "summary_vi": "Phó từ đứng sau chủ ngữ và trước động từ hoặc tính từ.",
+      "body_vi": "1. Phó từ (也, 都, 不, 没, 已经, 常常) luôn đứng sau chủ ngữ, trước động từ hoặc tính từ.\n2. Khi có cả hai, 也 đứng trước 都: 他们也都来了.\n3. 不 phủ định thói quen, ý muốn, hiện tại; 没 phủ định việc đã xảy ra.\n4. Động từ năng nguyện (会, 能, 想, 要) đứng sau phó từ và trước động từ chính.",
+      "examples": [
+        {
+          "target": "他们都没来上课。",
+          "pinyin": "Tāmen dōu méi lái shàngkè.",
+          "vi": "Họ đều không đến lớp."
+        },
+        {
+          "target": "我也想喝茶。",
+          "pinyin": "Wǒ yě xiǎng hē chá.",
+          "vi": "Tôi cũng muốn uống trà."
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk2 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
+    },
+    {
       "slug": "zh-hsk2-word-167bb5dc",
       "language": "zh-CN",
       "level_system": "HSK",
@@ -565,7 +619,7 @@
       "title_vi": "孩子 (hái zi) — con, đứa trẻ",
       "title_target": "孩子",
       "summary_vi": "Từ vựng HSK2: 孩子 (hái zi), nghĩa trong câu ví dụ: con, đứa trẻ.",
-      "body_vi": "\"多大了\" dùng để hỏi tuổi, nên chủ ngữ phải là người hoặc con vật như 孩子 (con). Tên, thời gian và thời tiết đều không có tuổi để hỏi như vậy.\n\nCâu ví dụ: Tatoeba #478790 (biglion), CC BY 2.0 FR.",
+      "body_vi": "\"多大了\" dùng để hỏi tuổi, nên chủ ngữ phải là người hoặc con vật như 孩子 (con). Tên, thời gian và thời tiết đều không có tuổi để hỏi như vậy.\nTừ gần nghĩa: 子女 (con cái; trang trọng hơn, chỉ con trai và con gái nói chung, không chỉ trẻ nhỏ nói chung như 孩子); 小朋友 (bạn nhỏ, em bé; cách gọi thân mật, thường dùng với trẻ em không phải con mình); 娃娃 (em bé; khẩu ngữ, thường chỉ trẻ còn nhỏ, còn có nghĩa là búp bê).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #478790 (biglion), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你的孩子多大了？",
@@ -587,7 +641,7 @@
       "title_vi": "知道 (zhī dào) — biết",
       "title_target": "知道",
       "summary_vi": "Từ vựng HSK2: 知道 (zhī dào), nghĩa trong câu ví dụ: biết.",
-      "body_vi": "\"不知道 + 能不能...\" nghĩa là không biết có thể hay không. 认识 chỉ dùng cho việc quen người hoặc nhận ra chữ, còn 喜欢 (thích) và 觉得 (cảm thấy) không đi với vế câu hỏi dạng \"能不能\".\n\nCâu ví dụ: Tatoeba #5926181 (verdastelo9604), CC BY 2.0 FR.",
+      "body_vi": "\"不知道 + 能不能...\" nghĩa là không biết có thể hay không. 认识 chỉ dùng cho việc quen người hoặc nhận ra chữ, còn 喜欢 (thích) và 觉得 (cảm thấy) không đi với vế câu hỏi dạng \"能不能\".\nTừ gần nghĩa: 晓得 (biết; khẩu ngữ, hay dùng ở một số vùng, nhất là miền Nam Trung Quốc); 清楚 (biết rõ, nắm rõ; nhấn mạnh mức độ rõ ràng hơn 知道).\nCùng họ từ: 谁知道 (cụm từ: ai mà biết; ai ngờ).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5926181 (verdastelo9604), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我不知道我能不能再做一次。",
@@ -609,7 +663,7 @@
       "title_vi": "可能 (kě néng) — khả năng",
       "title_target": "可能",
       "summary_vi": "Từ vựng HSK2: 可能 (kě néng), nghĩa trong câu ví dụ: khả năng.",
-      "body_vi": "\"很有可能\" là cụm cố định nghĩa là \"rất có khả năng\", dùng để dự đoán việc sắp xảy ra. Thay bằng thời gian, tên hay sự việc thì không còn ý dự đoán và câu trở nên vô nghĩa.\n\nCâu ví dụ: Tatoeba #1361959 (sadhen), CC BY 2.0 FR.",
+      "body_vi": "\"很有可能\" là cụm cố định nghĩa là \"rất có khả năng\", dùng để dự đoán việc sắp xảy ra. Thay bằng thời gian, tên hay sự việc thì không còn ý dự đoán và câu trở nên vô nghĩa.\nTừ gần nghĩa: 几率 (xác suất, tỉ lệ xảy ra; thường đi với 大, 小, 高, 低); 概率 (xác suất; mang tính toán học, chính xác hơn 可能).\nCùng họ từ: 尽可能 (phó từ: cố gắng hết mức có thể).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #1361959 (sadhen), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "很有可能还会下雨。",
@@ -785,7 +839,7 @@
       "title_vi": "妹妹 (mèi mei) — em gái",
       "title_target": "妹妹",
       "summary_vi": "Từ vựng HSK2: 妹妹 (mèi mei), nghĩa trong câu ví dụ: em gái.",
-      "body_vi": "Câu sau dùng 她 (bộ nữ 女) nên người được nói đến phải là nữ, vì vậy 妹妹 (em gái) là phù hợp. 弟弟 (em trai), 哥哥 (anh trai) và 爸爸 (bố) đều là nam, phải dùng 他.\n\nCâu ví dụ: Tatoeba #3367337 (go_oo), CC BY 2.0 FR.",
+      "body_vi": "Câu sau dùng 她 (bộ nữ 女) nên người được nói đến phải là nữ, vì vậy 妹妹 (em gái) là phù hợp. 弟弟 (em trai), 哥哥 (anh trai) và 爸爸 (bố) đều là nam, phải dùng 他.\nTừ gần nghĩa: 妹 (em gái; dạng ngắn, thường ghép với từ khác như 小妹, 姐妹, ít đứng một mình hơn 妹妹).\nCùng họ từ: 姐妹 (danh từ: chị em gái).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #3367337 (go_oo), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我妹妹二十岁。她是大学生。",
@@ -829,7 +883,7 @@
       "title_vi": "洗 (xǐ) — giặt",
       "title_target": "洗",
       "summary_vi": "Từ vựng HSK2: 洗 (xǐ), nghĩa trong câu ví dụ: giặt.",
-      "body_vi": "洗 nghĩa là rửa hoặc giặt, 洗衣服 là giặt quần áo. 吃 (ăn), 喝 (uống) và 听 (nghe) không thể đi với tân ngữ 衣服 (quần áo).\n\nCâu ví dụ: Tatoeba #14042766 (KUI), CC BY 2.0 FR.",
+      "body_vi": "洗 nghĩa là rửa hoặc giặt, 洗衣服 là giặt quần áo. 吃 (ăn), 喝 (uống) và 听 (nghe) không thể đi với tân ngữ 衣服 (quần áo).\nTừ gần nghĩa: 冲洗 (xối rửa, tráng bằng nước; nhấn mạnh việc dùng dòng nước, còn 洗 là giặt, rửa nói chung).\nCùng họ từ: 洗衣机 (danh từ: máy giặt); 洗澡 (động từ: tắm); 洗手间 (danh từ: nhà vệ sinh); 清洗 (động từ: rửa sạch, làm sạch).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #14042766 (KUI), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "天气好的时候我会去洗衣服。",
@@ -873,7 +927,7 @@
       "title_vi": "次 (cì) — lần, lượt",
       "title_target": "次",
       "summary_vi": "Từ vựng HSK2: 次 (cì), nghĩa trong câu ví dụ: lần, lượt.",
-      "body_vi": "\"次\" là lượng từ đếm số lần của hành động, \"每次…都…\" nghĩa là \"lần nào… cũng…\". \"本\" đếm sách vở, \"张\" đếm giấy, bàn, vé, còn \"件\" đếm quần áo, sự việc nên không đếm số lần đi được.\n\nCâu ví dụ: Tatoeba #8616291 (maxine), CC BY 2.0 FR.",
+      "body_vi": "\"次\" là lượng từ đếm số lần của hành động, \"每次…都…\" nghĩa là \"lần nào… cũng…\". \"本\" đếm sách vở, \"张\" đếm giấy, bàn, vé, còn \"件\" đếm quần áo, sự việc nên không đếm số lần đi được.\nTừ gần nghĩa: 回 (lần, lượt; khẩu ngữ hơn 次); 趟 (chuyến, lượt; chỉ dùng cho việc đi lại, còn 次 dùng được cho nhiều loại hành động).\nCùng họ từ: 上次 (danh từ: lần trước); 下次 (danh từ: lần sau); 初次 (phó từ: lần đầu); 屡次 (phó từ: nhiều lần, liên tiếp).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #8616291 (maxine), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我每次去他家，他都不在家。",
@@ -917,7 +971,7 @@
       "title_vi": "游泳 (yóu yǒng) — bơi, bơi lội",
       "title_target": "游泳",
       "summary_vi": "Từ vựng HSK2: 游泳 (yóu yǒng), nghĩa trong câu ví dụ: bơi, bơi lội.",
-      "body_vi": "\"去 + động từ\" nghĩa là đi làm một việc có chủ đích, nên \"去游泳\" là \"đi bơi\". \"下雨\" (mưa) là hiện tượng thời tiết, còn \"生病\" (bị ốm) và \"迟到\" (đến muộn) không phải việc người ta xin phép đi làm.\n\nCâu ví dụ: Tatoeba #1471508 (sadhen), CC BY 2.0 FR.",
+      "body_vi": "\"去 + động từ\" nghĩa là đi làm một việc có chủ đích, nên \"去游泳\" là \"đi bơi\". \"下雨\" (mưa) là hiện tượng thời tiết, còn \"生病\" (bị ốm) và \"迟到\" (đến muộn) không phải việc người ta xin phép đi làm.\nCùng họ từ: 游泳池 (danh từ: bể bơi, hồ bơi).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #1471508 (sadhen), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "妈妈，我能去游泳吗？",
@@ -1039,6 +1093,33 @@
       "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: Complete HSK Vocabulary (MIT)."
     },
     {
+      "slug": "zh-hsk3-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Định ngữ với 的 đứng trước danh từ",
+      "title_target": "Định ngữ + 的 + danh từ",
+      "summary_vi": "Mọi phần bổ nghĩa cho danh từ, kể cả một mệnh đề dài, đều đứng trước danh từ.",
+      "body_vi": "1. Phần bổ nghĩa đứng trước danh từ: 我昨天买的书 (cuốn sách tôi mua hôm qua).\n2. Số từ + lượng từ thường đứng trước tính từ: 一件漂亮的衣服.\n3. Khi xếp câu, hãy ghép cụm danh từ trước, sau đó mới đặt cụm đó vào vị trí chủ ngữ hoặc tân ngữ.",
+      "examples": [
+        {
+          "target": "这是我昨天买的书。",
+          "pinyin": "Zhè shì wǒ zuótiān mǎi de shū.",
+          "vi": "Đây là cuốn sách tôi mua hôm qua."
+        },
+        {
+          "target": "她穿了一件漂亮的衣服。",
+          "pinyin": "Tā chuān le yí jiàn piàoliang de yīfu.",
+          "vi": "Cô ấy mặc một chiếc áo đẹp."
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk3 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
+    },
+    {
       "slug": "zh-hsk3-word-cf9e9911",
       "language": "zh-CN",
       "level_system": "HSK",
@@ -1071,7 +1152,7 @@
       "title_vi": "注意 (zhù yì) — chú ý, để ý",
       "title_target": "注意",
       "summary_vi": "Từ vựng HSK3: 注意 (zhù yì), nghĩa trong câu ví dụ: chú ý, để ý.",
-      "body_vi": "注意到 nghĩa là để ý thấy, trong đó 到 là bổ ngữ chỉ kết quả của việc nhận ra. 打算 (dự định), 害怕 (sợ) và 决定 (quyết định) không kết hợp với 到 theo cách này.\n\nCâu ví dụ: Tatoeba #9958192 (GlossaMatik), CC BY 2.0 FR.",
+      "body_vi": "注意到 nghĩa là để ý thấy, trong đó 到 là bổ ngữ chỉ kết quả của việc nhận ra. 打算 (dự định), 害怕 (sợ) và 决定 (quyết định) không kết hợp với 到 theo cách này.\nTừ gần nghĩa: 留意 (để ý, lưu ý; gần nghĩa nhất với 注意, thường chỉ việc để tâm quan sát, ít dùng hơn trong khẩu ngữ); 留心 (để tâm, lưu tâm; nhấn mạnh sự cẩn thận, chủ động theo dõi hơn 注意).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #9958192 (GlossaMatik), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你没注意到吗？",
@@ -1137,7 +1218,7 @@
       "title_vi": "舒服 (shū fu) — dễ chịu, khỏe khoắn",
       "title_target": "舒服",
       "summary_vi": "Từ vựng HSK3: 舒服 (shū fu), nghĩa trong câu ví dụ: dễ chịu, khỏe khoắn.",
-      "body_vi": "身体不舒服 là cách nói quen thuộc khi ai đó thấy khó chịu hoặc bị ốm. 便宜 (rẻ), 容易 (dễ) và 新鲜 (tươi) không dùng để tả tình trạng sức khỏe.\n\nCâu ví dụ: Tatoeba #4844988 (pig8322), CC BY 2.0 FR.",
+      "body_vi": "身体不舒服 là cách nói quen thuộc khi ai đó thấy khó chịu hoặc bị ốm. 便宜 (rẻ), 容易 (dễ) và 新鲜 (tươi) không dùng để tả tình trạng sức khỏe.\nTừ gần nghĩa: 舒适 (dễ chịu, thoải mái; trang trọng hơn 舒服, thường tả môi trường, chỗ ở, ít dùng để nói cơ thể không khỏe).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #4844988 (pig8322), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你身体不舒服吗？",
@@ -1435,6 +1516,33 @@
       "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: Complete HSK Vocabulary (MIT)."
     },
     {
+      "slug": "zh-hsk4-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK4",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Bổ ngữ đứng sau động từ",
+      "title_target": "Động từ + 得 + tính từ; động từ + kết quả / thời lượng",
+      "summary_vi": "Trạng ngữ đứng trước động từ, còn bổ ngữ chỉ mức độ, kết quả, thời lượng đứng sau động từ.",
+      "body_vi": "1. Bổ ngữ mức độ: động từ + 得 + (很) tính từ. Có tân ngữ thì đưa tân ngữ lên trước hoặc lặp lại động từ: 他汉语说得很流利.\n2. Bổ ngữ kết quả đi liền động từ: 看完, 听懂, 找到.\n3. Thời lượng đứng sau động từ: 等了一个小时.",
+      "examples": [
+        {
+          "target": "他汉语说得很流利。",
+          "pinyin": "Tā Hànyǔ shuō de hěn liúlì.",
+          "vi": "Anh ấy nói tiếng Trung rất lưu loát."
+        },
+        {
+          "target": "我等了一个小时。",
+          "pinyin": "Wǒ děng le yí ge xiǎoshí.",
+          "vi": "Tôi đã đợi một tiếng."
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk4 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
+    },
+    {
       "slug": "zh-hsk4-word-4652cae4",
       "language": "zh-CN",
       "level_system": "HSK",
@@ -1489,7 +1597,7 @@
       "title_vi": "尊重 (zūn zhòng) — tôn trọng",
       "title_target": "尊重",
       "summary_vi": "Từ vựng HSK4: 尊重 (zūn zhòng), nghĩa trong câu ví dụ: tôn trọng.",
-      "body_vi": "\"尊重\" là ngoại động từ nên có thể mang tân ngữ trực tiếp là \"你\". \"毕业\" (tốt nghiệp), \"散步\" (đi dạo) và \"出发\" (xuất phát) không thể có tân ngữ chỉ người đứng ngay sau.\n\nCâu ví dụ: Tatoeba #4757599 (ryanwoo), CC BY 2.0 FR.",
+      "body_vi": "\"尊重\" là ngoại động từ nên có thể mang tân ngữ trực tiếp là \"你\". \"毕业\" (tốt nghiệp), \"散步\" (đi dạo) và \"出发\" (xuất phát) không thể có tân ngữ chỉ người đứng ngay sau.\nTừ gần nghĩa: 尊敬 (kính trọng; thường dùng với người lớn tuổi, thầy cô, người đáng kính, còn 尊重 dùng được với mọi người và cả ý kiến, quyền lợi); 敬重 (kính trọng, nể trọng; trang trọng hơn và tình cảm kính nể sâu hơn 尊重).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #4757599 (ryanwoo), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "去找尊重你的人。",
@@ -1511,7 +1619,7 @@
       "title_vi": "方向 (fāng xiàng) — hướng, phương hướng",
       "title_target": "方向",
       "summary_vi": "Từ vựng HSK4: 方向 (fāng xiàng), nghĩa trong câu ví dụ: hướng, phương hướng.",
-      "body_vi": "Cấu trúc \"往 + phương hướng/nơi chốn + 走\" nghĩa là đi về phía nào đó. \"季节\" (mùa), \"价格\" (giá cả) và \"态度\" (thái độ) không chỉ phương hướng nên không đi với \"往……走\".\n\nCâu ví dụ: Tatoeba #4844755 (pig8322), CC BY 2.0 FR.",
+      "body_vi": "Cấu trúc \"往 + phương hướng/nơi chốn + 走\" nghĩa là đi về phía nào đó. \"季节\" (mùa), \"价格\" (giá cả) và \"态度\" (thái độ) không chỉ phương hướng nên không đi với \"往……走\".\nTừ gần nghĩa: 方位 (phương vị, vị trí theo các hướng đông, tây, nam, bắc; mang tính chuyên môn hơn, không thay trực tiếp cho 方向 khi hỏi đường đi).\nCùng họ từ: 方向盘 (danh từ: vô lăng, tay lái).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #4844755 (pig8322), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我们应该往哪个方向走？",
@@ -1599,7 +1707,7 @@
       "title_vi": "合格 (hé gé) — đạt chuẩn, đủ tiêu chuẩn",
       "title_target": "合格",
       "summary_vi": "Từ vựng HSK4: 合格 (hé gé), nghĩa trong câu ví dụ: đạt chuẩn, đủ tiêu chuẩn.",
-      "body_vi": "\"合格\" dùng cho người hoặc sản phẩm đạt tiêu chuẩn, ở đây chỉ y tá đủ năng lực chuyên môn. \"详细\" (chi tiết), \"新鲜\" (tươi) và \"准确\" (chính xác) không dùng để bổ nghĩa cho người.\n\nCâu ví dụ: Tatoeba #1424148 (sadhen), CC BY 2.0 FR.",
+      "body_vi": "\"合格\" dùng cho người hoặc sản phẩm đạt tiêu chuẩn, ở đây chỉ y tá đủ năng lực chuyên môn. \"详细\" (chi tiết), \"新鲜\" (tươi) và \"准确\" (chính xác) không dùng để bổ nghĩa cho người.\nTừ gần nghĩa: 达标 (đạt tiêu chuẩn; thường nói về chỉ số, chất lượng, thành tích, ít dùng để tả một người như 合格); 及格 (đủ điểm đỗ, đạt điểm trung bình; chủ yếu dùng cho bài thi, còn 合格 dùng cho cả người và sản phẩm).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #1424148 (sadhen), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "她是个合格的护士。",
@@ -1621,7 +1729,7 @@
       "title_vi": "有趣 (yǒu qù) — thú vị",
       "title_target": "有趣",
       "summary_vi": "Từ vựng HSK4: 有趣 (yǒu qù), nghĩa trong câu ví dụ: thú vị.",
-      "body_vi": "“有趣” nghĩa là thú vị, dùng được cho cả sách, chuyện và người. “口渴” (khát nước), “着急” (sốt ruột) và “努力” (chăm chỉ) chỉ trạng thái hoặc thái độ của người, không dùng để tả một cuốn sách.\n\nCâu ví dụ: Tatoeba #10262024 (GlossaMatik), CC BY 2.0 FR.",
+      "body_vi": "“有趣” nghĩa là thú vị, dùng được cho cả sách, chuyện và người. “口渴” (khát nước), “着急” (sốt ruột) và “努力” (chăm chỉ) chỉ trạng thái hoặc thái độ của người, không dùng để tả một cuốn sách.\nTừ gần nghĩa: 有意思 (thú vị, hay; mang tính khẩu ngữ hơn 有趣).\nCùng họ từ: 兴趣 (danh từ: hứng thú, sở thích).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #10262024 (GlossaMatik), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "这是本有趣的书，不是吗？",
@@ -1687,7 +1795,7 @@
       "title_vi": "抱歉 (bào qiàn) — có lỗi, xin lỗi",
       "title_target": "抱歉",
       "summary_vi": "Từ vựng HSK4: 抱歉 (bào qiàn), nghĩa trong câu ví dụ: có lỗi, xin lỗi.",
-      "body_vi": "“很抱歉” dùng để xin lỗi, phía sau có thể nêu luôn việc khiến mình thấy có lỗi. “凉快” (mát mẻ), “新鲜” (tươi) và “便宜” (rẻ) không diễn tả cảm xúc của người nói về việc không gọi điện.\n\nCâu ví dụ: Tatoeba #5556044 (verdastelo9604), CC BY 2.0 FR.",
+      "body_vi": "“很抱歉” dùng để xin lỗi, phía sau có thể nêu luôn việc khiến mình thấy có lỗi. “凉快” (mát mẻ), “新鲜” (tươi) và “便宜” (rẻ) không diễn tả cảm xúc của người nói về việc không gọi điện.\nTừ gần nghĩa: 对不起 (xin lỗi; là lời xin lỗi trực tiếp, thông dụng trong khẩu ngữ, còn 抱歉 lịch sự hơn và thường đi với 很, 非常).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5556044 (verdastelo9604), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我很抱歉我没有打电话。",
@@ -1787,6 +1895,33 @@
       "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: Complete HSK Vocabulary (MIT)."
     },
     {
+      "slug": "zh-hsk5-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Câu ghép với cặp liên từ",
+      "title_target": "虽然……但是…… / 不但……而且…… / 只要……就……",
+      "summary_vi": "Mỗi vế của câu ghép có trật tự riêng; cặp liên từ cho biết vế nào đứng trước.",
+      "body_vi": "1. Tìm cặp liên từ trước để tách câu thành hai vế: 虽然……但是…… (tuy… nhưng…), 不但……而且…… (không những… mà còn…), 只要……就…… (chỉ cần… là…).\n2. 就, 才, 还, 也 là phó từ nên đứng sau chủ ngữ của vế sau.\n3. Hai vế cùng chủ ngữ thì chủ ngữ thường đứng đầu câu, trước liên từ.",
+      "examples": [
+        {
+          "target": "虽然下雨了，但是他还是来了。",
+          "pinyin": "Suīrán xià yǔ le, dànshì tā háishi lái le.",
+          "vi": "Tuy trời mưa nhưng anh ấy vẫn đến."
+        },
+        {
+          "target": "只要努力，你就能学好。",
+          "pinyin": "Zhǐyào nǔlì, nǐ jiù néng xué hǎo.",
+          "vi": "Chỉ cần cố gắng là bạn sẽ học tốt."
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk5 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
+    },
+    {
       "slug": "zh-hsk5-word-b034f9da",
       "language": "zh-CN",
       "level_system": "HSK",
@@ -1819,7 +1954,7 @@
       "title_vi": "阻止 (zǔ zhǐ) — ngăn cản",
       "title_target": "阻止",
       "summary_vi": "Từ vựng HSK5: 阻止 (zǔ zhǐ), nghĩa trong câu ví dụ: ngăn cản.",
-      "body_vi": "阻止 là ngoại động từ, có thể mang tân ngữ chỉ người như 我. 毕业, 见面, 出发 không mang tân ngữ chỉ người trực tiếp phía sau nên sai ngữ pháp.\n\nCâu ví dụ: Tatoeba #541032 (biglion), CC BY 2.0 FR.",
+      "body_vi": "阻止 là ngoại động từ, có thể mang tân ngữ chỉ người như 我. 毕业, 见面, 出发 không mang tân ngữ chỉ người trực tiếp phía sau nên sai ngữ pháp.\nTừ gần nghĩa: 防止 (phòng ngừa, ngăn trước để việc xấu không xảy ra; 阻止 là chặn người hoặc hành động, thường đang hay sắp diễn ra).\nCùng họ từ: 劝阻 (động từ: khuyên can, khuyên ai đừng làm việc gì).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #541032 (biglion), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "没人能阻止我！",
@@ -1951,7 +2086,7 @@
       "title_vi": "期待 (qī dài) — mong đợi",
       "title_target": "期待",
       "summary_vi": "Từ vựng HSK5: 期待 (qī dài), nghĩa trong câu ví dụ: mong đợi.",
-      "body_vi": "Cấu trúc 所 + ngoại động từ + 的 nghĩa là \"điều mà ai đó...\", nên 我所期待的 là \"điều tôi mong đợi\". 休息, 散步, 失眠 không mang tân ngữ kiểu này nên không dùng sau 所.\n\nCâu ví dụ: Tatoeba #6111738 (verdastelo9604), CC BY 2.0 FR.",
+      "body_vi": "Cấu trúc 所 + ngoại động từ + 的 nghĩa là \"điều mà ai đó...\", nên 我所期待的 là \"điều tôi mong đợi\". 休息, 散步, 失眠 không mang tân ngữ kiểu này nên không dùng sau 所.\nTừ gần nghĩa: 期望 (kỳ vọng, mong đợi; thường là đặt kỳ vọng vào người hoặc kết quả, còn 期待 thiên về háo hức chờ đón); 盼望 (trông mong, mong ngóng; sắc thái tha thiết, hay dùng khi mong điều tốt đẹp sớm đến); 希望 (hy vọng, mong muốn; nghĩa rộng và thông dụng hơn, không nhấn mạnh sự chờ đợi).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #6111738 (verdastelo9604), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "它正是我所期待的。",
@@ -2039,7 +2174,7 @@
       "title_vi": "傍晚 (bàng wǎn) — chiều tối, chập tối",
       "title_target": "傍晚",
       "summary_vi": "Từ vựng HSK5: 傍晚 (bàng wǎn), nghĩa trong câu ví dụ: chiều tối, chập tối.",
-      "body_vi": "通常 diễn tả thói quen lặp lại nên hợp với một buổi trong ngày như 傍晚. 昨天, 刚才, 前天 chỉ một thời điểm cụ thể đã qua, mâu thuẫn với 通常.\n\nCâu ví dụ: Tatoeba #13943735 (jan_OkulaJu), CC BY 2.0 FR.",
+      "body_vi": "通常 diễn tả thói quen lặp lại nên hợp với một buổi trong ngày như 傍晚. 昨天, 刚才, 前天 chỉ một thời điểm cụ thể đã qua, mâu thuẫn với 通常.\nTừ gần nghĩa: 黄昏 (hoàng hôn, lúc trời sắp tối; giàu hình ảnh, hay dùng trong văn viết, còn 傍晚 là cách nói thời gian thông thường).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #13943735 (jan_OkulaJu), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我们傍晚通常在家。",
@@ -2193,7 +2328,7 @@
       "title_vi": "理由 (lǐ yóu) — lý do",
       "title_target": "理由",
       "summary_vi": "Từ vựng HSK5: 理由 (lǐ yóu), nghĩa trong câu ví dụ: lý do.",
-      "body_vi": "“充分” nghĩa là đầy đủ, thỏa đáng, thường đi với “理由” để nói lý do có sức thuyết phục. “个子” (vóc dáng), “性格” (tính cách) và “年龄” (tuổi tác) không thể miêu tả bằng “充分”.\n\nCâu ví dụ: Tatoeba #5985452 (xjjAstrus), CC BY 2.0 FR.",
+      "body_vi": "“充分” nghĩa là đầy đủ, thỏa đáng, thường đi với “理由” để nói lý do có sức thuyết phục. “个子” (vóc dáng), “性格” (tính cách) và “年龄” (tuổi tác) không thể miêu tả bằng “充分”.\nTừ gần nghĩa: 原因 (nguyên nhân; chỉ điều khách quan gây ra sự việc, còn 理由 là lý lẽ đưa ra để giải thích hay biện minh).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5985452 (xjjAstrus), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "你的理由很充分。",
@@ -2237,7 +2372,7 @@
       "title_vi": "似乎 (sì hū) — dường như, hình như",
       "title_target": "似乎",
       "summary_vi": "Từ vựng HSK5: 似乎 (sì hū), nghĩa trong câu ví dụ: dường như, hình như.",
-      "body_vi": "“似乎” là phó từ diễn tả sự phỏng đoán, chưa chắc chắn, đứng trước vị ngữ. “互相” (lẫn nhau) cần từ hai bên trở lên, còn “亲自” (đích thân) và “赶紧” (nhanh chóng) phải đi với hành động có chủ ý, không hợp với “错了”.\n\nCâu ví dụ: Tatoeba #13943172 (jan_OkulaJu), CC BY 2.0 FR.",
+      "body_vi": "“似乎” là phó từ diễn tả sự phỏng đoán, chưa chắc chắn, đứng trước vị ngữ. “互相” (lẫn nhau) cần từ hai bên trở lên, còn “亲自” (đích thân) và “赶紧” (nhanh chóng) phải đi với hành động có chủ ý, không hợp với “错了”.\nTừ gần nghĩa: 好像 (hình như, có vẻ; khẩu ngữ và thông dụng hơn 似乎, còn có nghĩa “giống như”); 仿佛 (dường như, tựa như; màu sắc văn chương, hay dùng để miêu tả hoặc so sánh); 看起来 (trông có vẻ; phán đoán dựa trên điều quan sát được, khẩu ngữ hơn 似乎).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #13943172 (jan_OkulaJu), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "那似乎错了。",
@@ -2247,6 +2382,28 @@
       ],
       "search_keywords": "似乎 sì hū si hu dường như, hình như hsk5 tu vung",
       "source_attribution": "Câu gốc: Tatoeba (CC BY 2.0 FR), tác giả ghi ở từng câu. Xếp cấp: Complete HSK Vocabulary (MIT)."
+    },
+    {
+      "slug": "zh-hsk6-grammar-word-order",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK6",
+      "cefr_level": null,
+      "kind": "grammar",
+      "topic": "Trật tự câu",
+      "title_vi": "Thứ tự khi một câu có nhiều trạng ngữ",
+      "title_target": "Thời gian + nơi chốn + đối tượng + cách thức + động từ",
+      "summary_vi": "Khi có nhiều trạng ngữ, thứ tự thường gặp là thời gian, nơi chốn, đối tượng, rồi cách thức.",
+      "body_vi": "1. Thứ tự thường gặp: thời gian → nơi chốn → đối tượng (跟, 对, 向…) → cách thức (…地) → động từ.\n2. Đây là thứ tự phổ biến, không phải quy tắc cứng: phần được nhấn mạnh có thể đưa lên trước.\n3. Câu dài: tìm động từ chính trước, xếp trạng ngữ vào trước nó, bổ ngữ và tân ngữ vào sau.",
+      "examples": [
+        {
+          "target": "他昨天在图书馆跟同学认真地讨论了这个问题。",
+          "pinyin": "Tā zuótiān zài túshūguǎn gēn tóngxué rènzhēn de tǎolùn le zhège wèntí.",
+          "vi": "Hôm qua anh ấy đã nghiêm túc thảo luận vấn đề này với bạn học ở thư viện."
+        }
+      ],
+      "search_keywords": "trat tu cau sap xep hsk6 ngu phap",
+      "source_attribution": "Nội dung gốc soạn cho dự án."
     },
     {
       "slug": "zh-hsk6-word-af402019",
@@ -2391,7 +2548,7 @@
       "title_vi": "中央 (zhōng yāng) — trung tâm, chính giữa",
       "title_target": "中央",
       "summary_vi": "Từ vựng HSK6: 中央 (zhōng yāng), nghĩa trong câu ví dụ: trung tâm, chính giữa.",
-      "body_vi": "中央 chỉ vị trí chính giữa của một nơi; mẫu câu “địa điểm + 有 + sự vật” dùng để nói ở đâu có cái gì. 手心 (lòng bàn tay), 嘴边 (bên miệng) và 床头 (đầu giường) không phải là vị trí trong thành phố để đặt công viên.\n\nCâu ví dụ: Tatoeba #559030 (GlossaMatik), CC BY 2.0 FR.",
+      "body_vi": "中央 chỉ vị trí chính giữa của một nơi; mẫu câu “địa điểm + 有 + sự vật” dùng để nói ở đâu có cái gì. 手心 (lòng bàn tay), 嘴边 (bên miệng) và 床头 (đầu giường) không phải là vị trí trong thành phố để đặt công viên.\nTừ gần nghĩa: 中心 (trung tâm; dùng rộng hơn 中央, còn chỉ nơi giữ vai trò chính như trung tâm thương mại); 中间 (ở giữa; khẩu ngữ hơn, còn chỉ vị trí giữa hai người hoặc hai vật); 当中 (chính giữa, ở giữa; còn có nghĩa là trong số, trong phạm vi).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #559030 (GlossaMatik), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "城市中央有一座公园。",
@@ -2545,7 +2702,7 @@
       "title_vi": "逮捕 (dài bǔ) — bắt giữ",
       "title_target": "逮捕",
       "summary_vi": "Từ vựng HSK6: 逮捕 (dài bǔ), nghĩa trong câu ví dụ: bắt giữ.",
-      "body_vi": "被 + động từ + 了 diễn tả việc bị ai đó tác động, và 逮捕 nghĩa là bắt giữ theo pháp luật. 散步 (đi dạo), 见面 (gặp mặt) và 出发 (xuất phát) là hành động tự mình thực hiện, không mang tân ngữ nên không dùng với 被.\n\nCâu ví dụ: Tatoeba #3718963 (egg0073), CC BY 2.0 FR.",
+      "body_vi": "被 + động từ + 了 diễn tả việc bị ai đó tác động, và 逮捕 nghĩa là bắt giữ theo pháp luật. 散步 (đi dạo), 见面 (gặp mặt) và 出发 (xuất phát) là hành động tự mình thực hiện, không mang tân ngữ nên không dùng với 被.\nTừ gần nghĩa: 抓 (bắt, tóm; khẩu ngữ, dùng rộng hơn, còn có nghĩa là nắm hoặc cào); 捉 (bắt, tóm; hay dùng với con vật hoặc trong trò chơi, không trang trọng như 逮捕).\nCùng họ từ: 被捕 (động từ: bị bắt).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #3718963 (egg0073), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "我被逮捕了。",
@@ -2567,7 +2724,7 @@
       "title_vi": "富裕 (Fù yù) — giàu có, sung túc",
       "title_target": "富裕",
       "summary_vi": "Từ vựng HSK6: 富裕 (Fù yù), nghĩa trong câu ví dụ: giàu có, sung túc.",
-      "body_vi": "富裕 chỉ đời sống vật chất dư dả, sung túc. 由于 nêu nguyên nhân là sự tiến bộ, nên kết quả phải tích cực; 贫穷 (nghèo), 落后 (lạc hậu), 饥饿 (đói) đều trái logic.\n\nCâu ví dụ: Tatoeba #12615466 (Enzo), CC BY 2.0 FR.",
+      "body_vi": "富裕 chỉ đời sống vật chất dư dả, sung túc. 由于 nêu nguyên nhân là sự tiến bộ, nên kết quả phải tích cực; 贫穷 (nghèo), 落后 (lạc hậu), 饥饿 (đói) đều trái logic.\nTừ gần nghĩa: 富有 (giàu có; thường nói về người có nhiều tài sản, còn dùng như động từ với nghĩa giàu (kinh nghiệm, sức sống)); 富足 (sung túc, đầy đủ; nhấn mạnh của cải dồi dào, không thiếu thốn, sắc thái văn viết hơn).\nCùng họ từ: 致富 (động từ: làm giàu, trở nên giàu có).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #12615466 (Enzo), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "由于科学技术的进步，人类现在很富裕。",
@@ -2699,7 +2856,7 @@
       "title_vi": "盯 (dīng) — nhìn chằm chằm",
       "title_target": "盯",
       "summary_vi": "Từ vựng HSK6: 盯 (dīng), nghĩa trong câu ví dụ: nhìn chằm chằm.",
-      "body_vi": "盯 nghĩa là nhìn chằm chằm, thường đi với 着 để chỉ trạng thái đang kéo dài. 穿 (mặc), 尝 (nếm), 读 (đọc) không thể có tân ngữ là 我 trong câu này.\n\nCâu ví dụ: Tatoeba #13906321 (jan_OkulaJu), CC BY 2.0 FR.",
+      "body_vi": "盯 nghĩa là nhìn chằm chằm, thường đi với 着 để chỉ trạng thái đang kéo dài. 穿 (mặc), 尝 (nếm), 读 (đọc) không thể có tân ngữ là 我 trong câu này.\nTừ gần nghĩa: 注视 (nhìn chăm chú; trang trọng hơn, thường không có sắc thái gây áp lực như 盯); 凝视 (nhìn đăm đăm, không rời mắt; văn viết, thường chứa cảm xúc hoặc suy tư).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #13906321 (jan_OkulaJu), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "经理像是生气了一样盯着我。",
@@ -2721,7 +2878,7 @@
       "title_vi": "左右 (zuǒ yòu) — khoảng, chừng",
       "title_target": "左右",
       "summary_vi": "Từ vựng HSK6: 左右 (zuǒ yòu), nghĩa trong câu ví dụ: khoảng, chừng.",
-      "body_vi": "左右 đặt sau cụm số lượng để chỉ con số ước chừng: 一个小时左右 là “khoảng một tiếng”. 附近 (gần đây), 旁边 (bên cạnh), 对面 (đối diện) chỉ vị trí, không dùng để ước lượng thời gian.\n\nCâu ví dụ: Tatoeba #5100161 (mirrorvan), CC BY 2.0 FR.",
+      "body_vi": "左右 đặt sau cụm số lượng để chỉ con số ước chừng: 一个小时左右 là “khoảng một tiếng”. 附近 (gần đây), 旁边 (bên cạnh), 对面 (đối diện) chỉ vị trí, không dùng để ước lượng thời gian.\nTừ gần nghĩa: 大约 (khoảng, chừng; đứng trước số lượng, còn 左右 đứng sau); 大概 (khoảng, có lẽ; đứng trước số lượng, còn dùng để phỏng đoán sự việc); 上下 (khoảng, trên dưới; cũng đứng sau số lượng, hay dùng cho tuổi tác, cân nặng, ít dùng cho khoảng thời gian).\nNguồn từ liên quan: Wiktionary (CC BY-SA 4.0).\n\nCâu ví dụ: Tatoeba #5100161 (mirrorvan), CC BY 2.0 FR.",
       "examples": [
         {
           "target": "能麻烦您等一个小时左右吗？",
@@ -4727,7 +4884,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-12618526",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4760,7 +4917,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-13881218",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4795,7 +4952,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-3378173",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4830,7 +4987,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10966745",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4863,7 +5020,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10961177",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4896,7 +5053,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10171225",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4929,7 +5086,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-413263",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4964,7 +5121,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10972063",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -4997,7 +5154,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-1790071",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5030,7 +5187,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10961173",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5063,7 +5220,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10966718",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5098,7 +5255,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-2777865",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5131,7 +5288,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-10961058",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5166,7 +5323,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-9961348",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -5199,7 +5356,7 @@
     {
       "slug": "zh-hsk1-tatoeba-order-8976061",
       "exercise_set_slug": "zh-hsk1-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk1-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK1",
@@ -6912,7 +7069,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-1878426",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -6949,7 +7106,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-13887444",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -6982,7 +7139,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-13914730",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7015,7 +7172,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-7768164",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7048,7 +7205,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-5097672",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7081,7 +7238,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-475474",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7114,7 +7271,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-8865168",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7147,7 +7304,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-10209272",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7180,7 +7337,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-10062417",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7213,7 +7370,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-8709505",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7246,7 +7403,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-9987037",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7281,7 +7438,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-1358685",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7314,7 +7471,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-408165",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -7347,7 +7504,7 @@
     {
       "slug": "zh-hsk2-tatoeba-order-10699405",
       "exercise_set_slug": "zh-hsk2-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk2-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK2",
@@ -8670,7 +8827,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-4282850",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8703,7 +8860,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-11236332",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8736,7 +8893,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-7767750",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8769,7 +8926,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-9971430",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8802,7 +8959,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-12292350",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8837,7 +8994,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-7785257",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8870,7 +9027,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-1998174",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8905,7 +9062,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-9961491",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8938,7 +9095,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-397172",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -8971,7 +9128,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-13890318",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9004,7 +9161,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-8933577",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9037,7 +9194,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-1428152",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9072,7 +9229,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-431040",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9105,7 +9262,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-12422335",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9138,7 +9295,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-5845642",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9171,7 +9328,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-1433797",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9206,7 +9363,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-8739487",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9239,7 +9396,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-12686326",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -9272,7 +9429,7 @@
     {
       "slug": "zh-hsk3-tatoeba-order-13243331",
       "exercise_set_slug": "zh-hsk3-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk3-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK3",
@@ -10595,7 +10752,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-13999380",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10628,7 +10785,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-4517825",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10663,7 +10820,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-9479995",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10696,7 +10853,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-13917526",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10729,7 +10886,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-2083000",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10762,7 +10919,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-6828212",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10797,7 +10954,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-604947",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10832,7 +10989,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-1733473",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10865,7 +11022,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-5978213",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10898,7 +11055,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-9952202",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10931,7 +11088,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-13889281",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -10964,7 +11121,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-8574696",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11001,7 +11158,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-5813858",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11034,7 +11191,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-4760172",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11067,7 +11224,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-1415824",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11100,7 +11257,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-2347835",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11133,7 +11290,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-9970742",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11166,7 +11323,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-1565727",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11199,7 +11356,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-8550380",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -11232,7 +11389,7 @@
     {
       "slug": "zh-hsk4-tatoeba-order-4282947",
       "exercise_set_slug": "zh-hsk4-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk4-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK4",
@@ -12587,7 +12744,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-2032313",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12620,7 +12777,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-8649708",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12655,7 +12812,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-396113",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12690,7 +12847,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-10011673",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12723,7 +12880,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-2777861",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12756,7 +12913,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-9478804",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12791,7 +12948,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-13891929",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12826,7 +12983,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-606795",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12861,7 +13018,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-5978327",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12896,7 +13053,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-8863078",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12929,7 +13086,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-1691681",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12962,7 +13119,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-5624988",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -12997,7 +13154,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-1415794",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -13030,7 +13187,7 @@
     {
       "slug": "zh-hsk5-tatoeba-order-5085559",
       "exercise_set_slug": "zh-hsk5-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk5-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK5",
@@ -14833,7 +14990,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8558455",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -14866,7 +15023,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-6884326",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -14899,7 +15056,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-5907522",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -14934,7 +15091,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-1577206",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -14969,7 +15126,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8780285",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15002,7 +15159,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-5393357",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15035,7 +15192,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-9989853",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15070,7 +15227,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8798306",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15103,7 +15260,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-4845071",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15138,7 +15295,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-10099058",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15171,7 +15328,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-1776712",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15204,7 +15361,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-5555907",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15237,7 +15394,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-528018",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15270,7 +15427,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-6111759",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15303,7 +15460,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-5900370",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15336,7 +15493,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8798305",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15369,7 +15526,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-4463248",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15402,7 +15559,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8792027",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15435,7 +15592,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-10260797",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",
@@ -15468,7 +15625,7 @@
     {
       "slug": "zh-hsk6-tatoeba-order-8916050",
       "exercise_set_slug": "zh-hsk6-tatoeba-order",
-      "knowledge_item_slug": null,
+      "knowledge_item_slug": "zh-hsk6-grammar-word-order",
       "language": "zh-CN",
       "level_system": "HSK",
       "display_level": "HSK6",

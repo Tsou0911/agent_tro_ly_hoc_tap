@@ -6,12 +6,12 @@ type Entry = { code: keyof typeof vi.languages; native: string; aliases: string[
 export const LANGUAGES: readonly Entry[] = [
   { code: "en-US", native: "English", aliases: ["english"], ocr: "eng", selfLearnEnabled: true },
   { code: "zh-CN", native: "中文", aliases: ["chinese", "mandarin", "hoa", "汉语", "漢語", "普通话"], ocr: "chi_sim", selfLearnEnabled: true },
-  { code: "ja-JP", native: "日本語", aliases: ["japanese"], ocr: "jpn", selfLearnEnabled: false },
-  { code: "ko-KR", native: "한국어", aliases: ["korean"], ocr: "kor", selfLearnEnabled: false },
-  { code: "de-DE", native: "Deutsch", aliases: ["german"], ocr: "deu", selfLearnEnabled: false },
+  { code: "ja-JP", native: "日本語", aliases: ["japanese"], ocr: "jpn", selfLearnEnabled: true },
+  { code: "ko-KR", native: "한국어", aliases: ["korean"], ocr: "kor", selfLearnEnabled: true },
+  { code: "de-DE", native: "Deutsch", aliases: ["german"], ocr: "deu", selfLearnEnabled: true },
 ];
 
-export type SelfLearnLanguageCode = "en-US" | "zh-CN";
+export type SelfLearnLanguageCode = "en-US" | "zh-CN" | "ja-JP" | "ko-KR" | "de-DE";
 export const SELF_LEARN_LANGUAGES = LANGUAGES.filter((l) => l.selfLearnEnabled);
 export const isSelfLearnLanguage = (code: string): code is SelfLearnLanguageCode =>
   SELF_LEARN_LANGUAGES.some((l) => l.code === code);

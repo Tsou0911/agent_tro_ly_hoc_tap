@@ -14,7 +14,7 @@ export type PracticeSetKind = 'questions' | 'keywords'
 export type PracticeSetStatus = 'draft' | 'published'
 export type LearningDomain = 'self_learning' | 'classroom'
 export type ContentLifecycleStatus = 'draft' | 'pending_review' | 'verified' | 'rejected' | 'archived'
-export type LevelSystem = 'CEFR' | 'HSK'
+export type LevelSystem = 'CEFR' | 'HSK' | 'JLPT' | 'TOPIK'
 export type KnowledgeItemKind = 'theory' | 'grammar' | 'vocab' | 'sentence_pattern'
 export type ExerciseQuestionType = 'mcq' | 'fill_in_blank' | 'sentence_ordering' | 'reading' | 'listening' | 'open_response'
 export type ExerciseGradeStatus = 'correct' | 'incorrect' | 'partially_correct'
@@ -157,7 +157,7 @@ type LlmUsageRow = InGroup & { day: string; source: LlmUsageSource; calls: numbe
 type LlmSelfUsageRow = { student_id: string; day: string; calls: number; prompt_tokens: number; completion_tokens: number }
 export type KnowledgeItemRow = Created & {
   slug: string; domain: LearningDomain; group_id: string | null; language: string; level_system: LevelSystem;
-  display_level: string; cefr_level: string | null; kind: KnowledgeItemKind; topic: string;
+  display_level: string; cefr_level: string | null; kind: KnowledgeItemKind; collection: string; topic: string;
   title_vi: string; title_target: string; summary_vi: string; body_vi: string; examples: Json;
   search_keywords: string; search_text: string; status: ContentLifecycleStatus; author_id: string;
   reviewed_by: string | null; reviewed_at: string | null; source_attribution: string; version: number; updated_at: string;
@@ -176,7 +176,7 @@ export type QuestionRow = Created & {
   status: ContentLifecycleStatus; author_id: string; reviewed_by: string | null; reviewed_at: string | null; updated_at: string;
 }
 export type ExerciseAttemptRow = Entity & {
-  exercise_set_id: string; student_id: string; domain: LearningDomain; group_id: string | null;
+  exercise_set_id: string | null; student_id: string; domain: LearningDomain; group_id: string | null;
   score: number; correct_count: number; total_count: number; started_at: string; submitted_at: string;
 }
 export type ExerciseResponseRow = Created & {
@@ -227,8 +227,15 @@ type Tables = {
   llm_self_usage: Table<LlmSelfUsageRow,'student_id'|'day',[PersonFK<'llm_self_usage','student_id'>]>
   knowledge_items: Table<KnowledgeItemRow,'slug'|'language'|'level_system'|'display_level'|'kind'|'title_vi'|'author_id'>
   exercise_sets: Table<ExerciseSetRow,'slug'|'language'|'level_system'|'display_level'|'skill'|'title_vi'|'author_id'>
-  questions: Table<QuestionRow,'slug'|'exercise_set_id'|'language'|'level_system'|'display_level'|'question_type'|'prompt_vi'|'author_id'>
-  exercise_attempts: Table<ExerciseAttemptRow,'exercise_set_id'|'student_id'>
+  questions: Table<QuestionRow,'slug'|'exercise_set_id'|'language'|'level_system'|'display_level'|'question_type'|'prompt_vi'|'author_id',[{
+    foreignKeyName: 'questions_exercise_set_id_fkey'
+    columns: ['exercise_set_id']
+    isOneToOne: false
+    referencedRelation: 'exercise_sets'
+    referencedColumns: ['id']
+  }]>
+  exercise_attempts: Table<ExerciseAttemptRow,'student_id'>
+  vocab_memory: Table<{ student_id: string; knowledge_item_id: string; box: number; reviewed_at: string },'student_id'|'knowledge_item_id'|'box'>
   exercise_responses: Table<ExerciseResponseRow,'attempt_id'|'question_id'|'student_id'|'submitted_answer'|'grade_status',[{
     foreignKeyName: 'exercise_responses_attempt_id_fkey'
     columns: ['attempt_id']
@@ -290,7 +297,7 @@ export type Database = {
       add_self_llm_tokens: Rpc<{ p_student_id: string; p_prompt: number; p_completion: number },undefined>
       storage_quota_left: Rpc<{ p_group_id: string; p_bytes: number },boolean | null>
       save_self_learn_attempt: Rpc<{
-        p_student_id: string; p_exercise_set_id: string; p_score: number; p_correct_count: number; p_total_count: number; p_responses: Json; p_attempt_id?: string
+        p_student_id: string; p_exercise_set_id: string | null; p_score: number; p_correct_count: number; p_total_count: number; p_responses: Json; p_attempt_id?: string
       },string>
       save_practice: Rpc<{
         p_id: string; p_group_id: string; p_student_id: string; p_mode: PracticeMode; p_topic: string; p_input_summary: string

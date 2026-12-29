@@ -20,13 +20,13 @@ const speaking = (level, length, items) => ({
 export const A1 = {
   notes: [
     {
-      key: "a1-writing", kind: "sentence_pattern", topic: "Kỹ năng viết", title: "Viết câu đơn và tin nhắn ngắn", target: "Short messages",
+      key: "a1-writing", kind: "theory", topic: "Kỹ năng viết", title: "Viết câu đơn và tin nhắn ngắn", target: "Short messages",
       summary: "Mỗi câu cần chủ ngữ và động từ. Tin nhắn ngắn gồm lời chào, điều muốn nói và lời kết.",
       body: "1. Viết hoa chữ đầu câu, tên riêng và từ I. Cuối câu có dấu chấm hoặc dấu hỏi.\n2. Trật tự: chủ ngữ + động từ + phần còn lại + thời gian.\n3. Tin nhắn: Hi + tên → nói việc chính → nhờ hoặc hẹn → tên bạn.\n4. Viết câu ngắn. Mỗi câu một ý, nối bằng and, but, because.",
       examples: [["Hi Nam, I am at the bus stop.", "Chào Nam, mình đang ở trạm xe buýt."], ["See you at six!", "Hẹn gặp bạn lúc sáu giờ!"]], keywords: "writing viet cau tin nhan message a1",
     },
     {
-      key: "a1-speaking", kind: "sentence_pattern", topic: "Kỹ năng nói", title: "Trả lời câu hỏi về bản thân", target: "Answering simple questions",
+      key: "a1-speaking", kind: "theory", topic: "Kỹ năng nói", title: "Trả lời câu hỏi về bản thân", target: "Answering simple questions",
       summary: "Trả lời thẳng vào câu hỏi trước, rồi thêm một chi tiết.",
       body: "1. Nghe từ để hỏi: What (cái gì), Where (ở đâu), When / What time (khi nào), Who (ai), How (thế nào).\n2. Trả lời bằng câu đủ: I live in Hue, không chỉ nói Hue.\n3. Thêm một chi tiết: I live in Hue with my parents.\n4. Chưa nghe kịp thì nói: Sorry, can you say that again?",
       examples: [["I'm a student. I study in Da Nang.", "Tôi là sinh viên. Tôi học ở Đà Nẵng."], ["Sorry, can you say that again?", "Xin lỗi, bạn nói lại được không?"]], keywords: "speaking noi tra loi gioi thieu ban than a1",
@@ -74,13 +74,13 @@ export const A1 = {
 export const A2 = {
   notes: [
     {
-      key: "a2-writing", kind: "sentence_pattern", topic: "Kỹ năng viết", title: "Viết email ngắn có mở đầu và kết thúc", target: "Short emails",
+      key: "a2-writing", kind: "theory", topic: "Kỹ năng viết", title: "Viết email ngắn có mở đầu và kết thúc", target: "Short emails",
       summary: "Email ngắn gồm lời chào, lý do viết, chi tiết, lời đề nghị và lời kết.",
       body: "1. Lời chào: Dear Ms. Lan (lịch sự), Hi Tom (bạn bè).\n2. Câu đầu nêu lý do: I am writing to… / Thank you for…\n3. Chi tiết: ngày, giờ, nơi chốn, số lượng.\n4. Đề nghị: Could you please…?\n5. Kết: Best regards + tên (lịch sự), See you soon + tên (bạn bè).\n6. Nối ý bằng because, so, but, then.",
       examples: [["I am writing to ask about the English class.", "Tôi viết thư để hỏi về lớp tiếng Anh."], ["Could you please send me the price list?", "Bạn vui lòng gửi cho tôi bảng giá được không?"]], keywords: "writing email viet thu a2",
     },
     {
-      key: "a2-speaking", kind: "sentence_pattern", topic: "Kỹ năng nói", title: "Trả lời rồi thêm lý do hoặc ví dụ", target: "Answer + reason",
+      key: "a2-speaking", kind: "theory", topic: "Kỹ năng nói", title: "Trả lời rồi thêm lý do hoặc ví dụ", target: "Answer + reason",
       summary: "Trả lời trực tiếp, sau đó thêm lý do (because) hoặc chi tiết để đủ 2–3 câu.",
       body: "1. Câu 1: trả lời thẳng câu hỏi, dùng đúng thì của câu hỏi (did → quá khứ).\n2. Câu 2: lý do hoặc chi tiết: because…, for example…\n3. Lời nhờ hoặc đề nghị: đồng ý (Sure, no problem) hoặc từ chối lịch sự kèm lý do (I'm sorry, but…).\n4. Cần thời gian nghĩ thì nói: Let me think.",
       examples: [["I went to the beach because it was very hot.", "Tôi đi biển vì trời rất nóng."], ["I'm sorry, but I have to work late.", "Xin lỗi, nhưng tôi phải làm việc muộn."]], keywords: "speaking noi ly do because a2",
@@ -128,13 +128,13 @@ export const A2 = {
 export const B1 = {
   notes: [
     {
-      key: "b1-writing", kind: "sentence_pattern", topic: "Kỹ năng viết", title: "Viết email công việc và đoạn nêu ý kiến", target: "Emails and opinion paragraphs",
+      key: "b1-writing", kind: "theory", topic: "Kỹ năng viết", title: "Viết email công việc và đoạn nêu ý kiến", target: "Emails and opinion paragraphs",
       summary: "Mỗi đoạn một ý chính, có lý do và ví dụ, nối bằng từ nối phù hợp. Email công việc nêu mục đích ngay câu đầu.",
       body: "1. Đoạn ý kiến: câu nêu ý kiến → lý do 1 + ví dụ → lý do 2 → câu kết.\n2. Từ nối: first of all, in addition, however, for example, as a result, for these reasons.\n3. Email công việc: mục đích → chi tiết → đề nghị cụ thể (có hạn) → lời kết.\n4. Giọng lịch sự: I would like to…, I would be grateful if you could…\n5. Đọc lại một lượt: thì của động từ, số ít/số nhiều, mạo từ.",
       examples: [["In my opinion, working from home has two main advantages.", "Theo tôi, làm việc tại nhà có hai lợi ích chính."], ["I would be grateful if you could reply by Friday.", "Tôi rất cảm ơn nếu bạn trả lời trước thứ Sáu."]], keywords: "writing email cong viec y kien opinion paragraph b1",
     },
     {
-      key: "b1-speaking", kind: "sentence_pattern", topic: "Kỹ năng nói", title: "Nêu ý kiến, lý do và ví dụ", target: "Opinion, reason, example",
+      key: "b1-speaking", kind: "theory", topic: "Kỹ năng nói", title: "Nêu ý kiến, lý do và ví dụ", target: "Opinion, reason, example",
       summary: "Trả lời khoảng 30 giây theo ba bước: ý kiến, lý do, ví dụ của chính bạn.",
       body: "1. Ý kiến: I think…, In my opinion…, It depends on…\n2. Lý do: The main reason is that…, because…\n3. Ví dụ: For example, last year I…\n4. Kết: So I would say…\n5. Tình huống có vấn đề: xin lỗi → giải thích ngắn → đưa giải pháp và thời gian.",
       examples: [["The main reason is that it saves time.", "Lý do chính là nó tiết kiệm thời gian."], ["I'm sorry about that. I'll send it to you this afternoon.", "Tôi xin lỗi về việc đó. Chiều nay tôi sẽ gửi cho bạn."]], keywords: "speaking noi y kien opinion vi du b1",

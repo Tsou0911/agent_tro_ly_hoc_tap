@@ -22,7 +22,6 @@ interface QuestionCardProps {
   /** No more changes: being submitted or graded. */
   locked: boolean;
   storageKey: string;
-  canTranslate: boolean;
   /** The recording is played once above the questions that share it. */
   sharedAudio: boolean;
   onAnswer: (answer: Answer) => void;
@@ -34,7 +33,7 @@ interface QuestionCardProps {
 }
 
 /** One question of the exam with its answer field and, after grading, its explanation and "ask Mewmew". */
-export function QuestionCard({ question: q, number, answer, flagged, result, attemptId, locked, storageKey, canTranslate, sharedAudio, onAnswer, onRecording, onFlag, onNote, onLocked, onInspectKnowledge }: QuestionCardProps) {
+export function QuestionCard({ question: q, number, answer, flagged, result, attemptId, locked, storageKey, sharedAudio, onAnswer, onRecording, onFlag, onNote, onLocked, onInspectKnowledge }: QuestionCardProps) {
   const S = vi.selfLearn;
   const [openExplain, setOpenExplain] = useState(false);
   const [openDistractor, setOpenDistractor] = useState(false);
@@ -113,7 +112,7 @@ export function QuestionCard({ question: q, number, answer, flagged, result, att
 
       <p className="mt-2 font-medium">{q.prompt_vi}</p>
       {q.prompt_target && (
-        <StudyText text={q.prompt_target} lang={q.language} label={S.questionLabel(number)} storageKey={storageKey} onNote={onNote} translate={canTranslate ? { questionId: q.id, onLocked } : undefined} />
+        <StudyText text={q.prompt_target} lang={q.language} label={S.questionLabel(number)} storageKey={storageKey} onNote={onNote} translate={{ questionId: q.id, onLocked }} />
       )}
 
       {/* MCQ or Reading/Listening with options */}

@@ -82,6 +82,7 @@ describe("exam lock on learning/AI routes (M7-07)", () => {
       "questions_read",
       "exercise_attempts_read",
       "exercise_responses_read",
+      "vocab_memory_read",
     ]) {
       const match = schema.match(new RegExp(`create policy ${policy} on [^;]+;`, "i"));
       expect(match, `policy ${policy} missing in schema.sql`).not.toBeNull();

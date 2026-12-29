@@ -29,14 +29,14 @@ describe("findLanguage", () => {
     }
   });
 
-  it("gates self-learning strictly to en-US and zh-CN while keeping all 5 classroom languages", () => {
+  it("opens self-learning in all 5 class languages (S2-16)", () => {
     expect(LANGUAGES).toHaveLength(5);
-    expect(SELF_LEARN_LANGUAGES.map((l) => l.code)).toEqual(["en-US", "zh-CN"]);
+    expect(SELF_LEARN_LANGUAGES.map((l) => l.code)).toEqual(["en-US", "zh-CN", "ja-JP", "ko-KR", "de-DE"]);
     expect(isSelfLearnLanguage("en-US")).toBe(true);
     expect(isSelfLearnLanguage("zh-CN")).toBe(true);
-    expect(isSelfLearnLanguage("ja-JP")).toBe(false);
-    expect(isSelfLearnLanguage("ko-KR")).toBe(false);
-    expect(isSelfLearnLanguage("de-DE")).toBe(false);
+    expect(isSelfLearnLanguage("ja-JP")).toBe(true);
+    expect(isSelfLearnLanguage("ko-KR")).toBe(true);
+    expect(isSelfLearnLanguage("de-DE")).toBe(true);
   });
 });
 
