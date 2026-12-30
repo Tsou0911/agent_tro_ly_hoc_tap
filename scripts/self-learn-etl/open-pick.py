@@ -204,6 +204,7 @@ def german():
             if e['pos']=='noun':
                 tags=set(sense.get('tags',[]))|{t for x in e['senses'] for t in x.get('tags',[])}|{t for x in e.get('head_templates',[]) for t in re.findall(r'\b(masculine|feminine|neuter)\b',x.get('expansion','').replace(' m ',' masculine ').replace(' f ',' feminine ').replace(' n ',' neuter '))}
                 g=[a for t,a in (('masculine','der'),('feminine','die'),('neuter','das')) if t in tags]
+                if 'plural-only' in sense.get('tags',[]): g=['die'] # Leute, Eltern
                 if len(g)!=1: continue
                 pl=next((f['form'] for f in e.get('forms',[]) if f.get('tags')==['plural']),'')
                 title=f'{g[0]} {w}'; known={'pos':'danh từ'+(f', số nhiều: die {pl}' if pl and pl!='-' else '')} # other words: the writer reads the part of speech off the sentence

@@ -2,17 +2,23 @@
 export const INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
 const PASS_RATIO = 0.8;
 const DAY_MS = 86_400_000;
+const VN_OFFSET_MS = 7 * 3_600_000;
 
 export interface Memory { box: number; reviewed_at: string }
 export type MemoryStage = "new" | "weak" | "learning" | "strong";
 export interface GradedAnswer { attempt_id: string; score_ratio: number; created_at: string }
 
-export const dueAt = (memory: Memory) => new Date(Date.parse(memory.reviewed_at) + INTERVAL_DAYS[memory.box] * DAY_MS).toISOString();
+/** Whole days in Vietnam: learned at 20:00, it is due the next morning, not at 20:00. A forgotten item is due at once. */
+export function dueAt({ box, reviewed_at }: Memory): string {
+  if (box === 0) return reviewed_at;
+  const day = Math.floor((Date.parse(reviewed_at) + VN_OFFSET_MS) / DAY_MS) + INTERVAL_DAYS[box];
+  return new Date(day * DAY_MS - VN_OFFSET_MS).toISOString();
+}
 export const isDue = (memory: Memory | null, now: number) => memory !== null && Date.parse(dueAt(memory)) <= now;
 export const stageOf = (memory: Memory | null): MemoryStage =>
   memory === null ? "new" : memory.box === 0 ? "weak" : memory.box < 4 ? "learning" : "strong";
 
-/** One recall. Right moves one box up, but only when it is due: repeating within the hour is no proof of memory. */
+/** One recall. Right moves one box up, but only when it is due: repeating on the same day is no proof of memory. */
 export function recall(memory: Memory | null, remembered: boolean, at: string): Memory {
   if (!remembered) return { box: 0, reviewed_at: at };
   if (memory && !isDue(memory, Date.parse(at))) return memory;

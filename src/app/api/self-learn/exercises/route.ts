@@ -15,6 +15,8 @@ const querySchema = z.union([
 ]);
 /** Ids go into the request address of the database, so a review reads only the ones it may ask. */
 const REVIEW_POOL = 60;
+/** Places kept for due questions, so a student with many mistakes still meets the lessons that are due. */
+const DUE_PLACES = 5;
 
 async function readQuestions(ctx: Session, ids: string[]) {
   const rows = [];
@@ -55,13 +57,15 @@ export function GET(req: Request) {
 
     if ("review" in query) {
       const now = Date.now();
-      const wrong = new Set(mistakes.slice(0, DEFAULT_DRAW).map((a) => a.question_id));
+      const missed = new Set(mistakes.map((a) => a.question_id));
       const seenAt = (id: string) => lastSeen.get(id) ?? "";
       const due = query.review === "mistakes" ? [] : questions
-        .filter((q) => !wrong.has(q.id) && q.knowledge_item_id && isDue(memory.get(q.knowledge_item_id) ?? null, now))
+        .filter((q) => !missed.has(q.id) && q.knowledge_item_id && isDue(memory.get(q.knowledge_item_id) ?? null, now))
         .map((q) => q.id)
         .sort((a, b) => (seenAt(a) < seenAt(b) ? -1 : 1))
         .slice(0, REVIEW_POOL);
+      // Newest first, so the end holds the mistakes that waited longest: each round moves on to other ones.
+      const wrong = new Set([...missed].slice(-(DEFAULT_DRAW - Math.min(due.length, DUE_PLACES))));
       const pool = await readQuestions(ctx, [...wrong, ...due]);
       const again = drawExam(seed, pool.filter((q) => wrong.has(q.id)), lastSeen);
       const rest = again.length < DEFAULT_DRAW ? drawExam(seed, pool.filter((q) => !wrong.has(q.id)), lastSeen, DEFAULT_DRAW - again.length) : [];

@@ -1458,7 +1458,6 @@ export const jaDict: Dict = {
     weakSpot: (title: string, n: number) => `${title}：${n} 問不正解`,
     mistakesTitle: "間違えた問題",
     doExercise: (n: number) => `問題を解く（${n} 問）`,
-    noExercise: "このレッスンにはまだ問題がありません。",
     learnCards: (n: number) => `カードで ${n} 語を学ぶ`,
     details: "詳しい説明",
     nothingToReview: "復習する問題はもうありません。",

@@ -1458,7 +1458,6 @@ export const deDict: Dict = {
     weakSpot: (title: string, n: number) => `${title}: ${n} falsch`,
     mistakesTitle: "Falsch gelöste Aufgaben",
     doExercise: (n: number) => `Übung starten (${n} Aufgaben)`,
-    noExercise: "Zu dieser Lektion gibt es noch keine Übung.",
     learnCards: (n: number) => `Mit Karten lernen (${n})`,
     details: "Mehr Erklärung",
     nothingToReview: "Es gibt nichts mehr zu wiederholen.",

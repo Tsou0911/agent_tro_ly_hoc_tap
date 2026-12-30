@@ -112,7 +112,7 @@
       "examples": [
         {
           "target": "あんな態度を見ると、ホント腹が立つ。",
-          "reading": "あんなたいどをみると、ほんとはらがたつ。",
+          "reading": "あんなたいどをみると、ホントはらがたつ。",
           "vi": "Cứ nhìn thấy thái độ kiểu đó là tôi tức điên lên."
         }
       ],
@@ -802,7 +802,7 @@
       "examples": [
         {
           "target": "これはとても重要なポイントです。",
-          "reading": "これはとてもじゅうようなぽいんとです。",
+          "reading": "これはとてもじゅうようなポイントです。",
           "vi": "Đây là một điểm rất quan trọng."
         }
       ],
@@ -894,7 +894,7 @@
       "examples": [
         {
           "target": "いつもストレスを感じています。",
-          "reading": "いつもすとれすをかんじています。",
+          "reading": "いつもストレスをかんじています。",
           "vi": "Tôi lúc nào cũng cảm thấy căng thẳng."
         }
       ],
@@ -940,7 +940,7 @@
       "examples": [
         {
           "target": "最近地元に新しい施設がオープンした。",
-          "reading": "さいきんじもとにあたらしいしせつがおーぷんした。",
+          "reading": "さいきんじもとにあたらしいしせつがオープンした。",
           "vi": "Gần đây ở quê tôi có một cơ sở mới vừa mở cửa."
         }
       ],
@@ -963,7 +963,7 @@
       "examples": [
         {
           "target": "新しいデータをダウンロードできるのはいつですか？",
-          "reading": "あたらしいでーたをだうんろーどできるのはいつですか？",
+          "reading": "あたらしいデータをダウンロードできるのはいつですか？",
           "vi": "Khi nào thì có thể tải dữ liệu mới xuống?"
         }
       ],
@@ -986,7 +986,7 @@
       "examples": [
         {
           "target": "海外へ旅行する際には、通常、パスポートが必要である。",
-          "reading": "かいがいへりょこうするさいには、つうじょう、ぱすぽーとがひつようである。",
+          "reading": "かいがいへりょこうするさいには、つうじょう、パスポートがひつようである。",
           "vi": "Khi đi du lịch nước ngoài, thông thường cần có hộ chiếu."
         }
       ],
@@ -1032,7 +1032,7 @@
       "examples": [
         {
           "target": "ようやく各店舗に監視カメラが設置されることになった。",
-          "reading": "ようやくかくてんぽにかんしかめらがせっちされることになった。",
+          "reading": "ようやくかくてんぽにかんしカメラがせっちされることになった。",
           "vi": "Cuối cùng thì camera giám sát cũng sẽ được lắp đặt ở từng cửa hàng."
         }
       ],
@@ -1055,7 +1055,7 @@
       "examples": [
         {
           "target": "コンピューターは極めて複雑な仕事をすることが出来る。",
-          "reading": "こんぴゅーたーはきわめてふくざつなしごとをすることができる。",
+          "reading": "コンピューターはきわめてふくざつなしごとをすることができる。",
           "vi": "Máy tính có thể làm những công việc cực kỳ phức tạp."
         }
       ],
@@ -2327,7 +2327,7 @@
       "examples": [
         {
           "target": "卒論のテーマは決めましたか。",
-          "reading": "そつろんのてーまはきめましたか。",
+          "reading": "そつろんのテーマはきめましたか。",
           "vi": "Bạn đã quyết định đề tài khóa luận tốt nghiệp chưa?"
         }
       ],
@@ -2350,7 +2350,7 @@
       "examples": [
         {
           "target": "そのスチュワーデスは、一応フランス語を話すことができる。",
-          "reading": "そのすちゅわーですは、いちおうふらんすごをはなすことができる。",
+          "reading": "そのスチュワーデスは、いちおうフランスごをはなすことができる。",
           "vi": "Cô tiếp viên hàng không đó cũng tạm nói được tiếng Pháp."
         }
       ],
@@ -2511,7 +2511,7 @@
       "examples": [
         {
           "target": "明日は一日がかりでレポートの作成だよ。",
-          "reading": "あしたはいちにちがかりでれぽーとのさくせいだよ。",
+          "reading": "あしたはいちにちがかりでレポートのさくせいだよ。",
           "vi": "Ngày mai tớ phải làm báo cáo mất cả ngày đấy."
         }
       ],
@@ -2557,7 +2557,7 @@
       "examples": [
         {
           "target": "彼がマンションを買ったのはご存じですか。",
-          "reading": "かれがまんしょんをかったのはごぞんじですか。",
+          "reading": "かれがマンションをかったのはごぞんじですか。",
           "vi": "Anh/chị có biết là anh ấy đã mua căn hộ chung cư không?"
         }
       ],
@@ -3247,7 +3247,7 @@
       "examples": [
         {
           "target": "時計のネジを巻くのを忘れたので、止まってしまったんです。",
-          "reading": "とけいのねじをまくのをわすれたので、とまってしまったんです。",
+          "reading": "とけいのネジをまくのをわすれたので、とまってしまったんです。",
           "vi": "Vì tôi quên lên dây cót nên đồng hồ đã chết mất rồi."
         }
       ],
@@ -3316,7 +3316,7 @@
       "examples": [
         {
           "target": "ビュッフェのメニューを見せていただけますか。",
-          "reading": "びゅっふぇのめにゅーをみせていただけますか。",
+          "reading": "ビュッフェのメニューをみせていただけますか。",
           "vi": "Cho tôi xem thực đơn buffet được không ạ?"
         }
       ],
@@ -3362,7 +3362,7 @@
       "examples": [
         {
           "target": "世界史のコースを取ってるんだ。",
-          "reading": "せかいしのこーすをとってるんだ。",
+          "reading": "せかいしのコースをとってるんだ。",
           "vi": "Mình đang theo học một khóa lịch sử thế giới."
         }
       ],
@@ -3921,17 +3921,17 @@
       "examples": [
         {
           "target": "地球温暖化は進行しつつある。",
-          "reading": "ちきゅうおんだんかは しんこうしつつある。",
+          "reading": "ちきゅうおんだんかはしんこうしつつある。",
           "vi": "Hiện tượng nóng lên toàn cầu đang dần tiến triển."
         },
         {
           "target": "この町は急速に発展しつつある。",
-          "reading": "このまちは きゅうそくに はってんしつつある。",
+          "reading": "このまちはきゅうそくにはってんしつつある。",
           "vi": "Thị trấn này đang phát triển nhanh chóng."
         },
         {
           "target": "景気が回復しつつある。",
-          "reading": "けいきが かいふくしつつある。",
+          "reading": "けいきがかいふくしつつある。",
           "vi": "Nền kinh tế đang dần hồi phục."
         }
       ],
@@ -3954,17 +3954,17 @@
       "examples": [
         {
           "target": "忙しいにもかかわらず、彼は毎日運動しています。",
-          "reading": "いそがしいにもかかわらず、かれは まいにち うんどうしています。",
+          "reading": "いそがしいにもかかわらず、かれはまいにちうんどうしています。",
           "vi": "Mặc dù bận rộn, anh ấy vẫn tập thể dục mỗi ngày."
         },
         {
           "target": "雨が降っているにもかかわらず、彼女は散歩に行きました。",
-          "reading": "あめが ふっているにもかかわらず、かのじょは さんぽに いきました。",
+          "reading": "あめがふっているにもかかわらず、かのじょはさんぽにいきました。",
           "vi": "Mặc dù trời đang mưa, cô ấy vẫn đi dạo."
         },
         {
           "target": "車が古いにもかかわらず、まだよく走ります。",
-          "reading": "くるまが ふるいにもかかわらず、まだ よく はしります。",
+          "reading": "くるまがふるいにもかかわらず、まだよくはしります。",
           "vi": "Mặc dù xe đã cũ nhưng vẫn chạy tốt."
         }
       ],
@@ -4302,9 +4302,9 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "得る (うる) — có được, thu được",
+      "title_vi": "得る (える) — có được, thu được",
       "title_target": "得る",
-      "summary_vi": "Từ loại: động từ. Cách đọc: うる. Nghĩa: có được, thu được.",
+      "summary_vi": "Từ loại: động từ. Cách đọc: える. Nghĩa: có được, thu được.",
       "body_vi": "情報を得る là cụm cố định nghĩa là thu được thông tin; động từ thể từ điển + ことができる diễn tả khả năng. Mặc, ăn, đóng đều không đi với 情報.\n\nNguồn: Câu: Tatoeba #97390 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
         {
@@ -4313,7 +4313,7 @@
           "vi": "Họ đã không thể có được thông tin chắc chắn."
         }
       ],
-      "search_keywords": "得る 得る うる có được, thu được n3",
+      "search_keywords": "得る 得る える có được, thu được n3",
       "source_attribution": "Câu: Tatoeba #97390 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
     },
     {
@@ -6071,7 +6071,7 @@
       "examples": [
         {
           "target": "私はスミスという男性を知っている。",
-          "reading": "わたしは スミスという だんせいを しっている。",
+          "reading": "わたしはスミスというだんせいをしっている。",
           "vi": "Tôi biết một người đàn ông tên là Smith."
         }
       ],
@@ -6094,7 +6094,7 @@
       "examples": [
         {
           "target": "私の先生、めっちゃ厳しいの。",
-          "reading": "わたしの せんせい、めっちゃ きびしいの。",
+          "reading": "わたしのせんせい、めっちゃきびしいの。",
           "vi": "Giáo viên của tôi nghiêm khắc lắm."
         }
       ],
@@ -6117,7 +6117,7 @@
       "examples": [
         {
           "target": "パソコン使っていいですか？",
-          "reading": "パソコン つかって いいですか？",
+          "reading": "パソコンつかっていいですか？",
           "vi": "Tôi dùng máy tính được không ạ?"
         }
       ],
@@ -8237,9 +8237,9 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "何時 (いつ) — mấy giờ",
+      "title_vi": "何時 (なんじ) — mấy giờ",
       "title_target": "何時",
-      "summary_vi": "Từ loại: danh từ (từ để hỏi). Cách đọc: いつ. Nghĩa: mấy giờ.",
+      "summary_vi": "Từ loại: danh từ (từ để hỏi). Cách đọc: なんじ. Nghĩa: mấy giờ.",
       "body_vi": "「何時」(なんじ) dùng để hỏi giờ, đi với「ごろに」thành “vào khoảng mấy giờ”. 「何人」hỏi số người, 「何枚」hỏi số vật mỏng, 「何冊」hỏi số quyển sách nên không thể chỉ thời điểm ngủ trưa.\n\nNguồn: Câu: Tatoeba #8218562 (Tanikaz), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
         {
@@ -8248,7 +8248,7 @@
           "vi": "Bạn thường ngủ trưa vào khoảng mấy giờ?"
         }
       ],
-      "search_keywords": "何時 何時 いつ mấy giờ n5",
+      "search_keywords": "何時 何時 なんじ mấy giờ n5",
       "source_attribution": "Câu: Tatoeba #8218562 (Tanikaz), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
     },
     {
@@ -8421,9 +8421,9 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "何の (どの) — gì, cái gì (何のために: để làm gì)",
+      "title_vi": "何の (なんの) — gì, cái gì (何のために: để làm gì)",
       "title_target": "何の",
-      "summary_vi": "Từ loại: từ để hỏi (bổ nghĩa cho danh từ). Cách đọc: どの. Nghĩa: gì, cái gì (何のために: để làm gì).",
+      "summary_vi": "Từ loại: từ để hỏi (bổ nghĩa cho danh từ). Cách đọc: なんの. Nghĩa: gì, cái gì (何のために: để làm gì).",
       "body_vi": "「何のために」 nghĩa là \"để làm gì, vì mục đích gì\", dùng để hỏi mục đích. 「どの」 (cái nào) không đi với 「ために」 theo nghĩa này, còn 「いつの」 (của khi nào) và 「いくらの」 (giá bao nhiêu) hỏi về thời gian và giá tiền nên không hợp nghĩa.\n\nNguồn: Câu: Tatoeba #3242143 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
         {
@@ -8432,7 +8432,7 @@
           "vi": "Không biết dái tai có để làm gì nhỉ?"
         }
       ],
-      "search_keywords": "何の 何の どの gì, cái gì (何のために: để làm gì) n5",
+      "search_keywords": "何の 何の なんの gì, cái gì (何のために: để làm gì) n5",
       "source_attribution": "Câu: Tatoeba #3242143 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
     },
     {
@@ -9297,7 +9297,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "腹が立つ (nghĩa đen: bụng dựng lên) nghĩa là \"tức giận\", hợp với việc nhìn thấy một thái độ khó chịu. Khát nước (喉が渇く), lạc đường (道に迷う) hay đơm hoa kết trái (実を結ぶ) không phải là phản ứng trước thái độ của người khác.\n\nCâu đầy đủ: あんな態度を見ると、ホント腹が立つ。\nCách đọc: あんなたいどをみると、ほんとはらがたつ。\nNghĩa: Cứ nhìn thấy thái độ kiểu đó là tôi tức điên lên.\nNguồn: Câu: Tatoeba #11273972 (small_snow), CC BY 2.0 FR. Cụm từ: Wiktionary (CC BY-SA 4.0)."
+        "static_explanation_vi": "腹が立つ (nghĩa đen: bụng dựng lên) nghĩa là \"tức giận\", hợp với việc nhìn thấy một thái độ khó chịu. Khát nước (喉が渇く), lạc đường (道に迷う) hay đơm hoa kết trái (実を結ぶ) không phải là phản ứng trước thái độ của người khác.\n\nCâu đầy đủ: あんな態度を見ると、ホント腹が立つ。\nCách đọc: あんなたいどをみると、ホントはらがたつ。\nNghĩa: Cứ nhìn thấy thái độ kiểu đó là tôi tức điên lên.\nNguồn: Câu: Tatoeba #11273972 (small_snow), CC BY 2.0 FR. Cụm từ: Wiktionary (CC BY-SA 4.0)."
       }
     },
     {
@@ -10197,7 +10197,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "ポイント chỉ điểm mấu chốt cần chú ý, hay đi với 重要な. Thang máy, cái thìa, rèm cửa là đồ vật cụ thể, không hợp với cách nói \"điểm rất quan trọng\".\n\nCâu đầy đủ: これはとても重要なポイントです。\nCách đọc: これはとてもじゅうようなぽいんとです。\nNghĩa: Đây là một điểm rất quan trọng.\nNguồn: Câu: Tatoeba #218563 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "ポイント chỉ điểm mấu chốt cần chú ý, hay đi với 重要な. Thang máy, cái thìa, rèm cửa là đồ vật cụ thể, không hợp với cách nói \"điểm rất quan trọng\".\n\nCâu đầy đủ: これはとても重要なポイントです。\nCách đọc: これはとてもじゅうようなポイントです。\nNghĩa: Đây là một điểm rất quan trọng.\nNguồn: Câu: Tatoeba #218563 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10317,7 +10317,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "ストレスを感じる là cụm quen thuộc nghĩa là cảm thấy căng thẳng. Cà vạt, lịch, cái bàn là đồ vật, không phải thứ để \"cảm thấy\" theo cách này.\n\nCâu đầy đủ: いつもストレスを感じています。\nCách đọc: いつもすとれすをかんじています。\nNghĩa: Tôi lúc nào cũng cảm thấy căng thẳng.\nNguồn: Câu: Tatoeba #228763 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "ストレスを感じる là cụm quen thuộc nghĩa là cảm thấy căng thẳng. Cà vạt, lịch, cái bàn là đồ vật, không phải thứ để \"cảm thấy\" theo cách này.\n\nCâu đầy đủ: いつもストレスを感じています。\nCách đọc: いつもストレスをかんじています。\nNghĩa: Tôi lúc nào cũng cảm thấy căng thẳng.\nNguồn: Câu: Tatoeba #228763 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10377,7 +10377,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "施設 chỉ cơ sở, công trình phục vụ một mục đích như thể thao, văn hóa, phúc lợi, nên đi được với オープンする. Thời tiết, nhiệt độ, tính cách không thể \"khai trương\".\n\nCâu đầy đủ: 最近地元に新しい施設がオープンした。\nCách đọc: さいきんじもとにあたらしいしせつがおーぷんした。\nNghĩa: Gần đây ở quê tôi có một cơ sở mới vừa mở cửa.\nNguồn: Câu: Tatoeba #10587953 (Sonata), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "施設 chỉ cơ sở, công trình phục vụ một mục đích như thể thao, văn hóa, phúc lợi, nên đi được với オープンする. Thời tiết, nhiệt độ, tính cách không thể \"khai trương\".\n\nCâu đầy đủ: 最近地元に新しい施設がオープンした。\nCách đọc: さいきんじもとにあたらしいしせつがオープンした。\nNghĩa: Gần đây ở quê tôi có một cơ sở mới vừa mở cửa.\nNguồn: Câu: Tatoeba #10587953 (Sonata), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10407,7 +10407,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "データ là dữ liệu, thứ có thể ダウンロード (tải xuống). Khăn tắm, cái cốc, cái giường là đồ vật thật nên không tải xuống được.\n\nCâu đầy đủ: 新しいデータをダウンロードできるのはいつですか？\nCách đọc: あたらしいでーたをだうんろーどできるのはいつですか？\nNghĩa: Khi nào thì có thể tải dữ liệu mới xuống?\nNguồn: Câu: Tatoeba #11014028 (KK_kaku_), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "データ là dữ liệu, thứ có thể ダウンロード (tải xuống). Khăn tắm, cái cốc, cái giường là đồ vật thật nên không tải xuống được.\n\nCâu đầy đủ: 新しいデータをダウンロードできるのはいつですか？\nCách đọc: あたらしいデータをダウンロードできるのはいつですか？\nNghĩa: Khi nào thì có thể tải dữ liệu mới xuống?\nNguồn: Câu: Tatoeba #11014028 (KK_kaku_), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10437,7 +10437,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "通常 làm phó từ, nêu điều thường đúng trong đa số trường hợp. ぐっすり chỉ ngủ say, にっこり chỉ mỉm cười, còn めったに phải đi với thể phủ định.\n\nCâu đầy đủ: 海外へ旅行する際には、通常、パスポートが必要である。\nCách đọc: かいがいへりょこうするさいには、つうじょう、ぱすぽーとがひつようである。\nNghĩa: Khi đi du lịch nước ngoài, thông thường cần có hộ chiếu.\nNguồn: Câu: Tatoeba #185062 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "通常 làm phó từ, nêu điều thường đúng trong đa số trường hợp. ぐっすり chỉ ngủ say, にっこり chỉ mỉm cười, còn めったに phải đi với thể phủ định.\n\nCâu đầy đủ: 海外へ旅行する際には、通常、パスポートが必要である。\nCách đọc: かいがいへりょこうするさいには、つうじょう、パスポートがひつようである。\nNghĩa: Khi đi du lịch nước ngoài, thông thường cần có hộ chiếu.\nNguồn: Câu: Tatoeba #185062 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10497,7 +10497,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "設置する là lắp đặt máy móc, thiết bị tại một nơi, nơi đó đi với に. Mời, dịch thuật, xuất bản không dùng cho camera giám sát.\n\nCâu đầy đủ: ようやく各店舗に監視カメラが設置されることになった。\nCách đọc: ようやくかくてんぽにかんしかめらがせっちされることになった。\nNghĩa: Cuối cùng thì camera giám sát cũng sẽ được lắp đặt ở từng cửa hàng.\nNguồn: Câu: Tatoeba #192871 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "設置する là lắp đặt máy móc, thiết bị tại một nơi, nơi đó đi với に. Mời, dịch thuật, xuất bản không dùng cho camera giám sát.\n\nCâu đầy đủ: ようやく各店舗に監視カメラが設置されることになった。\nCách đọc: ようやくかくてんぽにかんしカメラがせっちされることになった。\nNghĩa: Cuối cùng thì camera giám sát cũng sẽ được lắp đặt ở từng cửa hàng.\nNguồn: Câu: Tatoeba #192871 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -10527,7 +10527,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "極めて là phó từ mang sắc thái trang trọng, nhấn mạnh mức độ rất cao của tính từ như 複雑な. めったに cần thể phủ định, còn ぐっすり và にっこり chỉ tả việc ngủ say và mỉm cười.\n\nCâu đầy đủ: コンピューターは極めて複雑な仕事をすることが出来る。\nCách đọc: こんぴゅーたーはきわめてふくざつなしごとをすることができる。\nNghĩa: Máy tính có thể làm những công việc cực kỳ phức tạp.\nNguồn: Câu: Tatoeba #217251 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "極めて là phó từ mang sắc thái trang trọng, nhấn mạnh mức độ rất cao của tính từ như 複雑な. めったに cần thể phủ định, còn ぐっすり và にっこり chỉ tả việc ngủ say và mỉm cười.\n\nCâu đầy đủ: コンピューターは極めて複雑な仕事をすることが出来る。\nCách đọc: コンピューターはきわめてふくざつなしごとをすることができる。\nNghĩa: Máy tính có thể làm những công việc cực kỳ phức tạp.\nNguồn: Câu: Tatoeba #217251 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -12772,7 +12772,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "テーマ là đề tài, chủ đề; 卒論のテーマ là đề tài khóa luận tốt nghiệp. Rèm cửa, động cơ hay cái thìa đều không phải thứ một bài khóa luận có.\n\nCâu đầy đủ: 卒論のテーマは決めましたか。\nCách đọc: そつろんのてーまはきめましたか。\nNghĩa: Bạn đã quyết định đề tài khóa luận tốt nghiệp chưa?\nNguồn: Câu: Tatoeba #139661 (KK_kaku_), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "テーマ là đề tài, chủ đề; 卒論のテーマ là đề tài khóa luận tốt nghiệp. Rèm cửa, động cơ hay cái thìa đều không phải thứ một bài khóa luận có.\n\nCâu đầy đủ: 卒論のテーマは決めましたか。\nCách đọc: そつろんのテーマはきめましたか。\nNghĩa: Bạn đã quyết định đề tài khóa luận tốt nghiệp chưa?\nNguồn: Câu: Tatoeba #139661 (KK_kaku_), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -12802,7 +12802,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "一応 diễn tả mức tạm được, chưa thật hoàn hảo. 決して phải đi với phủ định, まるで dùng để so sánh (như thể), còn まさか diễn tả điều không ngờ tới, nên đều không hợp với câu khẳng định này.\n\nCâu đầy đủ: そのスチュワーデスは、一応フランス語を話すことができる。\nCách đọc: そのすちゅわーですは、いちおうふらんすごをはなすことができる。\nNghĩa: Cô tiếp viên hàng không đó cũng tạm nói được tiếng Pháp.\nNguồn: Câu: Tatoeba #11097134 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "一応 diễn tả mức tạm được, chưa thật hoàn hảo. 決して phải đi với phủ định, まるで dùng để so sánh (như thể), còn まさか diễn tả điều không ngờ tới, nên đều không hợp với câu khẳng định này.\n\nCâu đầy đủ: そのスチュワーデスは、一応フランス語を話すことができる。\nCách đọc: そのスチュワーデスは、いちおうフランスごをはなすことができる。\nNghĩa: Cô tiếp viên hàng không đó cũng tạm nói được tiếng Pháp.\nNguồn: Câu: Tatoeba #11097134 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -13012,7 +13012,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "作成 chỉ việc soạn, lập văn bản như báo cáo, kế hoạch, hợp đồng; 一日がかりで nghĩa là mất trọn một ngày. Giặt giũ, nhập viện hay lên xe đều không đi với レポート.\n\nCâu đầy đủ: 明日は一日がかりでレポートの作成だよ。\nCách đọc: あしたはいちにちがかりでれぽーとのさくせいだよ。\nNghĩa: Ngày mai tớ phải làm báo cáo mất cả ngày đấy.\nNguồn: Câu: Tatoeba #11610666 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "作成 chỉ việc soạn, lập văn bản như báo cáo, kế hoạch, hợp đồng; 一日がかりで nghĩa là mất trọn một ngày. Giặt giũ, nhập viện hay lên xe đều không đi với レポート.\n\nCâu đầy đủ: 明日は一日がかりでレポートの作成だよ。\nCách đọc: あしたはいちにちがかりでレポートのさくせいだよ。\nNghĩa: Ngày mai tớ phải làm báo cáo mất cả ngày đấy.\nNguồn: Câu: Tatoeba #11610666 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -13072,7 +13072,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "マンション trong tiếng Nhật là căn hộ chung cư, không phải biệt thự như 'mansion' trong tiếng Anh. Việc làm thêm, chạy bộ hay phép lịch sự đều không phải thứ mua được; ご存じですか là kính ngữ của 知っていますか.\n\nCâu đầy đủ: 彼がマンションを買ったのはご存じですか。\nCách đọc: かれがまんしょんをかったのはごぞんじですか。\nNghĩa: Anh/chị có biết là anh ấy đã mua căn hộ chung cư không?\nNguồn: Câu: Tatoeba #120712 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "マンション trong tiếng Nhật là căn hộ chung cư, không phải biệt thự như 'mansion' trong tiếng Anh. Việc làm thêm, chạy bộ hay phép lịch sự đều không phải thứ mua được; ご存じですか là kính ngữ của 知っていますか.\n\nCâu đầy đủ: 彼がマンションを買ったのはご存じですか。\nCách đọc: かれがマンションをかったのはごぞんじですか。\nNghĩa: Anh/chị có biết là anh ấy đã mua căn hộ chung cư không?\nNguồn: Câu: Tatoeba #120712 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -13972,7 +13972,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "「ネジを巻く」 là cụm cố định nghĩa là \"lên dây cót\". 「炊く」 là nấu cơm, 「縫う」 là khâu, 「注ぐ」 là rót, đều không đi với dây cót đồng hồ.\n\nCâu đầy đủ: 時計のネジを巻くのを忘れたので、止まってしまったんです。\nCách đọc: とけいのねじをまくのをわすれたので、とまってしまったんです。\nNghĩa: Vì tôi quên lên dây cót nên đồng hồ đã chết mất rồi.\nNguồn: Câu: Tatoeba #150501 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "「ネジを巻く」 là cụm cố định nghĩa là \"lên dây cót\". 「炊く」 là nấu cơm, 「縫う」 là khâu, 「注ぐ」 là rót, đều không đi với dây cót đồng hồ.\n\nCâu đầy đủ: 時計のネジを巻くのを忘れたので、止まってしまったんです。\nCách đọc: とけいのネジをまくのをわすれたので、とまってしまったんです。\nNghĩa: Vì tôi quên lên dây cót nên đồng hồ đã chết mất rồi.\nNguồn: Câu: Tatoeba #150501 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -14062,7 +14062,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "「メニュー」 là thực đơn, hợp với 「ビュッフェ」 (tiệc buffet). 「～を見せていただけますか」 là cách lịch sự để nhờ ai cho xem thứ gì; động cơ, đường hầm và khăn quàng không liên quan đến buffet.\n\nCâu đầy đủ: ビュッフェのメニューを見せていただけますか。\nCách đọc: びゅっふぇのめにゅーをみせていただけますか。\nNghĩa: Cho tôi xem thực đơn buffet được không ạ?\nNguồn: Câu: Tatoeba #2257002 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "「メニュー」 là thực đơn, hợp với 「ビュッフェ」 (tiệc buffet). 「～を見せていただけますか」 là cách lịch sự để nhờ ai cho xem thứ gì; động cơ, đường hầm và khăn quàng không liên quan đến buffet.\n\nCâu đầy đủ: ビュッフェのメニューを見せていただけますか。\nCách đọc: ビュッフェのメニューをみせていただけますか。\nNghĩa: Cho tôi xem thực đơn buffet được không ạ?\nNguồn: Câu: Tatoeba #2257002 (tommy_san), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -14122,7 +14122,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "「コースを取る」 nghĩa là đăng ký, theo học một khóa; 「取ってる」 là dạng nói thân mật của 「取っている」. Súp, khăn tắm và phanh không thể đi với môn lịch sử thế giới.\n\nCâu đầy đủ: 世界史のコースを取ってるんだ。\nCách đọc: せかいしのこーすをとってるんだ。\nNghĩa: Mình đang theo học một khóa lịch sử thế giới.\nNguồn: Câu: Tatoeba #9210684 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "「コースを取る」 nghĩa là đăng ký, theo học một khóa; 「取ってる」 là dạng nói thân mật của 「取っている」. Súp, khăn tắm và phanh không thể đi với môn lịch sử thế giới.\n\nCâu đầy đủ: 世界史のコースを取ってるんだ。\nCách đọc: せかいしのコースをとってるんだ。\nNghĩa: Mình đang theo học một khóa lịch sử thế giới.\nNguồn: Câu: Tatoeba #9210684 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -18883,7 +18883,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "Mẫu \"tên + という + danh từ\" nghĩa là \"… tên là …\". Smith là tên người nên danh từ theo sau phải chỉ người như 男性 (người đàn ông), không thể là thời tiết, mùa hay thứ trong tuần.\n\nCâu đầy đủ: 私はスミスという男性を知っている。\nCách đọc: わたしは スミスという だんせいを しっている。\nNghĩa: Tôi biết một người đàn ông tên là Smith.\nNguồn: Câu: Tatoeba #1053426 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "Mẫu \"tên + という + danh từ\" nghĩa là \"… tên là …\". Smith là tên người nên danh từ theo sau phải chỉ người như 男性 (người đàn ông), không thể là thời tiết, mùa hay thứ trong tuần.\n\nCâu đầy đủ: 私はスミスという男性を知っている。\nCách đọc: わたしはスミスというだんせいをしっている。\nNghĩa: Tôi biết một người đàn ông tên là Smith.\nNguồn: Câu: Tatoeba #1053426 (bunbuku), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -18913,7 +18913,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "厳しい dùng để tả người nghiêm khắc, còn めっちゃ là cách nói thân mật của \"rất\". 涼しい (mát mẻ) tả thời tiết, 浅い (nông) tả độ sâu, 酸っぱい (chua) tả vị nên không dùng để nói về tính cách giáo viên.\n\nCâu đầy đủ: 私の先生、めっちゃ厳しいの。\nCách đọc: わたしの せんせい、めっちゃ きびしいの。\nNghĩa: Giáo viên của tôi nghiêm khắc lắm.\nNguồn: Câu: Tatoeba #9972331 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "厳しい dùng để tả người nghiêm khắc, còn めっちゃ là cách nói thân mật của \"rất\". 涼しい (mát mẻ) tả thời tiết, 浅い (nông) tả độ sâu, 酸っぱい (chua) tả vị nên không dùng để nói về tính cách giáo viên.\n\nCâu đầy đủ: 私の先生、めっちゃ厳しいの。\nCách đọc: わたしのせんせい、めっちゃきびしいの。\nNghĩa: Giáo viên của tôi nghiêm khắc lắm.\nNguồn: Câu: Tatoeba #9972331 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {
@@ -18943,7 +18943,7 @@
         ],
         "normalizer_profile": "exact",
         "distractor_notes_vi": {},
-        "static_explanation_vi": "Mẫu \"Vていいですか\" dùng để xin phép; trợ từ を sau パソコン được lược bỏ trong văn nói. Động từ 使う (sử dụng) cần một vật dùng được như máy tính, còn thời tiết, bão hay mùa thì không thể \"sử dụng\".\n\nCâu đầy đủ: パソコン使っていいですか？\nCách đọc: パソコン つかって いいですか？\nNghĩa: Tôi dùng máy tính được không ạ?\nNguồn: Câu: Tatoeba #11052375 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
+        "static_explanation_vi": "Mẫu \"Vていいですか\" dùng để xin phép; trợ từ を sau パソコン được lược bỏ trong văn nói. Động từ 使う (sử dụng) cần một vật dùng được như máy tính, còn thời tiết, bão hay mùa thì không thể \"sử dụng\".\n\nCâu đầy đủ: パソコン使っていいですか？\nCách đọc: パソコンつかっていいですか？\nNghĩa: Tôi dùng máy tính được không ạ?\nNguồn: Câu: Tatoeba #11052375 (small_snow), CC BY 2.0 FR. Cách đọc và cấp độ ước lượng: Wiktionary, Appendix:JLPT (CC BY-SA 4.0)."
       }
     },
     {

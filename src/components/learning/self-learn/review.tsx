@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Layers, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_DRAW } from "@/lib/exercise/draw";
 import type { Track } from "@/lib/exercise/practice";
 import { getActiveLocale } from "@/lib/i18n";
 import { vi } from "@/lib/i18n/vi";
@@ -68,7 +69,7 @@ export function Review({ language, track, data, busy, itemHref, onExercise, onCa
             : <Button type="button" className="min-h-[44px]" disabled={busy} onClick={() => onExercise("due")}>{S.startReview}</Button>)}
           {data.mistakes > 0 && (
             <Button type="button" variant="outline" className="min-h-[44px]" disabled={busy} onClick={() => onExercise("mistakes")}>
-              <RotateCcw size={16} aria-hidden="true" /> {S.practiceMistakes(data.mistakes)}
+              <RotateCcw size={16} aria-hidden="true" /> {S.practiceMistakes(Math.min(data.mistakes, DEFAULT_DRAW))}
             </Button>
           )}
         </div>

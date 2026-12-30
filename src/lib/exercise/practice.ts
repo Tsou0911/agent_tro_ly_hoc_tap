@@ -11,7 +11,7 @@ const KINDS: Record<Track, KnowledgeItemKind[]> = { grammar: ["grammar", "senten
 
 /** One part of the practice area in one language: its notes, its questions and what this student did with them. */
 export async function loadTrack(ctx: Session, language: SelfLearnLanguageCode, track: Track) {
-  const [items, allQuestions, allAnswers, cards] = await Promise.all([
+  const [notes, allQuestions, allAnswers, cards] = await Promise.all([
     readAll((from, to) => ctx.db
       .from("knowledge_items")
       .select("id,language,level_system,display_level,kind,collection,topic,title_vi,title_target,summary_vi,body_vi,examples,search_keywords")
@@ -35,9 +35,12 @@ export async function loadTrack(ctx: Session, language: SelfLearnLanguageCode, t
   ]);
 
   // The linked note decides the part; a question without one follows the skill of its set.
-  const itemIds = new Set(items.map((item) => item.id));
+  const itemIds = new Set(notes.map((item) => item.id));
   const questions = allQuestions.filter((q) => (q.knowledge_item_id ? itemIds.has(q.knowledge_item_id) : q.exercise_sets.skill === track));
   const itemOf = new Map(questions.map((q) => [q.id, q.knowledge_item_id]));
+  // A grammar lesson without a question can never be practised or remembered, so it stays hidden until it gets one. A word has its card.
+  const practised = new Set(itemOf.values());
+  const items = track === "vocab" ? notes : notes.filter((item) => practised.has(item.id));
   const answers = allAnswers.filter((a) => itemOf.has(a.question_id)); // newest first
 
   const byItem = new Map<string, typeof answers>();

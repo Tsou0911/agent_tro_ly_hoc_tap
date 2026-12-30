@@ -1458,7 +1458,6 @@ export const enDict: Dict = {
     weakSpot: (title: string, n: number) => `${title}: ${n} wrong`,
     mistakesTitle: "Questions you got wrong",
     doExercise: (n: number) => `Do the exercise (${n} questions)`,
-    noExercise: "This lesson has no exercise yet.",
     learnCards: (n: number) => `Learn with cards (${n})`,
     details: "More explanation",
     nothingToReview: "There is nothing left to review.",

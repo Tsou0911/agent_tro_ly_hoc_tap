@@ -72,7 +72,8 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
         sending = false
       }
     }
-    const back = () => { if (!document.hidden && document.hasFocus()) away.back() }
+    // Sent at once: submitting closes the session, and the full time away would be refused.
+    const back = () => { if (!document.hidden && document.hasFocus()) { away.back(); void flush() } }
     const deny = (type: ClientEventType) => (e: Event) => { e.preventDefault(); buffer.push(type) }
     const onDocument: [string, (e: Event) => void][] = [
       ["copy", deny("copy")], ["cut", deny("cut")], ["paste", deny("paste")], ["contextmenu", deny("contextmenu")],

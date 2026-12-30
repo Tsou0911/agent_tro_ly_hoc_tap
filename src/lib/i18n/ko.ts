@@ -1458,7 +1458,6 @@ export const koDict: Dict = {
     weakSpot: (title: string, n: number) => `${title}: ${n}문제 틀림`,
     mistakesTitle: "틀린 문제",
     doExercise: (n: number) => `문제 풀기 (${n}문제)`,
-    noExercise: "이 단원에는 아직 문제가 없습니다.",
     learnCards: (n: number) => `카드로 단어 ${n}개 학습`,
     details: "자세한 설명",
     nothingToReview: "더 복습할 문제가 없습니다.",

@@ -258,7 +258,9 @@ describe("generated open-source ETL seed files", () => {
         expect(example.vi, item.slug).not.toBe(example.target);
         expect(example.target, item.slug).not.toMatch(/\s[,!?;。，！？]|\s\.(?!\.)/);
         // The reading of a Japanese sentence is kana only, or a learner cannot use it.
-        if (code === "ja") expect(example.reading, item.slug).toMatch(/^[^\p{Script=Han}]+$/u);
+        if (code !== "ja") continue;
+        expect(example.reading, item.slug).toMatch(/^[^\p{Script=Han}\s]+$/u);
+        for (const word of example.target.match(/[ァ-ヶー]{2,}/g) ?? []) expect(example.reading, item.slug).toContain(word);
       }
     }
     for (const q of seed.questions) expect(q.answer.static_explanation_vi, q.slug).toMatch(/\nNghĩa: .+\nNguồn: /);

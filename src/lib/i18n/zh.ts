@@ -1458,7 +1458,6 @@ export const zhDict: Dict = {
     weakSpot: (title: string, n: number) => `${title}：错 ${n} 题`,
     mistakesTitle: "做错的题目",
     doExercise: (n: number) => `做练习（${n} 题）`,
-    noExercise: "本课暂无练习。",
     learnCards: (n: number) => `用卡片学 ${n} 个词`,
     details: "更多说明",
     nothingToReview: "没有需要复习的题目了。",

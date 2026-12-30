@@ -198,11 +198,9 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
           <p>{chosen.summary_vi}</p>
           <p className="learn-wrap whitespace-pre-line">{chosen.body_vi}</p>
           <Examples item={chosen} />
-          {chosen.questions > 0 ? (
-            <Button type="button" className="min-h-[44px] justify-self-start" disabled={busy} onClick={() => void openExercise({ key: chosen.id, title: chosen.title_vi, level: chosen.display_level, query: { language, track, item_id: chosen.id } })}>
-              <ClipboardCheck size={16} aria-hidden="true" /> {S.doExercise(chosen.questions)}
-            </Button>
-          ) : <p className="learn-subtle">{S.noExercise}</p>}
+          <Button type="button" className="min-h-[44px] justify-self-start" disabled={busy} onClick={() => void openExercise({ key: chosen.id, title: chosen.title_vi, level: chosen.display_level, query: { language, track, item_id: chosen.id } })}>
+            <ClipboardCheck size={16} aria-hidden="true" /> {S.doExercise(Math.min(chosen.questions, DEFAULT_DRAW))}
+          </Button>
           <KnowledgeAsk key={chosen.id} item={chosen} onLocked={onLocked} />
         </article>
       );

@@ -286,6 +286,27 @@ describe("grammar and vocabulary are separate (S2-15)", () => {
     expect(ids((await (await draw({ ...GRAMMAR, review: "due" })).json()) as Exam)).toEqual([]);
   });
 
+  it("a review takes the mistakes that waited longest and keeps places for due questions", async () => {
+    const [first] = state.tables.questions;
+    state.tables.questions = Array.from({ length: 38 }, (_, i) => ({ ...first, id: question(i) }));
+    // Question 0 was missed last, question 29 first; 30 to 37 were right, in the same lesson, which is weak and so due.
+    state.tables.exercise_responses = state.tables.questions.map((q, i) => ({
+      id: uuid(6, i), attempt_id: uuid(4, 1), question_id: q.id, student_id: STUDENT, domain: "self_learning",
+      grade_status: i < 30 ? "incorrect" : "correct", score_ratio: i < 30 ? 0 : 1, created_at: new Date(Date.UTC(2026, 11, 20) - i * 60_000).toISOString(),
+    }));
+    const numbers = async (review: string) => ids((await (await draw({ ...GRAMMAR, review })).json()) as Exam).map((id) => state.tables.questions.findIndex((q) => q.id === id)).sort((a, b) => a - b);
+    expect(await numbers("mistakes")).toEqual(Array.from({ length: 20 }, (_, i) => i + 10));
+    const due = await numbers("due");
+    expect(due.filter((n) => n < 30)).toEqual(Array.from({ length: 15 }, (_, i) => i + 15));
+    expect(due.filter((n) => n >= 30)).toHaveLength(5);
+  });
+
+  it("leaves out a grammar lesson that has no question yet, but keeps such a word: it has a card", async () => {
+    state.tables.questions = [];
+    expect(await load(GRAMMAR)).toMatchObject({ items: [] });
+    expect(await load(VOCAB)).toMatchObject({ items: [{ id: WORD, questions: 0 }] });
+  });
+
   it("saves a card for the signed-in student, refuses a grammar lesson and closes during an exam", async () => {
     expect((await card(WORD, true)).status).toBe(200);
     expect(state.tables.vocab_memory).toMatchObject([{ student_id: STUDENT, knowledge_item_id: WORD, box: 1 }]);

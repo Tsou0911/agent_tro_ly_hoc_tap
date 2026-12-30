@@ -1456,7 +1456,6 @@
     weakSpot: (title: string, n: number) => `${title}: ${n} câu sai`,
     mistakesTitle: "Các câu làm sai",
     doExercise: (n: number) => `Làm bài tập (${n} câu)`,
-    noExercise: "Bài học này chưa có bài tập.",
     learnCards: (n: number) => `Học ${n} từ bằng thẻ`,
     details: "Giải thích thêm",
     nothingToReview: "Không còn câu nào cần ôn.",

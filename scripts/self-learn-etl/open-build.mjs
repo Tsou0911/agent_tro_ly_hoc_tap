@@ -41,6 +41,9 @@ const OFF_TOPIC = {
 };
 /** Web pages leave a space before the punctuation, and Grimm Grammar leaves some sentences without a full stop. */
 const tidy = (s, vi = "") => { const t = s.trim().replace(/\s+(?=[,!?;:！？。，]|\.(?!\.))/g, ""); return /\p{Script=Latin}$/u.test(t) && /[.!?]$/.test(vi) ? `${t}.` : t; };
+const hiragana = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/** One style of Japanese reading: no spaces, and a word written in katakana stays katakana. */
+const kanaOf = (s, reading) => (s.match(/[ァ-ヶー]{2,}/g) ?? []).reduce((out, word) => (out.includes(word) || out.split(hiragana(word)).length !== 2 ? out : out.replace(hiragana(word), word)), reading.replace(/\s+/g, ""));
 const slugOf = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const report = {};
@@ -85,7 +88,7 @@ for (const [code, bank] of Object.entries(LANGUAGES)) {
       count(code, kind, "kept");
       const slug = `${setSlug}-${it.id.replace(/_/g, "-")}`;
       const source = lesson ? bank.lesson(it) : it.phrase && code !== "ko" ? PHRASE(it) : bank.vocab(it);
-      const reading = (e) => (!e.pinyin ? {} : code === "ja" ? { reading: e.pinyin } : code === "zh" ? { pinyin: e.pinyin } : {});
+      const reading = (e) => (!e.pinyin ? {} : code === "ja" ? { reading: kanaOf(e.s, e.pinyin) } : code === "zh" ? { pinyin: e.pinyin } : {});
       const note = lesson ? {
         title_vi: it.title_vi, title_target: it.pattern.length > 240 ? "" : it.pattern, summary_vi: it.summary, body_vi: `${it.body}\n\nNguồn: ${source} ${AI_NOTE}`,
         examples: it.examples.map((e) => ({ target: tidy(e.s, e.vi), ...reading(e), vi: e.vi })), search_keywords: `ngu phap ${level.toLowerCase()} ${it.pattern}`,
@@ -104,7 +107,7 @@ for (const [code, bank] of Object.entries(LANGUAGES)) {
           choose: { question_type: "mcq", prompt_vi: `Câu nào đúng ngữ pháp? “${q.vi}”`, prompt_target: "" },
           order: { question_type: "sentence_ordering", prompt_vi: `Sắp xếp thành câu đúng: “${q.vi}”`, prompt_target: "" },
         }[q.kind];
-        const kana = q.pinyin && code === "ja" ? `\nCách đọc: ${q.pinyin}` : q.pinyin && code === "zh" ? `\nPinyin: ${q.pinyin}` : "";
+        const kana = q.pinyin && code === "ja" ? `\nCách đọc: ${kanaOf(q.kind === "choose" ? q.right : q.s, q.pinyin)}` : q.pinyin && code === "zh" ? `\nPinyin: ${q.pinyin}` : "";
         seed.questions.push({
           slug: qSlug, exercise_set_slug: setSlug, knowledge_item_slug: slug, ...base, order_index: order_index++, ...row, passage: null, audio_url: null, points: 1,
           options: q.kind === "order" ? scramble(qSlug, q.chunks) : mix(qSlug, [right, ...q.wrong]),

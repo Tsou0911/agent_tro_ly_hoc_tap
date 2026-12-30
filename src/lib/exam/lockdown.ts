@@ -25,9 +25,11 @@ export class EventBuffer {
     this.queue.push(event)
     return event
   }
-  /** Sends an event again under its own seq with new meta: record_exam_events raises its away_ms and counts nothing twice. */
+  /** Sends an event again under its own seq with new meta: record_exam_events raises its away_ms and counts nothing twice. One still waiting (offline) is changed in place. */
   resend(event: ClientEvent, meta: Record<string, string>) {
-    this.queue.push({ ...event, meta })
+    const waiting = this.queue.findIndex(e => e.seq === event.seq)
+    if (waiting < 0) this.queue.push({ ...event, meta })
+    else this.queue[waiting] = { ...event, meta }
   }
   /** The oldest events, at most MAX_BATCH, removed from the queue until putBack. */
   take() {

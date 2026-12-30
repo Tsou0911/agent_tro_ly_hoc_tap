@@ -41,13 +41,16 @@ describe('AwayTimer (AUD-13)', () => {
     const away = new AwayTimer(buffer)
     away.leave('blur', start)
     away.leave('visibility_hidden', start + 10)
+    const sent = () => buffer.take().map(e => [e.seq, e.type, e.client_at, e.meta?.away_ms])
     away.report(false, start + 5_000)
+    expect(sent()).toEqual([[1, 'blur', at.toISOString(), '5000']])
     away.report(false, start + 10_000) // the 5 s flush does not send it again
+    expect(sent()).toEqual([])
     away.report(true, start + 30_000)
+    away.report(true, start + 60_000) // offline: the copy still waiting is changed, not doubled
     away.back(start + 300_000)
     away.back(start + 400_000)
-    expect(buffer.take().map(e => [e.seq, e.type, e.client_at, e.meta?.away_ms])).toEqual(
-      ['5000', '30000', '300000'].map(ms => [1, 'blur', at.toISOString(), ms]))
+    expect(sent()).toEqual([[1, 'blur', at.toISOString(), '300000']])
   })
 
   it('ignores less than 2 seconds and gives the next absence its own event', () => {

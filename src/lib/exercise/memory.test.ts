@@ -8,11 +8,18 @@ describe("memory (S2-15)", () => {
   it("moves up only when the review is due, up to the last box", () => {
     let memory = recall(null, true, day(0));
     expect(memory).toEqual({ box: 1, reviewed_at: day(0) });
-    expect(dueAt(memory)).toBe(day(1));
+    expect(dueAt(memory)).toBe("2026-01-01T17:00:00.000Z"); // midnight in Vietnam
     expect(recall(memory, true, day(0.5))).toBe(memory);
     for (const n of [1, 4, 11, 27, 62, 97]) memory = recall(memory, true, day(n));
     expect(memory).toEqual({ box: 5, reviewed_at: day(97) });
     expect(stageOf(memory)).toBe("strong");
+  });
+
+  it("counts days in Vietnam, not 24 hours", () => {
+    const learned = recall(null, true, "2026-12-01T20:00:00+07:00");
+    expect(recall(learned, true, "2026-12-01T23:59:00+07:00").box).toBe(1);
+    expect(recall(learned, true, "2026-12-02T19:50:00+07:00").box).toBe(2);
+    expect(dueAt({ box: 1, reviewed_at: "2026-12-02T00:30:00+07:00" })).toBe("2026-12-02T17:00:00.000Z");
   });
 
   it("sends a forgotten item back to the start, due at once", () => {

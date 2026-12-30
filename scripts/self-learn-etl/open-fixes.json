@@ -60,5 +60,14 @@
   "rel-de-open-b1-vocab-tu-vung-de-13381126-5a14": [[",{\"w\":\"gespielt\",\"pos\":\"phân từ II\",\"vi\":\"đã chơi\"}", ""]],
   "rel-de-open-b2-vocab-tu-vung-de-2726968-c34f": [[",{\"w\":\"gesammelt\",\"pos\":\"phân từ II\",\"vi\":\"đã thu thập, được gom lại\"}", ""]],
   "rel-de-open-b2-vocab-tu-vung-de-1973391-bda5": [[",{\"w\":\"mitgeteilt\",\"pos\":\"phân từ II\",\"vi\":\"đã thông báo, đã được cho biết\"}", ""]],
-  "de-g-vinf_01": [["Với các cụm zu dài khác, cũng nên đặt dấu phẩy cho rõ.", "Theo quy tắc chính tả áp dụng từ năm 2024, cụm zu có thêm thành phần khác (Deutsch zu lernen) cũng phải có dấu phẩy; cụm chỉ gồm zu + động từ thì có thể bỏ."]]
+  "de-g-vinf_01": [["Với các cụm zu dài khác, cũng nên đặt dấu phẩy cho rõ.", "Theo quy tắc chính tả áp dụng từ năm 2024, cụm zu có thêm thành phần khác (Deutsch zu lernen) cũng phải có dấu phẩy; cụm chỉ gồm zu + động từ thì có thể bỏ."]],
+  "de-11396324-7ac6": [["\"title\":\"das Leute\"","\"title\":\"die Leute\""]],
+  "de-13306777-ea51": [["\"title\":\"der Tage\"","\"title\":\"die Tage\""]],
+  "de-675445-1b11": [["\"title\":\"der Voraus\"","\"title\":\"im Voraus\""],["\"pos\":\"danh từ\"","\"pos\":\"cụm trạng từ\""],["\"meaning\":\"trước (trong cụm im Voraus)\"","\"meaning\":\"trước, từ trước\""]],
+  "ja-8218562": [["\"reading\":\"いつ\"","\"reading\":\"なんじ\""]],
+  "ja-3242143": [["\"reading\":\"どの\"","\"reading\":\"なんの\""]],
+  "ja-97390": [["\"reading\":\"うる\"","\"reading\":\"える\""]],
+  "ko-42192": [["\"meaning\":\"một lần duy nhất\"","\"meaning\":\"ngay lập tức, chỉ trong một lần\""]],
+  "ko-91274": [["\"meaning\":\"sự thay cái mới đổi cái cũ, sự hấp thụ cái mới thải cái cũ.\"","\"meaning\":\"sự trao đổi chất\""]],
+  "ko-84090": [["\"meaning\":\"chẳng qua chỉ là~ , dẫu sao cũng chỉ~\"","\"meaning\":\"chỉ là, chẳng qua chỉ là\""]]
 }

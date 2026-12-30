@@ -1335,8 +1335,8 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "der Tage — ngày (số nhiều)",
-      "title_target": "der Tage",
+      "title_vi": "die Tage — ngày (số nhiều)",
+      "title_target": "die Tage",
       "summary_vi": "Từ loại: danh từ. Phát âm: /ˈtaːɡə/. Nghĩa: ngày (số nhiều).",
       "body_vi": "\"Tage\" là số nhiều của \"der Tag\"; \"vier Tage in der Woche\" nghĩa là bốn ngày mỗi tuần. Năm (Jahre), tháng (Monate) và tuần (Wochen) không thể có bốn cái nằm trong một tuần.\n\nNguồn: Câu: Tatoeba #13306777 (Waldelfe), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
@@ -1345,7 +1345,7 @@
           "vi": "Tôi làm việc bốn ngày một tuần."
         }
       ],
-      "search_keywords": "der tage tage ngày (số nhiều) a2",
+      "search_keywords": "die tage tage ngày (số nhiều) a2",
       "source_attribution": "Câu: Tatoeba #13306777 (Waldelfe), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0)."
     },
     {
@@ -2765,8 +2765,8 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "das Leute — người ta, mọi người",
-      "title_target": "das Leute",
+      "title_vi": "die Leute — người ta, mọi người",
+      "title_target": "die Leute",
       "summary_vi": "Từ loại: danh từ. Phát âm: /ˈlɔɪ.tə/ [ˈlɔe̠.t(ʰ)ə]. Nghĩa: người ta, mọi người.",
       "body_vi": "\"die Leute\" nghĩa là \"mọi người, người ta\" và luôn ở dạng số nhiều nên động từ là \"kaufen\". Chỉ con người mới mua sắm được, còn bàn, đường phố hay sách thì không.\n\nNguồn: Câu: Tatoeba #11396324 (Pfirsichbaeumchen), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
@@ -2775,7 +2775,7 @@
           "vi": "Người ta mua những thứ mà họ hoàn toàn không cần."
         }
       ],
-      "search_keywords": "das leute leute người ta, mọi người b1",
+      "search_keywords": "die leute leute người ta, mọi người b1",
       "source_attribution": "Câu: Tatoeba #11396324 (Pfirsichbaeumchen), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0)."
     },
     {
@@ -4767,9 +4767,9 @@
       "kind": "vocab",
       "collection": "",
       "topic": "Từ vựng",
-      "title_vi": "der Voraus — trước (trong cụm im Voraus)",
-      "title_target": "der Voraus",
-      "summary_vi": "Từ loại: danh từ. Nghĩa: trước (trong cụm im Voraus).",
+      "title_vi": "im Voraus — trước, từ trước",
+      "title_target": "im Voraus",
+      "summary_vi": "Từ loại: cụm trạng từ. Nghĩa: trước, từ trước.",
       "body_vi": "\"im Voraus\" là cụm cố định nghĩa là \"trước\", rất hay dùng ở cuối thư trang trọng. \"im Durchschnitt\" (trung bình), \"im Gegenteil\" (trái lại) và \"im Vergleich\" (so với) đều có thật nhưng không hợp với lời cảm ơn này.\n\nNguồn: Câu: Tatoeba #675445 (Pfirsichbaeumchen), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0). Bản dịch và lời giải do AI soạn, đã qua hai lượt kiểm tra tự động, chưa có người bản ngữ soát.",
       "examples": [
         {
@@ -4777,7 +4777,7 @@
           "vi": "Tôi xin cảm ơn trước sự giúp đỡ của ông/bà."
         }
       ],
-      "search_keywords": "der voraus voraus trước (trong cụm im voraus) b2",
+      "search_keywords": "im voraus voraus trước, từ trước b2",
       "source_attribution": "Câu: Tatoeba #675445 (Pfirsichbaeumchen), CC BY 2.0 FR. Giống, số nhiều, phiên âm: Wiktionary (CC BY-SA 4.0). Cấp độ ước lượng từ kho bài viết MERLIN (CC BY-SA 4.0)."
     },
     {
