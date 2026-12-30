@@ -71,4 +71,6 @@ jobs:
           --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY
           --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY
           | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+      # e2e/practice.e2e.ts opens the self-learning bank.
+      - run: node scripts/self-learn-etl/seed-db.mjs
       - run: npm run test:e2e

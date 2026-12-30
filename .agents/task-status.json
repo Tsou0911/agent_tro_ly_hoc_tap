@@ -12,7 +12,7 @@
     "M7": {"name":"Khảo thí 4 kỹ năng","tasks":["M7-01","M7-02","M7-03","M7-04","M7-05","M7-06","M7-07","M7-08","M7-09","M7-10"],"status":"pending","tag":null},
     "M8": {"name":"Anti-cheat & proctoring","tasks":["M8-01","M8-02","M8-03","M8-04","M8-05","M8-06","M8-07","M8-08","M8-09","M8-10","M8-11","M8-12","M8-13","M8-14","UI-01"],"status":"pending","tag":null},
     "M9": {"name":"Mewmew & chặn spam AI","tasks":["M9-01","M9-02a","M9-02b","M9-02c","M9-03"],"status":"pending","tag":null},
-    "S2": {"name":"Trải nghiệm học viên V2","tasks":["S2-01","S2-06","S2-07","S2-08","S2-09","S2-10","S2-11","S2-12","S2-13","AUD-01","AUD-02","AUD-03","AUD-04","AUD-05","AUD-06","AUD-07","AUD-08","S2-14","AUD-12","S2-16","S2-17"],"status":"pending","tag":null}
+    "S2": {"name":"Trải nghiệm học viên V2","tasks":["S2-01","S2-06","S2-07","S2-08","S2-09","S2-10","S2-11","S2-12","S2-13","AUD-01","AUD-02","AUD-03","AUD-04","AUD-05","AUD-06","AUD-07","AUD-08","S2-14","AUD-12","AUD-13","S2-16","S2-17"],"status":"pending","tag":null}
   },
   "tasks": {
     "C-01": {"status":"passed","passed_at":"2026-11-26T14:43:05+07:00","commit":"4068a98","owner":"AI Engineer (Opus)"},
@@ -119,6 +119,7 @@
     "S2-16": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-15"],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-16.md"},
     "S2-14": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-14.md"},
     "AUD-12": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-12.md"},
+    "AUD-13": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":[],"passed_at":null,"commit":null,"spec":".agents/tasks/AUD-13.md"},
     "S2-13": {"status":"review","milestone":"S2","owner":"Claude","reviewer":"lc-reviewer","qa":"Claude","depends":["S2-12"],"passed_at":null,"commit":null,"spec":".agents/tasks/S2-13.md"}
   }
 }

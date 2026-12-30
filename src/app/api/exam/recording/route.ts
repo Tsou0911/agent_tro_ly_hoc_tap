@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkDb, HttpError, respond, session, type Session } from "@/lib/api";
+import { dbMessage } from "@/lib/i18n/db-errors";
 import { vi } from "@/lib/i18n/vi";
 import { sttModel, transcribe } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -65,7 +66,7 @@ export function POST(req: Request) {
     const admin = createAdminClient();
     const args = { p_session_id: input.session_id, p_question_id: input.question_id, p_ext: ext, p_student_id: user.id };
     const target = await admin.rpc("save_exam_recording", args);
-    if (target.error?.code === "PT429") throw new HttpError(429, target.error.message, "RECORDING_LIMIT");
+    if (target.error?.code === "PT429") throw new HttpError(429, dbMessage(target.error.message), "RECORDING_LIMIT");
     checkDb(target.error);
     if (!target.data) throw new HttpError(404, vi.api.notFound);
     const stored = await admin.storage.from("exam-recordings")

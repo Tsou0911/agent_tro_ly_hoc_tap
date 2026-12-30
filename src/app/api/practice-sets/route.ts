@@ -153,7 +153,7 @@ export function POST(req: Request) {
       const current = existingItems as PracticeQuestionItem[];
       const drafted = await withLlm(
         group,
-        ctx.user.id,
+        null, // no student's daily share: the teacher is limited by the class caps, as for other drafts
         (llm) => draftPracticeQuestions({ ...llm, deadlineAt }, sources, {
           language: group.language,
           remaining,
@@ -168,7 +168,7 @@ export function POST(req: Request) {
     const current = existingItems as PracticeKeywordItem[];
     const drafted = await withLlm(
       group,
-      ctx.user.id,
+      null,
       (llm) => draftPracticeKeywords({ ...llm, deadlineAt }, sources, {
         language: group.language,
         remaining,

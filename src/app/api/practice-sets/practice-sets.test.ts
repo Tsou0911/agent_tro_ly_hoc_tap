@@ -133,6 +133,7 @@ describe("/api/practice-sets (M9-03 B)", () => {
     expect(body.added).toBe(1);
     expect(body.dropped).toBe(1);
     expect(body.items).toMatchObject([{ id: "q2", prompt: "Where?", answer: "Mesopotamia" }]);
+    expect(withLlmMock.mock.calls[0]![1]).toBeNull(); // not a student's daily share
     expect(state.upserted).toBeNull();
   });
 

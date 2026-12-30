@@ -235,6 +235,15 @@ begin
   end if;
   raise notice 'ok   parallel_session when a stored seq comes again as another event';
 
+  perform public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"4800"}}]', null, null);
+  r := public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"30000"}},{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"300000"}}]', null, null);
+  perform public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"100"}},{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"x"}}]', null, null);
+  if r <> '{"violations":5,"max":3,"action":"none"}'::jsonb
+    or (select e.meta ->> 'away_ms' from public.exam_events e where e.session_id = sid and e.seq = 6) <> '300000' then
+    raise exception 'FAIL time away not raised to the longest, or counted as another violation: %', r;
+  end if;
+  raise notice 'ok   a repeated event raises the time away and is no second violation';
+
   begin
     perform public.record_exam_events(b, sid, '[{"seq":9,"type":"ip_change"}]', null, null);
     raise exception 'FAIL a client sent a server-only event type';
@@ -259,7 +268,7 @@ begin
     raise exception 'FAIL heartbeat flood stored';
   end if;
   r := public.record_exam_events(b, sid, '[{"seq":5000,"type":"heartbeat"},{"seq":5001,"type":"copy"}]', null, null);
-  if (r ->> 'violations')::integer <> 5 then
+  if (r ->> 'violations')::integer <> 6 then
     raise exception 'FAIL a heartbeat flood hid a violation: %', r;
   end if;
   update public.exam_sessions s set started_at = s.started_at - interval '10 minutes' where s.id = sid;

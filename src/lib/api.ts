@@ -1,6 +1,7 @@
 import { ZodError } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { vi } from "@/lib/i18n/vi";
+import { dbMessage } from "@/lib/i18n/db-errors";
 import { withRequestLocale } from "@/lib/i18n/server";
 import { captureException } from "@/lib/monitoring/sentry";
 
@@ -21,7 +22,7 @@ export function checkDb(error: { code?: string; message: string } | null) {
   if (!error) return;
   if (error.code === "42501") throw new HttpError(403, vi.api.forbidden);
   if (error.code === "23505") throw new HttpError(409, vi.api.duplicate);
-  if (error.code === "P0001") throw new HttpError(400, error.message);
+  if (error.code === "P0001") throw new HttpError(400, dbMessage(error.message));
   if (error.code?.startsWith("22") || error.code?.startsWith("23")) {
     throw new HttpError(400, vi.api.invalidData);
   }

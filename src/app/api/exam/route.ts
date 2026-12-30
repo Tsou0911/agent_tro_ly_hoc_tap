@@ -2,6 +2,7 @@ import { z } from "zod";
 import { checkDb, HttpError, jsonBody, respond, session } from "@/lib/api";
 import { examSections, type ExamQuestionView } from "@/lib/exam/answers";
 import { requireExamAccess } from "@/lib/exam/seb";
+import { dbMessage } from "@/lib/i18n/db-errors";
 import { vi } from "@/lib/i18n/vi";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -24,9 +25,9 @@ async function checkExam(error: Parameters<typeof checkDb>[0], admin: ReturnType
   if (error?.code === "P0001") {
     const found = await admin.from("exam_sessions").select("status,deadline").eq("test_id", testId).eq("student_id", studentId).maybeSingle();
     const now = found.data;
-    if (now && now.status !== "active") throw new HttpError(400, error.message, "EXAM_CLOSED");
+    if (now && now.status !== "active") throw new HttpError(400, dbMessage(error.message), "EXAM_CLOSED");
     // Active with time left: the teacher resumed it after the refusal. No code, so the page asks again instead of submitting.
-    if (now?.deadline && Date.parse(now.deadline) <= Date.now()) throw new HttpError(400, error.message, "EXAM_EXPIRED");
+    if (now?.deadline && Date.parse(now.deadline) <= Date.now()) throw new HttpError(400, dbMessage(error.message), "EXAM_EXPIRED");
   }
   checkDb(error);
 }

@@ -1969,6 +1969,19 @@ begin
   )
   select max(seq), count(*) filter (where type <> 'heartbeat') into top_seq, added from stored;
 
+  -- The page reports leaving after a few seconds, then sends the same event again with the longer time while the student
+  -- stays away. Only a larger number counts, and it is never a second violation.
+  update public.exam_events x set meta = jsonb_build_object('away_ms', later.ms::text)
+  from (
+    select e.seq, max(case when e.meta ->> 'away_ms' ~ '^[0-9]{1,9}$' then (e.meta ->> 'away_ms')::integer end) as ms
+    from jsonb_to_recordset(p_events) as e(seq integer, type text, client_at timestamptz, meta jsonb)
+    join public.exam_events s on s.session_id = p_session_id and s.seq = e.seq and s.type = e.type and s.client_at = e.client_at
+    where e.type in ('blur', 'visibility_hidden')
+    group by e.seq
+  ) later
+  where x.session_id = p_session_id and x.seq = later.seq
+    and later.ms > case when x.meta ->> 'away_ms' ~ '^[0-9]{1,9}$' then (x.meta ->> 'away_ms')::integer else 0 end;
+
   -- Server signals (PLATFORM_DESIGN §3.3), compared with the first IP/user agent the session reported.
   -- IP: another /24 (IPv4) or /64 (IPv6) network; a different family is never contained, so it counts too.
   if client_ip is not null and exam_session.ip is not null
