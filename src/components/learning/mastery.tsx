@@ -7,7 +7,8 @@ import { vi } from "@/lib/i18n/vi";
 const M = vi.mastery;
 
 export function SkillMastery({ rows }: { rows: readonly SkillMasteryInput[] }) {
-  const skills = buildSkillMasterySummary(rows);
+  // No practice trains grammar_vocab: without a record it would stay at the baseline for good.
+  const skills = buildSkillMasterySummary(rows).filter((item) => item.skill !== "grammar_vocab" || item.hasRecord);
   const averagePct = Math.round(
     skills.reduce((sum, item) => sum + item.pct, 0) / skills.length,
   );

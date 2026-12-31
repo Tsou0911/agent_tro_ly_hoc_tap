@@ -2,13 +2,13 @@ import { vi } from "./i18n/vi";
 
 type Entry = { code: keyof typeof vi.languages; native: string; aliases: string[]; ocr: string; selfLearnEnabled: boolean };
 
-/** Languages a class can be created in (D10), with their voice and OCR model. Add a row here and in vi.languages to open another. */
+/** Languages a class can be created in (D10), with their voice and OCR model. The database stores the Vietnamese name, so it is an alias here, whatever the UI language. Add a row here and in vi.languages to open another. */
 export const LANGUAGES: readonly Entry[] = [
-  { code: "en-US", native: "English", aliases: ["english"], ocr: "eng", selfLearnEnabled: true },
-  { code: "zh-CN", native: "中文", aliases: ["chinese", "mandarin", "hoa", "汉语", "漢語", "普通话"], ocr: "chi_sim", selfLearnEnabled: true },
-  { code: "ja-JP", native: "日本語", aliases: ["japanese"], ocr: "jpn", selfLearnEnabled: true },
-  { code: "ko-KR", native: "한국어", aliases: ["korean"], ocr: "kor", selfLearnEnabled: true },
-  { code: "de-DE", native: "Deutsch", aliases: ["german"], ocr: "deu", selfLearnEnabled: true },
+  { code: "en-US", native: "English", aliases: ["english", "anh"], ocr: "eng", selfLearnEnabled: true },
+  { code: "zh-CN", native: "中文", aliases: ["chinese", "mandarin", "trung", "hoa", "汉语", "漢語", "普通话"], ocr: "chi_sim", selfLearnEnabled: true },
+  { code: "ja-JP", native: "日本語", aliases: ["japanese", "nhật"], ocr: "jpn", selfLearnEnabled: true },
+  { code: "ko-KR", native: "한국어", aliases: ["korean", "hàn"], ocr: "kor", selfLearnEnabled: true },
+  { code: "de-DE", native: "Deutsch", aliases: ["german", "đức"], ocr: "deu", selfLearnEnabled: true },
 ];
 
 export type SelfLearnLanguageCode = "en-US" | "zh-CN" | "ja-JP" | "ko-KR" | "de-DE";
@@ -25,7 +25,7 @@ export const isVietnamese = (text: string) => /[ăđơư\u1EA0-\u1EF9]/iu.test(t
 
 const names = LANGUAGES.map((language) => ({
   language,
-  names: [vi.languages[language.code].replace(/^Tiếng /, ""), language.native, ...language.aliases].map((n) => n.normalize("NFC").toLowerCase()),
+  names: [language.native, ...language.aliases].map((n) => n.normalize("NFC").toLowerCase()),
 }));
 
 /** The language a teacher's free text ("Tiếng Nhật N5", "Japanese", "日本語") names; the longest matching name wins. */
@@ -41,9 +41,9 @@ export function findLanguage(text: string): Entry | undefined {
   return best?.language;
 }
 
-/** The class language on screen: "Chinese" becomes "Tiếng Trung"; a teacher's own text ("Tiếng Nhật N5") stays as written. */
+/** The class language on screen, in the UI language: "Chinese" and "Tiếng Trung" are one; a teacher's own text ("Tiếng Nhật N5") stays as written. */
 export function classLanguage(text: string) {
-  const own = text.trim().toLowerCase();
+  const own = text.trim().normalize("NFC").toLowerCase().replace(/^tiếng /, "");
   const entry = LANGUAGES.find((l) => own === l.native.toLowerCase() || l.aliases.includes(own));
   return entry ? vi.languages[entry.code] : text;
 }

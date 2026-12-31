@@ -56,7 +56,8 @@ function makeCtx(opts: { reviewError?: boolean } = {}) {
     from: (table: string) => {
       calls.push(table);
       if (table === "escalations") {
-        return { insert: () => ({ select: () => ({ single: async () => ({ data: { id: "esc" }, error: null }) }) }) };
+        return { select: () => { const q = { eq: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; },
+          insert: () => ({ select: () => ({ single: async () => ({ data: { id: "esc" }, error: null }) }) }) };
       }
       return chain(table);
     },

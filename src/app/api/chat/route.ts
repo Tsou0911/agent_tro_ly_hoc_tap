@@ -63,9 +63,11 @@ async function turn(ctx: Session, group: Group, data: Input, guardKey: string, d
     { group_id: data.group_id, student_id: ctx.user.id, role: "assistant", content: result.answer.slice(0, 6000),
       response_type: result.type, citations: result.citations, created_at: new Date(Math.max(Date.now(), Date.parse(askedAt) + 1)).toISOString() }, // same clock as the question, always after it
   ], { defaultToNull: false }); // a bulk insert would otherwise send NULL for keys one row omits (citations)
-  checkDb(saved.error);
+  // P0001: the daily cap on stored messages. The answer has been paid for, so the student still gets it.
+  const full = saved.error?.code === "P0001";
+  if (!full) checkDb(saved.error);
   // doc_question ticks off "Đọc" in the weekly plan, so an off-topic question or a greeting must not log one.
-  const log = result.type === "offtopic" ? { error: null } : await admin.from("activity_events").insert({
+  const log = full || result.type === "offtopic" ? { error: null } : await admin.from("activity_events").insert({
     group_id: data.group_id,
     student_id: ctx.user.id,
     event_type: "doc_question",

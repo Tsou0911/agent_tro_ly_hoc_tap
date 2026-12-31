@@ -108,7 +108,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
 
     const activeGroup = selectedGroup ?? group
     const week = mondayInVietnam()
-    const [aims, reflection, history, mastery, lock] =
+    const [aims, reflection, history, mastery, lock, member] =
       activeGroup && user
         ? await Promise.all([
             db.from("aims").select("*").eq("group_id", activeGroup.id).order("end_date", { ascending: false }),
@@ -116,12 +116,15 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
             db.from("weekly_reflections").select("week_start,strengths,weaknesses,next_week_action,plan_goals").eq("group_id", activeGroup.id).eq("student_id", user.id).lt("week_start", week).order("week_start", { ascending: false }).limit(8),
             db.from("skill_mastery").select("skill,mastery_prob,updated_at").eq("group_id", activeGroup.id).eq("student_id", user.id),
             db.rpc("active_test_lock"),
+            db.from("memberships").select("joined_at").eq("group_id", activeGroup.id).eq("student_id", user.id).maybeSingle(),
           ])
-        : [null, null, null, null, null]
+        : [null, null, null, null, null, null]
 
-    if (aims?.error || reflection?.error || history?.error || mastery?.error || lock?.error) {
+    if (aims?.error || reflection?.error || history?.error || mastery?.error || lock?.error || member?.error) {
       throw new Error(vi.studentHome.loadFailed)
     }
+    // An aim that was over before the student joined is not one they missed.
+    const ownAims = (aims?.data ?? []).filter((aim) => aim.end_date >= vnDate(member?.data?.joined_at ?? 0))
 
     const plan = activeGroup && user ? await studyPlan(db, activeGroup.id, user.id, week) : []
 
@@ -135,7 +138,7 @@ export default async function StudentPage({ searchParams }: { searchParams: Prom
             <div className="learn-two">
               <section className="learn-box">
                 <h2>{vi.studentHome.aims}</h2>
-                <Progress aims={aims?.data ?? []} students={[{ id: user.id, name: vi.studentHome.progress }]} />
+                <Progress aims={ownAims} students={[{ id: user.id, name: vi.studentHome.progress }]} />
               </section>
               <ReflectionForm key={activeGroup.id + week} groupId={activeGroup.id} row={reflection?.data ?? null} week={week} />
             </div>

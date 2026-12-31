@@ -6,6 +6,7 @@ import {
   matchesShortAnswer,
   normalizeShortAnswer,
   summarizeStudentTests,
+  timeRanOut,
   type GradableQuestion,
 } from './grading'
 
@@ -321,5 +322,15 @@ describe('getStudentTestStatus & summarizeStudentTests', () => {
       overdue: 0,
       averageGradedScore: null,
     })
+  })
+})
+
+describe('timeRanOut', () => {
+  const now = '2026-12-30T10:00:00Z'
+  it('is true only for an open session past its deadline', () => {
+    expect(timeRanOut({ status: 'active', deadline: '2026-12-30T10:00:00Z' }, now)).toBe(true)
+    expect(timeRanOut({ status: 'active', deadline: '2026-12-30T10:00:01Z' }, now)).toBe(false)
+    expect(timeRanOut({ status: 'locked', deadline: '2026-12-30T09:00:00Z' }, now)).toBe(false)
+    expect(timeRanOut(null, now)).toBe(false)
   })
 })

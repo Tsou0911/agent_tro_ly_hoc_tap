@@ -5,7 +5,7 @@ const GROUP = "44444444-4444-4444-8444-444444444444";
 const state = {
   user: STUDENT as string | null,
   locked: false,
-  failSave: false,
+  failSave: false as boolean | string,
   rows: [] as { role: string; content: string; response_type: string | null }[],
   inserts: [] as { table: string; values: unknown; options?: { defaultToNull?: boolean } }[],
 };
@@ -41,7 +41,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (table: string) => ({
       insert: async (values: unknown, options?: { defaultToNull?: boolean }) => {
-        if (state.failSave) return { error: { message: "down" } };
+        if (state.failSave) return { error: { message: "down", ...(typeof state.failSave === "string" && { code: state.failSave }) } };
         state.inserts.push({ table, values, options });
         return { error: null };
       },
@@ -67,6 +67,15 @@ beforeEach(() => {
 });
 
 describe("/api/chat history (C-24)", () => {
+  it("a full message history (daily cap) keeps the paid answer and logs no event", async () => {
+    state.failSave = "P0001";
+    tutorMock.mockResolvedValue({ type: "answer", answer: "Dùng since.", citations: [] });
+    const res = await post({ group_id: GROUP, question: "since dùng thế nào?" });
+    expect(res.status).toBe(200);
+    expect((await res.json()).answer).toBe("Dùng since.");
+    expect(state.inserts).toEqual([]);
+  });
+
   it("AC5: POST without a session is 401 and writes nothing", async () => {
     state.user = null;
     expect((await post({ group_id: GROUP, question: "hi" })).status).toBe(401);

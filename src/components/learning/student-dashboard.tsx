@@ -27,7 +27,7 @@ export function JoinClassModal() {
           <h2 id={headingId} className="text-lg font-semibold">{d.joinDialogTitle}</h2>
           <Button type="button" size="sm" variant="outline" onClick={() => dialogRef.current?.close()}>{d.closeDialog}</Button>
         </div>
-        <JoinClass />
+        <JoinClass onJoined={() => dialogRef.current?.close()} />
       </div>
     </dialog>
   </>
@@ -61,9 +61,9 @@ export function StudentClassesOverview({ classes, urgent }: { classes: ClassSumm
                   ? d.urgentOverdue(item.groupName, item.testTitle)
                   : d.urgentDueSoon(item.groupName, item.testTitle, dateLabel(item.dueAt, true))}
               </span>
-              <Button asChild size="sm">
+              {item.kind === "due_soon" && <Button asChild size="sm">
                 <Link href={`/student/tests/${item.testId}`}>{d.openTest}</Link>
-              </Button>
+              </Button>}
             </div>
           </div>
         ))}

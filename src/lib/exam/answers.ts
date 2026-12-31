@@ -79,6 +79,10 @@ export function parseGapKey(text: string, blankCount: number): string | null {
   return blanks.length === blankCount && blanks.every(Boolean) ? packBlanks(blanks) : null
 }
 
+/** A student's gap_fill answer for reading: "went / … / home", an empty blank as "…". */
+export const formatBlanks = (answer: string) =>
+  parseList(answer).map((blank) => String(blank ?? '').trim() || '…').join(' / ')
+
 /** The stored key as the teacher types it. */
 export const formatGapKey = (key: string) =>
   parseList(key).map((blank) => String(blank).split(/\s*[|\n]\s*/).join(' / ')).join(' | ')

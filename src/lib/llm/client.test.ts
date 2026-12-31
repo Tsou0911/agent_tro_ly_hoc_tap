@@ -85,6 +85,54 @@ describe("backup providers", () => {
     expect(config.budget.used).toBe(1);
   });
 
+  it("a main provider that hangs leaves time for the backup inside a 25 s turn", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((url: string, init: RequestInit) => url.startsWith("http://llm.test")
+        ? new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted"))))
+        : Promise.resolve(ok("from backup")));
+      const config = { ...envLlmConfig(), backups: [teacher({ source: "trial" })], deadlineAt: Date.now() + 25_000, budget: { maxCalls: 2, used: 0 } };
+      const reply = complete(config, "SMART", msgs);
+      await vi.advanceTimersByTimeAsync(13_000);
+      await expect(reply).resolves.toBe("from backup");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not cut a slow main provider in half when little time is left", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((_url: string, init: RequestInit) => new Promise((resolve, reject) => {
+        setTimeout(() => resolve(ok("main")), 5_000);
+        init.signal!.addEventListener("abort", () => reject(new Error("aborted")));
+      }));
+      const reply = complete({ ...envLlmConfig(), backups: [teacher({ source: "trial" })], deadlineAt: Date.now() + 8_000 }, "SMART", msgs);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await expect(reply).resolves.toBe("main");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("knows a wrong Gemini key, which is answered with 400, from a refused input", async () => {
+    fetchMock.mockResolvedValueOnce(status(400, '[{ "error": { "code": 400, "message": "Please pass a valid API key", "status": "INVALID_ARGUMENT" } }]'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "invalid_key" });
+    fetchMock.mockResolvedValueOnce(status(400, '{"error":{"message":"API key expired. Please renew the API key."}}'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "invalid_key" });
+    fetchMock.mockResolvedValueOnce(status(400, '{"error":{"message":"Failed to validate JSON","failed_generation":"\\"message\\": \\"API key not valid"}}'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "failed" });
+  });
+
+  it("skips a model the provider no longer has", async () => {
+    fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok("b"));
+    await expect(complete(envLlmConfig(), "SMART", msgs)).resolves.toBe("b");
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["smart-a", "smart-b"]);
+    fetchMock.mockReset().mockImplementation(async () => status(404));
+    await expect(complete(envLlmConfig(), "SMART", msgs)).rejects.toMatchObject({ failure: "failed" });
+  });
+
   it("does not call a backup while the main provider works, and reports the main error when all fail", async () => {
     fetchMock.mockResolvedValueOnce(ok("main"));
     await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("main");

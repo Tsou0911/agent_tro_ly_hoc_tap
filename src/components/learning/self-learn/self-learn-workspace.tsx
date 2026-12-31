@@ -81,8 +81,17 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     if (data && itemId) document.getElementById(`kb-${itemId}`)?.scrollIntoView({ block: "start" });
   }, [data, itemId]);
 
+  /** Only one unfinished exercise is kept: opening something else would lose its answers. */
+  function mayReplaceDraft() {
+    if (!readDraft(userId)) return true;
+    if (!window.confirm(S.confirmLeave)) return false;
+    forgetDraft(userId);
+    return true;
+  }
+
   /** Draws an exercise, or brings back the questions of one earlier attempt. */
   async function openExercise(exercise: ExerciseView, retry?: string) {
+    if (!mayReplaceDraft()) return;
     const turn = ++opening.current;
     setBusy(true);
     setError("");
@@ -101,13 +110,17 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     }
   }
 
-  function close() {
+  const close = useCallback(() => {
     opening.current += 1;
     setBusy(false);
     setError("");
     setActive(null);
     setVersion((v) => v + 1);
-  }
+  }, []);
+  // Left through the browser's back button: finished work must not come back at this address, and the counts changed. Unfinished answers stay.
+  useEffect(() => {
+    if (active && active.at !== at && !readDraft(userId)) close();
+  }, [active, at, close, userId]);
 
   if (locked) {
     return (
@@ -140,7 +153,9 @@ export function SelfLearnWorkspace({ userId, initialLocked = false }: { userId: 
     );
   }
 
-  const openCards = (cards: PracticeItem[]) => setActive((prev) => ({ at, exam: (prev?.exam ?? 0) + 1, cards }));
+  const openCards = (cards: PracticeItem[]) => {
+    if (mayReplaceDraft()) setActive((prev) => ({ at, exam: (prev?.exam ?? 0) + 1, cards }));
+  };
   const itemHref = (item: PracticeItem) => hrefOf({ ...here, item: item.id });
   const items = data?.items ?? [];
   const groups = groupsOf(track ?? "grammar", items);

@@ -116,7 +116,10 @@ async function save(ctx: Session, data: Input, key: string, askedAt: string, rep
     // Same clock for both rows, the reply always later: the pair must never be read back in the wrong order.
     { ...owner, created_at: new Date(Math.max(Date.now(), Date.parse(askedAt) + 1)).toISOString(), context_key: key, role: "assistant", content: [reply.answer, reply.question].filter(Boolean).join("\n\n").slice(0, 4000), response_type: type, citations: reply.citations },
   ], { defaultToNull: false }); // see /api/chat: a bulk insert would otherwise send NULL for keys one row omits
-  if (saved.error) console.warn(`mewmew history not saved: ${saved.error.code}`);
+  if (saved.error) {
+    console.warn(`mewmew history not saved: ${saved.error.code}`);
+    if (saved.error.code === "P0001") return; // the daily cap on stored messages; the event below has none
+  }
   if (type !== "answer" && type !== "no_source") return;
   // Its own event type: doc_question would tick off "Đọc" in the weekly plan.
   const log = await admin.from("activity_events").insert({

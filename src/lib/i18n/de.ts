@@ -506,6 +506,7 @@ export const deDict: Dict = {
       savedAt: (time: string) => `Gespeichert um ${time}`,
       saveFailed: "Speichern fehlgeschlagen. Ein neuer Versuch folgt automatisch.",
       timeUp: "Zeit abgelaufen. Test wird abgegeben…",
+      savedOnly: "Die Zeit ist abgelaufen, bevor du abgegeben hast. Gib jetzt ab, damit deine gespeicherten Antworten bewertet werden.",
     },
   },
   practice: {
@@ -616,7 +617,7 @@ export const deDict: Dict = {
     levels: { starting: "Einstieg", progressing: "Auf dem Weg", solid: "Sicher" },
     heading: "Kompetenzstand",
     average: (pct: number) => `Durchschnitt ${pct}%`,
-    explain: "Der Kompetenzstand wird nach jeder abgeschlossenen Übung und jedem Test automatisch aktualisiert.",
+    explain: "Der Kompetenzstand wird nach jeder abgeschlossenen Übung automatisch aktualisiert. Testergebnisse werden getrennt angezeigt.",
     aria: (label: string, pct: number) => `Kompetenz ${label}: ${pct}%`,
     recorded: "Übung erfasst",
     baseline: "Noch nicht geübt · Ausgangsniveau",
@@ -633,6 +634,7 @@ export const deDict: Dict = {
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `Vorgabe: ${tests} Tests${min ? ` mit mindestens ${min}/100` : ""} · ${listening} Hörübungen · ${writing} Schreibübungen · ${speaking} Sprechminuten.`,
     noStudents: "Noch keine Studierenden im Kurs.",
+    endedBeforeJoin: "Dieses Ziel endete, bevor die aktuellen Lernenden der Klasse beigetreten sind.",
     aria: (name: string) => `Fortschritt ${name}`,
     details: "Zieldetails",
   },
@@ -973,10 +975,9 @@ export const deDict: Dict = {
     noAiNoMatch: "Das KI-Kontingent des Kurses ist heute erschöpft, und es wurden keine passenden Abschnitte im Kursmaterial gefunden.",
     noAiEscalated: "Deine Frage wurde an die Lehrkraft weitergeleitet. Die Antwort findest du im Fragenbereich des Kurses.",
     noAiContext: (excerpts: number) => `Ohne-KI-Modus (Kontingent erschöpft). Die ${excerpts} passendsten Materialabschnitte wurden an die/den Lernende/n gesendet.`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `Automatische Weiterleitung (${intent}): Keine passenden Materialabschnitte per Stichwortsuche gefunden. Grund: ${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `Automatische Weiterleitung (${intent}): ${count} Materialabschnitte geprüft, aber der Inhalt reicht für eine Antwort nicht aus. Grund: ${reason}`,
+    autoEscalatedNoChunks: "Automatische Weiterleitung: Keine passenden Materialabschnitte per Stichwortsuche gefunden.",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `Automatische Weiterleitung: ${count} Materialabschnitte geprüft, aber der Inhalt reicht für eine Antwort nicht aus.${reason && ` Grund: ${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1422,7 +1423,7 @@ export const deDict: Dict = {
     intro: "Wähle eine Sprache, lerne Grammatik oder Wortschatz, löse die Übungen und wiederhole, bevor du es vergisst.",
     overviewCardTitle: "Selbstlern-Fortschritt",
     overviewCardEmpty: "Noch keine Selbstlern-Versuche. Wähle eine Sprache und beginne mit der niedrigsten Stufe.",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} Versuche${avgScore === null ? "" : ` · Durchschnitt ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} Versuche${avgScore === null ? "" : ` · Durchschnitt zuletzt ${avgScore}%`}`,
     overviewOpenSelfLearn: "Selbstlernen öffnen",
     overviewOpenClasses: "Kurse öffnen",
     languageLabel: "Lernsprache",

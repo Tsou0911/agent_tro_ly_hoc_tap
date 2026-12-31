@@ -26,7 +26,7 @@ describe("validateDraft (C-28)", () => {
     const { questions, dropped } = validateDraft([mcq, essay, short], [C1, C2], QUESTION_TYPES, 10);
     expect(dropped).toBe(0);
     const { explanation, ...fields } = mcq;
-    expect(questions[0]).toEqual({ ...fields, rubric: explanation, points: 1, source_ids: [C1.id], sources: [{ title: "grammar.md", chunk_index: 2 }] });
+    expect(questions[0]).toEqual({ ...fields, options: ["lived", "has lived", "lives"], rubric: explanation, points: 1, source_ids: [C1.id], sources: [{ title: "grammar.md", chunk_index: 2 }] });
     expect(questions[1]).toMatchObject({ options: [], correct_answer: "", rubric: "Uses past simple", source_ids: [C2.id] });
     expect(questions[2]).toMatchObject({ options: [], correct_answer: "gone", rubric: "" });
   });

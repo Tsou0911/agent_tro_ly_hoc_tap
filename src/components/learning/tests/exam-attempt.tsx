@@ -33,6 +33,18 @@ function Answer({ q, lang, sessionId, value, onChange, over, onBusy }: {
   return <label>{t.answer}<input value={value ?? ""} onChange={e => onChange(e.target.value)} maxLength={2000} /></label>
 }
 
+/** The student left the exam and its time ran out: hands in the answers saved in time (otherwise the daily job does). */
+export function SubmitSaved({ testId }: { testId: string }) {
+  const op = useAction()
+  return <div className="learn-list">
+    <p className="learn-msg" role="status">{x.savedOnly}</p>
+    <div><Button type="button" disabled={op.pending} onClick={() => void op.run(async () => {
+      await request("tests", { test_id: testId, answers: {} }, "PUT")
+    }, t.submittedNotice)}>{op.pending ? t.submitting : t.submit}</Button></div>
+    <Notice notice={op.notice} />
+  </div>
+}
+
 /**
  * One section at a time, forward only. The whole-exam deadline is enforced by the server (save_exam_answers, submit_test).
  * shortcut: per-section time limits are client-only (kept in sessionStorage), a student can outlast them by clearing storage;

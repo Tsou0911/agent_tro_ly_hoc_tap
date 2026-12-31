@@ -81,6 +81,7 @@ export function PracticeSetEditor({
       ? { group_id: groupId, material_id: materialId, kind: "questions" as const, status, items: cleanQuestions }
       : { group_id: groupId, material_id: materialId, kind: "keywords" as const, status, items: keywords };
     const res = await request<{ set: LoadedSet<PracticeQuestionWithAnswer | PracticeKeywordItem> }>("practice-sets", payload, "PUT");
+    setInfo(""); // it said "not saved yet"
     if (kind === "questions") {
       setQuestions(res.set.items as PracticeQuestionWithAnswer[]);
       setQStatus(res.set.status);

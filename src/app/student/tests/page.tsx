@@ -15,7 +15,7 @@ import {
   filterHref,
   type TestFilter,
 } from "@/components/learning/tests/student-test-list"
-import { getStudentTestStatus, summarizeStudentTests } from "@/lib/tests/grading"
+import { getStudentTestStatus, summarizeStudentTests, timeRanOut } from "@/lib/tests/grading"
 
 const t = vi.tests.student
 
@@ -56,14 +56,16 @@ export default async function StudentTests({
           .eq("student_id", user.id)
       : null
 
-  const [voiceConsent, lock] =
+  const [voiceConsent, lock, sessions] =
     group && user
-      ? await Promise.all([hasConsent(db, user.id, "voice_baseline"), db.rpc("active_test_lock")])
-      : [false, null]
-  if (tests?.error || attempts?.error || lock?.error) throw new Error(t.loadError)
+      ? await Promise.all([hasConsent(db, user.id, "voice_baseline"), db.rpc("active_test_lock"),
+          db.from("exam_sessions").select("test_id,status,deadline").eq("student_id", user.id).eq("status", "active")])
+      : [false, null, null]
+  if (tests?.error || attempts?.error || lock?.error || sessions?.error) throw new Error(t.loadError)
 
   const attemptRows = attempts?.data ?? []
   const now = new Date()
+  const leftOpen = new Set((sessions?.data ?? []).filter((s) => timeRanOut(s, now)).map((s) => s.test_id))
   const summary = summarizeStudentTests(testRows, attemptRows, now)
   const attemptByTestId = new Map(attemptRows.map((a) => [a.test_id, a]))
   const gradedCount = attemptRows.filter((a) => a.status === "graded").length
@@ -104,7 +106,7 @@ export default async function StudentTests({
             </Empty>
           ) : (
             ordered.map(({ test, attempt, status }) => (
-              <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} />
+              <StudentTestCard key={test.id} test={test} attempt={attempt} status={status} leftOpen={leftOpen.has(test.id)} />
             ))
           )}
           {(voiceEnabled() || voiceConsent) && <ConsentToggle kind="voice_baseline" granted={voiceConsent} />}

@@ -205,7 +205,8 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
   const progressByAim = aims.map((aim) => ({
     aim,
     rows: sortProgressRows(
-      students.map((student) => ({
+      // An aim that was over before the student joined is not one they missed.
+      students.filter((student) => aim.end_date >= vnDate(early?.joinedAt.get(student.id) ?? 0)).map((student) => ({
         student,
         result: computeAimProgress(
           { ...aim, group_id: aimGroupMap.get(aim.id) },
@@ -218,7 +219,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
       })).map((row) => (ended(aim) && (aim.cadence ?? "once") !== "once" ? { ...row, result: overall(row.result) } : row)),
     ),
   }));
-  // A warning is about now: not an aim that ended over a week ago, nor one over before the student joined.
+  // A warning is about now: not an aim that ended over a week ago.
   const weekAgo = vnDate(now.getTime() - 7 * 86_400_000);
   const threeDaysAgo = vnDate(now.getTime() - 3 * 86_400_000);
   const aimFlagged = new Set(
@@ -226,7 +227,6 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
       // One day is never "behind", so a daily aim warns after three missed days in a row.
       .filter((r) => (aim.cadence !== "daily" && (r.result.status === "at_risk" || r.result.status === "late"))
         || (aim.cadence === "daily" && r.result.periods.missed >= 3 && vnDate(early?.joinedAt.get(r.student.id) ?? 0) <= threeDaysAgo))
-      .filter((r) => aim.end_date >= vnDate(early?.joinedAt.get(r.student.id) ?? 0))
       .map((r) => r.student.id)),
   );
 
@@ -259,7 +259,7 @@ export async function Progress({ aims, students, early }: { aims: ProgressAim[];
             </p>
 
             {!rows.length ? (
-              <p className="learn-subtle">{P.noStudents}</p>
+              <p className="learn-subtle">{students.length ? P.endedBeforeJoin : P.noStudents}</p>
             ) : (
               rows.map(({ student, result }) => {
                 const pct = Math.min(100, Math.max(0, Math.round(result.pct)));

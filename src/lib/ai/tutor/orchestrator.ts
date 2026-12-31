@@ -87,7 +87,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
     const esc = await escalateToTeacher(ctx, {
       group_id: input.group_id,
       question: combinedQuestion,
-      ai_context: vi.ai.autoEscalatedNoChunks("in_scope_no_source", "no_matching_chunks"),
+      ai_context: vi.ai.autoEscalatedNoChunks,
     });
     return {
       type: "escalated",
@@ -122,7 +122,7 @@ export async function tutor(ctx: Session, input: Question, llm: LlmConfig, histo
     const esc = await escalateToTeacher(ctx, {
       group_id: input.group_id,
       question: combinedQuestion,
-      ai_context: vi.ai.autoEscalatedWeak("in_materials", chunks.length, outcome.reason),
+      ai_context: vi.ai.autoEscalatedWeak(chunks.length, /^[a-z_]*$/.test(outcome.reason) ? "" : outcome.reason), // "empty_parts" and the like mean nothing to a teacher
     });
     return {
       type: "escalated",

@@ -22,7 +22,7 @@ const aim = z.object({
 const reflection = z.object({
   group_id: z.string().uuid(),
   week_start: date.refine(v => new Date(v).getUTCDay() === 1),
-  plan_goals: z.array(z.string().trim().min(1).max(1000)).max(30),
+  plan_goals: z.array(z.string().trim().min(1).max(2000)).max(1000), // one per line of a 2000-character box; the table caps the bytes
   strengths: z.string().max(3000).default(""),
   weaknesses: z.string().max(3000).default(""),
   next_week_action: z.string().max(3000).default(""),

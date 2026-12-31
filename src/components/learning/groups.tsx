@@ -98,7 +98,7 @@ function scanCode(raw: string) {
   }
 }
 
-export function JoinClass({ invitationCode }: { invitationCode?: string }) {
+export function JoinClass({ invitationCode, onJoined }: { invitationCode?: string; onJoined?: () => void }) {
   const op = useAction()
   const router = useRouter()
   const [code, setCode] = useState("")
@@ -145,6 +145,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
     if (waiting.current) return
     router.replace("/student?group=" + id)
     router.refresh()
+    onJoined?.()
   }
 
   async function toggleCamera() {

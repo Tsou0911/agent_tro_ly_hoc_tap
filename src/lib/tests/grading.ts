@@ -228,6 +228,11 @@ export function getStudentTestStatus(
   return 'open'
 }
 
+/** The student left an exam and its time is over: the server still accepts a submit, which grades the autosaved answers. */
+export function timeRanOut(session: { status: string; deadline: string | null } | null | undefined, now: TimeInput = new Date()): boolean {
+  return session?.status === 'active' && session.deadline !== null && Date.parse(session.deadline) <= toEpochMs(now)
+}
+
 /** M7-08: when a student may see their mistakes; the same rule as SQL `my_test_review`, which enforces it. */
 export function reviewOpen(status: 'submitted' | 'graded', dueDate: string | null, now: TimeInput = new Date()): boolean {
   return status === 'graded' && dueDate !== null && Date.parse(dueDate) <= toEpochMs(now)

@@ -100,5 +100,5 @@ export const submitExerciseAttemptSchema = z.object({
       }).strict(),
     )
     .min(1)
-    .max(100),
+    .max(40), // an exercise draws about 20, more only to finish a passage
 }).strict();

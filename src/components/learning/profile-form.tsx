@@ -19,7 +19,7 @@ export function ProfileForm({ fullName, nickname, email }: { fullName: string; n
       >
         <label>
           {vi.auth.displayName}
-          <input name="full_name" defaultValue={fullName} autoComplete="name" maxLength={100} required />
+          <input name="full_name" defaultValue={fullName} autoComplete="name" maxLength={100} required pattern=".*\p{L}.*" />
         </label>
         <label>
           {vi.profile.nickname}

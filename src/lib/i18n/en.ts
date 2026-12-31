@@ -506,6 +506,7 @@ export const enDict: Dict = {
       savedAt: (time: string) => `Saved at ${time}`,
       saveFailed: "Save failed. The system will retry.",
       timeUp: "Time is up. Submitting…",
+      savedOnly: "Time ran out before you submitted. Submit now to have your saved answers graded.",
     },
   },
   practice: {
@@ -616,7 +617,7 @@ export const enDict: Dict = {
     levels: { starting: "Starting", progressing: "Progressing", solid: "Solid" },
     heading: "Skill mastery",
     average: (pct: number) => `Average ${pct}%`,
-    explain: "Mastery levels update automatically after each completed practice session and test.",
+    explain: "Mastery levels update automatically after each completed practice session. Test scores are shown separately.",
     aria: (label: string, pct: number) => `${label} mastery: ${pct}%`,
     recorded: "Practice recorded",
     baseline: "Not practiced · Baseline",
@@ -633,6 +634,7 @@ export const enDict: Dict = {
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `Targets: ${tests} test(s)${min ? ` ≥ ${min}/100` : ""} · ${listening} listening · ${writing} writing · ${speaking} speaking min.`,
     noStudents: "No students in this class yet.",
+    endedBeforeJoin: "This aim ended before the current students joined the class.",
     aria: (name: string) => `Progress for ${name}`,
     details: "Target breakdown",
   },
@@ -973,10 +975,9 @@ export const enDict: Dict = {
     noAiNoMatch: "Class AI quota for today is used up and no material excerpts matched your question.",
     noAiEscalated: "Your question has been forwarded to your teacher. You'll see the reply in your class questions section.",
     noAiContext: (excerpts: number) => `No-AI mode (quota reached). Sent student the ${excerpts} best-matching material excerpt(s).`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `Auto-escalated (${intent}): No keyword-matching material excerpts found. Reason: ${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `Auto-escalated (${intent}): Checked ${count} material excerpt(s), but the content wasn't sufficient to answer. Reason: ${reason}`,
+    autoEscalatedNoChunks: "Auto-escalated: No keyword-matching material excerpts found.",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `Auto-escalated: Checked ${count} material excerpt(s), but the content wasn't sufficient to answer.${reason && ` Reason: ${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1422,7 +1423,7 @@ export const enDict: Dict = {
     intro: "Choose a language, study grammar or vocabulary, do the exercises and review just before you forget.",
     overviewCardTitle: "Self-Learning Progress",
     overviewCardEmpty: "No self-learning attempts yet. Pick a language and start from the lowest level.",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} attempts completed${avgScore === null ? "" : ` · Avg score ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} attempts completed${avgScore === null ? "" : ` · Recent avg score ${avgScore}%`}`,
     overviewOpenSelfLearn: "Open Self-Learning",
     overviewOpenClasses: "Open Classes",
     languageLabel: "Self-learning language",

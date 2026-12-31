@@ -2,6 +2,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { TestReview } from "@/app/api/test-review/route"
+import { formatBlanks } from "@/lib/exam/answers"
 import { vi } from "@/lib/i18n/vi"
 import { Notice, request, useAction } from "../client"
 import { Hints, Mewmew, type Hint } from "../mewmew"
@@ -9,16 +10,9 @@ import { Translatable } from "../translatable"
 
 const t = vi.tests.review
 
-/** gap_fill answers are stored as a JSON array, one string per blank. */
 function answerText(type: string, answer: string | null) {
   if (!answer?.trim()) return t.blank
-  if (type !== "gap_fill") return answer
-  try {
-    const blanks: unknown = JSON.parse(answer)
-    return Array.isArray(blanks) ? blanks.map(b => String(b ?? "").trim() || "…").join(" / ") : answer
-  } catch {
-    return answer
-  }
+  return (type === "gap_fill" && formatBlanks(answer)) || answer
 }
 
 /** M7-08: the student's wrong questions after the test is over, explained from the class materials. */

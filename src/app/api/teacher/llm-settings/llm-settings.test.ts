@@ -45,6 +45,7 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: () => chain() }) }));
 
 const { GET, PUT, DELETE } = await import("./route");
+const { POST: testKey } = await import("./test/route");
 const put = (body: unknown) => PUT(new Request("http://x/api/teacher/llm-settings", { method: "PUT", body: JSON.stringify(body) }));
 const valid = { preset: "groq", api_key: "gsk-abcdefgh-9876", model_smart: "big", model_fast: "small", daily_cap_per_group: 80 };
 
@@ -52,7 +53,7 @@ beforeEach(() => {
   vi.stubEnv("LLM_KEY_SECRET", randomBytes(32).toString("base64"));
   Object.assign(db, { role: "teacher", stored: null, writes: [] });
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("/api/teacher/llm-settings", () => {
   it("rejects students", async () => {
@@ -116,5 +117,18 @@ describe("/api/teacher/llm-settings", () => {
     db.stored = { base_url: "x" };
     expect((await DELETE()).status).toBe(200);
     expect(db.stored).toBeNull();
+  });
+
+  it("the key test reports a wrong SMART model instead of passing on the FAST one", async () => {
+    expect((await put(valid)).status).toBe(200);
+    const reply = (content: string) => Response.json({ choices: [{ message: { content } }] });
+    const answers = (missing: string) => vi.fn(async (_url: string, init: RequestInit) => {
+      const { model, response_format } = JSON.parse(String(init.body));
+      return model === missing ? new Response(null, { status: 404 }) : reply(response_format ? '{"ok": true}' : "ok");
+    });
+    vi.stubGlobal("fetch", answers("big"));
+    expect(await (await testKey()).json()).toMatchObject({ ok: false });
+    vi.stubGlobal("fetch", answers("none"));
+    expect(await (await testKey()).json()).toMatchObject({ ok: true });
   });
 });

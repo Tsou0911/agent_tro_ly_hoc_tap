@@ -73,7 +73,7 @@ describe("/api/tests/draft (C-28)", () => {
     const body = await res.json();
     expect(body.dropped).toBe(1);
     const { explanation, ...fields } = MCQ;
-    expect(body.questions).toEqual([{ ...fields, rubric: explanation, points: 1, source_ids: [CHUNK.id], sources: [{ title: "grammar.md", chunk_index: 1 }] }]);
+    expect(body.questions).toEqual([{ ...fields, options: ["has", "have"], rubric: explanation, points: 1, source_ids: [CHUNK.id], sources: [{ title: "grammar.md", chunk_index: 1 }] }]);
     expect(state.writes).toEqual([]);
   });
 

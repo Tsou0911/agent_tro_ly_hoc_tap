@@ -60,6 +60,8 @@ test("grammar and vocabulary each have lessons, exercises and their own review",
   await expect(page.locator(".study-question").first()).toBeVisible();
   await page.goBack(); // hides the exercise
   await expect(page.locator(".study-question")).toHaveCount(0);
+  await page.goForward(); // nothing was answered, so the exercise does not come back
+  await expect(button(page, S.startReview)).toBeVisible();
 
   // Vocabulary: untouched by the grammar mistakes; TOEIC and IELTS are groups inside it.
   await page.goto("/student/self-learn?lang=en-US&track=vocab");

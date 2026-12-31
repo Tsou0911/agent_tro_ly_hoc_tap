@@ -506,6 +506,7 @@ export const jaDict: Dict = {
       savedAt: (time: string) => `${time} に保存済み`,
       saveFailed: "保存できませんでした。自動的に再試行します。",
       timeUp: "時間切れです。答案を提出しています…",
+      savedOnly: "提出する前に時間切れになりました。提出すると、保存済みの解答が採点されます。",
     },
   },
   practice: {
@@ -616,7 +617,7 @@ export const jaDict: Dict = {
     levels: { starting: "スタート段階", progressing: "成長中", solid: "定着" },
     heading: "スキル習熟度",
     average: (pct: number) => `平均 ${pct}%`,
-    explain: "習熟度は、練習セッションやテストを完了するたびに自動で更新されます。",
+    explain: "習熟度は、練習を完了するたびに自動で更新されます。テストの点数は別に表示されます。",
     aria: (label: string, pct: number) => `${label} の習熟度：${pct}%`,
     recorded: "練習を記録しました",
     baseline: "未練習 · 初期レベル",
@@ -633,6 +634,7 @@ export const jaDict: Dict = {
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `目標基準：${min ? `${min}/100点以上の` : ""}テスト ${tests}回 · リスニング ${listening}回 · ライティング ${writing}回 · スピーキング ${speaking}分。`,
     noStudents: "クラスにまだ学生がいません。",
+    endedBeforeJoin: "この目標は、現在の学習者がクラスに参加する前に終了しました。",
     aria: (name: string) => `${name} の進捗`,
     details: "目標の詳細",
   },
@@ -973,10 +975,9 @@ export const jaDict: Dict = {
     noAiNoMatch: "本日のクラスAI利用枠が上限に達しており、質問に一致する教材の抜粋も見つかりませんでした。",
     noAiEscalated: "質問を先生に引き継ぎました。クラスの質問欄で回答を確認できます。",
     noAiContext: (excerpts: number) => `AIなしモード（AI利用枠終了）。もっとも一致度の高い教材抜粋を ${excerpts}件学生に送信しました。`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `自動引き継ぎ（${intent}）：キーワードに一致する教材抜粋が見つかりませんでした。理由：${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `自動引き継ぎ（${intent}）：${count}件の教材抜粋を参照しましたが、回答するには内容が十分ではありませんでした。理由：${reason}`,
+    autoEscalatedNoChunks: "自動引き継ぎ：キーワードに一致する教材抜粋が見つかりませんでした。",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `自動引き継ぎ：${count}件の教材抜粋を参照しましたが、回答するには内容が十分ではありませんでした。${reason && `理由：${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1422,7 +1423,7 @@ export const jaDict: Dict = {
     intro: "言語を選び、文法か語彙を学んで問題を解き、忘れる前に復習しましょう。",
     overviewCardTitle: "自習の進捗",
     overviewCardEmpty: "まだ自習履歴がありません。言語を選んで、いちばんやさしいレベルから始めましょう。",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts}回完了${avgScore === null ? "" : ` · 平均スコア ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts}回完了${avgScore === null ? "" : ` · 最近の平均スコア ${avgScore}%`}`,
     overviewOpenSelfLearn: "自習を開く",
     overviewOpenClasses: "クラスを開く",
     languageLabel: "自習言語",

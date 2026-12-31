@@ -506,6 +506,7 @@ export const zhDict: Dict = {
       savedAt: (time: string) => `已保存于 ${time}`,
       saveFailed: "暂未保存成功，系统将自动重试。",
       timeUp: "时间到，正在交卷…",
+      savedOnly: "答题时间已到，但你还没有交卷。请交卷，系统会批改已保存的答案。",
     },
   },
   practice: {
@@ -616,7 +617,7 @@ export const zhDict: Dict = {
     levels: { starting: "起步阶段", progressing: "稳步提升", solid: "掌握扎实" },
     heading: "技能掌握度",
     average: (pct: number) => `平均 ${pct}%`,
-    explain: "掌握度会在你每次完成练习和测验后自动更新。",
+    explain: "掌握度会在你每次完成练习后自动更新。测验成绩另行显示。",
     aria: (label: string, pct: number) => `${label}掌握度：${pct}%`,
     recorded: "已记录练习",
     baseline: "尚未练习 · 初始水平",
@@ -633,6 +634,7 @@ export const zhDict: Dict = {
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `指标：${tests} 份测验${min ? `达到 ${min}/100 分以上` : ""} · ${listening} 次听力 · ${writing} 次写作 · ${speaking} 分钟口语。`,
     noStudents: "班级中暂无学生。",
+    endedBeforeJoin: "该目标在现有学员加入班级之前就已结束。",
     aria: (name: string) => `${name} 的进度`,
     details: "指标详情",
   },
@@ -973,10 +975,9 @@ export const zhDict: Dict = {
     noAiNoMatch: "今日班级 AI 额度已用完，且暂未找到与问题匹配的资料片段。",
     noAiEscalated: "问题已转交给教师，你可以在班级提问区查看回复。",
     noAiContext: (excerpts: number) => `无 AI 模式（AI 额度已用完）。已向学生发送 ${excerpts} 条最匹配的资料片段。`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `自动转交 (${intent})：未找到匹配关键词的资料片段。原因：${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `自动转交 (${intent})：已检索 ${count} 个资料片段，但内容仍不足以作答。原因：${reason}`,
+    autoEscalatedNoChunks: "自动转交：未找到匹配关键词的资料片段。",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `自动转交：已检索 ${count} 个资料片段，但内容仍不足以作答。${reason && `原因：${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1422,7 +1423,7 @@ export const zhDict: Dict = {
     intro: "选择语言，学习语法或词汇，完成练习，并在快要忘记时复习。",
     overviewCardTitle: "自学进度",
     overviewCardEmpty: "暂无自学记录。请选择一种语言，从最低级别开始。",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `已完成 ${attempts} 次练习${avgScore === null ? "" : ` · 平均分 ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `已完成 ${attempts} 次练习${avgScore === null ? "" : ` · 近期平均分 ${avgScore}%`}`,
     overviewOpenSelfLearn: "进入自学",
     overviewOpenClasses: "进入班级",
     languageLabel: "自学语言",

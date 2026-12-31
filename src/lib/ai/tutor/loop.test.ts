@@ -42,6 +42,7 @@ function makeCtx(chunks = [CHUNK]) {
       }
       if (table === "escalations") {
         return {
+          select: () => { const q = { eq: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; },
           insert(row: { ai_context: string }) {
             escalations.push(row);
             return { select: () => ({ single: async () => ({ data: { id: "esc-1" }, error: null }) }) };

@@ -63,6 +63,7 @@ function makeSession(options?: {
   hasMaterials?: boolean;
   chunks?: Array<{ id: string; material_id: string; chunk_index: number; content: string }>;
   materials?: Array<{ id: string; title: string }>;
+  waiting?: Array<{ id: string; question: string }>;
 }) {
   const insertedEscalations: InsertedEscalation[] = [];
   const hasMaterials = options?.hasMaterials ?? true;
@@ -120,6 +121,10 @@ function makeSession(options?: {
       }
       if (table === "escalations") {
         return {
+          select() {
+            const query = { eq: () => query, order: () => query, limit: async () => ({ data: options?.waiting ?? [], error: null }) };
+            return query;
+          },
           insert(payload: InsertedEscalation) {
             insertedEscalations.push(payload);
             return {
@@ -312,6 +317,14 @@ describe("orchestrator — tutor pipeline", () => {
       student_id: STUDENT_ID,
       question: "Bài đọc tuần này quy định cách dùng mệnh đề quan hệ rút gọn thế nào?",
     });
+  });
+
+  it("does not send the teacher a question that is still waiting for an answer", async () => {
+    const question = "Bài đọc tuần này quy định cách dùng mệnh đề quan hệ rút gọn thế nào?";
+    const { ctx, insertedEscalations } = makeSession({ hasMaterials: false, waiting: [{ id: "other", question: "Khác?" }, { id: "old", question }] });
+    retrieveMock.mockResolvedValueOnce([]);
+    expect(await tutor(ctx, { group_id: GROUP_ID, question }, llm)).toMatchObject({ type: "escalated", escalation_id: "old" });
+    expect(insertedEscalations).toHaveLength(0);
   });
 
   it("auto-escalates cleanly (instead of 502) when retrieved chunks are irrelevant (parts: [])", async () => {

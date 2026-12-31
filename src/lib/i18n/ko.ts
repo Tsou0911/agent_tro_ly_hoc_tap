@@ -506,6 +506,7 @@ export const koDict: Dict = {
       savedAt: (time: string) => `${time}에 저장됨`,
       saveFailed: "저장에 실패했습니다. 시스템이 다시 시도합니다.",
       timeUp: "시간이 종료되었습니다. 제출하는 중…",
+      savedOnly: "제출하기 전에 시간이 종료되었습니다. 제출하면 저장된 답안이 채점됩니다.",
     },
   },
   practice: {
@@ -616,7 +617,7 @@ export const koDict: Dict = {
     levels: { starting: "시작 단계", progressing: "향상 중", solid: "탄탄함" },
     heading: "영역별 숙련도",
     average: (pct: number) => `평균 ${pct}%`,
-    explain: "숙련도는 연습 세션과 시험을 완료할 때마다 자동으로 업데이트됩니다.",
+    explain: "숙련도는 연습을 완료할 때마다 자동으로 업데이트됩니다. 시험 점수는 따로 표시됩니다.",
     aria: (label: string, pct: number) => `${label} 숙련도: ${pct}%`,
     recorded: "연습 기록됨",
     baseline: "미연습 · 시작 수준",
@@ -633,6 +634,7 @@ export const koDict: Dict = {
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `목표 기준: ${min ? `${min}/100점 이상 ` : ""}시험 ${tests}회 · 듣기 ${listening}회 · 쓰기 ${writing}회 · 말하기 ${speaking}분.`,
     noStudents: "수업에 참여한 학생이 아직 없습니다.",
+    endedBeforeJoin: "이 목표는 현재 학습자들이 반에 참여하기 전에 종료되었습니다.",
     aria: (name: string) => `${name} 진행 현황`,
     details: "세부 목표",
   },
@@ -973,10 +975,9 @@ export const koDict: Dict = {
     noAiNoMatch: "오늘 수업의 AI 사용 횟수가 소진되었으며 질문과 일치하는 자료 구간을 찾지 못했습니다.",
     noAiEscalated: "질문을 선생님께 전달했습니다. 수업의 질문 메뉴에서 답변을 확인하실 수 있습니다.",
     noAiContext: (excerpts: number) => `비AI 모드 (AI 사용 횟수 소진). 학생에게 가장 일치하는 자료 ${excerpts}개 구간을 전달했습니다.`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `자동 전달 (${intent}): 키워드와 일치하는 자료 구간을 찾지 못했습니다. 사유: ${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `자동 전달 (${intent}): 자료 ${count}개 구간을 검색했으나 답변하기에 내용이 충분하지 않습니다. 사유: ${reason}`,
+    autoEscalatedNoChunks: "자동 전달: 키워드와 일치하는 자료 구간을 찾지 못했습니다.",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `자동 전달: 자료 ${count}개 구간을 검색했으나 답변하기에 내용이 충분하지 않습니다.${reason && ` 사유: ${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1422,7 +1423,7 @@ export const koDict: Dict = {
     intro: "언어를 고르고 문법이나 어휘를 학습한 뒤 문제를 풀고, 잊기 전에 복습하세요.",
     overviewCardTitle: "자율 학습 현황",
     overviewCardEmpty: "아직 자율 학습 기록이 없습니다. 언어를 고르고 가장 낮은 단계부터 시작해 보세요.",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts}회 완료${avgScore === null ? "" : ` · 평균 ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts}회 완료${avgScore === null ? "" : ` · 최근 평균 ${avgScore}%`}`,
     overviewOpenSelfLearn: "자율 학습 열기",
     overviewOpenClasses: "수업 열기",
     languageLabel: "학습 언어",

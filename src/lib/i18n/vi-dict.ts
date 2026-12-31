@@ -504,6 +504,7 @@
       savedAt: (time: string) => `Đã lưu lúc ${time}`,
       saveFailed: "Chưa lưu được. Hệ thống sẽ thử lại.",
       timeUp: "Hết giờ. Đang nộp bài…",
+      savedOnly: "Đã hết giờ làm bài. Hãy nộp bài để hệ thống chấm những câu đã lưu.",
     },
   },
   practice: {
@@ -614,7 +615,7 @@
     levels: { starting: "Khởi động", progressing: "Đang tiến bộ", solid: "Vững vàng" },
     heading: "Thành thạo kỹ năng",
     average: (pct: number) => `Trung bình ${pct}%`,
-    explain: "Mức thành thạo được cập nhật tự động sau mỗi buổi luyện tập và bài kiểm tra hoàn thành.",
+    explain: "Mức thành thạo được cập nhật tự động sau mỗi buổi luyện tập. Điểm bài kiểm tra được xem riêng.",
     aria: (label: string, pct: number) => `Thành thạo ${label}: ${pct}%`,
     recorded: "Đã ghi nhận luyện tập",
     baseline: "Chưa luyện · Mức khởi đầu",
@@ -631,6 +632,7 @@
     targets: (tests: number, min: number, listening: number, writing: number, speaking: number) =>
       `Chỉ tiêu: ${tests} bài kiểm tra${min ? ` đạt từ ${min}/100` : ""} · ${listening} bài nghe · ${writing} bài viết · ${speaking} phút nói.`,
     noStudents: "Chưa có học viên trong lớp.",
+    endedBeforeJoin: "Mục tiêu này đã kết thúc trước khi các học viên hiện tại vào lớp.",
     aria: (name: string) => `Tiến độ ${name}`,
     details: "Chi tiết chỉ tiêu",
   },
@@ -971,10 +973,9 @@
     noAiNoMatch: "Hôm nay AI của lớp đã hết lượt và chưa tìm thấy đoạn tài liệu nào khớp với câu hỏi.",
     noAiEscalated: "Câu hỏi đã được chuyển cho giáo viên. Bạn sẽ thấy câu trả lời trong mục câu hỏi của lớp.",
     noAiContext: (excerpts: number) => `Chế độ không AI (hết lượt AI). Đã gửi học viên ${excerpts} đoạn tài liệu khớp nhất.`,
-    autoEscalatedNoChunks: (intent: string, reason: string) =>
-      `Tự động chuyển tiếp (${intent}): Không tìm thấy đoạn tài liệu khớp từ khóa. Lý do: ${reason}`,
-    autoEscalatedWeak: (intent: string, count: number, reason: string) =>
-      `Tự động chuyển tiếp (${intent}): Đã tra cứu ${count} đoạn tài liệu nhưng nội dung chưa đủ để trả lời. Lý do: ${reason}`,
+    autoEscalatedNoChunks: "Tự động chuyển tiếp: Không tìm thấy đoạn tài liệu khớp từ khóa.",
+    autoEscalatedWeak: (count: number, reason: string) =>
+      `Tự động chuyển tiếp: Đã tra cứu ${count} đoạn tài liệu nhưng nội dung chưa đủ để trả lời.${reason && ` Lý do: ${reason}`}`,
   },
   tutorAgent: {
     escalatedContext: (intent: string, reason: string, steps: string) =>
@@ -1420,7 +1421,7 @@
     intro: "Chọn ngôn ngữ, học ngữ pháp hoặc từ vựng, làm bài tập và ôn lại đúng lúc sắp quên.",
     overviewCardTitle: "Tiến độ Tự học",
     overviewCardEmpty: "Chưa có lượt tự luyện nào. Hãy chọn một ngôn ngữ và bắt đầu từ cấp thấp nhất.",
-    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} lượt đã hoàn thành${avgScore === null ? "" : ` · Điểm trung bình ${avgScore}%`}`,
+    overviewCardStats: (attempts: number, avgScore: number | null) => `${attempts} lượt đã hoàn thành${avgScore === null ? "" : ` · Điểm trung bình gần đây ${avgScore}%`}`,
     overviewOpenSelfLearn: "Vào Tự học",
     overviewOpenClasses: "Vào Lớp học",
     languageLabel: "Ngôn ngữ tự học",

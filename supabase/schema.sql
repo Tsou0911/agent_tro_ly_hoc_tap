@@ -546,6 +546,8 @@ create index consents_student_idx on public.consents (student_id, kind, created_
 create index writing_baselines_student_idx on public.writing_baselines (student_id, created_at desc);
 create index tutor_messages_owner_idx on public.tutor_messages (group_id, student_id, created_at desc);
 create index mewmew_messages_owner_idx on public.mewmew_messages (group_id, student_id, context_key, created_at desc);
+create index tutor_messages_student_idx on public.tutor_messages (student_id, created_at); -- limit_rows
+create index mewmew_messages_student_idx on public.mewmew_messages (student_id, created_at);
 create index lesson_hints_group_idx on public.lesson_hints (group_id, created_at);
 create index practice_sets_group_idx on public.practice_sets (group_id, material_id);
 create index activity_events_group_id_idx on public.activity_events (group_id, student_id, created_at);
@@ -1318,13 +1320,15 @@ begin
 end;
 $$;
 
--- Caps escalations per student per group per rolling day (no-AI mode and direct inserts alike).
+-- Caps escalations per student per rolling day over all classes (no-AI mode and direct inserts alike).
 -- Definer: during an exam the student cannot read their own escalations, and the count must still see them.
 create function learning_private.limit_escalations() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
+  -- One at a time per student, or parallel requests would all see the old count.
+  perform pg_advisory_xact_lock(hashtextextended('rows:escalations:' || new.student_id, 0));
   if (select count(*) from public.escalations e
-      where e.group_id = new.group_id and e.student_id = new.student_id and e.created_at > now() - interval '1 day') >= 30 then
+      where e.student_id = new.student_id and e.created_at > now() - interval '1 day') >= 30 then
     raise exception 'Bạn đã gửi 30 câu hỏi cho giáo viên trong 24 giờ qua. Hãy chờ giáo viên trả lời trước khi gửi thêm.';
   end if;
   return new;
@@ -1335,7 +1339,8 @@ create trigger limit_escalations
 before insert on public.escalations for each row execute function learning_private.limit_escalations();
 
 -- At most N rows per parent, optionally per rolling interval: arguments are the column, N and the interval.
--- Teachers write these tables directly, and the free database holds 500 MB for everybody.
+-- Teachers write these tables directly, and the free database holds 500 MB for everybody. Caps per class multiply by the
+-- number of classes.
 create function learning_private.limit_rows() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare used integer;
@@ -1355,17 +1360,22 @@ begin
 end;
 $$;
 create trigger limit_rows before insert on public.groups
-for each row execute function learning_private.limit_rows('teacher_id', '100');
+for each row execute function learning_private.limit_rows('teacher_id', '30');
 create trigger limit_rows before insert on public.aims
-for each row execute function learning_private.limit_rows('group_id', '300');
+for each row execute function learning_private.limit_rows('group_id', '100');
 create trigger limit_rows before insert on public.lesson_hints
-for each row execute function learning_private.limit_rows('group_id', '500');
+for each row execute function learning_private.limit_rows('group_id', '200');
 create trigger limit_rows before insert on public.tests
-for each row execute function learning_private.limit_rows('creator_id', '40', '1 day');
+for each row execute function learning_private.limit_rows('creator_id', '20', '1 day');
 create trigger limit_rows before insert on public.weekly_reflections
 for each row execute function learning_private.limit_rows('student_id', '20', '1 day');
 create trigger limit_rows before insert on public.practice_sessions
 for each row execute function learning_private.limit_rows('student_id', '100', '1 day'); -- reading practice uses no AI, so no other cap covers it
+-- Two rows a turn. Refused and off-topic turns use no AI, so no other cap covers them.
+create trigger limit_rows before insert on public.tutor_messages
+for each row execute function learning_private.limit_rows('student_id', '400', '1 day');
+create trigger limit_rows before insert on public.mewmew_messages
+for each row execute function learning_private.limit_rows('student_id', '400', '1 day');
 
 create function learning_private.log_practice_completion() returns trigger
 language plpgsql set search_path = '' as $$
@@ -1564,8 +1574,13 @@ begin
   select q.id, q.order_index, q.question_type, q.prompt, q.options, attempt_answers ->> q.id::text,
     learning_private.answer_share(q.question_type, q.options, q.correct_answer, attempt_answers ->> q.id::text) = 1
   from public.test_questions q
+  join public.tests t on t.id = q.test_id
+  left join public.test_sections s on s.id = q.section_id
+  left join public.exam_sessions e on e.test_id = q.test_id and e.student_id = (select auth.uid())
   where q.test_id = attempt_test
-  order by q.order_index;
+  -- The order the student saw (exam_questions), so question numbers match.
+  order by s.order_index nulls first,
+    (case when t.shuffle_questions then md5(e.order_seed::text || ':' || q.id::text) end) collate "C", q.order_index;
 end;
 $$;
 

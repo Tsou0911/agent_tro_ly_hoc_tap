@@ -39,7 +39,8 @@ export function POST() {
     let status: "ok" | "invalid" | "quota_exhausted" = "ok";
     try {
       await complete(config, "FAST", [{ role: "user", content: "Reply with the single word: ok" }]);
-      await completeJson(config, "SMART", [{ role: "user", content: 'Return exactly this JSON object: {"ok": true}' }], z.object({ ok: z.boolean() }));
+      // Without the fallback to the FAST model, which would hide a wrong SMART name.
+      await completeJson({ ...config, models: { ...config.models, fast: [] } }, "SMART", [{ role: "user", content: 'Return exactly this JSON object: {"ok": true}' }], z.object({ ok: z.boolean() }));
     } catch (err) {
       if (!(err instanceof LlmProviderError)) {
         // Wrong model name, busy provider or unreadable JSON: report it, keep the stored status.

@@ -10,9 +10,7 @@ export async function updateSession(request: NextRequest) {
   const area = /^\/(teacher|student)(?:\/|$)/.exec(pathname)?.[1];
   const isAuthPage = pathname === "/login" || pathname === "/register";
   function redirect(destination: string, next?: string) {
-    const url = request.nextUrl.clone();
-    url.pathname = destination;
-    url.search = "";
+    const url = new URL(destination, request.nextUrl.origin); // the destination may carry a query
     if (destination === "/login" && next) url.searchParams.set("next", next);
     const redirectResponse = NextResponse.redirect(url);
     response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));

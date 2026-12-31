@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { classLanguage, findLanguage, isSelfLearnLanguage, isVietnamese, languageName, LANGUAGES, SELF_LEARN_LANGUAGES } from "./languages";
+import { registerDicts } from "./i18n";
+import { enDict } from "./i18n/en";
+import { registerServerLocaleGetter } from "./i18n/store";
 import { vi as strings } from "./i18n/vi";
 
 it("isVietnamese tells a translation from text left in the class language", () => {
@@ -43,4 +46,15 @@ describe("findLanguage", () => {
 it("shows a listed class language in the UI language and keeps a teacher's own text", () => {
   expect(["Chinese", "中文", " english "].map(classLanguage)).toEqual(["Tiếng Trung", "Tiếng Trung", "Tiếng Anh"]);
   expect(classLanguage("Tiếng Nhật N5")).toBe("Tiếng Nhật N5");
+});
+
+it("knows the stored Vietnamese name in every UI language", () => {
+  registerDicts({ en: enDict });
+  registerServerLocaleGetter(() => "en");
+  try {
+    expect(findLanguage("Tiếng Nhật")?.code).toBe("ja-JP");
+    expect(["Tiếng Nhật", "Tiếng Đức"].map(classLanguage)).toEqual(["Japanese", "German"]);
+  } finally {
+    registerServerLocaleGetter(() => undefined);
+  }
 });
