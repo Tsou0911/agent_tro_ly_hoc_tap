@@ -430,6 +430,12 @@ describe("Phase B cost controls (max_tokens + per-turn call budget)", () => {
     }
   });
 
+  it("gives the JSON retry more room, so a reply cut off at the cap is not cut off again", async () => {
+    fetchMock.mockResolvedValueOnce(ok('{"a":')).mockResolvedValueOnce(ok('{"a":1}'));
+    await expect(completeJson(envLlmConfig(), "SMART", msgs, z.object({ a: z.number() }))).resolves.toEqual({ a: 1 });
+    expect(fetchMock.mock.calls.map((call) => JSON.parse((call[1] as RequestInit).body as string).max_tokens)).toEqual([MAX_REPLY_TOKENS, MAX_REASONING_REPLY_TOKENS]);
+  });
+
   it("enforces hard <= 2 provider calls per turn even when completeJson retries", async () => {
     fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok("still not json")).mockResolvedValueOnce(ok('{"a":1}'));
     const budgeted = { ...envLlmConfig(), budget: { maxCalls: 2, used: 0 } };

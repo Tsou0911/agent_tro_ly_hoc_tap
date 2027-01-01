@@ -141,7 +141,7 @@ async function reportUsage(config: LlmConfig, model: string, usage: RawUsage) {
   }
 }
 
-async function callModel(config: LlmConfig, model: string, messages: ChatMessage[], json: boolean): Promise<Attempt> {
+async function callModel(config: LlmConfig, model: string, messages: ChatMessage[], json: boolean, maxTokens = maxReplyTokensFor(model)): Promise<Attempt> {
   const baseUrl = config.baseUrl.replace(/\/+$/, "");
   const remaining = Math.min(TIMEOUT_MS, (config.deadlineAt ?? Infinity) - (config.reserveMs ?? 0) - Date.now());
   if (remaining <= 0) return { kind: "busy" };
@@ -161,7 +161,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model, messages, temperature: 0.25, max_tokens: maxReplyTokensFor(model),
+        model, messages, temperature: 0.25, max_tokens: maxTokens,
         stream: false, // some gateways stream unless told not to
         ...(json && { response_format: { type: "json_object" } }),
       }),
@@ -200,7 +200,7 @@ async function callModel(config: LlmConfig, model: string, messages: ChatMessage
 const MIN_SPLIT_MS = 10_000;
 
 /** Chat completion; when the provider fails for any reason its backups are tried, and the first error is the one reported. */
-export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false): Promise<string> {
+export async function complete(config: LlmConfig, tier: Tier, messages: ChatMessage[], json = false, maxTokens?: number): Promise<string> {
   const { backups = [], deadlineAt, budget, onUsage } = config;
   const used = budget?.used ?? 0;
   let firstError: unknown;
@@ -211,7 +211,7 @@ export async function complete(config: LlmConfig, tier: Tier, messages: ChatMess
       const reserveMs = provider.reserveMs ?? 0;
       const left = deadlineAt !== undefined && i < providers.length - 1 ? deadlineAt - reserveMs - Date.now() : 0;
       const half = left > MIN_SPLIT_MS ? left / 2 : 0;
-      return await completeWith({ ...provider, reserveMs: reserveMs + half }, tier, messages, json);
+      return await completeWith({ ...provider, reserveMs: reserveMs + half }, tier, messages, json, maxTokens);
     } catch (error) {
       if (!(error instanceof HttpError)) throw error;
       firstError ??= error;
@@ -227,7 +227,7 @@ export async function complete(config: LlmConfig, tier: Tier, messages: ChatMess
  * 401/403/402/insufficient_quota → LlmProviderError at once; 429/503/404 → next model; network/5xx → retry once on same model; timeout → no retry.
  * Nothing left to try → LlmUnavailableError; no vision model at all → plain OCR_REQUIRED, which withLlm passes on at once.
  */
-async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage[], json: boolean): Promise<string> {
+async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage[], json: boolean, maxTokens?: number): Promise<string> {
   const models = modelChain(config, tier);
   if (!models.length) {
     if (tier === "VISION") throw new HttpError(422, vi.llm.ocrRequired, "OCR_REQUIRED");
@@ -235,9 +235,9 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
   }
   let sawBusy = false;
   for (const model of models) {
-    let result = await callModel(config, model, messages, json);
+    let result = await callModel(config, model, messages, json, maxTokens);
     if (result.kind === "retryable") {
-      const retry = await callModel(config, model, messages, json);
+      const retry = await callModel(config, model, messages, json, maxTokens);
       if (retry.kind !== "out_of_calls") result = retry;
     }
     if (result.kind === "ok") return result.content;
@@ -260,7 +260,8 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
 export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0 && config.budget && config.budget.used >= config.budget.maxCalls) break;
-    const raw = await complete(config, tier, messages, true).catch((error) => {
+    // A model that thinks without REASONING_MODEL_RE knowing it runs into the normal cap: the same cap would cut the retry off too.
+    const raw = await complete(config, tier, messages, true, attempt > 0 ? MAX_REASONING_REPLY_TOKENS : undefined).catch((error) => {
       if (error instanceof HttpError && error.status === 502) return ""; // an empty reply is a bad reply: asked once more
       throw error;
     });
