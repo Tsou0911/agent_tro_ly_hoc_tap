@@ -2,12 +2,13 @@ import type { Dict } from "./vi-dict";
 
 export const koDict: Dict = {
   metadata: {
-    title: "LinguaCompanion · 외국어 학습",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · 외국어 학습",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "계획하고, 연습하고, 돌아보는 순환 과정으로 외국어를 학습하는 공간입니다.",
   },
   brand: {
-    homeLabel: "LinguaCompanion · 홈",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · 홈",
   },
   home: {
     login: "로그인",
@@ -48,7 +49,7 @@ export const koDict: Dict = {
     registerHeading: "계정 만들기",
     loginHeading: "로그인",
     registerIntro: "역할을 선택하여 나만의 학습 공간을 시작하세요.",
-    loginIntro: "LinguaCompanion에서 학습을 이어가세요.",
+    loginIntro: "Trợ Lý Học Tập에서 학습을 이어가세요.",
     roleLabel: "내 역할",
     teacher: "선생님",
     student: "학생",
@@ -921,7 +922,7 @@ export const koDict: Dict = {
     /** M9-02c */
     memory: {
       heading: "Mewmew가 기억하는 나의 학습 정보",
-      intro: "질문하실 때 선호하는 설명 방식과 자주 틀리는 문항 유형 이름이 질문과 함께 AI에게 전달됩니다(시험 복습 포함). 이 항목은 LinguaCompanion에서 선생님이 볼 수 없습니다.",
+      intro: "질문하실 때 선호하는 설명 방식과 자주 틀리는 문항 유형 이름이 질문과 함께 AI에게 전달됩니다(시험 복습 포함). 이 항목은 Trợ Lý Học Tập에서 선생님이 볼 수 없습니다.",
       style: "선호하는 설명 방식",
       styles: { short: "간단명료하게", steps: "단계별로 차근차근", examples: "예시를 많이" },
       use: "내가 자주 틀리는 문항 유형 참고하기",

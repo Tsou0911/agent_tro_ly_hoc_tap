@@ -1,11 +1,12 @@
 ﻿export const viDict = {
   metadata: {
-    title: "LinguaCompanion · Học ngoại ngữ",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · Học ngoại ngữ",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "Không gian học ngoại ngữ theo chu trình lên kế hoạch, luyện tập và nhìn lại.",
   },
   brand: {
-    homeLabel: "LinguaCompanion · Trang chủ",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · Trang chủ",
   },
   home: {
     login: "Đăng nhập",
@@ -46,7 +47,7 @@
     registerHeading: "Tạo tài khoản",
     loginHeading: "Đăng nhập",
     registerIntro: "Chọn vai trò để mở không gian học tập của bạn.",
-    loginIntro: "Tiếp tục buổi học của bạn tại LinguaCompanion.",
+    loginIntro: "Tiếp tục buổi học của bạn tại Trợ Lý Học Tập.",
     roleLabel: "Vai trò của bạn",
     teacher: "Giáo viên",
     student: "Học viên",
@@ -919,7 +920,7 @@
     /** M9-02c */
     memory: {
       heading: "Mewmew nhớ gì về bạn",
-      intro: "Khi bạn hỏi, cách giải thích bạn chọn và tên các dạng câu bạn hay sai được gửi tới AI cùng câu hỏi, kể cả lúc xem lại bài kiểm tra. Giáo viên không xem được mục này trong LinguaCompanion.",
+      intro: "Khi bạn hỏi, cách giải thích bạn chọn và tên các dạng câu bạn hay sai được gửi tới AI cùng câu hỏi, kể cả lúc xem lại bài kiểm tra. Giáo viên không xem được mục này trong Trợ Lý Học Tập.",
       style: "Cách giải thích bạn thích",
       styles: { short: "Ngắn gọn", steps: "Từng bước", examples: "Nhiều ví dụ" },
       use: "Để ý dạng câu mình hay sai",

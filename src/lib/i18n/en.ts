@@ -2,12 +2,13 @@ import type { Dict } from "./vi-dict";
 
 export const enDict: Dict = {
   metadata: {
-    title: "LinguaCompanion · Language Learning",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · Language Learning",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "A language-learning space built around the Plan, Do, and Reflect cycle.",
   },
   brand: {
-    homeLabel: "LinguaCompanion · Home",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · Home",
   },
   home: {
     login: "Log in",
@@ -48,7 +49,7 @@ export const enDict: Dict = {
     registerHeading: "Create account",
     loginHeading: "Log in",
     registerIntro: "Choose your role to open your learning space.",
-    loginIntro: "Continue your session at LinguaCompanion.",
+    loginIntro: "Continue your session at Trợ Lý Học Tập.",
     roleLabel: "Your role",
     teacher: "Teacher",
     student: "Student",
@@ -921,7 +922,7 @@ export const enDict: Dict = {
     /** M9-02c */
     memory: {
       heading: "What Mewmew remembers about you",
-      intro: "When you ask, your preferred explanation style and the question types you miss often are sent to the AI with your question, including during test review. Teachers cannot see this section in LinguaCompanion.",
+      intro: "When you ask, your preferred explanation style and the question types you miss often are sent to the AI with your question, including during test review. Teachers cannot see this section in Trợ Lý Học Tập.",
       style: "Preferred explanation style",
       styles: { short: "Concise", steps: "Step by step", examples: "Lots of examples" },
       use: "Pay attention to question types I often miss",

@@ -2,12 +2,13 @@ import type { Dict } from "./vi-dict";
 
 export const jaDict: Dict = {
   metadata: {
-    title: "LinguaCompanion · 語学学習",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · 語学学習",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "計画・実践・振り返りのサイクルで学ぶ語学学習スペースです。",
   },
   brand: {
-    homeLabel: "LinguaCompanion · ホーム",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · ホーム",
   },
   home: {
     login: "ログイン",
@@ -48,7 +49,7 @@ export const jaDict: Dict = {
     registerHeading: "アカウント作成",
     loginHeading: "ログイン",
     registerIntro: "学習スペースを開くために役割を選択してください。",
-    loginIntro: "LinguaCompanion で学習を続けましょう。",
+    loginIntro: "Trợ Lý Học Tập で学習を続けましょう。",
     roleLabel: "あなたの役割",
     teacher: "先生",
     student: "学生",

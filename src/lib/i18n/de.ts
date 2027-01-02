@@ -2,12 +2,13 @@ import type { Dict } from "./vi-dict";
 
 export const deDict: Dict = {
   metadata: {
-    title: "LinguaCompanion · Sprachen lernen",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · Sprachen lernen",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "Sprachlernbereich nach dem Zyklus Planen, Üben und Reflektieren.",
   },
   brand: {
-    homeLabel: "LinguaCompanion · Startseite",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · Startseite",
   },
   home: {
     login: "Anmelden",
@@ -48,7 +49,7 @@ export const deDict: Dict = {
     registerHeading: "Konto erstellen",
     loginHeading: "Anmelden",
     registerIntro: "Wähle deine Rolle, um deinen Lernbereich zu öffnen.",
-    loginIntro: "Setze deine Lerneinheit bei LinguaCompanion fort.",
+    loginIntro: "Setze deine Lerneinheit bei Trợ Lý Học Tập fort.",
     roleLabel: "Deine Rolle",
     teacher: "Lehrkraft",
     student: "Studierende",
@@ -828,7 +829,7 @@ export const deDict: Dict = {
     /** M9-02c */
     memory: {
       heading: "Was Mewmew sich über dich merkt",
-      intro: "Wenn du fragst, werden deine bevorzugte Erklärungsart und die Fragetypen, bei denen du häufiger Fehler machst, zusammen mit der Frage an die KI gesendet – auch bei der Testnachbesprechung. Lehrkräfte sehen diesen Bereich in LinguaCompanion nicht.",
+      intro: "Wenn du fragst, werden deine bevorzugte Erklärungsart und die Fragetypen, bei denen du häufiger Fehler machst, zusammen mit der Frage an die KI gesendet – auch bei der Testnachbesprechung. Lehrkräfte sehen diesen Bereich in Trợ Lý Học Tập nicht.",
       style: "Bevorzugte Erklärungsart",
       styles: { short: "Kurz & knapp", steps: "Schritt für Schritt", examples: "Viele Beispiele" },
       use: "Auf meine häufigen Fehlertypen achten",

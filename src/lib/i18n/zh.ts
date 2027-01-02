@@ -2,12 +2,13 @@ import type { Dict } from "./vi-dict";
 
 export const zhDict: Dict = {
   metadata: {
-    title: "LinguaCompanion · 外语学习",
-    titleTemplate: "%s · LinguaCompanion",
+    title: "Trợ Lý Học Tập · 外语学习",
+    titleTemplate: "%s · Trợ Lý Học Tập",
     description: "遵循“计划、练习、回顾”循环的外语学习空间。",
   },
   brand: {
-    homeLabel: "LinguaCompanion · 首页",
+    name: "Trợ Lý Học Tập",
+    homeLabel: "Trợ Lý Học Tập · 首页",
   },
   home: {
     login: "登录",
@@ -48,7 +49,7 @@ export const zhDict: Dict = {
     registerHeading: "创建账号",
     loginHeading: "登录",
     registerIntro: "选择身份，开启你的专属学习空间。",
-    loginIntro: "在 LinguaCompanion 继续你的学习。",
+    loginIntro: "在 Trợ Lý Học Tập 继续你的学习。",
     roleLabel: "你的身份",
     teacher: "教师",
     student: "学生",
@@ -921,7 +922,7 @@ export const zhDict: Dict = {
     /** M9-02c */
     memory: {
       heading: "Mewmew 记住了关于你的哪些信息",
-      intro: "你提问时（包括测验复盘时），你偏好的讲解方式和你常出错的题型名称会连同问题一起发送给 AI。教师无法在 LinguaCompanion 中查看这一项。",
+      intro: "你提问时（包括测验复盘时），你偏好的讲解方式和你常出错的题型名称会连同问题一起发送给 AI。教师无法在 Trợ Lý Học Tập 中查看这一项。",
       style: "你喜欢的讲解方式",
       styles: { short: "简明扼要", steps: "分步讲解", examples: "多举例子" },
       use: "关注我常出错的题型",

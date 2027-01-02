@@ -43,7 +43,7 @@ export function InviteActions({ code, name }: { code: string; name?: string }) {
     if (!canvas.current) return
     const link = document.createElement("a")
     link.href = canvas.current.toDataURL("image/png")
-    link.download = "linguacompanion-" + code + ".png"
+    link.download = "tro-ly-hoc-tap-" + code + ".png"
     link.click()
   }
 

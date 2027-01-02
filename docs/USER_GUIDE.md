@@ -1,6 +1,6 @@
-# Hướng dẫn sử dụng LinguaCompanion
+# Hướng dẫn sử dụng Trợ Lý Học Tập
 
-LinguaCompanion giúp giáo viên tổ chức lớp ngoại ngữ và giúp học viên tự học theo chu trình **Lên kế hoạch → Luyện tập → Nhìn lại**. Trợ giảng AI chỉ trả lời dựa trên tài liệu giáo viên tải lên và luôn ghi rõ nguồn.
+Trợ Lý Học Tập giúp giáo viên tổ chức lớp ngoại ngữ và giúp học viên tự học theo chu trình **Lên kế hoạch → Luyện tập → Nhìn lại**. Trợ giảng AI chỉ trả lời dựa trên tài liệu giáo viên tải lên và luôn ghi rõ nguồn.
 
 - [Phần A — Giáo viên](#phần-a--giáo-viên)
 - [Phần B — Học viên](#phần-b--học-viên)
