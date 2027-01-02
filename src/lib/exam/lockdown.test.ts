@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blockedKey, EventBuffer, MAX_BATCH } from './lockdown'
+import { AwayTimer, blockedKey, EventBuffer, MAX_BATCH } from './lockdown'
 
 const at = new Date('2026-12-17T09:00:00Z')
 const key = (k: string, mods: Partial<{ code: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) =>
@@ -31,6 +31,38 @@ describe('EventBuffer (M8-04)', () => {
     buffer.push('cut', undefined, at)
     buffer.putBack(failed)
     expect(buffer.take().map(e => [e.seq, e.type])).toEqual([[1, 'copy'], [2, 'cut']])
+  })
+})
+
+describe('AwayTimer (AUD-13)', () => {
+  const start = at.getTime()
+  it('reports one violation early, then the full time under the same seq', () => {
+    const buffer = new EventBuffer(0)
+    const away = new AwayTimer(buffer)
+    away.leave('blur', start)
+    away.leave('visibility_hidden', start + 10)
+    const sent = () => buffer.take().map(e => [e.seq, e.type, e.client_at, e.meta?.away_ms])
+    away.report(false, start + 5_000)
+    expect(sent()).toEqual([[1, 'blur', at.toISOString(), '5000']])
+    away.report(false, start + 10_000) // the 5 s flush does not send it again
+    expect(sent()).toEqual([])
+    away.report(true, start + 30_000)
+    away.report(true, start + 60_000) // offline: the copy still waiting is changed, not doubled
+    away.back(start + 300_000)
+    away.back(start + 400_000)
+    expect(sent()).toEqual([[1, 'blur', at.toISOString(), '300000']])
+  })
+
+  it('ignores less than 2 seconds and gives the next absence its own event', () => {
+    const buffer = new EventBuffer(0)
+    const away = new AwayTimer(buffer)
+    away.leave('blur', start)
+    away.back(start + 1_999)
+    away.leave('blur', start + 5_000)
+    away.back(start + 8_000)
+    away.leave('blur', start + 20_000)
+    away.back(start + 23_000)
+    expect(buffer.take().map(e => [e.seq, e.meta?.away_ms])).toEqual([[1, '3000'], [2, '3000']])
   })
 })
 

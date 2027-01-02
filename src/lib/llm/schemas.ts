@@ -1,15 +1,24 @@
 import { z } from "zod";
 
-/** Tutor answer: every part must cite 1-5 retrieved chunk ids; empty parts signals insufficient source. */
+/** Keywords for one more search of the class materials. A bad value is dropped: it must not cost the whole reply. */
+const searchAgain = z.string().trim().max(200).optional().catch(undefined);
+
+/** Tutor answer: single-call discriminated outcome (answer/escalate/refuse/offtopic/practice) with verified citations. */
 export const sourceAnswer = z.object({
+  outcome: z.enum(["answer", "escalate", "do_my_work", "out_of_scope", "practice_request"]).default("answer"),
+  reason: z.string().trim().max(300).optional().catch(undefined),
+  search: searchAgain,
+  // The prompts ask for fewer points; a complete answer with a few more is still a good answer.
   parts: z
     .array(
       z.object({
         text: z.string().trim().min(1).max(1400),
-        source_ids: z.array(z.string().uuid()).min(1).max(5),
+        // Checked against this turn's passages by the caller, not by format. A point without a source is dropped there, not the whole reply.
+        source_ids: z.array(z.string().trim().min(1)).max(5),
       }),
     )
-    .max(4),
+    .max(8)
+    .default([]), // a refusal or an escalation may leave it out
 });
 export type SourceAnswer = z.infer<typeof sourceAnswer>;
 
@@ -57,6 +66,15 @@ export const reflectorStep = z.object({
   next_week_action: reflectionField,
 }).refine((step) => !step.done || Boolean(step.next_week_action), { path: ["next_week_action"] });
 export type ReflectorStep = z.infer<typeof reflectorStep>;
+
+/** One Mewmew reply (M9-02a): up to three cited points and one guiding question. source_ids are the S1…Sn labels of this turn. */
+export const mewmewReply = z.object({
+  off_topic: z.boolean().default(false),
+  parts: z.array(z.object({ text: z.string().trim().min(1).max(600), source_ids: z.array(z.string()).max(3) })).max(3),
+  question: z.string().trim().max(300),
+  search: searchAgain,
+});
+export type MewmewReply = z.infer<typeof mewmewReply>;
 
 /** Intent classification for student questions in the AI tutor pipeline. */
 export const intentSchema = z.object({

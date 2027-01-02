@@ -2,18 +2,19 @@ import Link from "next/link";
 import { vi } from "@/lib/i18n/vi";
 import { dateLabel, Empty } from "../common";
 import { Publish } from "../tests/teacher-actions";
-import { TestBuilder } from "../tests/test-builder";
+import type { Ref } from "react";
+import { TestBuilder, type AddProposals } from "../tests/test-builder";
 import type { GroupTestItem } from "./types";
 
 const t = vi.classTabs;
 
-export function TestsPanel({ groupId, tests }: { groupId: string; tests: GroupTestItem[] }) {
+export function TestsPanel({ groupId, tests, addRef }: { groupId: string; tests: GroupTestItem[]; addRef: Ref<AddProposals> }) {
   const gradingHref = `/teacher/tests?group=${groupId}`;
   return (
     <div className="learn-list">
       <details className="learn-box learn-details">
         <summary>{t.newTest}</summary>
-        <TestBuilder groupId={groupId} />
+        <TestBuilder groupId={groupId} addRef={addRef} />
       </details>
 
       <section className="learn-box">
@@ -34,11 +35,8 @@ export function TestsPanel({ groupId, tests }: { groupId: string; tests: GroupTe
               <div className="learn-row">
                 <h3>{test.title}</h3>
                 <span
-                  className={`learn-badge border ${
-                    test.is_published
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      : "border-amber-200 bg-amber-50 text-amber-900"
-                  }`}
+                  className="learn-badge"
+                  data-tone={test.is_published ? "ok" : "warn"}
                 >
                   {test.is_published ? t.published : t.draft}
                 </span>

@@ -1,9 +1,10 @@
 import type { Config } from "tailwindcss";
+// Values live in src/app/globals.css (:root).
 export default {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: { extend: { colors: {
-    background: "#faf9f4", foreground: "#192e28", primary: "#174e41",
-    border: "#d9ded5", muted: "#f1f3ec", card: "#ffffff",
+    background: "var(--page)", foreground: "var(--text)", border: "var(--line)", muted: "var(--page)", card: "var(--surface)",
+    primary: { DEFAULT: "var(--accent)", strong: "var(--accent-strong)", soft: "var(--accent-soft)" },
   } } },
   plugins: [],
 } satisfies Config;

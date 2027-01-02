@@ -74,29 +74,30 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<boolean
 
   cancelSpeech();
 
+  // One utterance per sentence: Chrome's online voices stop after about 15 seconds and then never report the end.
+  const sentences = text.match(/(?:[^.!?。！？\n]|[.!?](?!\s))+[.!?。！？]*/gu)?.filter((part) => /[\p{L}\p{N}]/u.test(part)) ?? [];
+  if (!sentences.length) sentences.push(text);
+  const voice = options.lang ? pickVoice(options.lang) : null;
+
   return new Promise<boolean>((resolve, reject) => {
-    const utterance = new Utterance(text);
-    if (options.lang) {
-      utterance.lang = options.lang;
-      const voice = pickVoice(options.lang);
-      if (voice) {
-        utterance.voice = voice;
-      }
-    }
-    if (typeof options.rate === "number") {
-      utterance.rate = options.rate;
-    }
+    sentences.forEach((sentence, i) => {
+      const utterance = new Utterance(sentence);
+      if (options.lang) utterance.lang = options.lang;
+      if (voice) utterance.voice = voice;
+      if (typeof options.rate === "number") utterance.rate = options.rate;
 
-    utterance.onend = () => resolve(true);
-    utterance.onerror = (event) => {
-      const code = event?.error ?? "";
-      if (code === "interrupted" || code === "canceled") {
-        resolve(false);
-        return;
-      }
-      reject(new Error(code || "speech_synthesis_error"));
-    };
+      if (i === sentences.length - 1) utterance.onend = () => resolve(true);
+      utterance.onerror = (event) => {
+        const code = event?.error ?? "";
+        if (code === "interrupted" || code === "canceled") {
+          resolve(false);
+          return;
+        }
+        reject(new Error(code || "speech_synthesis_error"));
+        cancelSpeech(); // the sentences still waiting
+      };
 
-    window.speechSynthesis.speak(utterance as unknown as SpeechSynthesisUtterance);
+      window.speechSynthesis.speak(utterance as unknown as SpeechSynthesisUtterance);
+    });
   });
 }

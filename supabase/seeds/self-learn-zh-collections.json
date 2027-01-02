@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "language": "zh-CN",
+  "level_system": "HSK",
+  "generated_at": "2026-12-29T00:00:00.000Z",
+  "knowledge_items": [
+    {
+      "slug": "zh-special-business-f5dc10e4",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "合同 (hétong) — hợp đồng",
+      "title_target": "合同",
+      "summary_vi": "合同 (hétong): hợp đồng.",
+      "body_vi": "Động từ 签 (ký) đi với 合同 (hợp đồng).",
+      "examples": [
+        {
+          "target": "双方已经签了合同。",
+          "pinyin": "Shuāngfāng yǐjīng qiān le hétong.",
+          "vi": "Hai bên đã ký hợp đồng."
+        }
+      ],
+      "search_keywords": "合同 hétong hetong chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-ff0b2077",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "客户 (kèhù) — khách hàng",
+      "title_target": "客户",
+      "summary_vi": "客户 (kèhù): khách hàng.",
+      "body_vi": "Lượng từ 位 chỉ dùng cho người, nên cần 客户.",
+      "examples": [
+        {
+          "target": "我们明天要去机场接一位重要的客户。",
+          "pinyin": "Wǒmen míngtiān yào qù jīchǎng jiē yí wèi zhòngyào de kèhù.",
+          "vi": "Ngày mai chúng tôi ra sân bay đón một khách hàng quan trọng."
+        }
+      ],
+      "search_keywords": "客户 kèhù kehu chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-cb340191",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "利润 (lìrùn) — lợi nhuận",
+      "title_target": "利润",
+      "summary_vi": "利润 (lìrùn): lợi nhuận.",
+      "body_vi": "Chi phí (成本) giảm thì lợi nhuận tăng.",
+      "examples": [
+        {
+          "target": "成本降低以后，公司的利润增加了。",
+          "pinyin": "Chéngběn jiàngdī yǐhòu, gōngsī de lìrùn zēngjiā le.",
+          "vi": "Sau khi chi phí giảm, lợi nhuận của công ty tăng lên."
+        }
+      ],
+      "search_keywords": "利润 lìrùn lirun chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-0030dfaf",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "发票 (fāpiào) — hóa đơn",
+      "title_target": "发票",
+      "summary_vi": "发票 (fāpiào): hóa đơn.",
+      "body_vi": "Cụm cố định 开发票 (xuất hóa đơn), lượng từ 张.",
+      "examples": [
+        {
+          "target": "付款以后，请给我开一张发票。",
+          "pinyin": "Fùkuǎn yǐhòu, qǐng gěi wǒ kāi yì zhāng fāpiào.",
+          "vi": "Sau khi thanh toán, xin xuất cho tôi một tờ hóa đơn."
+        }
+      ],
+      "search_keywords": "发票 fāpiào fapiao chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-552cacb8",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "市场 (shìchǎng) — thị trường",
+      "title_target": "市场",
+      "summary_vi": "市场 (shìchǎng): thị trường.",
+      "body_vi": "进入……市场 nghĩa là thâm nhập thị trường.",
+      "examples": [
+        {
+          "target": "这家公司打算进入越南市场。",
+          "pinyin": "Zhè jiā gōngsī dǎsuàn jìnrù Yuènán shìchǎng.",
+          "vi": "Công ty này dự định vào thị trường Việt Nam."
+        }
+      ],
+      "search_keywords": "市场 shìchǎng shichang chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-86590666",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "谈判 (tánpàn) — đàm phán",
+      "title_target": "谈判",
+      "summary_vi": "谈判 (tánpàn): đàm phán.",
+      "body_vi": "Hai bên đạt thỏa thuận (达成协议) là nhờ đàm phán.",
+      "examples": [
+        {
+          "target": "经过三天的谈判，双方终于达成了协议。",
+          "pinyin": "Jīngguò sān tiān de tánpàn, shuāngfāng zhōngyú dáchéng le xiéyì.",
+          "vi": "Sau ba ngày đàm phán, hai bên cuối cùng đã đạt được thỏa thuận."
+        }
+      ],
+      "search_keywords": "谈判 tánpàn tanpan chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-4c117f20",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "订单 (dìngdān) — đơn đặt hàng",
+      "title_target": "订单",
+      "summary_vi": "订单 (dìngdān): đơn đặt hàng.",
+      "body_vi": "Nhà máy nhận (收到) đơn đặt hàng cho một số lượng áo.",
+      "examples": [
+        {
+          "target": "工厂收到了五千件衬衫的订单。",
+          "pinyin": "Gōngchǎng shōudào le wǔqiān jiàn chènshān de dìngdān.",
+          "vi": "Nhà máy đã nhận đơn đặt hàng năm nghìn chiếc sơ mi."
+        }
+      ],
+      "search_keywords": "订单 dìngdān dingdan chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    },
+    {
+      "slug": "zh-special-business-551ce9c9",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "kind": "vocab",
+      "collection": "Chuyên ngành",
+      "topic": "Thương mại",
+      "title_vi": "出口 (chūkǒu) — xuất khẩu",
+      "title_target": "出口",
+      "summary_vi": "出口 (chūkǒu): xuất khẩu.",
+      "body_vi": "Mẫu 向 + nước + 出口 + hàng hóa.",
+      "examples": [
+        {
+          "target": "越南每年向很多国家出口大米。",
+          "pinyin": "Yuènán měi nián xiàng hěn duō guójiā chūkǒu dàmǐ.",
+          "vi": "Mỗi năm Việt Nam xuất khẩu gạo sang nhiều nước."
+        }
+      ],
+      "search_keywords": "出口 chūkǒu chukou chuyên ngành tu vung",
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "zh-special-business-gap",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "skill": "vocab",
+      "mode": "practice",
+      "title_vi": "Chuyên ngành · Thương mại",
+      "description_vi": "Chọn từ điền vào câu.",
+      "estimated_minutes": 5,
+      "source_attribution": "Nội dung gốc soạn cho dự án; không chép tài liệu có bản quyền"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "zh-special-business-f5dc10e4-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-f5dc10e4",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 0,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "双方已经签了___。",
+      "options": [
+        "客户",
+        "合同",
+        "利润",
+        "市场"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "合同"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Động từ 签 (ký) đi với 合同 (hợp đồng).\n\nCâu đầy đủ: 双方已经签了合同。\nPinyin: Shuāngfāng yǐjīng qiān le hétong.\nNghĩa: Hai bên đã ký hợp đồng.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-ff0b2077-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-ff0b2077",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 1,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "我们明天要去机场接一位重要的___。",
+      "options": [
+        "价格",
+        "利润",
+        "合同",
+        "客户"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "客户"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Lượng từ 位 chỉ dùng cho người, nên cần 客户.\n\nCâu đầy đủ: 我们明天要去机场接一位重要的客户。\nPinyin: Wǒmen míngtiān yào qù jīchǎng jiē yí wèi zhòngyào de kèhù.\nNghĩa: Ngày mai chúng tôi ra sân bay đón một khách hàng quan trọng.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-cb340191-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-cb340191",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 2,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "成本降低以后，公司的___增加了。",
+      "options": [
+        "地址",
+        "发票",
+        "利润",
+        "谈判"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "利润"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Chi phí (成本) giảm thì lợi nhuận tăng.\n\nCâu đầy đủ: 成本降低以后，公司的利润增加了。\nPinyin: Chéngběn jiàngdī yǐhòu, gōngsī de lìrùn zēngjiā le.\nNghĩa: Sau khi chi phí giảm, lợi nhuận của công ty tăng lên.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-0030dfaf-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-0030dfaf",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 3,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "付款以后，请给我开一张___。",
+      "options": [
+        "发票",
+        "市场",
+        "利润",
+        "客户"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "发票"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Cụm cố định 开发票 (xuất hóa đơn), lượng từ 张.\n\nCâu đầy đủ: 付款以后，请给我开一张发票。\nPinyin: Fùkuǎn yǐhòu, qǐng gěi wǒ kāi yì zhāng fāpiào.\nNghĩa: Sau khi thanh toán, xin xuất cho tôi một tờ hóa đơn.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-552cacb8-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-552cacb8",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 4,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "这家公司打算进入越南___。",
+      "options": [
+        "订单",
+        "市场",
+        "合同",
+        "发票"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "市场"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "进入……市场 nghĩa là thâm nhập thị trường.\n\nCâu đầy đủ: 这家公司打算进入越南市场。\nPinyin: Zhè jiā gōngsī dǎsuàn jìnrù Yuènán shìchǎng.\nNghĩa: Công ty này dự định vào thị trường Việt Nam.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-86590666-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-86590666",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 5,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "经过三天的___，双方终于达成了协议。",
+      "options": [
+        "运输",
+        "广告",
+        "谈判",
+        "包装"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "谈判"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Hai bên đạt thỏa thuận (达成协议) là nhờ đàm phán.\n\nCâu đầy đủ: 经过三天的谈判，双方终于达成了协议。\nPinyin: Jīngguò sān tiān de tánpàn, shuāngfāng zhōngyú dáchéng le xiéyì.\nNghĩa: Sau ba ngày đàm phán, hai bên cuối cùng đã đạt được thỏa thuận.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-4c117f20-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-4c117f20",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 6,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "工厂收到了五千件衬衫的___。",
+      "options": [
+        "订单",
+        "利润",
+        "市场",
+        "谈判"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "订单"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Nhà máy nhận (收到) đơn đặt hàng cho một số lượng áo.\n\nCâu đầy đủ: 工厂收到了五千件衬衫的订单。\nPinyin: Gōngchǎng shōudào le wǔqiān jiàn chènshān de dìngdān.\nNghĩa: Nhà máy đã nhận đơn đặt hàng năm nghìn chiếc sơ mi.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-special-business-551ce9c9-gap",
+      "exercise_set_slug": "zh-special-business-gap",
+      "knowledge_item_slug": "zh-special-business-551ce9c9",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK5",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 7,
+      "passage": null,
+      "audio_url": null,
+      "points": 1,
+      "prompt_vi": "Chọn từ phù hợp nhất để hoàn thành câu.",
+      "prompt_target": "越南每年向很多国家___大米。",
+      "options": [
+        "付款",
+        "谈判",
+        "出口",
+        "签名"
+      ],
+      "answer": {
+        "accepted_answers": [
+          "出口"
+        ],
+        "normalizer_profile": "exact",
+        "static_explanation_vi": "Mẫu 向 + nước + 出口 + hàng hóa.\n\nCâu đầy đủ: 越南每年向很多国家出口大米。\nPinyin: Yuènán měi nián xiàng hěn duō guójiā chūkǒu dàmǐ.\nNghĩa: Mỗi năm Việt Nam xuất khẩu gạo sang nhiều nước.",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

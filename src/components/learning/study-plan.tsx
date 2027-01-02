@@ -18,7 +18,7 @@ export function StudyPlan({ groupId, rows, today }: { groupId: string; rows: Stu
     {rows.length ? <ul className="learn-list">{rows.map((r) => <li key={r.day} className="learn-item">
       <div className="learn-row">
         <strong>{r.day === today ? t.today : dateLabel(r.day)}</strong>
-        <span className="learn-badge">{r.done ? t.done : t.todo}</span>
+        <span className="learn-badge" data-tone={r.done ? "ok" : undefined}>{r.done ? t.done : t.todo}</span>
       </div>
       <p>{t.item(t.skills[r.skill] ?? r.skill, r.minutes)}{r.title ? ` · ${r.title}` : ""}</p>
       {!r.done && r.day >= today && <Link className="learn-link" href={`/student/${r.title ? "materials" : "practice"}?group=${groupId}`}>{r.title ? t.openMaterials : t.practice}</Link>}

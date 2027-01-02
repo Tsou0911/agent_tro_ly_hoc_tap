@@ -25,7 +25,7 @@ export type WeeklyReportInput = {
   practice: { student_id: string; mode: PracticeMode; duration_seconds: number; created_at: string }[]
   escalations: { created_at: string; answered_at: string | null }[]
   events: { student_id: string; created_at: string }[]
-  mastery: { skill: Skill; mastery_prob: number }[]
+  mastery: { student_id: string; skill: Skill; mastery_prob: number }[]
 }
 
 /** Every number here is computed by code (rule 6); the LLM commentary may only repeat them. */
@@ -47,6 +47,23 @@ export type WeeklyFacts = {
   weakest_skill: Skill | null
 }
 
+const vnDay = (ms: number) => new Date(ms + VN_OFFSET_MS).toISOString().slice(0, 10)
+
+/** A daily aim over the days of the week so far: done when every day is met; today may still be open. */
+function dailyStatus(aim: AimTarget, work: Parameters<typeof computeAimProgress>[1], from: string, asOfDay: string, weekOver: boolean): AimStatus {
+  const missed: string[] = []
+  const to = aim.end_date < asOfDay ? aim.end_date : asOfDay
+  let days = 0
+  for (let ms = Date.parse(`${from}T00:00:00Z`); ms <= Date.parse(`${to}T00:00:00Z`); ms += DAY_MS) {
+    const day = new Date(ms).toISOString().slice(0, 10)
+    days += 1
+    if (computeAimProgress({ ...aim, cadence: 'once', start_date: day, end_date: day }, work, `${day}T12:00:00+07:00`).pct < 100) missed.push(day)
+  }
+  if (days > 0 && missed.length === 0) return 'done'
+  if (weekOver) return 'late'
+  return missed.some((day) => day < asOfDay) ? 'at_risk' : 'on_track'
+}
+
 export function weeklyReport(input: WeeklyReportInput): { facts: WeeklyFacts; inactiveStudentIds: string[] } {
   const week = weekOf(input.week)
   if (!week) throw new Error('invalid week')
@@ -54,6 +71,7 @@ export function weeklyReport(input: WeeklyReportInput): { facts: WeeklyFacts; in
   const asOf = Math.min(new Date(input.now).getTime(), week.toMs - 1)
 
   const students = input.members.filter((m) => Date.parse(m.joined_at) < week.toMs).map((m) => m.student_id)
+  const joined = new Map(input.members.map((m) => [m.student_id, vnDay(Date.parse(m.joined_at))]))
   const enrolled = new Set(students)
   const active = new Set(
     [
@@ -69,26 +87,31 @@ export function weeklyReport(input: WeeklyReportInput): { facts: WeeklyFacts; in
   const aimStatus: Record<AimStatus, number> = { done: 0, on_track: 0, at_risk: 0, late: 0 }
   for (const aim of aims) {
     for (const id of students) {
-      const result = computeAimProgress(
-        aim,
-        {
-          attempts: input.attempts.filter((a) => a.student_id === id),
-          practiceSessions: input.practice.filter((p) => p.student_id === id),
-        },
-        asOf,
-      )
-      aimStatus[result.status] += 1
+      const joinedDay = joined.get(id)!
+      if (aim.end_date < joinedDay) continue
+      const work = {
+        attempts: input.attempts.filter((a) => a.student_id === id),
+        practiceSessions: input.practice.filter((p) => p.student_id === id),
+      }
+      if (aim.cadence === 'daily') {
+        aimStatus[dailyStatus(aim, work, [week.start, aim.start_date, joinedDay].sort()[2], vnDay(asOf), new Date(input.now).getTime() >= week.toMs)] += 1
+        continue
+      }
+      const result = computeAimProgress(aim, work, asOf)
+      // asOf is the last moment of the week, when an aim ending that Sunday is not over yet: it is by the time of the report.
+      const missed = result.status !== 'done' && result.periods.period.end_date === week.end && new Date(input.now).getTime() >= week.toMs
+      aimStatus[missed ? 'late' : result.status] += 1
     }
   }
 
   const scores = input.attempts
-    .filter((a) => a.status === 'graded' && inWeek(a.submitted_at))
+    .filter((a) => a.status === 'graded' && enrolled.has(a.student_id) && inWeek(a.submitted_at))
     .map((a) => Number(a.teacher_score ?? a.auto_score))
-  const practice: Record<PracticeMode, number> = { listening: 0, speaking: 0, writing: 0, image: 0 }
-  for (const p of input.practice) if (inWeek(p.created_at)) practice[p.mode] += 1
+  const practice: Record<PracticeMode, number> = { listening: 0, speaking: 0, writing: 0, image: 0, reading: 0 }
+  for (const p of input.practice) if (enrolled.has(p.student_id) && inWeek(p.created_at)) practice[p.mode] += 1
 
   const bySkill = new Map<Skill, number[]>()
-  for (const row of input.mastery) bySkill.set(row.skill, [...(bySkill.get(row.skill) ?? []), Number(row.mastery_prob)])
+  for (const row of input.mastery) if (enrolled.has(row.student_id)) bySkill.set(row.skill, [...(bySkill.get(row.skill) ?? []), Number(row.mastery_prob)])
   const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length
   const weakest = [...bySkill].sort((a, b) => average(a[1]) - average(b[1]))[0]
 

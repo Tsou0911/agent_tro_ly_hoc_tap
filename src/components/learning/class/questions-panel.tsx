@@ -72,11 +72,8 @@ export function QuestionsPanel({ groupId, escalations, openCount }: { groupId: s
                 <p className="learn-subtle">{dateLabel(item.created_at, true)}</p>
               </div>
               <span
-                className={`learn-badge border ${
-                  item.status === "open"
-                    ? "border-amber-200 bg-amber-50 text-amber-900"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-800"
-                }`}
+                className="learn-badge"
+                data-tone={item.status === "open" ? "warn" : "ok"}
               >
                 {item.status === "open" ? t.open : t.answered}
               </span>

@@ -1,11 +1,12 @@
-import type { AimCadence, JoinMode } from "@/types/database";
-export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "progress", "report"] as const;
+import type { AimCadence, JoinMode, PracticeSetStatus } from "@/types/database";
+export const GROUP_TAB_KEYS = ["members", "aims", "materials", "tests", "questions", "hints", "progress", "report"] as const;
 
 export type GroupTabKey = (typeof GROUP_TAB_KEYS)[number];
 
 export interface GroupMemberItem {
   id: string;
   name: string;
+  nickname: string | null;
   joined_at: string;
   status: "active" | "pending";
 }
@@ -30,6 +31,13 @@ export interface GroupAimItem {
   target_speaking_mins: number;
 }
 
+export interface PracticeSetSummary {
+  questionsCount: number;
+  questionsStatus: PracticeSetStatus | null;
+  keywordsCount: number;
+  keywordsStatus: PracticeSetStatus | null;
+}
+
 export interface GroupMaterialItem {
   id: string;
   title: string;
@@ -39,6 +47,20 @@ export interface GroupMaterialItem {
   chunkCount: number;
   release_at: string | null;
   prerequisite_id: string | null;
+  practiceSets?: PracticeSetSummary;
+}
+
+export interface GroupHintItem {
+  id: string;
+  body: string;
+  material_id: string | null;
+  question_id: string | null;
+}
+
+/** A test question a hint can be attached to; the label is already shortened on the server. */
+export interface GroupQuestionItem {
+  id: string;
+  label: string;
 }
 
 export interface GroupTestItem {

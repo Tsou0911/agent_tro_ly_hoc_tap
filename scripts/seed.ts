@@ -25,11 +25,12 @@ async function seed() {
   const teacher = data.user.id
   const { data: profile } = await supabase.from('profiles').select('role').eq('id',teacher).single().throwOnError()
   if (profile.role !== 'teacher') throw new Error('Seed cần tài khoản đã xác nhận với vai trò giáo viên.')
-  const groupId = seedId(teacher,'english-class')
-  const { data: existing } = await supabase.from('groups').select('join_code').eq('id',groupId).maybeSingle().throwOnError()
+  const { data: existing } = await supabase.from('groups').select('id,join_code')
+    .eq('teacher_id',teacher).eq('name','English Café').order('created_at').limit(1).maybeSingle().throwOnError()
   const group = existing ?? (await supabase.from('groups').insert({
-    id: groupId, teacher_id: teacher, name: 'English Café', language: 'English'
-  }).select('join_code').single().throwOnError()).data
+    teacher_id: teacher, name: 'English Café', language: 'English'
+  }).select('id,join_code').single().throwOnError()).data
+  const groupId = group.id
 
   const aimId = seedId(teacher,'cafe-week')
   const start = new Date()
@@ -52,7 +53,9 @@ async function seed() {
     const objects = await bucket.list(groupId,{ search: filename })
     if (objects.error) throw objects.error
     if (!objects.data.some(object => object.name === filename)) {
-      const upload = await bucket.upload(path,Buffer.from(chunks.join('\n\n')),{ contentType: 'text/plain' })
+      // Giáo viên không tự ghi vào Storage được (AUD-04): chỉ khóa máy chủ tải tệp lên.
+      const admin = createClient<Database>(required('NEXT_PUBLIC_SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
+      const upload = await admin.storage.from('materials').upload(path,Buffer.from(chunks.join('\n\n')),{ contentType: 'text/plain' })
       if (upload.error) throw upload.error
     }
     await supabase.rpc('save_material',{ p_group_id: groupId, p_title: filename, p_file_url: path, p_file_type: 'text/plain', p_chunks: chunks }).throwOnError()

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, requireNoActiveTest, respond, session } from "@/lib/api";
+import { waitingQuestion } from "@/lib/ai/tutor/escalate";
 import { vi } from "@/lib/i18n/vi";
 
 const uuid = z.string().uuid();
@@ -16,6 +17,7 @@ const reply = z.object({
 export function GET(req: Request) {
   return respond(async () => {
     const ctx = await session();
+    await requireNoActiveTest(ctx);
     const groupId = new URL(req.url).searchParams.get("group_id");
     if (groupId !== null) {
       const parsedGroupId = uuid.parse(groupId);
@@ -40,6 +42,8 @@ export function POST(req: Request) {
     await requireNoActiveTest(ctx);
     const input = question.parse(await jsonBody(req));
     await requireGroup(ctx, input.group_id);
+    const waiting = await waitingQuestion(ctx, input.group_id, input.question);
+    if (waiting) return { id: waiting };
     const result = await ctx.db
       .from("escalations")
       .insert({ ...input, student_id: ctx.user.id })
@@ -71,9 +75,12 @@ export function PATCH(req: Request) {
       })
       .eq("id", input.id)
       .eq("group_id", existing.data.group_id)
+      // A second tab must not replace the reply the student already has.
+      .eq("status", "open")
       .select("id")
-      .single();
+      .maybeSingle();
     checkDb(result.error);
+    if (!result.data) throw new HttpError(409, vi.api.alreadyAnswered);
     return result.data;
   });
 }

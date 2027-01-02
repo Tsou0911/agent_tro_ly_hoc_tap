@@ -32,6 +32,8 @@ export type AimPeriodSummary = {
   periods_elapsed: number
   periods_total: number
   streak: number
+  /** Finished periods missed in a row up to now; 0 as soon as the running one is met. */
+  missed: number
 }
 
 export type AimAttemptInput = Pick<
@@ -299,7 +301,9 @@ export function computeAimProgress(
   const current = currentAimPeriod(aim, now) ?? { index: 0, start_date: aim.start_date, end_date: aim.end_date }
   const window = getAimWindowMs(current)
   const { pct, parts } = windowProgress(aim, inputs, window.startsAtMs, window.endsBeforeMs)
-  const status = resolveStatus(pct, nowMs, window.startsAtMs, window.endsBeforeMs)
+  const paced = resolveStatus(pct, nowMs, window.startsAtMs, window.endsBeforeMs)
+  // A single day is not behind schedule at 6 in the morning.
+  const status = aim.cadence === 'daily' && paced === 'at_risk' ? 'on_track' : paced
 
   const elapsed = all.filter(p => dayNumber(p.start_date) <= today)
   const met = elapsed.map(p => {
@@ -321,6 +325,7 @@ export function computeAimProgress(
       periods_elapsed: elapsed.length,
       periods_total: all.length,
       streak: Math.max(0, startIndex - lastMiss),
+      missed: Math.max(0, startIndex - met.lastIndexOf(true)),
     },
   }
 }

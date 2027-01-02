@@ -10,16 +10,17 @@ DB="${1:-$(docker ps --format '{{.Names}}' | grep -m1 '^supabase_db_')}"
 strip() { sed -E '/^(begin|commit|rollback);[[:space:]]*$/d' "$1"; }
 {
   echo "begin;"
-  # Storage blocks direct deletes; replica mode skips that trigger for the bucket row only.
+  # Storage blocks direct deletes; replica mode skips that trigger for these rows only.
   echo "set local session_replication_role = replica;"
-  echo "delete from storage.objects where bucket_id = 'materials'; delete from storage.buckets where id = 'materials';"
+  echo "delete from storage.objects; delete from storage.buckets;"
   echo "set local session_replication_role = origin;"
   echo "drop schema if exists learning_private cascade;"
   echo "drop schema public cascade; create schema public;"
   echo "grant usage on schema public to postgres, anon, authenticated, service_role;"
   strip supabase/schema.sql
   for f in supabase/migrations/*.sql; do echo "\\echo == $f"; strip "$f"; done
-  for f in supabase/tests/*.sql; do echo "\\echo == $f"; strip "$f"; done
+  # Each test file undoes its own fixtures, like the rollback that strip removed (files share test emails).
+  for f in supabase/tests/*.sql; do echo "\\echo == $f"; echo "savepoint test_file;"; strip "$f"; echo "rollback to savepoint test_file;"; done
   echo "rollback;"
 } | docker exec -i "$DB" psql -U postgres -q -v ON_ERROR_STOP=1 2>&1 | grep -E "^(==|NOTICE:  ok|ERROR|FAIL)|PASSED|psql:" || true
 # psql's exit code is lost in the pipe; ERROR/FAIL lines above mean the check failed.

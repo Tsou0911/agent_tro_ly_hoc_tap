@@ -36,7 +36,7 @@ const db = { from: (t: string) => query(t) } as unknown as Session["db"];
 const EXAM = { id: "test-1", group_id: "g1" };
 const iso = (min: number) => new Date(Date.parse("2026-12-18T02:00:00Z") + min * 60_000).toISOString();
 const exam = (id: string, extra: Row = {}) => ({
-  id, student_id: `st-${id}`, test_id: EXAM.id, status: "submitted", started_at: iso(0), deadline: iso(30), last_seq: 1, draft_answers: {}, recordings: {}, violations: 0, unlocked_at: null, ...extra,
+  id, student_id: `st-${id}`, test_id: EXAM.id, status: "submitted", started_at: iso(0), deadline: iso(30), last_seq: 1, draft_answers: {}, recordings: {}, violations: 0, unlocked_at: null, unlocks: [], ...extra,
 });
 const beats = (session: string, until = 30) => Array.from({ length: until * 2 + 1 }, (_, i) => ({
   id: i, session_id: session, seq: i + 1, type: "heartbeat", client_at: iso(i / 2), server_at: iso(i / 2), meta: {},

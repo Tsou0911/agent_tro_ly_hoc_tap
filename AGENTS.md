@@ -6,7 +6,7 @@ Free, non-commercial (first phase) language-learning and assessment platform (4 
 
 - Teacher: creates groups (join by code / link / QR), sets time-boxed aims, uploads course materials, builds tests (Google-Forms style), tracks aim progress, answers questions the AI escalates.
 - Student: joins groups, asks the AI tutor (grounded in teacher materials, with citations), takes tests, practices listening / writing / speaking, can attach images.
-- UI language: Vietnamese (all strings via `src/lib/i18n/vi.ts`). Target language is set per group (default English).
+- UI language: Vietnamese (all strings via `src/lib/i18n/vi.ts`). Target language is set per group: English, Chinese, Japanese, Korean or German for now (`src/lib/languages.ts`). AI corrections (practice feedback, mistake review) are written in the target language together with a Vietnamese version shown by the translate button.
 
 ## Stack
 
@@ -52,10 +52,10 @@ scripts/seed.ts · scripts/task-status.mjs
 1. Roles live in `profiles.role` (teacher | student). Enforce with RLS AND server-side checks. Never trust the client.
 2. Writes to attempts, answers, activity_events, practice_sessions go through server routes, either with the admin client AFTER verifying auth + group membership, or through a `security definer` RPC that checks `auth.uid()` membership itself (e.g. `submit_test`, `begin_test`). Never a direct table write from the browser. Never expose `SUPABASE_SERVICE_ROLE_KEY` to the client.
 3. Students must never receive `question_keys` (answers/rubrics).
-4. LLM calls only via `src/lib/llm/client.ts` (OpenAI-compatible; env `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` for quality, `LLM_MODEL_FAST` for cheap tasks). No provider SDKs and no provider-specific code paths: endpoints appear only as data in `src/lib/llm/presets.ts`. Per request the key is chosen by `withLlm()` in `src/lib/llm/resolve.ts` (teacher key → platform trial → no AI). Teacher base URLs must pass `safeLlmBaseUrl()` (https + allowlisted host, `LLM_ALLOWED_HOSTS`). Default base URL is a 9router proxy (`http://localhost:20128/v1`).
+4. LLM calls only via `src/lib/llm/client.ts` (OpenAI-compatible; env `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` for quality, `LLM_MODEL_FAST` for cheap tasks). No provider SDKs and no provider-specific code paths: endpoints appear only as data in `src/lib/llm/presets.ts`. Per request the key is chosen by `withLlm()` in `src/lib/llm/resolve.ts` (teacher key → platform trial, with `LLM_BACKUP_*` providers behind it → no AI). Teacher base URLs must pass `safeLlmBaseUrl()` (https + allowlisted host, `LLM_ALLOWED_HOSTS`). Default base URL is a 9router proxy (`http://localhost:20128/v1`).
 5. Every structured LLM output is JSON validated with zod; retry once on parse failure, then return a friendly error.
 6. Progress, aim status and objective grading (mcq/short) are deterministic code. The LLM never computes them.
-7. Tutor giải thích kiến thức CHỈ từ các chunk tìm được trong lượt hiện tại và trích dẫn `[file, chunk]`. Thông tin về tiến độ hoặc bài đã chấm của chính học viên chỉ được lấy từ dữ liệu công cụ trong cùng lượt và được gắn nhãn "Dữ liệu của bạn". Không có nguồn phù hợp thì chuyển GV. Ngoài phạm vi thì từ chối lịch sự. Yêu cầu làm hộ thì từ chối và đưa gợi ý, không bao giờ đưa bài hoàn chỉnh hay đáp án.
+7. Tutor giải thích kiến thức CHỈ từ các chunk tìm được trong lượt hiện tại và trích dẫn `[file, chunk]`. Thông tin về tiến độ hoặc bài đã chấm của chính học viên chỉ được lấy từ dữ liệu công cụ trong cùng lượt và được gắn nhãn "Dữ liệu của bạn". Không có nguồn phù hợp thì chuyển GV. Ngoài phạm vi thì từ chối lịch sự. Yêu cầu làm hộ thì từ chối và đưa gợi ý, không bao giờ đưa bài hoàn chỉnh hay đáp án. Mewmew (M9) theo cùng luật: kiến thức chỉ từ đoạn tài liệu hoặc mẹo của giáo viên (`lesson_hints`) lấy trong lượt hiện tại và có nhãn nguồn (mẹo ghi "Mẹo của giáo viên"); câu hỏi gợi mở không chứa kiến thức mới thì không cần nguồn.
 8. Every API route: auth check → zod-validate input → logic → typed JSON response. Rate-limit LLM routes.
 9. Speech uses the browser Web Speech API. Feature-detect and always provide a typed fallback.
 10. Log learning actions to `activity_events` (type + value).

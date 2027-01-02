@@ -34,6 +34,7 @@ do $$
 declare
   sid uuid := (public.start_exam('00000000-0000-4000-8000-0000000009b1', 'web')).id;
   got text;
+  student text := current_setting('request.jwt.claims');
 begin
   perform public.save_exam_answers(sid, '{"00000000-0000-4000-8000-0000000009c1":"right"}');
   got := public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm');
@@ -43,7 +44,15 @@ begin
     raise exception 'FAIL recording path %', got;
   end if;
   raise notice 'ok   save_exam_recording records <group>/<session>/<question>.<ext> and leaves the draft alone';
-  perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', 'I live in Hue.');
+  begin
+    perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', 'Not from the server.');
+    raise exception 'FAIL a student sent a transcript directly';
+  exception when insufficient_privilege then
+    raise notice 'ok   only the server sends a transcript';
+  end;
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', 'I live in Hue.', '00000000-0000-4000-8000-0000000009ab');
+  perform set_config('request.jwt.claims', student, true);
   if (select draft_answers from public.exam_sessions where id = sid)
     <> '{"00000000-0000-4000-8000-0000000009c1":"right","00000000-0000-4000-8000-0000000009c2":"I live in Hue."}' then
     raise exception 'FAIL transcript not merged into the draft';
@@ -67,8 +76,9 @@ begin
   exception when insufficient_privilege then
     raise notice 'ok   unknown extension refused';
   end;
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
   begin
-    perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', repeat('x', 10001));
+    perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', repeat('x', 10001), '00000000-0000-4000-8000-0000000009ab');
     raise exception 'FAIL transcript over 10000 characters accepted';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;
@@ -137,7 +147,7 @@ declare
   attempt public.test_attempts;
 begin
   begin
-    perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm', 'late');
+    perform public.save_exam_recording(sid, '00000000-0000-4000-8000-0000000009c2', 'webm');
     raise exception 'FAIL recording after the deadline';
   exception when raise_exception then
     if sqlerrm like 'FAIL%' then raise; end if;

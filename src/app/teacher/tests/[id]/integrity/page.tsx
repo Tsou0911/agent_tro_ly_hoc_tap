@@ -3,7 +3,9 @@ import { notFound } from "next/navigation"
 import { Empty, PageIntro, dateLabel } from "@/components/learning/common"
 import { Decide, Explain, Resume } from "@/components/learning/tests/integrity-actions"
 import { HttpError, requireGroup, session } from "@/lib/api"
+import { getActiveLocale, LOCALE_META } from "@/lib/i18n"
 import { vi } from "@/lib/i18n/vi"
+import { withRequestLocale } from "@/lib/i18n/server"
 import { examReports, examTimeline, TIMELINE_LIMIT } from "@/lib/integrity/compute"
 import type { Signal, SignalCode } from "@/lib/integrity/score"
 
@@ -12,11 +14,7 @@ export const maxDuration = 60
 
 const t = vi.integrity
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const LEVEL_STYLE = {
-  low: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  medium: "border-amber-200 bg-amber-50 text-amber-900",
-  high: "border-red-200 bg-red-50 text-red-800",
-}
+const LEVEL_TONE = { low: "ok", medium: "warn", high: "bad" }
 
 /** M8-05 evidence in words; the numbers come from the stored signal. */
 function evidence({ code, count, evidence: e }: Signal) {
@@ -29,7 +27,7 @@ function evidence({ code, count, evidence: e }: Signal) {
   return t.evidence.times(count)
 }
 
-const clock = (iso: string) => new Intl.DateTimeFormat("vi-VN", { timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso))
+const clock = (iso: string) => new Intl.DateTimeFormat(LOCALE_META[getActiveLocale()].langCode, { timeStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(iso))
 
 /** The exam and its group, only for the group's own teacher; everyone else gets a 404. */
 async function ownExam(id: string) {
@@ -51,6 +49,7 @@ async function ownExam(id: string) {
 export default async function ExamIntegrity({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ session?: string }>
 }) {
+  return withRequestLocale(async () => {
   const { id } = await params
   const { session: wanted } = await searchParams
   const { db, exam } = await ownExam(id)
@@ -78,7 +77,7 @@ export default async function ExamIntegrity({ params, searchParams }: {
           <h2>{name}</h2>
           <div className="learn-actions">
             <span className="learn-badge">{t.statuses[status]}</span>
-            {report && <span className={`learn-badge border ${LEVEL_STYLE[report.level]}`}>{t.risk(t.levels[report.level], report.score)}</span>}
+            {report && <span className="learn-badge" data-tone={LEVEL_TONE[report.level]}>{t.risk(t.levels[report.level], report.score)}</span>}
           </div>
         </div>
         {status === "locked" && <Resume sessionId={sessionId} />}
@@ -117,4 +116,5 @@ export default async function ExamIntegrity({ params, searchParams }: {
       </section>
     })}
   </main>
+  })
 }

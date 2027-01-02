@@ -35,4 +35,10 @@ describe("isPlanItemDone", () => {
     expect(isPlanItemDone(item, [{ event_type: "writing_done", created_at: "2026-12-16T03:00:00Z" }], new Set())).toBe(false);
     expect(isPlanItemDone(item, [], new Set(["aud1"]))).toBe(true);
   });
+
+  it("M9-03: a reading day is done by a tutor question or a finished reading", () => {
+    const item = { day: "2026-12-16", skill: "reading" as const, minutes: 20, material_id: null };
+    const done = (event_type: string) => isPlanItemDone(item, [{ event_type, created_at: "2026-12-16T03:00:00Z" }], new Set());
+    expect(["doc_question", "reading_done", "mewmew_question", "writing_done"].map(done)).toEqual([true, true, false, false]);
+  });
 });

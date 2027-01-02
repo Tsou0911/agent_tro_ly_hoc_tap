@@ -1,3 +1,4 @@
+import { dbFailure, reportFailure } from "@/lib/api";
 import { isCronRequest } from "@/lib/cron";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -10,10 +11,12 @@ export async function GET(req: Request) {
   if (!isCronRequest(req)) return Response.json({ status: "unauthorized" }, { status: 401 });
   try {
     // service_role has no SELECT on groups (schema.sql grants), so probe a table it can read.
-    const { error } = await createAdminClient().from("materials").select("id", { head: true, count: "exact" }).limit(1);
-    if (error) throw error;
+    const { error, status } = await createAdminClient().from("materials").select("id", { head: true, count: "exact" }).limit(1);
+    // A HEAD request has no error body, so its message is empty.
+    if (error) throw dbFailure({ code: error.code, message: error.message || `HTTP ${status}` });
     return Response.json({ status: "ok", db: "ok" }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (err) {
+    await reportFailure(err);
     return Response.json({ status: "degraded", db: "error" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

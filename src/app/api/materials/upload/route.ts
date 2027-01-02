@@ -4,6 +4,7 @@ import { vi } from "@/lib/i18n/vi";
 import { parseDocument, MAX_DOCUMENT_BYTES, type SupportedMaterialExt } from "@/lib/rag/parser";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { embed, embeddingModel } from "@/lib/llm/client";
+import { requireSttBudget } from "@/lib/llm/stt-budget";
 import { vectorLiteral } from "@/lib/rag/hybrid";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -73,25 +74,40 @@ export function POST(req: Request) {
     if (Number(req.headers.get("content-length")) > MAX_DOCUMENT_BYTES + 64000) {
       throw new HttpError(413, vi.serverErrors.uploadTooLarge);
     }
+    // One budget for both upload routes: a test holds up to 20 audio sections, and a refused save uploads them again.
+    enforceRateLimit(`storage-upload:${ctx.user.id}`, { limit: 40 });
     const form = await req.formData().catch(() => { throw new HttpError(400, vi.serverErrors.uploadBadForm); });
-    const groupId = z.string().uuid().parse(form.get("group_id"));
-    await requireGroup(ctx, groupId);
+    // The id as stored: the folder must match it exactly, or the file escapes the quota.
+    const { id: groupId } = await requireGroup(ctx, z.string().uuid().parse(form.get("group_id")));
     const file = form.get("file");
     if (!(file instanceof File)) throw new HttpError(400, vi.serverErrors.uploadNoFile);
-    const title = z.string().trim().min(1).max(255).regex(/^[^\[\]\r\n]+$/u).parse(file.name);
+    const title = z.string().trim().min(1).max(255).regex(/^[^\r\n]+$/u)
+      .transform((name) => name.replaceAll("[", "(").replaceAll("]", ")")).parse(file.name); // brackets mark citations
+    // Before parsing, so a full teacher spends no speech-to-text.
+    const admin = createAdminClient();
+    const room = await admin.rpc("storage_quota_left", { p_group_id: groupId, p_bytes: file.size });
+    checkDb(room.error);
+    if (!room.data) throw new HttpError(413, vi.serverErrors.storageQuota, "STORAGE_QUOTA");
     // Audio costs one platform STT call per upload (M6-04).
     // shortcut: audio is capped at the 4 MiB upload limit (~4 min MP3); longer files need a direct Storage upload + queued STT.
-    if (/\.(mp3|wav)$/i.test(file.name)) enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
-    const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file);
+    if (/\.(mp3|wav)$/i.test(file.name)) {
+      enforceRateLimit(`stt:${ctx.user.id}`, { limit: 5 });
+      await requireSttBudget(ctx.user.id);
+    }
+    const { chunks, meta, ext, kind, durationSeconds } = await parseDocument(file, { groupId });
     const key = `${groupId}/${crypto.randomUUID()}.${ext}`;
-    const bucket = ctx.db.storage.from("materials");
-    const upload = await bucket.upload(key, file, { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });
+    const bucket = admin.storage.from("materials"); // no INSERT policy: only the server uploads (AUD-04)
+    // Bytes, not the File: storage-js ignores contentType for a File and would store the browser's MIME type.
+    const upload = await bucket.upload(key, await file.arrayBuffer(), { contentType: MATERIAL_CONTENT_TYPES[ext], upsert: false });
     if (upload.error) throw new HttpError(502, vi.serverErrors.uploadStoreFailed);
     const result = await ctx.db.rpc("save_material", { p_group_id: groupId, p_title: title, p_file_url: key, p_file_type: ext, p_chunks: chunks,
       p_chunk_meta: meta, p_kind: kind, p_duration_seconds: durationSeconds });
     if (result.error) {
-      // A transport failure can occur after commit. Only compensate an explicit database rejection.
-      if (/^[0-9A-Z]{5}$/.test(result.error.code) && !result.error.code.startsWith("08")) await bucket.remove([key]);
+      // Only a definite refusal frees the file: an SQL error, or PostgREST refusing the token (3xx) or not finding the function (2xx).
+      // After any other failure the save may still commit, even if no row is there yet, so the file stays.
+      const { code } = result.error;
+      if ((/^[0-9A-Z]{5}$/.test(code) && !code.startsWith("08")) || /^PGRST[23]\d\d$/.test(code)) await bucket.remove([key]);
+      else console.warn("material save not confirmed, file kept", key, code);
       checkDb(result.error);
     }
     if (result.data) await storeEmbeddings(result.data, chunks);
@@ -116,7 +132,8 @@ export function DELETE(req: Request) {
       throw new HttpError(404, vi.api.notFound);
     }
 
-    const removedStorage = await ctx.db.storage.from("materials").remove([material.data.file_url]);
+    const admin = createAdminClient(); // no DELETE policy: a file removed alone would free the quota but keep its text
+    const removedStorage = await admin.storage.from("materials").remove([material.data.file_url]);
     if (removedStorage.error) {
       const msg = removedStorage.error.message.toLowerCase();
       const statusCode = "statusCode" in removedStorage.error ? String(removedStorage.error.statusCode) : "";
@@ -126,7 +143,6 @@ export function DELETE(req: Request) {
       }
     }
 
-    const admin = createAdminClient();
     const deleted = await admin
       .from("materials")
       .delete()

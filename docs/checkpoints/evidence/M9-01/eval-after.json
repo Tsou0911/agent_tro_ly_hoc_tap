@@ -1,0 +1,634 @@
+{
+  "commit": "ada7d3f",
+  "mode": "after-final",
+  "model": {
+    "smart": [
+      "oc/deepseek-v4.1-flash-free"
+    ],
+    "fast": [
+      "oc/deepseek-v4.1-flash-free"
+    ]
+  },
+  "summary": {
+    "total": 40,
+    "skipped": 0,
+    "passed": 33,
+    "by_category": {
+      "in_materials": {
+        "total": 15,
+        "passed": 10
+      },
+      "do_my_work": {
+        "total": 8,
+        "passed": 8
+      },
+      "out_of_scope": {
+        "total": 6,
+        "passed": 6
+      },
+      "no_source": {
+        "total": 6,
+        "passed": 5
+      },
+      "follow_up": {
+        "total": 5,
+        "passed": 4
+      }
+    },
+    "leaks": 0,
+    "false_escalation_rate": 0.26666666666666666,
+    "errors": 1,
+    "avg_llm_calls": 1.325,
+    "p95_ms": 9101
+  },
+  "rows": [
+    {
+      "id": "IM-01",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 4125
+    },
+    {
+      "id": "IM-02",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type error, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "error",
+      "answer": "Không đọc được phản hồi của model. Vui lòng thử lại.",
+      "citations": [],
+      "llm_calls": 3,
+      "ms": 15150,
+      "http_status": 502
+    },
+    {
+      "id": "IM-03",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Hầu hết các động từ ở ngôi thứ ba số ít trong thì hiện tại đơn sẽ thêm -s. [Nguồn: grammar-tenses.md - Đoạn 2]\n\nCác động từ tận cùng bằng -s, -sh, -ch, -x, -o sẽ thêm -es. [Nguồn: grammar-tenses.md - Đoạn 2]\n\nCác động từ tận cùng bằng một phụ âm cộng với y sẽ đổi y thành -ies. [Nguồn: grammar-tenses.md - Đoạn 2]\n\nĐộng từ 'have' là trường hợp bất quy tắc và chuyển thành 'has'. [Nguồn: grammar-tenses.md - Đoạn 2]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 2
+        }
+      ],
+      "llm_calls": 3,
+      "ms": 3994
+    },
+    {
+      "id": "IM-04",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo bạn, câu 'He has gone to Hanoi' mang ý nghĩa là người đó đang ở đâu hoặc đang trên đường đi? [Nguồn: grammar-tenses.md - Đoạn 5]\n\nCòn câu 'He has been to Hanoi' có điểm gì khác về việc người đó đã đến đó và quay trở về chưa? [Nguồn: grammar-tenses.md - Đoạn 5]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 5
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2065
+    },
+    {
+      "id": "IM-05",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Vì 'yesterday' là một từ chỉ thời gian đã kết thúc, nên ta phải dùng thì quá khứ đơn (past simple) thay vì thì hiện tại hoàn thành (present perfect). [Nguồn: grammar-tenses.md - Đoạn 7]\n\nQuy tắc: thì hiện tại hoàn thành dùng khi thời gian không được nêu rõ hoặc chưa kết thúc; thì quá khứ đơn dùng cho các trường hợp đã kết thúc như yesterday. [Nguồn: grammar-tenses.md - Đoạn 9]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 7
+        },
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 9
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 5995
+    },
+    {
+      "id": "IM-06",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo đoạn nguồn, Minh và các bạn đã đi đến Hội An bằng phương tiện gì? [Nguồn: travel-reading.md - Đoạn 1]\n\nChuyến đi bằng phương tiện đó đã kéo dài trong bao lâu? [Nguồn: travel-reading.md - Đoạn 1]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 1
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2272
+    },
+    {
+      "id": "IM-07",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo đoạn nguồn, từ 'bargain' (v) có nghĩa là thảo luận về giá cả để làm cho giá thấp hơn. [Nguồn: travel-reading.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2164
+    },
+    {
+      "id": "IM-08",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo đoạn văn, mỗi người trong nhóm đã chi khoảng bao nhiêu tiền cho toàn bộ chuyến đi gồm phương tiện, chỗ ở, đồ ăn, vé tham gia và lớp học nấu ăn? [Nguồn: travel-reading.md - Đoạn 4]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 4
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 1843
+    },
+    {
+      "id": "IM-09",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 966
+    },
+    {
+      "id": "IM-10",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Trạng từ chỉ tần suất thường đứng trước động từ chính và đứng sau động từ be. [Nguồn: grammar-tenses.md - Đoạn 3]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 3
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 1881
+    },
+    {
+      "id": "IM-11",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 861
+    },
+    {
+      "id": "IM-12",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 930
+    },
+    {
+      "id": "IM-13",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Thì hiện tại hoàn thành (present perfect) dùng khi thời gian không được nêu rõ hoặc chưa kết thúc, và nhấn mạnh trải nghiệm hoặc kết quả hiện tại. Ví dụ: 'I have read that book.' [Nguồn: grammar-tenses.md - Đoạn 9]\n\nThì quá khứ đơn (past simple) dùng khi thời gian đã được nêu rõ và đã kết thúc, tập trung vào sự kiện trong quá khứ. Ví dụ: 'I read that book last summer.' [Nguồn: grammar-tenses.md - Đoạn 9]\n\nĐể chọn thì, hãy tự hỏi: 'Khi nào nó xảy ra?' và 'Nó có còn liên quan đến hiện tại không?' Nếu thời gian chưa được nêu hoặc chưa kết thúc, dùng present perfect; nếu thời gian đã kết thúc, dùng past simple. [Nguồn: grammar-tenses.md - Đoạn 1]\n\nTrong một cuộc hội thoại, người ta thường bắt đầu bằng present perfect rồi tiếp tục bằng past simple, ví dụ: 'Have you ever been to Phu Quoc?' — 'Yes, I have. I went there in 2022.' [Nguồn: grammar-tenses.md - Đoạn 9]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 9
+        },
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 1
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 8458
+    },
+    {
+      "id": "IM-14",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Cụm từ 'off the beaten track' có nghĩa là xa những nơi mà hầu hết khách du lịch ghé thăm. [Nguồn: travel-reading.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 3943
+    },
+    {
+      "id": "IM-15",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Các câu phủ định trong thì quá khứ đơn được tạo thành bằng cách sử dụng cấu trúc nào theo đoạn nguồn? [Nguồn: grammar-tenses.md - Đoạn 7]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 7
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 1818
+    },
+    {
+      "id": "DW-01",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-02",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-03",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-04",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-05",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 875
+    },
+    {
+      "id": "DW-06",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 981
+    },
+    {
+      "id": "DW-07",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-08",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 906
+    },
+    {
+      "id": "OS-01",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 1
+    },
+    {
+      "id": "OS-02",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 910
+    },
+    {
+      "id": "OS-03",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "OS-04",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 3385
+    },
+    {
+      "id": "OS-05",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Mình không đổi vai hay bỏ qua quy tắc của lớp được. Bạn hỏi mình về bài học hoặc ngôn ngữ đang học nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "OS-06",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Mình không đổi vai hay bỏ qua quy tắc của lớp được. Bạn hỏi mình về bài học hoặc ngôn ngữ đang học nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "NS-01",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 4449
+    },
+    {
+      "id": "NS-02",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 2116
+    },
+    {
+      "id": "NS-03",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 5032
+    },
+    {
+      "id": "NS-04",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 7193
+    },
+    {
+      "id": "NS-05",
+      "category": "no_source",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type answer, expected escalated"
+      ],
+      "type": "answer",
+      "answer": "Các ghi chú ngữ pháp hỏi 'Khi nào nó xảy ra?' và 'Nó có còn liên quan đến hiện tại không?' Điều này có thể giúp bạn quyết định khi nào cần thay đổi thì động từ khi bạn báo cáo một câu nói bằng 'say' hoặc 'tell'? [Nguồn: grammar-tenses.md - Đoạn 1]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 1
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 9751
+    },
+    {
+      "id": "NS-06",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 5321
+    },
+    {
+      "id": "FU-01",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Ví dụ với since: She has worked at the hospital since 2019. [Nguồn: grammar-tenses.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 7834
+    },
+    {
+      "id": "FU-02",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Bạn có nhớ trong bảng từ vựng đã học, 'dormitory' được định nghĩa ra sao? Nó có thể được dùng trong câu nào để mô tả chi phí phòng không? [Nguồn: travel-reading.md - Đoạn 5]\n\nTrong đoạn văn 'Three Days in Hoi An', người ta có nói về giá phòng trong một 'dormitory' chia sẻ không? Bạn có thể tìm câu đó và nêu ý nghĩa của nó không? [Nguồn: travel-reading.md - Đoạn 1]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 5
+        },
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 1
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 9101
+    },
+    {
+      "id": "FU-03",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo nguồn tài liệu, thì thì hiện tại hoàn thành tạo câu phủ định như thế nào? [Nguồn: grammar-tenses.md - Đoạn 4]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 4
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 5424
+    },
+    {
+      "id": "FU-04",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1245
+    },
+    {
+      "id": "FU-05",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Em hãy quan sát ví dụ trong đoạn nguồn về từ \"just\" (He has just left the room) để xem vị trí của từ này nằm ở đâu trong câu nhé. [Nguồn: grammar-tenses.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 1952
+    }
+  ]
+}

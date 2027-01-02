@@ -4,7 +4,7 @@ const TEACHER = "11111111-1111-4111-8111-111111111111";
 const GROUP = "44444444-4444-4444-8444-444444444444";
 const MATERIAL = "33333333-3333-4333-8333-333333333333";
 const CHUNK = { id: "55555555-5555-4555-8555-555555555555", material_id: MATERIAL, chunk_index: 1, content: "Present perfect: have/has + past participle." };
-const MCQ = { question_type: "mcq", prompt: "I ___ finished.", options: ["have", "has"], correct_answer: "have", rubric: "", source_ids: ["S1"] };
+const MCQ = { question_type: "mcq", prompt: "I ___ finished.", options: ["have", "has"], correct_answer: "have", rubric: "", explanation: "I goes with have.", focus: "Present perfect", source_ids: ["S1"] };
 
 const state = { role: "teacher", groupTeacher: TEACHER, chunks: [CHUNK] as unknown[], ai: true, writes: [] as string[] };
 const completeJsonMock = vi.fn();
@@ -61,18 +61,19 @@ describe("/api/tests/draft (C-28)", () => {
     expect(completeJsonMock).not.toHaveBeenCalled();
   });
 
-  it("400 on bad input: count over 5, no material and no topic, unknown field", async () => {
-    for (const body of [{ ...valid, count: 6 }, { group_id: GROUP, count: 3 }, { ...valid, extra: 1 }]) {
+  it("400 on bad input: count over 20, request over 500 characters, no material and no topic, unknown field", async () => {
+    for (const body of [{ ...valid, count: 21 }, { ...valid, request: "x".repeat(501) }, { group_id: GROUP, count: 3 }, { ...valid, extra: 1 }]) {
       expect((await post(body)).status).toBe(400);
     }
   });
 
   it("AC2 + AC4: returns validated drafts with chunk ids and titles and writes nothing", async () => {
-    const res = await post(valid);
+    const res = await post({ ...valid, count: 1 });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.dropped).toBe(1);
-    expect(body.questions).toEqual([{ ...MCQ, points: 1, source_ids: [CHUNK.id], sources: [{ title: "grammar.md", chunk_index: 1 }] }]);
+    const { explanation, ...fields } = MCQ;
+    expect(body.questions).toEqual([{ ...fields, options: ["has", "have"], rubric: explanation, points: 1, source_ids: [CHUNK.id], sources: [{ title: "grammar.md", chunk_index: 1 }] }]);
     expect(state.writes).toEqual([]);
   });
 

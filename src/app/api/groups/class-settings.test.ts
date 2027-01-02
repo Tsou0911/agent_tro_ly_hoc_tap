@@ -94,7 +94,7 @@ describe("PATCH /api/groups (class settings)", () => {
     const payloads = updates(calls.groups) as { join_code: string; invite_expires_at: null }[];
     expect(payloads).toHaveLength(2);
     for (const payload of payloads) {
-      expect(payload.join_code).toMatch(/^[A-Z0-9]{6}$/);
+      expect(payload.join_code).toMatch(/^[a-z0-9]{8}$/);
       expect(payload.invite_expires_at).toBeNull();
     }
   });
@@ -123,7 +123,7 @@ describe("PATCH /api/groups/members (approve / reject / remove)", () => {
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ student_id: STUDENT, status: "active" });
     expect(adminCalls.memberships).toEqual(expect.arrayContaining([
-      ["update", { status: "active" }],
+      ["update", { status: "active", joined_at: expect.any(String) }],
       ["eq", "group_id", GROUP],
       ["eq", "student_id", STUDENT],
       ["in", "status", ["pending"]],

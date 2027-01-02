@@ -1,6 +1,6 @@
 ---
 name: lc-reviewer
-description: Cross-reviews a lang-companion task implemented by Codex or Antigravity (status "review") against its spec in .agents/tasks/<ID>.md, AGENTS.md hard rules, UI conventions and security. Read-only; returns findings and a suggested verdict for Claude to write into the spec.
+description: Cross-reviews a lang-companion task implemented by Claude or Antigravity (status "review") against its spec in .agents/tasks/<ID>.md, AGENTS.md hard rules, UI conventions and security. Read-only; returns findings and a suggested verdict for Claude to write into the spec.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -16,7 +16,7 @@ Check, in order:
 4. **Hard rules 1–10** (table in `.agents/skills/task-gate/SKILL.md` §6).
 5. **Security.** No teacher LLM key, `key_ciphertext`, service-role key or `question_keys` in responses, props passed to client components, logs or error messages. Client components do not import `server-only` modules or `supabase/admin`. Teacher-supplied URLs are https + allowlisted.
 6. **UI tasks (Antigravity).** All strings come from `vi.ts` (grep the diff for Vietnamese literals in .tsx). API calls go through `request()`/`useAction()`. Errors branch on `code`, not on the message. Inputs have labels. Layout stays mobile-safe (no fixed widths >360px, no tables without a narrow-screen fallback). Mic/camera have a typed fallback. Key inputs are `type="password"` and never prefilled.
-7. **Backend tasks (Codex).** session → zod (`.strict()`) → requireGroup → admin writes; `checkDb` after every query; atomic quota in SQL; day buckets in Asia/Ho_Chi_Minh; tests cover the error and limit branches and use no network.
+7. **Backend tasks (Claude).** session → zod (`.strict()`) → requireGroup → admin writes; `checkDb` after every query; atomic quota in SQL; day buckets in Asia/Ho_Chi_Minh; tests cover the error and limit branches and use no network.
 
 Return exactly:
 - A markdown table: `Severity (BLOCKER|MAJOR|MINOR) | file:line | finding | suggested fix`. Omit the table if there are no findings.

@@ -32,7 +32,7 @@ interface SecurityMockOpts {
   groupTeacherId?: string | null;
   isStudentMember?: boolean;
   escalationRow?: { id: string; group_id: string; status: "open" | "answered" } | null;
-  testRow?: { id: string; group_id: string } | null;
+  testRow?: { id: string; group_id: string; due_date?: string } | null;
   attemptRow?: { id: string; test_id: string } | null;
   rpcData?: unknown;
 }
@@ -52,8 +52,10 @@ function setupSecurityDb(opts: SecurityMockOpts = {}) {
   const escalationUpdateMock = vi.fn(() => ({
     eq: () => ({
       eq: () => ({
-        select: () => ({
-          single: () => Promise.resolve({ data: { id: ESCALATION_ID }, error: null }),
+        eq: (_column: string, status: string) => ({
+          select: () => ({
+            maybeSingle: () => Promise.resolve({ data: escalationRow?.status === status ? { id: ESCALATION_ID } : null, error: null }),
+          }),
         }),
       }),
     }),
@@ -69,7 +71,9 @@ function setupSecurityDb(opts: SecurityMockOpts = {}) {
     }),
   }));
 
-  const rpcMock = vi.fn().mockResolvedValue({ data: rpcData, error: null });
+  const rpcMock = vi.fn((fn: string) =>
+    Promise.resolve({ data: fn === "active_test_lock" ? false : rpcData, error: null }),
+  );
 
   const fromMock = vi.fn((table: string) => {
     if (table === "profiles") {
@@ -262,6 +266,15 @@ describe("Security Audit — Escalations API (Hard Rules 1 & 8)", () => {
     expect(ok.status).toBe(200);
     await expect(ok.json()).resolves.toEqual({ id: ESCALATION_ID });
     expect(ownerMocks.escalationUpdateMock).toHaveBeenCalledTimes(1);
+
+    setupSecurityDb({ escalationRow: { id: ESCALATION_ID, group_id: GROUP_ID, status: "answered" } });
+    const again = await patchEscalation(
+      new Request("http://localhost/api/escalations", {
+        method: "PATCH",
+        body: JSON.stringify({ id: ESCALATION_ID, teacher_reply: "Từ một tab cũ." }),
+      }),
+    );
+    expect(again.status).toBe(409);
   });
 });
 
@@ -341,6 +354,19 @@ describe("Security Audit — Tests API (Hard Rules 1, 3 & 8)", () => {
       p_attempt_id: ATTEMPT_ID,
       p_score: 88,
     });
+  });
+
+  it("refuses to publish a test whose due date has passed, or a section no question belongs to", async () => {
+    const past = new Date(Date.now() - 60_000).toISOString();
+    const send = (method: string, body: unknown) => new Request("http://localhost/api/tests", { method, body: JSON.stringify(body) });
+    const mocks = setupSecurityDb({ testRow: { id: TEST_ID, group_id: GROUP_ID, due_date: past }, rpcData: TEST_ID });
+    expect((await patchTests(send("PATCH", { test_id: TEST_ID, is_published: true }))).status).toBe(400);
+    expect(mocks.testUpdateMock).not.toHaveBeenCalled();
+    const test = { group_id: GROUP_ID, title: "T", questions: [{ question_type: "short_answer", prompt: "Q", correct_answer: "a", points: 1 }] };
+    expect((await postTests(send("POST", { ...test, due_date: past }))).status).toBe(400);
+    expect((await postTests(send("POST", { ...test, due_date: past, is_published: false }))).status).toBe(200);
+    expect((await postTests(send("POST", { ...test, sections: [{ title: "Reading", passage: "Text" }] }))).status).toBe(400);
+    expect((await postTests(send("POST", test))).status).toBe(200);
   });
 
   it("GET /api/tests?test_id=... uses list_test_questions RPC, never queries test_questions, and strips answer keys", async () => {

@@ -1,4 +1,5 @@
-import type { Session } from "@/lib/api";
+import { dbFailure, type Session } from "@/lib/api";
+import { vi } from "@/lib/i18n/vi";
 import type { ConsentKind } from "@/types/database";
 
 /** M8-01: bump when the consent text in vi.consent changes; older answers then no longer count. */
@@ -9,6 +10,6 @@ export const CONSENT_KINDS = ["exam_telemetry", "voice_baseline", "writing_basel
 export async function hasConsent(db: Session["db"], studentId: string, kind: ConsentKind): Promise<boolean> {
   const latest = await db.from("consents").select("granted,policy_version").eq("student_id", studentId).eq("kind", kind)
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (latest.error) throw latest.error;
+  if (latest.error) throw dbFailure(latest.error, vi.api.serviceUnavailable);
   return latest.data?.granted === true && latest.data.policy_version === CONSENT_VERSION;
 }

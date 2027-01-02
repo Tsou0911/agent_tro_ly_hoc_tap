@@ -1,20 +1,14 @@
 import {
   buildSkillMasterySummary,
-  type MasteryLevel,
   type SkillMasteryInput,
 } from "@/lib/progress/mastery";
 import { vi } from "@/lib/i18n/vi";
 
 const M = vi.mastery;
 
-const LEVEL_BADGE_STYLES: Record<MasteryLevel, string> = {
-  starting: "learn-badge border-stone-300 bg-stone-100 text-stone-700",
-  progressing: "learn-badge border-amber-300 bg-amber-50 text-amber-900",
-  solid: "learn-badge border-emerald-300 bg-emerald-50 text-emerald-900",
-};
-
 export function SkillMastery({ rows }: { rows: readonly SkillMasteryInput[] }) {
-  const skills = buildSkillMasterySummary(rows);
+  // No practice trains grammar_vocab: without a record it would stay at the baseline for good.
+  const skills = buildSkillMasterySummary(rows).filter((item) => item.skill !== "grammar_vocab" || item.hasRecord);
   const averagePct = Math.round(
     skills.reduce((sum, item) => sum + item.pct, 0) / skills.length,
   );
@@ -33,7 +27,7 @@ export function SkillMastery({ rows }: { rows: readonly SkillMasteryInput[] }) {
           <article className="learn-question" key={item.skill}>
             <div className="learn-row">
               <h3>{item.label}</h3>
-              <span className={LEVEL_BADGE_STYLES[item.level]}>
+              <span className="learn-badge" data-tone={item.level === "solid" ? "ok" : undefined}>
                 {item.levelLabel}
               </span>
             </div>
@@ -44,8 +38,8 @@ export function SkillMastery({ rows }: { rows: readonly SkillMasteryInput[] }) {
               max={100}
             />
             <div className="learn-row">
-              <strong className="text-sm text-[#164d3f]">{item.pct}%</strong>
-              <span className="text-xs text-[#506a63]">
+              <strong>{item.pct}%</strong>
+              <span className="learn-subtle">
                 {item.hasRecord ? M.recorded : M.baseline}
               </span>
             </div>

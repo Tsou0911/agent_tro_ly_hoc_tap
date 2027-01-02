@@ -3,7 +3,7 @@ import { vi } from "../../i18n/vi";
 import { completeJson, type LlmConfig } from "../../llm/client";
 import { questionGroups, sourceAnswer, type QuestionGroupsOutput } from "../../llm/schemas";
 import type { Chunk } from "../../rag/retriever";
-import { groupQuestionsPrompt, teacherDraftPrompt } from "../prompts";
+import { groupQuestionsPrompt, teacherDraftPrompt, withLocalePrompt } from "../prompts";
 import { checkGroundedAnswer, type Citation } from "../tutor/verify";
 
 /** ai = LLM draft; excerpts = no-AI mode, closest passages verbatim; no_source = nothing to ground on, the teacher writes. */
@@ -47,14 +47,16 @@ export async function draftReply(
 ): Promise<ReplyDraft> {
   if (!chunks.length) return NO_SOURCE;
   const ids = new Set(chunks.map((c) => c.id));
-  // An id outside the retrieved set fails validation, so completeJson's single retry also covers a bad citation.
-  const schema = sourceAnswer.refine((a) => a.parts.every((p) => p.source_ids.every((id) => ids.has(id))));
+  const cited = (p: { source_ids: string[] }) => p.source_ids.length > 0 && p.source_ids.every((id) => ids.has(id));
+  // completeJson's single retry covers a reply without any well-cited part; beside one, an uncited line is just left out.
+  const schema = sourceAnswer.refine((a) => a.parts.length === 0 || a.parts.some(cited));
   const result = await completeJson(llm, "SMART", [
-    { role: "system", content: teacherDraftPrompt },
+    { role: "system", content: withLocalePrompt(teacherDraftPrompt) },
     { role: "user", content: JSON.stringify({ question, sources: chunks.map(({ id, content }) => ({ id, content })) }) },
   ], schema);
-  if (!result.parts.length) return NO_SOURCE;
-  const checked = await checkGroundedAnswer(ctx, groupId, result.parts, chunks);
+  const parts = result.parts.filter(cited);
+  if (!parts.length) return NO_SOURCE;
+  const checked = await checkGroundedAnswer(ctx, groupId, parts, chunks);
   if (!checked.ok) throw new HttpError(502, vi.teacherAssist.draftFailed);
   return { mode: "ai", draft: checked.answer, citations: checked.citations };
 }
@@ -63,7 +65,7 @@ export async function draftReply(
 export async function groupQuestions(llm: LlmConfig, items: { id: string; question: string }[]): Promise<QuestionGroup[]> {
   const list = items.slice(0, MAX_GROUPED);
   const result = await completeJson(llm, "FAST", [
-    { role: "system", content: groupQuestionsPrompt },
+    { role: "system", content: withLocalePrompt(groupQuestionsPrompt) },
     { role: "user", content: JSON.stringify({ questions: list.map((item, i) => ({ ref: i + 1, question: item.question.slice(0, QUESTION_CHARS) })) }) },
   ], questionGroups);
   return sanitizeGroups(result.groups, list.map((item) => item.id));

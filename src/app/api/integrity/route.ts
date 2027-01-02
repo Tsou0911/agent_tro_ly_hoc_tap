@@ -39,7 +39,7 @@ export function POST(req: Request) {
     const input = explain.parse(await jsonBody(req));
     const { group, report } = await ownReport(ctx, input.session_id);
     if (report.explanation) return { explanation: report.explanation };
-    enforceRateLimit(`integrity-explain:${ctx.user.id}`, { limit: 10 });
+    enforceRateLimit(`integrity-explain:${ctx.user.id}`, { limit: 6, windowMs: 60_000 });
     const explanation = await withLlm(group, null,
       (llm) => explainReport(llm, {
         score: report.score, level: report.level,

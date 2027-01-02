@@ -2,14 +2,13 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { blockedKey, EventBuffer, INJECTION_MIN_CHARS, type ClientEventType } from "@/lib/exam/lockdown"
+import { AwayTimer, blockedKey, EventBuffer, INJECTION_MIN_CHARS, type ClientEventType } from "@/lib/exam/lockdown"
 import { vi } from "@/lib/i18n/vi"
 import type { ExamTelemetryResult } from "@/types/database"
 
 const L = vi.lockdown
 const FLUSH_MS = 5_000
 const HEARTBEAT_MS = 30_000
-const AWAY_MIN_MS = 2_000
 type Session = { id: string; last_seq?: number }
 type Policy = "log" | "warn" | "lock" | "submit"
 
@@ -46,7 +45,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
     const id = session.id
     let stopped = false
     let sending = false
-    let away: { type: ClientEventType; since: Date; counted?: boolean } | null = null
+    const away = new AwayTimer(buffer)
     const lengths = new WeakMap<HTMLTextAreaElement, number>()
     let wasFullscreen = Boolean(document.fullscreenElement)
     setFullscreen(!document.fullscreenEnabled || wasFullscreen)
@@ -65,7 +64,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
           if (answer.action !== "none") setResult(answer)
           if (answer.action === "locked" || answer.action === "submitted") stopped = true
           if (answer.action === "submitted") router.refresh()
-        } else if (res.status === 429 || res.status >= 500) buffer.putBack(events)
+        } else if (res.status === 401 || res.status === 429 || res.status >= 500) buffer.putBack(events)
         else stopped = true // 400 closed/expired, 403 consent or foreign session: a retry cannot succeed.
       } catch {
         buffer.putBack(events) // Offline: the same seq numbers go again next time.
@@ -73,18 +72,8 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
         sending = false
       }
     }
-    // One violation per time away (blur and hidden fire together), once it has lasted AWAY_MIN_MS.
-    const leave = (type: ClientEventType) => { away ??= { type, since: new Date() } }
-    const countAway = () => {
-      if (!away || away.counted || Date.now() - away.since.getTime() < AWAY_MIN_MS) return
-      buffer.push(away.type, { away_ms: String(Date.now() - away.since.getTime()) }, away.since) // FOCUS_TIME (M8-05)
-      away.counted = true
-    }
-    const back = () => {
-      if (document.hidden || !document.hasFocus()) return
-      countAway()
-      away = null
-    }
+    // Sent at once: submitting closes the session, and the full time away would be refused.
+    const back = () => { if (!document.hidden && document.hasFocus()) { away.back(); void flush() } }
     const deny = (type: ClientEventType) => (e: Event) => { e.preventDefault(); buffer.push(type) }
     const onDocument: [string, (e: Event) => void][] = [
       ["copy", deny("copy")], ["cut", deny("cut")], ["paste", deny("paste")], ["contextmenu", deny("contextmenu")],
@@ -110,7 +99,7 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
           buffer.push("text_injection", { added: String(grew) })
         }
       }],
-      ["visibilitychange", () => (document.hidden ? leave("visibility_hidden") : back())],
+      ["visibilitychange", () => (document.hidden ? away.leave("visibility_hidden") : back())],
       ["fullscreenchange", () => {
         const now = Boolean(document.fullscreenElement)
         if (wasFullscreen && !now) buffer.push("fullscreen_exit")
@@ -119,16 +108,16 @@ export function ExamLockdown({ policy, children }: { policy: Policy; children: R
       }],
     ]
     const onWindow: [string, (e: Event) => void][] = [
-      ["blur", () => leave("blur")], ["focus", back], ["pagehide", () => { countAway(); void flush(true) }],
+      ["blur", () => away.leave("blur")], ["focus", back], ["pagehide", () => { away.report(true); void flush(true) }],
     ]
     for (const [name, handler] of onDocument) document.addEventListener(name, handler)
     for (const [name, handler] of onWindow) window.addEventListener(name, handler)
     buffer.push("heartbeat")
     void flush()
-    const flushTimer = setInterval(() => { countAway(); void flush() }, FLUSH_MS)
-    const heartbeatTimer = setInterval(() => buffer.push("heartbeat"), HEARTBEAT_MS)
+    const flushTimer = setInterval(() => { away.report(false); void flush() }, FLUSH_MS)
+    const heartbeatTimer = setInterval(() => { buffer.push("heartbeat"); away.report(true) }, HEARTBEAT_MS)
     return () => {
-      countAway()
+      away.report(true)
       void flush(true) // A client-side navigation away fires no pagehide.
       stopped = true
       clearInterval(flushTimer)

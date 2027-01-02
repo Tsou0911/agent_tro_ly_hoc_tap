@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { checkDb, HttpError, readAll, requireGroup, respond, session } from "@/lib/api";
 import { weeklyCommentary } from "@/lib/ai/weekly-report";
+import { getActiveLocale } from "@/lib/i18n";
 import { vi } from "@/lib/i18n/vi";
 import { mondayInVietnam } from "@/lib/learning-data";
 import { withLlm } from "@/lib/llm/resolve";
@@ -40,7 +41,7 @@ export function GET(req: Request) {
         .or(`created_at.gte."${iso(week.fromMs)}",answered_at.gte."${iso(week.fromMs)}"`).lt("created_at", iso(week.toMs)),
       readAll((a, b) => db.from("activity_events").select("id,student_id,created_at").eq("group_id", group.id)
         .gte("created_at", iso(week.fromMs)).lt("created_at", iso(week.toMs)).order("id").range(a, b)),
-      db.from("skill_mastery").select("skill,mastery_prob").eq("group_id", group.id),
+      db.from("skill_mastery").select("student_id,skill,mastery_prob").eq("group_id", group.id),
     ]);
     for (const result of [members, aims, tests, escalations, mastery]) checkDb(result.error);
 
@@ -81,13 +82,13 @@ export function GET(req: Request) {
     let noAi = false;
     let aiError: string | null = null;
     let commentary: string[] | null = null;
-    const cacheKey = `${group.id}:${JSON.stringify(facts)}`;
+    const cacheKey = `${getActiveLocale()}:${group.id}:${JSON.stringify(facts)}`;
     try {
       commentary = commentaryCache.get(cacheKey) ?? await withLlm(group, null, (llm) => weeklyCommentary(llm, facts), () => {
         noAi = true;
         return null;
       });
-      if (commentary) {
+      if (commentary?.length) {
         if (commentaryCache.size >= CACHE_MAX) commentaryCache.delete(commentaryCache.keys().next().value!);
         commentaryCache.set(cacheKey, commentary);
       }

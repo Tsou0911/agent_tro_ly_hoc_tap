@@ -144,6 +144,7 @@ describe("speech synthesis helpers", () => {
       lang: string;
       rate: number;
       voice: SpeechSynthesisVoice | null;
+      text: string;
       onend: (() => void) | null;
       onerror: ((event: { error?: string }) => void) | null;
     } | null = null;
@@ -183,6 +184,16 @@ describe("speech synthesis helpers", () => {
     spokenUtterance!.onend?.();
     await expect(p1).resolves.toBe(true);
 
+    const long = speak("Costs 3.5 euros. Is it far? Yes", { lang: "en-US" });
+    expect(spokenUtterance!.text.trim()).toBe("Yes"); // the last sentence ends the whole text
+    spokenUtterance!.onend?.();
+    await expect(long).resolves.toBe(true);
+
+    const quoted = speak("他说：“你好。”", { lang: "zh-CN" });
+    expect(spokenUtterance!.text).toBe("他说：“你好。"); // the closing quote alone is nothing to say
+    spokenUtterance!.onend?.();
+    await expect(quoted).resolves.toBe(true);
+
     const p2 = speak("Cancelled", { lang: "en-US" });
     spokenUtterance!.onerror?.({ error: "canceled" });
     await expect(p2).resolves.toBe(false);
@@ -192,6 +203,6 @@ describe("speech synthesis helpers", () => {
     await expect(p3).rejects.toThrow("synthesis-failed");
 
     cancelSpeech();
-    expect(cancel).toHaveBeenCalledTimes(4);
+    expect(cancel).toHaveBeenCalledTimes(7); // before each of the 5 texts, after the error, and by hand
   });
 });

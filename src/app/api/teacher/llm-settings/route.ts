@@ -33,7 +33,7 @@ export function PUT(req: Request) {
     const baseUrl = safeLlmBaseUrl(preset.baseUrl ?? data.base_url ?? "");
     if (!baseUrl) throw new HttpError(400, vi.llm.settingsBaseUrl);
     const admin = createAdminClient();
-    const current = await admin.from("teacher_llm_settings").select("base_url").eq("teacher_id", ctx.user.id).maybeSingle();
+    const current = await admin.from("teacher_llm_settings").select("base_url,model_smart,model_fast,model_vision").eq("teacher_id", ctx.user.id).maybeSingle();
     checkDb(current.error);
     // A stored key is only reused for the same host it was saved for.
     if (!data.api_key && (!current.data || current.data.base_url !== baseUrl)) throw new HttpError(400, vi.llm.settingsKeyRequired);
@@ -46,10 +46,14 @@ export function PUT(req: Request) {
         throw new HttpError(503, vi.llm.settingsServerSecret);
       }
     }
+    const sameModels = current.data?.model_smart === data.model_smart && current.data.model_fast === data.model_fast
+      && (current.data.model_vision ?? null) === (data.model_vision ?? null);
     const fields = {
       preset: preset.id, base_url: baseUrl,
       model_smart: data.model_smart, model_fast: data.model_fast, model_vision: data.model_vision ?? null,
-      daily_cap_per_group: data.daily_cap_per_group, status: "unverified" as const, verified_at: null,
+      daily_cap_per_group: data.daily_cap_per_group,
+      // A new cap says nothing about the key: a working one stays in use.
+      ...(!sealed && sameModels ? {} : { status: "unverified" as const, verified_at: null }),
       updated_at: new Date().toISOString(),
     };
     const table = admin.from("teacher_llm_settings");

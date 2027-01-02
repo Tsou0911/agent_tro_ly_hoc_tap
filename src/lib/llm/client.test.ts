@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+const adminRpcMock = vi.fn().mockResolvedValue({ data: null, error: null });
 vi.mock("server-only", () => ({}));
+vi.mock("../supabase/admin", () => ({
+  createAdminClient: () => ({ rpc: (...args: unknown[]) => adminRpcMock(...args) }),
+}));
 vi.mock("../api", () => ({
   HttpError: class HttpError extends Error {
     constructor(readonly status: number, message: string, readonly code?: string) {
@@ -10,7 +14,7 @@ vi.mock("../api", () => ({
   },
 }));
 
-const { complete, completeJson, embed, envLlmConfig, LlmProviderError, transcribe } = await import("./client");
+const { complete, completeJson, embed, envLlmConfig, LlmProviderError, LlmUnavailableError, MAX_REASONING_REPLY_TOKENS, MAX_REPLY_TOKENS, maxReplyTokensFor, transcribe } = await import("./client");
 type LlmConfig = ReturnType<typeof envLlmConfig>;
 
 const ok = (content: string, usage?: object) =>
@@ -28,7 +32,7 @@ beforeEach(() => {
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const modelOf = (call: unknown[]) => JSON.parse((call[1] as RequestInit).body as string).model as string;
 const teacher = (overrides: Partial<LlmConfig> = {}): LlmConfig => ({
@@ -46,9 +50,95 @@ describe("envLlmConfig", () => {
       baseUrl: "http://llm.test/v1/",
       apiKey: "k",
       models: { smart: ["smart-a", "smart-b"], fast: ["fast-a"], vision: ["smart-a", "smart-b"] },
+      backups: [],
     });
     process.env.LLM_MODEL_FAST = " x , ,y ";
     expect(envLlmConfig().models.fast).toEqual(["x", "y"]);
+  });
+});
+
+describe("backup providers", () => {
+  beforeEach(() => {
+    vi.stubEnv("LLM_BACKUP_GEMINI_KEY", "gem-key");
+    vi.stubEnv("LLM_BACKUP_GEMINI_MODEL", "gem-a");
+    vi.stubEnv("LLM_BACKUP_GROQ_KEY", "groq-key");
+    vi.stubEnv("LLM_BACKUP_GROQ_MODEL", "groq-a");
+    vi.stubEnv("LLM_BACKUP_LIQUID_KEY", "");
+    vi.stubEnv("LLM_BACKUP_LIQUID_MODEL", "liquid-a");
+  });
+
+  it("moves to the next provider with its own key and still counts usage; a provider without a key is skipped", async () => {
+    expect(envLlmConfig().backups).toHaveLength(2);
+    const onUsage = vi.fn();
+    fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(status(401)).mockResolvedValueOnce(ok("from groq"));
+    await expect(complete({ ...envLlmConfig(), onUsage }, "FAST", msgs)).resolves.toBe("from groq");
+    const [url, init] = fetchMock.mock.calls[2] as [string, RequestInit];
+    expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(init.headers).toMatchObject({ Authorization: "Bearer groq-key" });
+    expect(onUsage).toHaveBeenCalledWith(expect.objectContaining({ source: "trial", model: "groq-a" }));
+  });
+
+  it("reaches the backup within the tutor's budget of 2 calls when the main provider is down", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("net")).mockRejectedValueOnce(new TypeError("net")).mockResolvedValueOnce(ok("from gemini"));
+    const config = { ...envLlmConfig(), budget: { maxCalls: 2, used: 0 } };
+    await expect(complete(config, "FAST", msgs)).resolves.toBe("from gemini");
+    expect(config.budget.used).toBe(1);
+  });
+
+  it("a main provider that hangs leaves time for the backup inside a 25 s turn", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((url: string, init: RequestInit) => url.startsWith("http://llm.test")
+        ? new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted"))))
+        : Promise.resolve(ok("from backup")));
+      const config = { ...envLlmConfig(), backups: [teacher({ source: "trial" })], deadlineAt: Date.now() + 25_000, budget: { maxCalls: 2, used: 0 } };
+      const reply = complete(config, "SMART", msgs);
+      await vi.advanceTimersByTimeAsync(13_000);
+      await expect(reply).resolves.toBe("from backup");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not cut a slow main provider in half when little time is left", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((_url: string, init: RequestInit) => new Promise((resolve, reject) => {
+        setTimeout(() => resolve(ok("main")), 5_000);
+        init.signal!.addEventListener("abort", () => reject(new Error("aborted")));
+      }));
+      const reply = complete({ ...envLlmConfig(), backups: [teacher({ source: "trial" })], deadlineAt: Date.now() + 8_000 }, "SMART", msgs);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await expect(reply).resolves.toBe("main");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("knows a wrong Gemini key, which is answered with 400, from a refused input", async () => {
+    fetchMock.mockResolvedValueOnce(status(400, '[{ "error": { "code": 400, "message": "Please pass a valid API key", "status": "INVALID_ARGUMENT" } }]'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "invalid_key" });
+    fetchMock.mockResolvedValueOnce(status(400, '{"error":{"message":"API key expired. Please renew the API key."}}'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "invalid_key" });
+    fetchMock.mockResolvedValueOnce(status(400, '{"error":{"message":"Failed to validate JSON","failed_generation":"\\"message\\": \\"API key not valid"}}'));
+    await expect(complete(teacher(), "FAST", msgs)).rejects.toMatchObject({ failure: "failed" });
+  });
+
+  it("skips a model the provider no longer has", async () => {
+    fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok("b"));
+    await expect(complete(envLlmConfig(), "SMART", msgs)).resolves.toBe("b");
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["smart-a", "smart-b"]);
+    fetchMock.mockReset().mockImplementation(async () => status(404));
+    await expect(complete(envLlmConfig(), "SMART", msgs)).rejects.toMatchObject({ failure: "failed" });
+  });
+
+  it("does not call a backup while the main provider works, and reports the main error when all fail", async () => {
+    fetchMock.mockResolvedValueOnce(ok("main"));
+    await expect(complete(envLlmConfig(), "FAST", msgs)).resolves.toBe("main");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockImplementation(async (url: string) => status(url.startsWith("http://llm.test") ? 429 : 400));
+    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 503 });
   });
 });
 
@@ -75,8 +165,25 @@ describe("llm client — existing behaviour (AC4)", () => {
 
     fetchMock.mockReset();
     fetchMock.mockRejectedValueOnce(new TypeError("net")).mockRejectedValueOnce(new TypeError("net"));
-    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 502 });
+    await expect(complete(envLlmConfig(), "FAST", msgs)).rejects.toMatchObject({ status: 503, failure: "failed" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([[404, "failed"], [400, "failed"], [500, "failed"], [429, "busy"], [503, "busy"]])("%i on every try is an outage, not a key error", async (code, failure) => {
+    fetchMock.mockImplementation(async () => status(code));
+    const error = await complete(teacher(), "FAST", msgs).catch(e => e);
+    expect(error).toBeInstanceOf(LlmUnavailableError);
+    expect(error).not.toBeInstanceOf(LlmProviderError);
+    expect(error).toMatchObject({ status: 503, failure });
+  });
+
+  it("an empty or unreadable reply is a bad answer (502), not an outage", async () => {
+    fetchMock.mockImplementation(async () => ok(" "));
+    expect(await complete(teacher(), "FAST", msgs).catch(e => e)).not.toBeInstanceOf(LlmUnavailableError);
+    fetchMock.mockImplementation(async () => ok("not json"));
+    const error = await completeJson(teacher(), "FAST", msgs, z.object({})).catch(e => e);
+    expect(error).not.toBeInstanceOf(LlmUnavailableError);
+    expect(error).toMatchObject({ status: 502 });
   });
 
   it("throws 503 when every model is busy", async () => {
@@ -91,11 +198,23 @@ describe("llm client — existing behaviour (AC4)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each([404, 500, 429, 503])("a vision outage (%i) asks the browser for OCR", async (code) => {
+    fetchMock.mockImplementation(async () => status(code));
+    const error = await complete(teacher(), "VISION", msgs).catch(e => e);
+    expect(error).toBeInstanceOf(LlmUnavailableError);
+    expect(error).toMatchObject({ status: 422, code: "OCR_REQUIRED" });
+  });
+
   it("completeJson validates with zod and retries once before failing", async () => {
     const schema = z.object({ n: z.number() });
     fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok('{"n":1}'));
     await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).resolves.toEqual({ n: 1 });
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).response_format).toEqual({ type: "json_object" });
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce(ok('```json\n{"n":3}\n```'));
+    await expect(completeJson(envLlmConfig(), "FAST", msgs, schema)).resolves.toEqual({ n: 3 });
+    expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string).stream).toBe(false);
 
     fetchMock.mockReset();
     fetchMock.mockResolvedValueOnce(ok('{"n":"x"}')).mockResolvedValueOnce(ok("nope")).mockResolvedValueOnce(ok('{"n":2}'));
@@ -274,5 +393,91 @@ describe("transcribe (M6-04)", () => {
     fetchMock.mockResolvedValueOnce(status(500)).mockResolvedValueOnce(new Response(JSON.stringify({ text: "no segments" })));
     expect(await transcribe(audio, "a.mp3")).toBeNull();
     expect(await transcribe(audio, "a.mp3")).toBeNull();
+  });
+
+  it("sends the audio in a chat message when the provider has no /audio/transcriptions", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok('```json\n{"segments":[{"start":0,"end":2.5,"text":"Hello."}]}\n```'));
+    expect(await transcribe(audio, "a.MP3")).toEqual({ segments: [{ start_ms: 0, end_ms: 2500, text: "Hello." }], durationSeconds: null });
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    const body = JSON.parse(init.body as string);
+    expect(url).toBe("http://llm.test/v1/chat/completions");
+    expect(body.model).toBe("gemini-x");
+    expect(body.messages[1].content).toEqual([{ type: "input_audio", input_audio: { data: "AQI=", format: "mp3" } }]);
+  });
+
+  it("refuses a chat transcript that runs past the end of the file", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    const wav = Buffer.alloc(44 + 10 * 32000); // 10 s
+    wav.write("RIFF", 0, "latin1"); wav.write("WAVEfmt ", 8, "latin1"); wav.writeUInt32LE(16, 16); wav.writeUInt32LE(32000, 28);
+    wav.write("data", 36, "latin1"); wav.writeUInt32LE(10 * 32000, 40);
+    const upTo = (end: number) => {
+      fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok(JSON.stringify({ segments: [{ start: 0, end, text: "Hello." }] })));
+      return transcribe(new Blob([wav]), "a.wav");
+    };
+    expect(await upTo(12)).not.toBeNull();
+    expect(await upTo(13)).toBeNull();
+  });
+
+  it("returns null when the chat way fails too", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    fetchMock.mockImplementation(async (url: string) => (url.endsWith("/transcriptions") ? status(404) : status(429)));
+    expect(await transcribe(audio, "a.mp3")).toBeNull();
+  });
+
+  it("meters stt_calls and stt_seconds via add_stt_usage RPC when groupId is provided", async () => {
+    adminRpcMock.mockClear();
+    process.env.LLM_MODEL_STT = "whisper-1";
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({
+      duration: 14.4,
+      segments: [{ start: 0, end: 14.4, text: "Test audio" }],
+    })));
+    const result = await transcribe(audio, "a.mp3", { groupId: "group-stt-1" });
+    expect(result?.durationSeconds).toBe(14);
+    expect(adminRpcMock).toHaveBeenCalledWith("add_stt_usage", { p_group_id: "group-stt-1", p_seconds: 14 });
+  });
+});
+
+describe("Phase B cost controls (max_tokens + per-turn call budget)", () => {
+  it("caps non-reasoning models at 1200 tokens and keeps 3000 for reasoning models", () => {
+    expect(MAX_REPLY_TOKENS).toBe(1200);
+    expect(MAX_REASONING_REPLY_TOKENS).toBe(3000);
+    expect(maxReplyTokensFor("gemini-2.5-flash")).toBe(1200);
+    expect(maxReplyTokensFor("openai/gpt-oss-120b")).toBe(3000);
+    expect(maxReplyTokensFor("deepseek-r1")).toBe(3000);
+  });
+
+  it("an own budget used up before the provider was asked is not an outage; one used up by its failures is", async () => {
+    const spent = await complete(teacher({ budget: { maxCalls: 2, used: 2 } }), "SMART", msgs).catch(e => e);
+    expect(spent).toMatchObject({ status: 503 });
+    expect(spent).not.toBeInstanceOf(LlmUnavailableError);
+    expect(fetchMock).not.toHaveBeenCalled();
+    for (const [code, failure] of [[429, "busy"], [500, "failed"]] as const) {
+      fetchMock.mockImplementation(async () => status(code));
+      const error = await complete(teacher({ budget: { maxCalls: 2, used: 1 } }), "SMART", msgs).catch(e => e);
+      expect(error).toBeInstanceOf(LlmUnavailableError);
+      expect(error).toMatchObject({ failure });
+    }
+  });
+
+  it("gives the JSON retry more room, so a reply cut off at the cap is not cut off again", async () => {
+    fetchMock.mockResolvedValueOnce(ok('{"a":')).mockResolvedValueOnce(ok('{"a":1}'));
+    await expect(completeJson(envLlmConfig(), "SMART", msgs, z.object({ a: z.number() }))).resolves.toEqual({ a: 1 });
+    expect(fetchMock.mock.calls.map((call) => JSON.parse((call[1] as RequestInit).body as string).max_tokens)).toEqual([MAX_REPLY_TOKENS, MAX_REASONING_REPLY_TOKENS]);
+  });
+
+  it("enforces hard <= 2 provider calls per turn even when completeJson retries", async () => {
+    fetchMock.mockResolvedValueOnce(ok("not json")).mockResolvedValueOnce(ok("still not json")).mockResolvedValueOnce(ok('{"a":1}'));
+    const budgeted = { ...envLlmConfig(), budget: { maxCalls: 2, used: 0 } };
+    await expect(completeJson(budgeted, "SMART", msgs, z.object({ a: z.number() }))).rejects.toMatchObject({ status: 502 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(budgeted.budget.used).toBe(2);
+  });
+
+  it("a call refused with 429 leaves its place in the budget to the next model", async () => {
+    fetchMock.mockResolvedValueOnce(status(429)).mockResolvedValueOnce(ok("hi"));
+    const config = teacher({ models: { smart: ["a", "b"], fast: [], vision: [] }, budget: { maxCalls: 1, used: 0 } });
+    await expect(complete(config, "SMART", msgs)).resolves.toBe("hi");
+    expect(config.budget!.used).toBe(1);
   });
 });

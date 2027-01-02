@@ -20,6 +20,7 @@ const state = {
   lockdown: "off",
   samples: [] as unknown[],
   samplesFail: false,
+  storageFails: false,
   consent: [] as { granted: boolean; policy_version: string }[],
 };
 
@@ -63,7 +64,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       from: (bucket: string) => ({
         upload: async (path: string, file: Blob, opts: { contentType: string; upsert: boolean }) => {
           state.uploads.push({ bucket, path, type: opts.contentType, upsert: opts.upsert, size: file.size });
-          return { data: { path }, error: null };
+          return state.storageFails ? { data: null, error: { message: "down" } } : { data: { path }, error: null };
         },
       }),
     },
@@ -101,6 +102,7 @@ beforeEach(() => {
   state.consent = [];
   state.samples = [];
   state.samplesFail = false;
+  state.storageFails = false;
 });
 
 describe("POST /api/exam/recording", () => {
@@ -200,6 +202,13 @@ describe("POST /api/exam/recording", () => {
     expect((await failed.json()).code).toBe("STT_FAILED");
     expect(state.uploads).toHaveLength(2);
     expect(state.calls.every((c) => !("p_transcript" in c.args))).toBe(true);
+  });
+
+  it("gives the try back when storage refuses the file", async () => {
+    state.storageFails = true;
+    expect((await send()).status).toBe(502);
+    expect(state.calls.map((c) => c.name)).toEqual(["save_exam_recording", "refund_exam_recording"]);
+    expect(state.transcribed).toEqual([]);
   });
 
   it("refuses a wrong type (415), a too large file (413) and a missing file (400) before the RPC", async () => {

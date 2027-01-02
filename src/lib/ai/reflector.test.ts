@@ -100,7 +100,8 @@ describe("reflect (fake LLM)", () => {
       reply: "Bạn tiến bộ 99%.", done: true, strengths: "Nghe đều 3 buổi.", weaknesses: "Sai 4 câu.", next_week_action: "Luyện 45 phút mỗi ngày.",
     });
     expect(await reflect(llm, facts, [opening], "Xong")).toEqual({
-      reply: C.done, done: true, noAi: false, strengths: "Nghe đều 3 buổi.", weaknesses: "Sai 4 câu.", next_week_action: "",
+      reply: C.done, done: true, noAi: false, strengths: "Nghe đều 3 buổi.", weaknesses: "Sai 4 câu.",
+      next_week_action: "Xong", // the student's own words: an empty plan would not be saved at all
     });
   });
 
@@ -114,7 +115,11 @@ describe("reflect (fake LLM)", () => {
 describe("reflectionFacts", () => {
   it("computes this week's aims, practice per skill and test mistakes from the student's own data", async () => {
     progressMock.mockResolvedValue({
-      aims: [{ title: "Nghe mỗi ngày", percent: 66.67, missing: { listening: 1.5 } }],
+      aims: [
+        { title: "Nghe mỗi ngày", percent: 66.67, missing: { listening: 1.5 }, period_start: "2026-12-16", period_end: "2026-12-16" },
+        { title: "Đã xong từ tháng 9", percent: 20, missing: { listening: 8 }, period_start: "2026-09-01", period_end: "2026-09-30" },
+        { title: "Tháng sau", percent: 0, missing: { listening: 8 }, period_start: "2027-01-01", period_end: "2027-01-31" },
+      ],
       weakest_skill: "listening",
       graded_attempts: [
         { id: "a-this-week", test_title: "Quiz thì", submitted_at: "2026-12-15T03:00:00Z" },

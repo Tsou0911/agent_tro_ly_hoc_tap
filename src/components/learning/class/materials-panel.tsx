@@ -7,12 +7,16 @@ import { vi } from "@/lib/i18n/vi";
 import { Notice, request, useAction } from "../client";
 import { dateLabel, Empty } from "../common";
 import { MaterialUpload } from "../groups";
+import type { AddProposals } from "../tests/test-builder";
+import { UploadProposals } from "../tests/test-draft";
+import { PracticeSetEditor } from "./practice-set-editor";
 import type { GroupMaterialItem } from "./types";
 
 const t = vi.classTabs;
 
-export function MaterialsPanel({ groupId, materials }: { groupId: string; materials: GroupMaterialItem[] }) {
+export function MaterialsPanel({ groupId, materials, onPick }: { groupId: string; materials: GroupMaterialItem[]; onPick: AddProposals }) {
   const op = useAction();
+  const [uploadedId, setUploadedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
   return (
@@ -48,6 +52,7 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
                   size="sm"
                   disabled={op.pending}
                   onClick={() => {
+                    if (!window.confirm(t.confirmRemoveMaterial)) return;
                     setRemovingId(material.id);
                     void op.run(async () => {
                       try {
@@ -63,14 +68,23 @@ export function MaterialsPanel({ groupId, materials }: { groupId: string; materi
                 </Button>
               </div>
               <ReleaseForm groupId={groupId} material={material} materials={materials} />
+              {material.chunkCount > 0 && (
+                <PracticeSetEditor groupId={groupId} materialId={material.id} summary={material.practiceSets} />
+              )}
             </article>
           ))
         )}
       </section>
-      <section className="learn-box">
-        <h2>{vi.groups.uploadMaterials}</h2>
-        <MaterialUpload groupId={groupId} />
-      </section>
+      <div className="learn-list">
+        <section className="learn-box">
+          <h2>{vi.groups.upload}</h2>
+          <MaterialUpload groupId={groupId} onUploaded={setUploadedId} />
+        </section>
+        {uploadedId && <UploadProposals key={uploadedId} groupId={groupId} materialId={uploadedId} onPick={(questions) => {
+          setUploadedId(null);
+          onPick(questions);
+        }} />}
+      </div>
     </div>
   );
 }
@@ -106,7 +120,7 @@ function ReleaseForm({ groupId, material, materials }: { groupId: string; materi
           release_at: at ? new Date(at).toISOString() : null, prerequisite_id: before || null,
         }, "PATCH"), r.saved);
       }}>
-        <label>{r.releaseAt}<input name="release_at" type="datetime-local" defaultValue={localInput(material.release_at)} /></label>
+        <label>{r.releaseAt}<input name="release_at" type="datetime-local" max="9999-12-31T23:59" defaultValue={localInput(material.release_at)} /></label>
         <label>{r.prerequisite}
           <select name="prerequisite_id" defaultValue={material.prerequisite_id ?? ""}>
             <option value="">{r.none}</option>

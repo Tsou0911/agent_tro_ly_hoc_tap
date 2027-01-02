@@ -1,5 +1,8 @@
 import type { Role } from "@/types/database";
 
+/** Where /auth/callback sends a password-reset link. */
+export const RESET_PATH = "/reset-password";
+
 export function normalizeJoinCode(value: string) {
   const code = value.trim();
   if (!/^(?:[a-z0-9]{6}|[a-z0-9]{8})$/i.test(code)) return null;

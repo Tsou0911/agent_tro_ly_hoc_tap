@@ -8,7 +8,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 **Vòng lặp mỗi task:** đánh `[~]` → code + test → `typecheck`, `lint`, `test`, `build` đều qua → đánh `[x]` → task tiếp theo.
 **Không đổi:** không agent nào merge vào `main`, gắn tag, sửa `.env*` hay chạy SQL lên Supabase thật. Đó là việc của chủ dự án.
 
-## Quyết định đã chốt (D1–D9)
+## Quyết định đã chốt (D1–D13)
 
 | # | Quyết định |
 |---|---|
@@ -21,6 +21,10 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | D7 | Phân tích văn phong/giọng nói chỉ là tín hiệu tham khảo. Bắt buộc HV đồng ý (màn hình consent). AI không tự hủy bài. Văn bản pháp lý (DPIA, chính sách) cần luật sư duyệt trước khi bật thu giọng nói ở production |
 | D8 | **Tạm chưa triển khai tính năng giọng nói** (18/12/2026): ghi âm câu nói trong bài thi, mẫu giọng (`READ_ALOUD`), micro ở luyện nói. Tắt mặc định, bật lại bằng `NEXT_PUBLIC_VOICE_ENABLED=on` rồi build lại. `VOICE_MISMATCH` (M8-07) hoãn |
 | D9 | **Chấm bài không dùng AI** (18/12/2026): câu khách quan chấm bằng code, câu tự luận/nói do GV chấm. AI chỉ giải thích lỗi sai và gợi ý kiến thức cần ôn sau khi bài hết hạn và đã chấm (M7-08) |
+| D10 | **Năm ngôn ngữ trước** (18/12/2026): Anh, Trung, Nhật, Hàn, Đức (`src/lib/languages.ts`); mở thêm sau. AI chữa bài bằng ngôn ngữ đang học, kèm bản tiếng Việt hiện khi bấm nút dịch. Hai bản sinh trong cùng một lần gọi, không có endpoint dịch tự do |
+| D11 | **Tự học ngang hàng với Lớp học** (22/12/2026): giáo viên vẫn giao bài và quản lớp; học viên tự ôn thêm; cả hai góp được tài liệu. Kho chung: giáo viên được chủ dự án xác nhận tài khoản một lần rồi đăng không cần duyệt; tài liệu của học viên phải được giáo viên duyệt (STUDENT_EXPERIENCE_V2_SPEC.md mục 5.5) |
+| D12 | **Kho ôn luyện kiểu Study4** (22/12/2026): nền trắng chữ đen, bôi vàng, dịch nghĩa; mỗi lần mở ra một đề khác (đảo câu hoặc rút câu mới). Có nút dịch nghĩa cho đoạn được chọn, nên phần "không có endpoint dịch tự do" của D10 không áp dụng cho trang ôn luyện |
+| D13 | **File gốc của lớp học lưu trên Cloudflare R2** (22/12/2026), cấp link tạm sau khi server kiểm quyền. Database vẫn là Supabase Free |
 
 ---
 
@@ -52,6 +56,7 @@ Thiết kế chi tiết: [PLATFORM_DESIGN.md](PLATFORM_DESIGN.md) (M6–M8), [AG
 | [x] | C-20 | Aim lặp lại (logic TS khớp SQL) | aimPeriods/currentAimPeriod/isValidAimSpan + computeAimProgress theo kỳ (pct/status kỳ hiện tại, periods_done/elapsed/total, streak khớp SQL); POST /api/aims nhận cadence; test SQL aim_periods; vitest alias @ (2026-12-17 01:10) |
 | [x] | C-21 | Aim lặp lại (UI) | Form chọn Một lần/Mỗi ngày/Mỗi tuần + nhãn chỉ tiêu theo kỳ + kiểm tra độ dài; badge Hôm nay/Tuần này, Đạt x/y, chuỗi (nổi bật ≥3); QA trình duyệt S15/S16, số liệu UI khớp SQL group_aim_progress, 360px OK (2026-12-17 01:18) |
 | [x] | CP-04 | Giao diện 360/390px cho mọi trang | CSS @media(max-width:800px): vùng chạm ≥44px, chữ form 16px; scripts/mobile-audit.js đo mọi trang ở 360/390: 0 cuộn ngang, 0 vùng chạm nhỏ, 0 ô chữ <16px; ảnh docs/checkpoints/evidence/CP-04 (2026-12-17 01:23) |
+| [x] | UI-01 | Thiết kế lại giao diện đơn giản, đúng kiểu phần mềm lớp học | Một bảng màu (xanh mực + màu trạng thái), font hệ thống, menu/tab/danh sách gọn; trang chủ viết lại, bỏ thẻ café; đồng hồ thi luôn hiện khi cuộn. Quy ước ở docs/areas/04-frontend.md. Đo 22 màn hình × 5 bề rộng bằng Chrome với dữ liệu giả lập; chưa chạy với Supabase thật. 546 test (2026-12-18 13:29) |
 | [x] | P1-01 | Hybrid search: cột `embedding vector`, endpoint `/embeddings` (nếu provider hỗ trợ), gộp xếp hạng FTS + vector, fallback FTS | pgvector(768) + embedding_model, match_chunks (RLS, theo model), save_chunk_embeddings (service_role), embed() qua khóa nền tảng LLM_MODEL_EMBED, RRF gộp BM25 + vector, upload embed best-effort; tắt thì giống FTS cũ. SQL test + 7 unit test (2026-12-17 01:53) |
 | [~] | C-22 | Bộ eval tutor 40 case + baseline | |
 | [~] | C-23 | Vòng lặp tutor agent (`search`/`answer`/`escalate`), `TUTOR_MODE` | |
@@ -92,6 +97,8 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M7-06 | Writing: Evaluator gợi ý điểm + nhận xét theo rubric (thay C-29), GV duyệt điểm cuối qua `grade_attempt` | **Đã gỡ 18/12/2026 (D9, M7-08).** AI gợi ý điểm + nhận xét theo rubric cho câu tự luận/nói (evaluator.ts, 1 lần SMART, điểm kẹp [0, điểm câu] làm tròn 0.5, bài làm/rubric đưa vào như dữ liệu); POST /api/tests/evaluate chỉ GV sở hữu lớp, không ghi DB, 422 khi không có AI; nút Gợi ý chấm ở trang chấm GV. Không có nút Dùng điểm này (thang điểm câu ≠ thang 0–100 của bài). 427 test (2026-12-17 23:31) |
 | [x] | M7-07 | Server hard lock: có `exam_sessions.status='active'` → `/api/chat`, `/api/practice` và mọi route AI của HV trả **423 Locked**. Có test | active_test_lock (exam_sessions active/locked) → 423 ở mọi route học tập/AI của HV; thêm khóa cho PUT /api/aims, POST /api/escalations; tests/exam-lock.test.ts quét tĩnh mọi route (route mới quên khóa → test đỏ). 411 test (2026-12-17 23:25) |
 | [x] | M7-08 | Bài GV giao chỉ chấm bằng code (bỏ gợi ý chấm AI của M7-06). Bài kết thúc rồi AI mới giải thích lỗi sai và gợi ý kiến thức cần bổ sung | POST /api/test-review: câu sai lấy từ my_test_review (hết hạn + đã chấm, không có đáp án), AI giải thích theo đoạn tài liệu lớp có trích dẫn, bỏ lời giải lộ đáp án hoặc sai nguồn; tối đa 10 câu; nút ở trang bài thi của HV. Gỡ /api/tests/evaluate + evaluator. 546 test. Chưa QA trình duyệt, chưa gọi LLM thật (2026-12-18 11:07) |
+| [x] | M7-09 | Đa ngôn ngữ + nút dịch lời chữa bài sang tiếng Việt (D10) | Năm ngôn ngữ (languages.ts), AI chữa bài bằng ngôn ngữ đang học kèm bản tiếng Việt từ một lần gọi, nút dịch không gọi API; tìm kiếm cho chữ viết không dấu cách. QA Chrome với LLM thật: lớp tiếng Nhật, 6 lời giải không lộ đáp án. 591 test (2026-12-18 17:09) |
+| [x] | M7-10 | Nhập đề từ PDF (cả bài nghe điền từ) + file đáp án; hỏi giáo viên rồi mới dùng AI đề xuất đáp án | Tách đề PDF và ghép đáp án bằng code thuần; AI chỉ chạy khi GV đồng ý; SQL chấm nhận nhiều đáp án đúng (migration 202612181601, cần áp lên DB). Thử trên Chrome với Supabase local (2026-12-18 16:35) |
 
 ## Phase 4 (M8) — Anti-cheat chặt nhất & AI proctoring
 
@@ -111,3 +118,54 @@ C-29 (gợi ý chấm tự luận) chuyển sang M7-06. C-33/C-34 (coach, cảnh
 | [x] | M8-12 | Content insights: chủ đề/đoạn tài liệu HV hỏi AI nhiều nhất (7 ngày), ẩn nhóm < 5 HV | GET /api/insights: top 10 đoạn tài liệu tutor trích dẫn 7 ngày (số lần + số HV, số câu chuyển GV) từ tutor_messages.citations, code thuần contentInsights, ẩn khi lớp < 5 HV; panel trong tab Báo cáo. Không đổi DB. 416 test (2026-12-17 23:28) |
 | [x] | M8-13 | Cảnh báo sớm (gộp C-33/C-34): đánh dấu HV có nguy cơ trễ hạn, thông báo, cron hằng ngày | earlyWarnings code thuần (aim chậm > 25 điểm, 3 ngày không hoạt động, ≥ 2 bài quá hạn) → khung Học viên cần chú ý ở tab Tiến độ của GV. Tính khi mở trang thay cho cron; email/push chờ chủ dự án chọn nhà cung cấp. 437 test (2026-12-17 23:38) |
 | [x] | M8-14 | Load test k6 1.000 HV thi đồng thời + cron retention (`exam_events` 180 ngày, ghi âm 1 năm) | k6 scripts/load/exam.k6.js (1.000 HV: bắt đầu, tự lưu, telemetry, nộp; chỉ staging) + cron /api/cron/retention 02:00 VN: run_retention chốt bài bỏ dở quá hạn từ bản tự lưu, xóa exam_events > 180 ngày, ghi âm > 1 năm qua Storage API (migration 202612181301). 519 test. Chưa chạy k6 thật (2026-12-18 00:42) |
+
+## Phase 5 (M9) — Bạn đồng hành Mewmew & chặn spam AI
+
+Spec đã được chủ dự án duyệt (18/12/2026). `M9-02a` (sửa) và `M9-03` (mới) duyệt ngày 19/12/2026. Làm lần lượt theo thứ tự trong bảng.
+Nguyên tắc chi phí: tài liệu gốc của giáo viên dùng thẳng (0 token); nội dung AI sinh chỉ sinh một lần ở phía giáo viên, duyệt rồi dùng chung cả lớp.
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [x] | M9-01 | Chặn spam, câu lạc đề và prompt injection bằng code trước khi gọi LLM (0 token, không trừ lượt ngày): tin rác, gửi trùng 45 giây, cách nhau 2 giây, tạm khóa 5 phút sau 3 lần; prompt phân loại fail-closed. Không đổi DB | Bộ lọc tin rác/trùng/quá nhanh/tạm khóa (message-guard.ts), screenQuestion chặn câu lạc đề và injection bằng code: 0 token, không trừ lượt, không tính là đã học. Prompt phân loại fail-closed, đọc hiểu không bị coi là lạc đề. lc-reviewer 3 vòng, QA Chrome với LLM thật. 773 test (2026-12-19 16:08) |
+| [x] | M9-02a | Mewmew: khung bạn đồng hành ở trang luyện tập và xem lại bài. Khen, an ủi, từ chối bằng câu mẫu (0 token); chỉ gọi LLM khi hỏi sâu về bài, có trích dẫn, không đưa đáp án; 423 khi đang thi. Nhớ hội thoại theo từng bài (`mewmew_messages`, giữ 30 ngày), đọc trọn bài luyện thi tới 16.000 ký tự, chặn chùm câu hỏi bằng code | Mewmew ở trang luyện tập và xem lại bài: mewmew_messages (RLS, khóa khi thi, xóa sau 30 ngày), passage.ts ghép trọn bài tới 16.000 ký tự, câu mẫu 0 token, kiểm nguồn và chặn lộ đáp án. lc-reviewer 2 vòng, QA Chrome với LLM thật. 859 test (2026-12-19 16:49) |
+| [x] | M9-02b | Mewmew học từ giáo viên: `lesson_hints` gắn với lớp/tài liệu/câu hỏi; khớp bài thì hiện thẳng (0 token), hỏi tự do thì đưa vào đầu prompt. RLS ẩn mẹo của câu hỏi tới khi bài hết hạn và đã chấm | lesson_hints (RLS: mẹo câu hỏi chỉ mở sau khi bài hết hạn và đã chấm, ẩn hết khi đang thi), tab Mẹo của giáo viên, mẹo khớp bài hiện thẳng 0 token, vào đầu prompt khi hỏi. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 872 test (2026-12-19 17:20) |
+| [x] | M9-02c | Mewmew nhớ học viên: `student_memory` gồm điểm yếu lặp lại theo dạng câu (code tính, 0 token) và cách giải thích ưa thích; học viên chỉ đọc/sửa của chính mình | student_memory (chỉ học viên đọc dòng của mình, server ghi), điểm yếu theo dạng câu tính bằng code mỗi ngày một lần, 3 cách giải thích, tắt được. Câu hỏi ngữ pháp không còn bị model coi là lạc đề. lc-reviewer + lc-security-auditor đạt, QA Chrome với LLM thật. 890 test (2026-12-19 17:33) |
+| [~] | M9-03 | Luyện Đọc từ tài liệu lớp (0 token): bôi từ khóa và ghi chú lưu trên máy, gửi kèm khi hỏi Mewmew. Giáo viên sinh câu hỏi/từ khóa một lần từ tài liệu (kiểm nguồn C-28), duyệt rồi mở cho cả lớp; học viên làm bài 0 token, chấm bằng code | M9-03 Phần A+B xong: luyện đọc (0 token), bôi từ khóa/ghi chú, bộ câu hỏi & từ khóa dùng chung (practice_sets, RLS ẩn answers). 927 test, PGlite 20/20, build OK; chờ QA trình duyệt (2026-12-21 10:55) |
+
+## S2 — Trải nghiệm học viên V2 (docs/STUDENT_EXPERIENCE_V2_SPEC.md)
+
+Chủ dự án cho phép Antigravity làm S2-01 (21/12/2026).
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [x] | S2-01 | Migration + schema.sql: student_annotations, knowledge_concepts, concept_links (RLS, khóa khi thi, tối đa 100 vết bôi/tài liệu) và RPC student_class_overview | **Đã gỡ 28/12/2026** theo quyết định của chủ dự án: chưa có code nào dùng (migration 202612280301). Bôi vàng và ghi chú vẫn lưu trên máy (M9-03) |
+| [~] | S2-06 | Đề khác nhau mỗi lần mở: rút câu chưa làm, đảo câu và lựa chọn, làm lại (0 token, không đổi DB) | drawExam rút câu chưa gặp trước, giữ nguyên nhóm bài đọc; làm lại đề này / đề khác; chỉ chấm câu đã rút. lc-reviewer APPROVE, 998 test, build OK, đạt với Supabase local (2026-12-22 11:50) |
+| [~] | S2-07 | Trang ôn luyện kiểu Study4: hai cột, bảng số câu, bôi vàng và ghi chú | Hai cột, bảng số câu, đồng hồ, đánh dấu xem lại, bôi màu và ghi chú trên máy. QA Chrome 360/390/1280 và với Supabase local (2026-12-22 11:50) |
+| [~] | S2-08 | Dịch nghĩa đoạn được chọn: từ vựng đã duyệt → bản dịch đã lưu → AI | POST /api/self-learn/translate + translation_cache (migration 202612220101, cần áp lên DB thật); chỉ dịch chữ có trong câu hỏi. Đạt với Supabase local và LLM thật (2026-12-22 11:50) |
+| [ ] | S2-09 | File gốc của lớp học chuyển sang Cloudflare R2 (tải lên, link tạm, xóa, chuyển file cũ) | |
+| [ ] | S2-10 | Đóng góp đề và tài liệu vào kho ôn luyện: chuyển đổi, xem lại, soạn nháp câu bằng AI. | |
+
+## AUD — Sửa lỗi từ đợt đánh giá 23/12/2026
+
+| | ID | Việc | Kết quả |
+|---|---|---|---|
+| [~] | AUD-01 | Exam timer uses server time, not the student's clock | Reviewed; gates pass on the combined tree 2026-12-23 (88e661f, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-02 | Server errors are logged and reported | Reviewed; gates pass on the combined tree 2026-12-23 (88e661f, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-03 | A busy or broken teacher model falls through to the next AI tier | Reviewed; gates pass on the combined tree 2026-12-23 (88e661f, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-04 | Storage quota per teacher; self-learn attempts saved whole; mistakes filtered by language | Reviewed; gates pass on the combined tree 2026-12-23 (88e661f, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-05 | CI runs the database tests; the backup can really be restored | Reviewed; gates pass on the combined tree 2026-12-23 (a99dc70, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-06 | The browser loads only the dictionary it needs | Reviewed; gates pass on the combined tree 2026-12-23 (88e661f, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-07 | Upgrade zod and next past their security advisories | Reviewed; gates pass on the combined tree 2026-12-23 (0a7630e, waiting for merge) (2026-12-23 23:30) |
+| [~] | AUD-08 | Bugs found by running the real app | Live run on local Supabase passes; not reviewed independently (88e661f, waiting for merge) (2026-12-24 00:01) |
+| [~] | AUD-09 | Đợt sửa 27/12: khóa khi thi, lộ đáp án qua AI, giới hạn lạm dụng, thứ tự lưu bài thi | Migration 202612270101–202612270901, nằm trong 9ffcc57; chờ merge |
+| [~] | AUD-10 | Đợt sửa 28/12: quên mật khẩu, lượt nghe khi thi, xóa đề, sửa đáp án và chấm lại, xóa tài khoản, test trình duyệt | Migration 202612280101, `e2e/exam.e2e.ts`, `scripts/delete-account.ts`; chờ merge |
+| [~] | AUD-11 | Giới hạn dữ liệu giám sát mỗi phiên thi (audit 28/12, MEDIUM) | Migration 202612280201, kiểm trong `exam_telemetry.sql`; chờ merge |
+| [~] | AUD-12 | Audit toàn dự án 28/12: file tải lên làm treo server, ghi không giới hạn vào database, tốn AI khi soạn đề | Sửa 7 HIGH và 7 MEDIUM, migration 202612280401 (deploy app trước); 4 lỗi lc-reviewer tìm thêm ở lần soát thứ hai đã sửa, chưa soát lần ba (2026-12-28 19:55) |
+| [~] | AUD-13 | Đợt sửa 30/12: thời gian rời trang thi ghi thiếu, thông báo lỗi database theo ngôn ngữ giao diện, hạn mức AI khi giáo viên soạn bài luyện đọc, CI nạp kho Tự học | lc-reviewer: CHANGES_REQUESTED; đã sửa cả 3 góp ý; bốn cổng, SQL trên PGlite đạt; chạy lại trong Chrome: vắng 5 phút ghi đủ 300 giây; chưa chạy e2e (Docker tắt), chưa review lại (2026-12-30 18:42) |
+| [~] | S2-17 | Mở rộng nội dung mở: từ Nhật, Hàn, Đức; ngữ pháp Đức, Hàn; thành ngữ, kết hợp từ, đồng nghĩa, họ từ (chủ dự án duyệt thứ tự 29/12/2026) | 1.060 từ và cụm từ, 138 bài ngữ pháp, 1.748 câu hỏi ở 5 ngôn ngữ; hai agent kiểm và lc-reviewer duyệt; mới nạp local, chưa commit (2026-12-29 20:43) |
+| [~] | S2-16 | Nội dung mở cho Luyện tập bằng 5 ngôn ngữ, thêm Nhật, Hàn, Đức (chủ dự án yêu cầu 29/12/2026) | lc-reviewer: CHANGES_REQUESTED; đã sửa 9 thẻ từ và cách đọc tiếng Nhật, hai AI kiểm lại không lỗi; bốn cổng, SQL trên PGlite đạt; chưa nạp lại DB, chưa review lại, chưa có người bản ngữ soát (2026-12-30 18:42) |
+| [~] | S2-15 | Luyện tập chỉ có Ngữ pháp và Từ vựng, mỗi phần ôn tập riêng (chủ dự án yêu cầu 29/12/2026) | lc-reviewer: APPROVE; đã sửa cả 4 góp ý (mốc ngày ôn, trộn câu sai và bài đến hạn, số câu trên nút, ẩn 15 bài chưa có câu hỏi); bốn cổng, SQL trên PGlite đạt; bản sửa chưa chạy e2e (Docker tắt) (2026-12-30 18:42) |
+| [~] | S2-14 | Kho Tự học: tiếng Trung HSK1–HSK6 và tiếng Anh B2 từ Tatoeba, xếp từ thấp đến cao | 523 câu mới từ Tatoeba (Trung HSK1–HSK6: 428, Anh B2: 95), 150 ghi chú từ vựng; Gemini giải mù và Claude soát từng câu; local đã nạp (2026-12-28 16:28) |
+| [~] | S2-11 | AI đề xuất câu hỏi theo trọng tâm tài liệu, giáo viên chọn và giao | Bốn cổng đạt; trình duyệt 22/22 với AI giả lập; AI thật thử với 1 tài liệu ngữ pháp tiếng Anh; chưa review độc lập (2026-12-24 10:02) |
+| [~] | S2-12 | Kho ôn luyện TOEIC gốc theo lộ trình sách của chủ dự án (không chép đề có bản quyền) | English bank A1-B1 reviewed question by question: 489 questions, 113 recordings match their scripts and play in the browser; one shared player; no speaking or free-writing sets yet (2026-12-24 13:52) |
+| [~] | S2-13 | Kho Tự học: luyện viết và nói tiếng Anh A1–B1 | 87 writing/speaking questions A1-B1, open_response type, AI comments on request; 4 gates + browser on local DB; needs review, migration then seed on production (2026-12-24 17:15) |

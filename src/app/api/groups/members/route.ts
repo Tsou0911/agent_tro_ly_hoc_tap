@@ -20,7 +20,8 @@ export function PATCH(req: Request) {
     const change = input.parse(await jsonBody(req));
     await requireGroup(ctx, change.group_id);
     const result = await createAdminClient().from("memberships")
-      .update({ status: change.status })
+      // Approval is when the class starts for the student: tests due while waiting are not late.
+      .update({ status: change.status, ...(change.status === "active" && { joined_at: new Date().toISOString() }) })
       .eq("group_id", change.group_id)
       .eq("student_id", change.student_id)
       .in("status", allowedFrom[change.status])

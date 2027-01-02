@@ -54,7 +54,7 @@ export function ClassSettings({ groupId, settings, nowIso }: { groupId: string; 
         <label>
           {t.inviteExpiresAt}
           <input
-            type="datetime-local"
+            type="datetime-local" max="9999-12-31T23:59"
             name="invite_expires_at"
             defaultValue={settings.invite_expires_at ? toVnInput(settings.invite_expires_at) : ""}
             aria-describedby="invite-expiry-hint"

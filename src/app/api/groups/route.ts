@@ -3,10 +3,17 @@ import { z } from "zod";
 import { checkDb, HttpError, jsonBody, requireGroup, respond, session } from "@/lib/api";
 import { normalizeJoinCode } from "@/lib/auth-path";
 import { vi } from "@/lib/i18n/vi";
+import { viDict } from "@/lib/i18n/vi-dict";
+import { findLanguage, LANGUAGES } from "@/lib/languages";
 
 const create = z.object({
   name: z.string().trim().min(1).max(120),
-  language: z.string().trim().min(1).max(80),
+  language: z.string().trim().min(1).max(80).transform((text, ctx) => {
+    // The page sends a code (its labels are translated); what is stored is the Vietnamese name, whatever the teacher's UI language.
+    const code = LANGUAGES.find((l) => l.code === text)?.code;
+    if (!code && !findLanguage(text)) ctx.addIssue({ code: "custom" });
+    return code ? viDict.languages[code] : text;
+  }),
 }).strict();
 const join = z.object({
   join_code: z.string().transform(normalizeJoinCode).pipe(z.string().regex(/^(?:[A-Z0-9]{6}|[a-z0-9]{8})$/)),
@@ -19,16 +26,17 @@ const settings = z.object({
   locked: z.boolean().optional(),
   regenerate_code: z.literal(true).optional(),
 }).strict().refine((input) => Object.keys(input).length > 1);
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+// 8 characters: students can call join_group directly, where only the number of codes slows down guessing.
+const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
 // join_group raises these (P0001); each maps to a status and a code the join UI can show.
-const joinErrors = new Map<string, [number, string, string]>([
-  ["invalid join code", [404, vi.groups.errors.invalidJoinCode, "INVALID_CODE"]],
-  ["class locked", [403, vi.groups.errors.classLocked, "CLASS_LOCKED"]],
-  ["invite expired", [410, vi.groups.errors.inviteExpired, "INVITE_EXPIRED"]],
+const joinErrors = new Map<string, [number, keyof typeof vi.groups.errors, string]>([
+  ["invalid join code", [404, "invalidJoinCode", "INVALID_CODE"]],
+  ["class locked", [403, "classLocked", "CLASS_LOCKED"]],
+  ["invite expired", [410, "inviteExpired", "INVITE_EXPIRED"]],
 ]);
 
 function generateJoinCode() {
-  return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
+  return Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
 
 export function GET() {
@@ -50,7 +58,7 @@ export function POST(req: Request) {
       if (ctx.role !== "student") throw new HttpError(403, vi.groups.errors.unauthorizedJoin);
       const result = await ctx.db.rpc("join_group", { p_code: input.join_code }).single();
       const known = result.error?.code === "P0001" ? joinErrors.get(result.error.message) : undefined;
-      if (known) throw new HttpError(...known);
+      if (known) throw new HttpError(known[0], vi.groups.errors[known[1]], known[2]);
       checkDb(result.error);
       return { id: result.data!.group_id, status: result.data!.status };
     }

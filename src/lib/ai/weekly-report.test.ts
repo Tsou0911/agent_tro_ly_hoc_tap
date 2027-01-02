@@ -10,7 +10,7 @@ const { groundedSentences, numbersIn, weeklyCommentary } = await import("./weekl
 const facts: WeeklyFacts = {
   week_start: "2026-12-14", week_end: "2026-12-20", students: 10, active_students: 8, inactive_students: 2, aims: 1,
   aim_status: { done: 3, on_track: 4, at_risk: 2, late: 1 }, tests_graded: 6, avg_test_score: 72.5,
-  practice: { listening: 12, speaking: 5, writing: 0, image: 0 }, escalations_opened: 4, escalations_answered: 3,
+  practice: { listening: 12, speaking: 5, writing: 0, image: 0, reading: 0 }, escalations_opened: 4, escalations_answered: 3,
   weakest_skill: "writing",
 };
 const llm = { source: "trial" as const, baseUrl: "http://llm.test/v1", apiKey: "k", models: { smart: ["s"], fast: ["f"], vision: [] } };

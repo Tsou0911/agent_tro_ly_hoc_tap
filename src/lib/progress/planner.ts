@@ -7,7 +7,7 @@ export interface PlanItem { day: string; skill: PlanSkill; minutes: number; mate
 export interface PlanEvent { event_type: string; created_at: string }
 
 const DAY_MS = 86_400_000;
-const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 /** Calendar date in Vietnam (UTC+7, no daylight saving). */
 export const vnDate = (iso: string | number) => new Date(new Date(iso).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
 
@@ -35,12 +35,12 @@ export function planWeek(input: {
   return items;
 }
 
-const EVENT_FOR: Record<PlanSkill, string> = {
-  listening: "listening_done", speaking: "speaking_done", writing: "writing_done", reading: "doc_question",
+const EVENTS_FOR: Record<PlanSkill, string[]> = {
+  listening: ["listening_done"], speaking: ["speaking_done"], writing: ["writing_done"], reading: ["doc_question", "reading_done"],
 };
 
 /** Done = the item's material was marked finished, or the matching practice event happened on that Vietnam day. */
 export function isPlanItemDone(item: PlanItem, events: PlanEvent[], completed: ReadonlySet<string>): boolean {
   if (item.material_id && completed.has(item.material_id)) return true;
-  return events.some((e) => e.event_type === EVENT_FOR[item.skill] && vnDate(e.created_at) === item.day);
+  return events.some((e) => EVENTS_FOR[item.skill].includes(e.event_type) && vnDate(e.created_at) === item.day);
 }

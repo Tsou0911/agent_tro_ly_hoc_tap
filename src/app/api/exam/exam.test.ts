@@ -20,6 +20,8 @@ const state = {
   calls: [] as { name: string; args: Record<string, unknown> }[],
   signed: [] as { bucket: string; path: string; expires: number }[],
   lockdown: "off",
+  examStatus: null as string | null,
+  examDeadline: "",
   consent: [] as { granted: boolean; policy_version: string }[],
 };
 
@@ -50,7 +52,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    from: (table: string) => chain(() => [table === "test_seb_keys" ? { config_key: "a".repeat(64) } : { audio_path: "group-1/listening.mp3" }]),
+    from: (table: string) => chain(() => table === "exam_sessions" ? (state.examStatus ? [{ status: state.examStatus, deadline: state.examDeadline }] : [])
+      : [table === "test_seb_keys" ? { config_key: "a".repeat(64) } : { audio_path: "group-1/listening.mp3" }]),
     rpc: async (name: string, args: Record<string, unknown>) => {
       state.calls.push({ name, args });
       return state.rpc[name] ?? ok(null);
@@ -84,6 +87,8 @@ beforeEach(() => {
   state.calls = [];
   state.signed = [];
   state.lockdown = "off";
+  state.examStatus = null;
+  state.examDeadline = new Date(Date.now() - 1000).toISOString();
   state.consent = [];
 });
 
@@ -110,12 +115,13 @@ describe("POST /api/exam (start)", () => {
   });
 
   it("returns the session, sections in order with plays left, questions and the autosaved answers", async () => {
-    state.rpc.start_exam = ok({ id: SESSION, deadline: "2026-12-17T10:00:00Z", order_seed: 42, draft_answers: { [Q1]: "a" } });
+    state.rpc.start_exam = ok({ id: SESSION, deadline: "2026-12-17T10:00:00Z", unlocked_at: "2026-12-17T09:30:00Z", order_seed: 42, draft_answers: { [Q1]: "a" } });
     state.rpc.exam_questions = ok([
       row(Q1, null),
       row(Q2, LISTEN, { question_type: "listening", section_title: "Listening", section_time_limit_mins: 20, max_plays: 2 }),
       row(Q3, READ, { question_type: "gap_fill", options: [], section_title: "Reading", passage: "Once upon a time." }),
     ]);
+    const before = Date.now();
     const res = await call(exam.POST, "POST", { test_id: TEST });
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -123,7 +129,9 @@ describe("POST /api/exam (start)", () => {
       { name: "start_exam", args: { p_test_id: TEST, p_client_kind: "web", p_student_id: STUDENT } },
       { name: "exam_questions", args: { p_session_id: SESSION, p_student_id: STUDENT } },
     ]);
-    expect(body.session).toEqual({ id: SESSION, deadline: "2026-12-17T10:00:00Z" });
+    expect(body.session).toEqual({ id: SESSION, deadline: "2026-12-17T10:00:00Z", unlocked_at: "2026-12-17T09:30:00Z", server_now: expect.any(String) });
+    expect(Date.parse(body.session.server_now)).toBeGreaterThanOrEqual(before);
+    expect(Date.parse(body.session.server_now)).toBeLessThanOrEqual(Date.now());
     expect(body.answers).toEqual({ [Q1]: "a" });
     expect(body.sections).toEqual([
       { id: null, title: null, time_limit_mins: null, passage: null, has_audio: false, max_plays: null, plays_used: 0 },
@@ -132,6 +140,40 @@ describe("POST /api/exam (start)", () => {
     ]);
     expect(body.questions.map((q: { id: string }) => q.id)).toEqual([Q1, Q2, Q3]);
     expect(JSON.stringify(body)).not.toMatch(/order_seed|correct_answer|rubric|audio_path/);
+  });
+});
+
+describe("POST /api/exam on a session that is over (AUD-01)", () => {
+  const P0001 = { data: null, error: { code: "P0001", message: "refused" } };
+  it.each([
+    ["active", P0001, 400, "EXAM_EXPIRED"],
+    ["expired", P0001, 400, "EXAM_CLOSED"],
+    ["locked", P0001, 400, "EXAM_CLOSED"],
+    ["submitted", P0001, 400, "EXAM_CLOSED"],
+    ["submitted", { data: null, error: { code: "23505", message: "submitted" } }, 409, "EXAM_CLOSED"],
+    [null, P0001, 400, undefined], // never started
+  ] as const)("session %s", async (status, refused, http, code) => {
+    state.examStatus = status;
+    state.rpc.start_exam = refused;
+    const res = await call(exam.POST, "POST", { test_id: TEST });
+    expect(res.status).toBe(http);
+    expect((await res.json()).code).toBe(code);
+  });
+
+  it("gives no code when the teacher's resume lands right after the refusal", async () => {
+    state.examStatus = "active";
+    state.examDeadline = new Date(Date.now() + 60_000).toISOString();
+    state.rpc.start_exam = P0001;
+    const res = await call(exam.POST, "POST", { test_id: TEST });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBeUndefined();
+  });
+
+  it("also when the deadline passes between start_exam and exam_questions", async () => {
+    state.examStatus = "active";
+    state.rpc.start_exam = ok({ id: SESSION, deadline: "2026-12-17T10:00:00Z" });
+    state.rpc.exam_questions = P0001;
+    expect((await (await call(exam.POST, "POST", { test_id: TEST })).json()).code).toBe("EXAM_EXPIRED");
   });
 });
 
@@ -144,6 +186,13 @@ describe("PUT /api/exam (autosave)", () => {
     expect(state.calls).toEqual([
       { name: "save_exam_answers", args: { p_session_id: SESSION, p_answers: { [Q1]: "a", [Q3]: '["went"]' }, p_student_id: STUDENT } },
     ]);
+  });
+
+  it("passes the page and save number on, so a late save cannot win", async () => {
+    state.rpc.save_exam_answers = ok("2026-12-17T09:00:00Z");
+    expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: { [Q1]: "a" }, page: TEST, seq: 2 })).status).toBe(200);
+    expect(state.calls[0]).toMatchObject({ args: { p_page: TEST, p_seq: 2 } });
+    expect((await call(exam.PUT, "PUT", { session_id: SESSION, answers: {}, page: TEST, seq: 0 })).status).toBe(400);
   });
 
   it("refuses another student's session (403), a late save (400) and bad answers before any RPC", async () => {

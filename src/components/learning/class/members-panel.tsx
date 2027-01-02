@@ -45,6 +45,7 @@ export function MembersPanel({ groupId, joinCode, members, settings, nowIso }: {
                   <div>
                     <strong>{member.name}</strong>
                     <p className="learn-subtle">{t.requested(dateLabel(member.joined_at))}</p>
+                    {member.nickname && <p className="learn-subtle">{t.nickname(member.nickname)}</p>}
                   </div>
                   <div className="learn-actions">
                     <Button type="button" size="sm" disabled={op.pending}
@@ -78,9 +79,10 @@ export function MembersPanel({ groupId, joinCode, members, settings, nowIso }: {
                   <div>
                     <strong>{member.name}</strong>
                     <p className="learn-subtle">{t.joined(dateLabel(member.joined_at))}</p>
+                    {member.nickname && <p className="learn-subtle">{t.nickname(member.nickname)}</p>}
                   </div>
-                  <Button type="button" variant="outline" size="sm" disabled={op.pending}
-                    onClick={() => setStatus(member.id, "removed", t.memberRemoved)}>
+                  <Button type="button" variant="outline" size="sm" disabled={op.pending} aria-label={`${t.removeMember}: ${member.name}`}
+                    onClick={() => { if (window.confirm(t.removeConfirm(member.name))) setStatus(member.id, "removed", t.memberRemoved) }}>
                     <Trash2 size={15} />
                     {label(member.id, t.removeMember)}
                   </Button>

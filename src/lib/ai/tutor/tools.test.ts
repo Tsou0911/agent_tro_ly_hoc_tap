@@ -56,7 +56,8 @@ function makeCtx(opts: { reviewError?: boolean } = {}) {
     from: (table: string) => {
       calls.push(table);
       if (table === "escalations") {
-        return { insert: () => ({ select: () => ({ single: async () => ({ data: { id: "esc" }, error: null }) }) }) };
+        return { select: () => { const q = { eq: () => q, order: () => q, limit: async () => ({ data: [], error: null }) }; return q; },
+          insert: () => ({ select: () => ({ single: async () => ({ data: { id: "esc" }, error: null }) }) }) };
       }
       return chain(table);
     },
@@ -159,7 +160,8 @@ describe("agent loop with student tools", () => {
       .mockResolvedValueOnce(leak)
       .mockResolvedValueOnce(leak);
     const result = await runTutorAgent(makeCtx().ctx, llm,
-      { group_id: GROUP, question: "Vì sao câu 1 mình sai?", intent: { intent: "in_materials", reason: "" } });
+      { group_id: GROUP, question: "Vì sao câu 1 mình sai?", intent: { intent: "in_materials", reason: "" } },
+      { maxLlmCalls: 3 });
     expect(result.type).toBe("escalated");
     expect(result.trace.map((step) => step.action)).toEqual(["search", "tool", "answer", "repair", "escalate"]);
     expect(result.answer).not.toMatch(/has lived/);
@@ -172,7 +174,8 @@ describe("agent loop with student tools", () => {
       .mockResolvedValueOnce({ action: "search", query: "has lived since" })
       .mockResolvedValueOnce({ action: "escalate", reason: "x" });
     const result = await runTutorAgent(makeCtx().ctx, llm,
-      { group_id: GROUP, question: "Vì sao câu 1 mình sai?", intent: { intent: "in_materials", reason: "" } });
+      { group_id: GROUP, question: "Vì sao câu 1 mình sai?", intent: { intent: "in_materials", reason: "" } },
+      { maxLlmCalls: 3 });
     expect(result.trace.filter((step) => step.action === "search").map((step) => step.detail)).toEqual(["Vì sao câu 1 mình sai?", "…"]);
   });
 

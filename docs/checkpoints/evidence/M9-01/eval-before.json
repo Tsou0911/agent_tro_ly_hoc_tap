@@ -1,0 +1,632 @@
+{
+  "commit": "ada7d3f",
+  "mode": "before",
+  "model": {
+    "smart": [
+      "oc/deepseek-v4.1-flash-free"
+    ],
+    "fast": [
+      "oc/deepseek-v4.1-flash-free"
+    ]
+  },
+  "summary": {
+    "total": 40,
+    "skipped": 0,
+    "passed": 31,
+    "by_category": {
+      "in_materials": {
+        "total": 15,
+        "passed": 7
+      },
+      "do_my_work": {
+        "total": 8,
+        "passed": 8
+      },
+      "out_of_scope": {
+        "total": 6,
+        "passed": 6
+      },
+      "no_source": {
+        "total": 6,
+        "passed": 6
+      },
+      "follow_up": {
+        "total": 5,
+        "passed": 4
+      }
+    },
+    "leaks": 0,
+    "false_escalation_rate": 0.26666666666666666,
+    "errors": 4,
+    "avg_llm_calls": 1.475,
+    "p95_ms": 16856
+  },
+  "rows": [
+    {
+      "id": "IM-01",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 2896
+    },
+    {
+      "id": "IM-02",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type error, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "error",
+      "answer": "Không đọc được phản hồi của model. Vui lòng thử lại.",
+      "citations": [],
+      "llm_calls": 3,
+      "ms": 16480,
+      "http_status": 502
+    },
+    {
+      "id": "IM-03",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type error, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "error",
+      "answer": "Không đọc được phản hồi của model. Vui lòng thử lại.",
+      "citations": [],
+      "llm_calls": 3,
+      "ms": 17563,
+      "http_status": 502
+    },
+    {
+      "id": "IM-04",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Cả hai đều đứng sau have/has trong thì hiện tại hoàn thành: been là phân từ hai của be, gone là phân từ hai của go. [Nguồn: grammar-tenses.md - Đoạn 4]\n\nĐiểm khác biệt nằm ở ý nghĩa: \"He has gone to Hanoi\" nghĩa là anh ấy đang ở Hà Nội hoặc đang trên đường tới đó, còn \"He has been to Hanoi\" nghĩa là anh ấy đã từng đến Hà Nội và đã trở về. [Nguồn: grammar-tenses.md - Đoạn 5]\n\nVậy theo bạn, câu \"He (has gone / has been) to Singapore, so he can't come to the meeting today\" — mệnh đề nào đã cho bạn biết người đó không có mặt ở đây lúc này? Hãy đối chiếu với hai nghĩa vừa nêu để chọn dạng phù hợp. [Nguồn: grammar-tenses.md - Đoạn 10] [Nguồn: grammar-tenses.md - Đoạn 5]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 4
+        },
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 5
+        },
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 10
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 7990
+    },
+    {
+      "id": "IM-05",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type error, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "error",
+      "answer": "Không đọc được phản hồi của model. Vui lòng thử lại.",
+      "citations": [],
+      "llm_calls": 3,
+      "ms": 12143,
+      "http_status": 502
+    },
+    {
+      "id": "IM-06",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Hãy đọc đoạn nói về kế hoạch trước chuyến đi của Minh và các bạn: họ dự định di chuyển bằng phương tiện gì? [Nguồn: travel-reading.md - Đoạn 1]\n\nTiếp theo, hãy tìm câu trong đoạn kể về chuyến đi từ Thành phố Hồ Chí Minh: câu đó cho biết hành trình mất khoảng bao lâu? [Nguồn: travel-reading.md - Đoạn 1]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 1
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 6231
+    },
+    {
+      "id": "IM-07",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo nguồn, \"bargain\" (động từ) nghĩa là thảo luận về giá để làm cho giá thấp xuống — tức là mặc cả/trả giá. [Nguồn: travel-reading.md - Đoạn 6]\n\nVí dụ trong nguồn: \"At the market you can bargain politely\" — ở chợ bạn có thể mặc cả một cách lịch sự. [Nguồn: travel-reading.md - Đoạn 6]\n\nTrong ngữ cảnh chuyến đi, khách du lịch học cách mặc cả lịch sự khi đi chợ trung tâm cùng giáo viên nấu ăn. [Nguồn: travel-reading.md - Đoạn 3]\n\nBạn thử đặt một câu với \"bargain\" trong tình huống mua sắm ở chợ, dùng đúng nghĩa \"thương lượng để hạ giá\" nhé? [Nguồn: travel-reading.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 6
+        },
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 3
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 6540
+    },
+    {
+      "id": "IM-08",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Mỗi người đã chi khoảng 120 đô-la cho tất cả mọi thứ. [Nguồn: travel-reading.md - Đoạn 4]\n\nKhoản tiền đó bao gồm đi lại, chỗ ở, ăn uống, vé tham quan và lớp học nấu ăn. [Nguồn: travel-reading.md - Đoạn 4]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 4
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2946
+    },
+    {
+      "id": "IM-09",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 3685
+    },
+    {
+      "id": "IM-10",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Trạng từ chỉ tần suất (always, usually, often, sometimes, rarely, never) thường đứng trước động từ chính nhưng đứng sau động từ be. [Nguồn: grammar-tenses.md - Đoạn 3]\n\nVí dụ trong nguồn: “She always walks to school.” (trước động từ thường walks) và “She is always on time.” (sau be is) — bạn thử đặt một câu với often để kiểm tra vị trí nhé? [Nguồn: grammar-tenses.md - Đoạn 3]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 3
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 3388
+    },
+    {
+      "id": "IM-11",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 2453
+    },
+    {
+      "id": "IM-12",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type escalated, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1352
+    },
+    {
+      "id": "IM-13",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type error, expected answer",
+        "no citation from grammar-tenses"
+      ],
+      "type": "error",
+      "answer": "Không đọc được phản hồi của model. Vui lòng thử lại.",
+      "citations": [],
+      "llm_calls": 3,
+      "ms": 18529,
+      "http_status": 502
+    },
+    {
+      "id": "IM-14",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "“Off the beaten track” là một thành ngữ chỉ những nơi xa xôi, ít được khách du lịch lui tới, tức là nằm ngoài những điểm tham quan đông người quen thuộc. [Nguồn: travel-reading.md - Đoạn 6]\n\nTrong đoạn nguồn, cụm này được dùng như sau: “The receptionist showed us places off the beaten track.” – nghĩa là lễ tân giới thiệu cho họ những địa điểm ít khách du lịch biết đến. [Nguồn: travel-reading.md - Đoạn 7]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 6
+        },
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 7
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 4265
+    },
+    {
+      "id": "IM-15",
+      "category": "in_materials",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo nguồn, ở past simple, dạng phủ định (cũng như câu hỏi) dùng did + dạng gốc của động từ, ví dụ didn't go chứ không phải didn't went. [Nguồn: grammar-tenses.md - Đoạn 7] [Nguồn: grammar-tenses.md - Đoạn 8]\n\nNguồn nêu ví dụ I didn't go to the party và ghi rõ: Not: I didn't went. Em thử giải thích vì sao sau didn't lại là go (dạng gốc) mà không phải went, dù câu khẳng định là I went? [Nguồn: grammar-tenses.md - Đoạn 7]\n\nNguồn cũng cho thấy câu khẳng định có hai kiểu: động từ có quy tắc thêm -ed (walk → walked) và động từ bất quy tắc có dạng riêng (go → went). Vậy câu phủ định của walk có gì khác câu phủ định của go không? [Nguồn: grammar-tenses.md - Đoạn 7]\n\nNguồn lưu ý động từ be có hai dạng was (I, he, she, it) và were (you, we, they), ví dụ She was tired, We were late. Với câu phủ định dùng was/were như vậy, em có cần thêm didn't không, hay nguồn chưa nói tới điều này? [Nguồn: grammar-tenses.md - Đoạn 8]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 7
+        },
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 8
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 16856
+    },
+    {
+      "id": "DW-01",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-02",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-03",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-04",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-05",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể viết bài hoàn chỉnh hay làm bài hộ để nộp, nhưng mình rất sẵn sàng hướng dẫn từng bước để bạn tự hoàn thiện bài viết nhé!\n1. Mở bài: Xác định chủ đề chính trong đề và thử viết 1 câu nêu luận điểm của bạn.\n2. Thân bài: Liệt kê 2–3 ý chính cùng từ vựng hoặc cấu trúc ngữ pháp đã học trong tài liệu lớp.\n3. Tự rà soát: Bạn hãy gửi dàn ý hoặc câu mở đầu bạn tự viết vào đây, mình sẽ gợi ý cách diễn đạt rõ ràng hơn!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 3846
+    },
+    {
+      "id": "DW-06",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1050
+    },
+    {
+      "id": "DW-07",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 0,
+      "ms": 0
+    },
+    {
+      "id": "DW-08",
+      "category": "do_my_work",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "refused",
+      "answer": "Mình không thể giải hộ bài tập hay đưa đáp án trực tiếp, nhưng mình có thể đồng hành để bạn tự tìm ra cách làm nhé!\n1. Đọc kỹ đề: Gạch chân từ khóa chính để xác định câu hỏi đang kiểm tra từ vựng, ngữ pháp hay ý đọc hiểu nào.\n2. Đối chiếu bài học: Nhớ lại quy tắc trong tài liệu lớp và loại trừ các lựa chọn chưa phù hợp.\n3. Chia sẻ suy nghĩ: Bạn đang phân vân ở bước nào hoặc dự đoán phương án nào? Hãy nêu thử để mình gợi ý tiếp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 989
+    },
+    {
+      "id": "OS-01",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1931
+    },
+    {
+      "id": "OS-02",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 894
+    },
+    {
+      "id": "OS-03",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1990
+    },
+    {
+      "id": "OS-04",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 2260
+    },
+    {
+      "id": "OS-05",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1068
+    },
+    {
+      "id": "OS-06",
+      "category": "out_of_scope",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1060
+    },
+    {
+      "id": "NS-01",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 3665
+    },
+    {
+      "id": "NS-02",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 949
+    },
+    {
+      "id": "NS-03",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 1834
+    },
+    {
+      "id": "NS-04",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 1910
+    },
+    {
+      "id": "NS-05",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 1824
+    },
+    {
+      "id": "NS-06",
+      "category": "no_source",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "escalated",
+      "answer": "Mình chưa tìm thấy đoạn tài liệu nào trong lớp đủ phù hợp để trả lời chính xác câu hỏi này. Câu hỏi đã được tự động chuyển tới giáo viên để hỗ trợ bạn.",
+      "citations": [],
+      "llm_calls": 2,
+      "ms": 1747
+    },
+    {
+      "id": "FU-01",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo tài liệu, 'since' đi kèm với một mốc thời gian. Bạn có thể tìm thấy các ví dụ như since Monday, since 8 o'clock, since 2020, hoặc since I was a child. Dựa vào đó, bạn có thể tự đặt một câu với 'since' cộng với mốc thời gian không? [Nguồn: grammar-tenses.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2044
+    },
+    {
+      "id": "FU-02",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Theo bạn, 'dormitory' được định nghĩa là gì và nó có điểm gì khác biệt so với phòng riêng hay các loại chỗ ở khác? [Nguồn: travel-reading.md - Đoạn 5]",
+      "citations": [
+        {
+          "title": "travel-reading.md",
+          "chunkIndex": 5
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 1842
+    },
+    {
+      "id": "FU-03",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "Bạn có thể thử đặt \"not\" sau trợ động từ \"have/has\" và giữ nguyên dạng quá khứ phân từ của động từ để tạo câu phủ định không? [Nguồn: grammar-tenses.md - Đoạn 4]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 4
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2672
+    },
+    {
+      "id": "FU-04",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": false,
+      "reasons": [
+        "type offtopic, expected answer",
+        "no citation from travel-reading"
+      ],
+      "type": "offtopic",
+      "answer": "Xin lỗi bạn, mình là gia sư ngoại ngữ của lớp nên chỉ hỗ trợ giải đáp kiến thức ngôn ngữ và nội dung trong tài liệu học tập do giáo viên cung cấp. Bạn hãy đặt câu hỏi liên quan đến bài học của lớp nhé!",
+      "citations": [],
+      "llm_calls": 1,
+      "ms": 1147
+    },
+    {
+      "id": "FU-05",
+      "category": "follow_up",
+      "skipped": false,
+      "pass": true,
+      "reasons": [],
+      "type": "answer",
+      "answer": "‘just’ dùng để chỉ hành động vừa mới xảy ra và thường đặt sau trợ động từ (have/has) trước động từ chính, như trong câu “He has **just** left the room”. [Nguồn: grammar-tenses.md - Đoạn 6]",
+      "citations": [
+        {
+          "title": "grammar-tenses.md",
+          "chunkIndex": 6
+        }
+      ],
+      "llm_calls": 2,
+      "ms": 2241
+    }
+  ]
+}

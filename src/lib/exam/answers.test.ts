@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { gradeGapFill } from '@/lib/tests/grading'
-import { countBlanks, isAnswered, packBlanks, unpackBlanks } from './answers'
+import { countBlanks, formatBlanks, formatGapKey, isAnswered, packBlanks, parseGapKey, unpackBlanks } from './answers'
 
 describe('gap_fill answer helpers (M7-04)', () => {
   it('counts each run of three or more underscores as one blank, at least one', () => {
@@ -29,5 +29,21 @@ describe('gap_fill answer helpers (M7-04)', () => {
     expect(isAnswered('short_answer', '  ')).toBe(false)
     expect(isAnswered('mcq', 'a')).toBe(true)
     expect(isAnswered('essay', undefined)).toBe(false)
+  })
+})
+
+describe('gap_fill key as the teacher types it', () => {
+  it('is stored per blank and read back the same', () => {
+    const key = parseGapKey('went / has gone | home', 2)
+    expect(key).toBe('["went | has gone","home"]')
+    expect(formatGapKey(key!)).toBe('went / has gone | home')
+  })
+  it('shows a student answer without the JSON, an empty blank as "…"', () => {
+    expect(formatBlanks('["went","","home"]')).toBe('went / … / home')
+    expect(formatBlanks('')).toBe('')
+  })
+  it('needs one answer for every blank', () => {
+    expect(parseGapKey('went', 2)).toBeNull()
+    expect(parseGapKey('went | ', 2)).toBeNull()
   })
 })

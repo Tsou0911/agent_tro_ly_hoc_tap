@@ -6,6 +6,7 @@ import type { Html5Qrcode } from "html5-qrcode"
 import { Camera, Copy, Download, QrCode } from "lucide-react"
 import { joinDestination, normalizeJoinCode } from "@/lib/auth-path"
 import { vi } from "@/lib/i18n/vi"
+import { LANGUAGES } from "@/lib/languages"
 import { Button } from "@/components/ui/button"
 import { Notice, Submit, request, useAction, val } from "./client"
 import { isValidAimSpan } from "@/lib/progress/aims"
@@ -23,7 +24,7 @@ export function CreateClass() {
     })
   }}>
     <label>{vi.groups.className}<input required name="name" maxLength={100} placeholder={vi.groups.classNamePlaceholder}/></label>
-    <label>{vi.groups.language}<input required name="language" maxLength={60} placeholder={vi.groups.languagePlaceholder}/></label>
+    <label>{vi.groups.language}<select required name="language" defaultValue=""><option value="" disabled>{vi.groups.languagePlaceholder}</option>{LANGUAGES.map(l=><option key={l.code} value={l.code}>{vi.languages[l.code]} ({l.native})</option>)}</select></label>
     <Submit pending={op.pending}>{vi.groups.create}</Submit><Notice notice={op.notice}/>
   </form>
 }
@@ -42,7 +43,7 @@ export function InviteActions({ code, name }: { code: string; name?: string }) {
     if (!canvas.current) return
     const link = document.createElement("a")
     link.href = canvas.current.toDataURL("image/png")
-    link.download = "linguacompanion-" + code + ".png"
+    link.download = "tro-ly-hoc-tap-" + code + ".png"
     link.click()
   }
 
@@ -60,7 +61,7 @@ export function InviteActions({ code, name }: { code: string; name?: string }) {
       <Button type="button" variant="outline" disabled={!url} onClick={() => dialog.current?.showModal()}><QrCode size={16}/> {vi.groups.showQr}</Button>
     </div>
     <Notice notice={op.notice}/>
-    <dialog ref={dialog} aria-labelledby={heading} className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-border bg-white p-5 text-foreground shadow-xl backdrop:bg-black/40">
+    <dialog ref={dialog} aria-labelledby={heading} className="m-auto w-[min(92vw,28rem)] rounded-lg border border-border bg-white p-5 text-foreground backdrop:bg-black/40">
       <div className="learn-list">
         <h2 id={heading} className="text-lg font-semibold">{name ? vi.groups.classQrTitle + name : vi.groups.qrTitle}</h2>
         {url && <QRCodeCanvas ref={canvas} value={url} size={1024} marginSize={4} level="M" role="img"
@@ -97,7 +98,7 @@ function scanCode(raw: string) {
   }
 }
 
-export function JoinClass({ invitationCode }: { invitationCode?: string }) {
+export function JoinClass({ invitationCode, onJoined }: { invitationCode?: string; onJoined?: () => void }) {
   const op = useAction()
   const router = useRouter()
   const [code, setCode] = useState("")
@@ -144,6 +145,7 @@ export function JoinClass({ invitationCode }: { invitationCode?: string }) {
     if (waiting.current) return
     router.replace("/student?group=" + id)
     router.refresh()
+    onJoined?.()
   }
 
   async function toggleCamera() {
@@ -265,11 +267,11 @@ export function AimForm({groupId}:{groupId:string}) {
   </form>
 }
 
-export function MaterialUpload({groupId}:{groupId:string}) {
+export function MaterialUpload({groupId,onUploaded}:{groupId:string;onUploaded:(materialId:string)=>void}) {
   const op=useAction()
   return <form className="learn-form" onSubmit={e=>{
     e.preventDefault();const form=e.currentTarget;const data=new FormData(form);data.set("group_id",groupId)
-    void op.run(async()=>{await request("materials/upload",data);form.reset()}, vi.groups.materialSaved)
+    void op.run(async()=>{const {id,chunks}=await request<{id:string;chunks:number}>("materials/upload",data);form.reset();if(chunks)onUploaded(id)}, vi.groups.materialSaved)
   }}><label>{vi.groups.uploadMaterials} (.txt, .md)<input name="file" type="file" required accept=".pdf,.docx,.txt,.md,.mp3,.wav,.vtt,.srt"/></label>
     <Submit pending={op.pending}>{vi.groups.upload}</Submit><Notice notice={op.notice}/>
   </form>

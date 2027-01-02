@@ -29,7 +29,7 @@ function ctx(): Session {
       ? { select: () => ({ eq: () => ({ in: async () => ({ data: [{ id: "m1", title: "Unit 1" }], error: null }) }) }) }
       : {
         select: () => {
-          const q = { eq: () => q, gte: () => q, limit: () => q, maybeSingle: async () => ({ data: recentOpen, error: null }) };
+          const q = { eq: () => q, gte: () => q, order: () => q, limit: () => q, maybeSingle: async () => ({ data: recentOpen, error: null }) };
           return q;
         },
         insert: (row: Record<string, unknown>) => {

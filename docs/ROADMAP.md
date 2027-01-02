@@ -38,10 +38,16 @@ Code không phân biệt key miễn phí hay trả phí. Key chỉ gồm `base_u
 
 | Phản hồi | Ý nghĩa | Hành động |
 |---|---|---|
-| 401, 403 | Key sai hoặc bị thu hồi | Đặt `status=invalid`, hiện banner cho giáo viên, chuyển xuống tầng tiếp theo |
+| 401 | Key sai hoặc bị thu hồi | Đặt `status=invalid`, hiện banner cho giáo viên, chuyển xuống tầng tiếp theo |
+| 403 | Bị từ chối, có thể chỉ do kiểm duyệt một nội dung | Giữ nguyên trạng thái key, chuyển tầng |
 | 402, hoặc 429 kèm `insufficient_quota` | Hết tiền hoặc hết hạn mức | Đặt `status=quota_exhausted`, báo giáo viên, chuyển tầng |
-| 429, 503 | Đang bận hoặc bị giới hạn tốc độ | Thử model tiếp theo trong chuỗi (giữ cách làm hiện tại) |
-| 5xx, lỗi mạng | Lỗi tạm thời | Thử lại một lần trên cùng model (giữ cách làm hiện tại) |
+| 429, 503 | Đang bận hoặc bị giới hạn tốc độ | Thử model tiếp theo trong chuỗi; hết model thì chuyển tầng, giữ nguyên trạng thái key |
+| 5xx, lỗi mạng | Lỗi tạm thời | Thử lại một lần trên cùng model; vẫn lỗi thì chuyển tầng, giữ nguyên trạng thái key |
+| 404, các lỗi 4xx khác, hoặc chưa cấu hình model | Model đã ngừng hoặc không nhận yêu cầu | Chuyển tầng ngay, giữ nguyên trạng thái key |
+| Quá 25 giây hoặc hết phần thời gian của tầng | Model treo | Không thử lại, chuyển tầng ngay, giữ nguyên trạng thái key |
+| 200 nhưng rỗng hoặc sai JSON sau một lần thử lại | Model trả lời kém | Báo lỗi thân thiện (502), không chuyển tầng |
+
+"Chuyển tầng": key giáo viên → trial → không AI; tự học: trial → không AI. Mọi tầng dùng chung một hạn thời gian (`deadlineAt`); tầng key giáo viên chừa lại 8 giây cho trial; còn dưới 3 giây thì chuyển thẳng sang không AI, không trừ lượt trial. Đọc ảnh: tầng đang dùng chưa có model ảnh thì trả 422 `OCR_REQUIRED` ngay để trình duyệt tự nhận dạng chữ; model ảnh lỗi hoặc bận thì chuyển tầng, và nếu không tầng nào đọc được thì trả `OCR_REQUIRED` thay cho không AI.
 
 ### 2.4 Kiểm soát chi phí cho key trả phí
 
@@ -64,6 +70,7 @@ Code không phân biệt key miễn phí hay trả phí. Key chỉ gồm `base_u
 | Google AI Studio (Gemini) | `https://generativelanguage.googleapis.com/v1beta/openai` | Miễn phí có hạn mức / trả phí |
 | Groq | `https://api.groq.com/openai/v1` | Miễn phí có hạn mức / trả phí |
 | OpenRouter | `https://openrouter.ai/api/v1` | Model `:free` / trả phí |
+| Liquid AI | `https://api.liquid.ai/openai/v1` | Trả phí, tặng $2 khi đăng ký |
 | Cerebras | `https://api.cerebras.ai/v1` | Miễn phí có hạn mức / trả phí |
 | Mistral | `https://api.mistral.ai/v1` | Miễn phí có hạn mức / trả phí |
 | OpenAI | `https://api.openai.com/v1` | Trả phí |
@@ -79,41 +86,40 @@ Owner là người làm. Reviewer phải khác owner. QA = Antigravity kiểm tr
 | ID | Mốc | Việc | Owner | Reviewer | QA | Phụ thuộc |
 |---|---|---|---|---|---|---|
 | OPS-01 | M0 | Push `release/day-1`, mở PR vào `main`, merge sau khi 4 lệnh kiểm tra trên máy đạt (lúc này chưa có CI) | Bạn | Claude | — | — |
-| C-11 | M0 | GitHub Actions CI (`npm ci`, typecheck, lint, test, build với env giả) + ghim Node 22 (`engines`, `.nvmrc`) | Codex | Claude | — | OPS-01 |
-| C-12 | M1 | `complete()` nhận `LlmConfig`. Phân loại lỗi theo mục 2.3, đọc `usage`. Truyền cấu hình qua orchestrator, classify, answer, practice | Claude | Codex | — | C-11 |
-| C-13 | M1 | Kho key: migration + `schema.sql` cho 2 bảng mục 2.2, `src/lib/crypto/secret-box.ts`, RLS không policy, test RLS trên Supabase local | Claude | Codex + audit | — | C-11 |
-| C-14 | M1 | `resolveLlmConfig(groupId)` theo 3 tầng + RPC `bump_llm_usage` + giới hạn trial từ env + ghi token | Codex | Claude | — | C-12, C-13 |
-| C-15 | M2 | API `/api/teacher/llm-settings` (GET/PUT/DELETE) + `/test`, `LLM_ALLOWED_HOSTS`, `presets.ts`, sửa rule 4 | Codex | Claude + audit | — | C-14 |
+| C-11 | M0 | GitHub Actions CI (`npm ci`, typecheck, lint, test, build với env giả) + ghim Node 22 (`engines`, `.nvmrc`) | Claude | `lc-reviewer` | — | OPS-01 |
+| C-12 | M1 | `complete()` nhận `LlmConfig`. Phân loại lỗi theo mục 2.3, đọc `usage`. Truyền cấu hình qua orchestrator, classify, answer, practice | Claude | `lc-reviewer` | — | C-11 |
+| C-13 | M1 | Kho key: migration + `schema.sql` cho 2 bảng mục 2.2, `src/lib/crypto/secret-box.ts`, RLS không policy, test RLS trên Supabase local | Claude | `lc-reviewer` + audit | — | C-11 |
+| C-14 | M1 | `resolveLlmConfig(groupId)` theo 3 tầng + RPC `bump_llm_usage` + giới hạn trial từ env + ghi token | Claude | `lc-reviewer` | — | C-12, C-13 |
+| C-15 | M2 | API `/api/teacher/llm-settings` (GET/PUT/DELETE) + `/test`, `LLM_ALLOWED_HOSTS`, `presets.ts`, sửa rule 4 | Claude | `lc-reviewer` + audit | — | C-14 |
 | C-16 | M2 | Trang giáo viên "Kết nối AI": preset, key (ô mật khẩu), model, giới hạn/ngày, nút kiểm tra, trạng thái, thống kê 7 ngày, cảnh báo. Banner trên dashboard khi key lỗi | Antigravity | Claude | Antigravity | C-15 (có thể dựng giao diện với dữ liệu giả từ spec C-15) |
-| C-17 | M2 | Chế độ không AI: tutor trả đoạn tài liệu + trích dẫn + chuyển giáo viên (`type: "no_ai"`), luyện tập phản hồi theo checklist cố định, có nhãn trên giao diện | Claude | Codex | Antigravity | C-14 |
+| C-17 | M2 | Chế độ không AI: tutor trả đoạn tài liệu + trích dẫn + chuyển giáo viên (`type: "no_ai"`), luyện tập phản hồi theo checklist cố định, có nhãn trên giao diện | Claude | `lc-reviewer` | Antigravity | C-14 |
 | CP-04 | M3 | Giao diện điện thoại 360/390px cho mọi trang | Antigravity | Claude | Antigravity | — (**bắt đầu được ngay**) |
-| C-18 | M3 | Sửa lỗi còn tồn: `api/tests` theo rule 2, `skill_mastery` ở `api/practice` khớp schema, `maxDuration` cho route LLM | Codex | Claude | — | C-11 |
-| C-19 | M3 | Aim lặp lại theo ngày/tuần (phần SQL): `aims.cadence`, tiến độ theo kỳ hiện tại, `group_aim_progress` trả thêm số kỳ đạt và chuỗi, migration + types | Claude | Codex | — | OPS-01 (không song song C-13) |
-| C-20 | M3 | Aim lặp lại (phần logic): `aimPeriods`, `currentAimPeriod`, `isValidAimSpan`, `computeAimProgress` theo kỳ (khớp SQL) + `cadence` trong `POST /api/aims` | Codex | Claude | — | C-19 |
+| C-18 | M3 | Sửa lỗi còn tồn: `api/tests` theo rule 2, `skill_mastery` ở `api/practice` khớp schema, `maxDuration` cho route LLM | Claude | `lc-reviewer` | — | C-11 |
+| C-19 | M3 | Aim lặp lại theo ngày/tuần (phần SQL): `aims.cadence`, tiến độ theo kỳ hiện tại, `group_aim_progress` trả thêm số kỳ đạt và chuỗi, migration + types | Claude | `lc-reviewer` | — | OPS-01 (không song song C-13) |
+| C-20 | M3 | Aim lặp lại (phần logic): `aimPeriods`, `currentAimPeriod`, `isValidAimSpan`, `computeAimProgress` theo kỳ (khớp SQL) + `cadence` trong `POST /api/aims` | Claude | `lc-reviewer` | — | C-19 |
 | C-21 | M3 | Aim lặp lại (phần giao diện): chọn Một lần/Mỗi ngày/Mỗi tuần trong form, hiện "Hôm nay/Tuần này", Đạt x/y, chuỗi | Antigravity | Claude | Antigravity | C-20 (không song song CP-04) |
-| C-10 | M3 | Deploy: `vercel.json` (cron keep-alive gọi `/api/health?deep=1` có `CRON_SECRET`), health kiểm tra DB, `.env.example` có biến mới, cập nhật README/DEPLOYMENT. Bạn tạo Vercel, 2 project Supabase, SMTP | Codex + Bạn | Claude | Antigravity (Preview) | tất cả task trên |
+| C-10 | M3 | Deploy: `vercel.json` (cron keep-alive gọi `/api/health?deep=1` có `CRON_SECRET`), health kiểm tra DB, `.env.example` có biến mới, cập nhật README/DEPLOYMENT. Bạn tạo Vercel, 2 project Supabase, SMTP | Claude + Bạn | `lc-reviewer` | Antigravity (Preview) | tất cả task trên |
 | REL-01 | M4 | Chạy thử thật rồi mở đăng ký | Bạn | Claude (theo dõi) | Antigravity | C-10 |
-| C-22 | M5 | Bộ eval tutor 40 case + script chạy trên Supabase local + baseline pipeline. Thiết kế M5: [AGENT_DESIGN.md](AGENT_DESIGN.md) | Claude | Codex | — | C-17 |
-| C-23 | M5 | Vòng lặp tutor agent (`search`/`answer`/`escalate`, ngân sách ≤4 lần gọi LLM, trích dẫn sai → chuyển GV), cờ `TUTOR_MODE` | Claude | Codex + audit | — | C-22 |
-| C-24 | M5 | Bộ nhớ hội thoại: bảng `tutor_messages` (chỉ HV đọc), `GET /api/chat`, lịch sử vào planner | Claude | Codex + audit | — | C-23 |
-| C-25 | M5 | Công cụ dữ liệu HV: `get_my_progress`, `get_test_review` (RPC `my_test_review`, không lộ đáp án), `suggest_practice` + sửa luật 7 | Claude | Codex + audit | — | C-23, C-20 |
+| C-22 | M5 | Bộ eval tutor 40 case + script chạy trên Supabase local + baseline pipeline. Thiết kế M5: [AGENT_DESIGN.md](AGENT_DESIGN.md) | Claude | `lc-reviewer` | — | C-17 |
+| C-23 | M5 | Vòng lặp tutor agent (`search`/`answer`/`escalate`, ngân sách ≤4 lần gọi LLM, trích dẫn sai → chuyển GV), cờ `TUTOR_MODE` | Claude | `lc-reviewer` + audit | — | C-22 |
+| C-24 | M5 | Bộ nhớ hội thoại: bảng `tutor_messages` (chỉ HV đọc), `GET /api/chat`, lịch sử vào planner | Claude | `lc-reviewer` + audit | — | C-23 |
+| C-25 | M5 | Công cụ dữ liệu HV: `get_my_progress`, `get_test_review` (RPC `my_test_review`, không lộ đáp án), `suggest_practice` + sửa luật 7 | Claude | `lc-reviewer` + audit | — | C-23, C-20 |
 | C-26 | M5 | UI tutor: lịch sử, "Đã tra cứu…", card tiến độ/luyện tập, trang luyện tập nhận mode/topic | Antigravity | Claude | Antigravity | C-24, C-25 (không song song CP-04) |
-| C-27 | M5 | Trợ lý câu hỏi được chuyển: soạn nháp trả lời có trích dẫn, gom nhóm câu hỏi, lưu Q&A thành tài liệu "Hỏi đáp lớp" (spec viết sau) | Claude | Codex | — | C-23 |
-| C-28 | M5 | Soạn nháp đề kiểm tra từ tài liệu (MCQ/short, có `source_ids`, không ghi DB) (spec viết sau) | Claude | Codex | — | C-14 |
-| C-29 | M5 | Gợi ý chấm tự luận theo rubric (không ghi DB, GV vẫn chấm qua `grade_attempt`) (spec viết sau) | Claude | Codex + audit | — | C-14 |
-| C-30 | M5 | Báo cáo tuần của lớp: số liệu do code tính + nhận xét LLM, kiểm tra mọi con số (spec viết sau) | Claude | Codex | — | C-20, C-14 |
+| C-27 | M5 | Trợ lý câu hỏi được chuyển: soạn nháp trả lời có trích dẫn, gom nhóm câu hỏi, lưu Q&A thành tài liệu "Hỏi đáp lớp" (spec viết sau) | Claude | `lc-reviewer` | — | C-23 |
+| C-28 | M5 | Soạn nháp đề kiểm tra từ tài liệu (MCQ/short, có `source_ids`, không ghi DB) (spec viết sau) | Claude | `lc-reviewer` | — | C-14 |
+| C-29 | M5 | Gợi ý chấm tự luận theo rubric (không ghi DB, GV vẫn chấm qua `grade_attempt`) (spec viết sau) | Claude | `lc-reviewer` + audit | — | C-14 |
+| C-30 | M5 | Báo cáo tuần của lớp: số liệu do code tính + nhận xét LLM, kiểm tra mọi con số (spec viết sau) | Claude | `lc-reviewer` | — | C-20, C-14 |
 | C-31 | M5 | UI GV: nút soạn nháp và gom nhóm ở trang câu hỏi, trang báo cáo tuần (spec viết sau) | Antigravity | Claude | Antigravity | C-27, C-30 |
 | C-32 | M5 | UI GV: "Tạo nháp đề bằng AI" đổ vào form tạo đề, panel gợi ý chấm (spec viết sau) | Antigravity | Claude | Antigravity | C-28, C-29 |
-| C-33 | M5 | Coach: bảng `notifications`, `groups.coach_enabled`, phát hiện HV có nguy cơ trễ aim (code) + lời nhắc (LLM) (spec viết sau) | Claude | Codex + audit | — | C-20, C-25 |
-| C-34 | M5 | Cron `/api/cron/coach` (`CRON_SECRET`, 1 lần/ngày) + xóa `tutor_messages` > 30 ngày (spec viết sau) | Codex | Claude | — | C-33, C-10 |
-| C-35 | M5 | Luyện tập thích ứng: gợi ý bài theo kỹ năng yếu + tài liệu lớp, nhận xét dạng JSON theo rubric (không điểm) (spec viết sau) | Claude | Codex | — | C-14, C-18 |
+| C-33 | M5 | Coach: bảng `notifications`, `groups.coach_enabled`, phát hiện HV có nguy cơ trễ aim (code) + lời nhắc (LLM) (spec viết sau) | Claude | `lc-reviewer` + audit | — | C-20, C-25 |
+| C-34 | M5 | Cron `/api/cron/coach` (`CRON_SECRET`, 1 lần/ngày) + xóa `tutor_messages` > 30 ngày (spec viết sau) | Claude | `lc-reviewer` | — | C-33, C-10 |
+| C-35 | M5 | Luyện tập thích ứng: gợi ý bài theo kỹ năng yếu + tài liệu lớp, nhận xét dạng JSON theo rubric (không điểm) (spec viết sau) | Claude | `lc-reviewer` | — | C-14, C-18 |
 | C-36 | M5 | UI: chuông thông báo, nút bật coach cho GV, gợi ý bài luyện và nhận xét có cấu trúc (spec viết sau) | Antigravity | Claude | Antigravity | C-34, C-35 |
 
 ### Thứ tự và các luồng song song
 
 ```
-Claude      : spec C-12,C-13 ─► C-12 ─► C-13 ────────────► C-17 ───────────► checkpoint
-Codex       : C-11 ─► review C-12/C-13 ─► C-14 ─► C-15 ─► C-18 ─► C-10
+Claude      : spec C-12,C-13 ─► C-12 ─► C-13 ─► C-14 ─► C-15 ─► C-17 ─► C-18 ─► C-10
 Antigravity : CP-04 (từ ngày 1) ───────────────► C-16 ─► QA C-17 ─► QA Preview
 Bạn         : OPS-01 · duyệt spec · merge · cấu hình dashboard · ký checkpoint
 ```

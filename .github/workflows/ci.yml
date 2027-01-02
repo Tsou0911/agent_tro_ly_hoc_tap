@@ -34,3 +34,43 @@ jobs:
           LLM_API_KEY: ci-placeholder-llm-key
           LLM_MODEL: ci-placeholder-model
           LLM_MODEL_FAST: ci-placeholder-fast-model
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # PGlite is not a project dependency, so its versions are pinned here.
+      - run: npm i --no-save --ignore-scripts @electric-sql/pglite@0.6.3 @electric-sql/pglite-pgvector@0.1.3
+      - run: node scripts/db-verify-pglite.mjs
+
+  # The exam page in a real browser: open, listen, autosave, reload, submit (e2e/exam.e2e.ts).
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx --yes supabase@3.6.0 start --workdir local -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - run: docker exec -i supabase_db_lingua-day1-c7b884b psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/schema.sql
+      # Throwaway keys of the local stack.
+      - run: >
+          npx --yes supabase@3.6.0 status --workdir local -o env
+          --override-name api.url=NEXT_PUBLIC_SUPABASE_URL
+          --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY
+          --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY
+          | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' | tr -d '"' >> "$GITHUB_ENV"
+      # e2e/practice.e2e.ts opens the self-learning bank.
+      - run: node scripts/self-learn-etl/seed-db.mjs
+      - run: npm run test:e2e

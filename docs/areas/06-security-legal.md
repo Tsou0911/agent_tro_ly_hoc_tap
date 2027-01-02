@@ -19,6 +19,6 @@ Không lộ key AI, đáp án hay dữ liệu học viên; tuân thủ luật d�
 | 1 | M0 | Quyết định: ai đăng ký cũng tự chọn vai trò giáo viên, giữ hay phải duyệt | Bạn | Ngay |
 | 2 | M1 | Audit riêng **C-13** (kho key, RLS không policy) | Claude | C-13 xong |
 | 3 | M2 | Audit riêng **C-15** (SSRF khi giáo viên nhập địa chỉ AI); kiểm tra key không lộ ở Network/HTML/log | Claude | C-15 xong |
-| 4 | M3 | Đóng 3 lỗi MEDIUM của audit M0: **FIX-02**, **FIX-03**, **C-14** | Claude + Codex | Theo kế hoạch Dữ liệu/Backend |
+| 4 | M3 | Đóng 3 lỗi MEDIUM của audit M0: **FIX-02**, **FIX-03**, **C-14** | Claude | Theo kế hoạch Dữ liệu/Backend |
 | 5 | M4 | **LEGAL-01** *(đề xuất)*: chính sách quyền riêng tư (Nghị định 13/2023), điều khoản, sự đồng ý khi đăng ký | Claude soạn, Bạn duyệt | Trước REL-01 |
 | 6 | Mỗi mốc | Audit toàn bộ thay đổi so với tag trước | Claude | Khi chạy checkpoint |

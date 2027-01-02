@@ -2,7 +2,7 @@
 
 | Owner | Reviewer | QA | Milestone | Depends | Branch |
 |---|---|---|---|---|---|
-| Claude / Codex / Antigravity | (≠ owner) | Antigravity / none | M<n> | <IDs> | `feat/<ID>-<slug>` |
+| Claude / Antigravity | (≠ owner, or `lc-reviewer`) | Antigravity / none | M<n> | <IDs> | `feat/<ID>-<slug>` |
 
 Status is tracked in `.agents/task-status.json` (single source of truth).
 

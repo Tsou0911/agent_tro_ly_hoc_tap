@@ -10,12 +10,12 @@ export function POST(req: Request) {
   return respond(async () => {
     const ctx = await session("student");
     const { material_id } = input.parse(await jsonBody(req));
+    await requireNoActiveTest(ctx); // before the read: material_visible hides every material during an exam
     // materials_read is material_visible: unreleased, locked or other-group materials come back as no row.
     const material = await ctx.db.from("materials").select("id,group_id").eq("id", material_id).maybeSingle();
     checkDb(material.error);
     if (!material.data) throw new HttpError(403, vi.api.forbidden);
     await requireGroup(ctx, material.data.group_id);
-    await requireNoActiveTest(ctx);
     // Rule 2: written by the server after the checks above; a repeat keeps the first completed_at.
     const saved = await createAdminClient().from("material_completions").upsert(
       { material_id, group_id: material.data.group_id, student_id: ctx.user.id },

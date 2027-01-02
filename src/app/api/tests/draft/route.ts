@@ -5,16 +5,20 @@ import { draftTest, loadDraftSources, QUESTION_TYPES } from "@/lib/ai/test-draft
 import { withLlm } from "@/lib/llm/resolve";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
-// LLM route: one SMART call plus one JSON retry, each up to 30 s, cut at DRAFT_BUDGET_MS.
+// LLM route: up to three parallel lanes of SMART calls (draftTest), cut at DRAFT_BUDGET_MS.
 export const maxDuration = 60;
 const DRAFT_BUDGET_MS = 50_000;
+/** 20 questions take 16 calls when all goes well; one counted use of the shared AI must not become 48. */
+const DRAFT_MAX_CALLS = 24;
 
 const uuid = z.string().uuid();
 const input = z.object({
   group_id: uuid,
   material_ids: z.array(uuid).min(1).max(20).optional(),
   topic: z.string().trim().min(2).max(200).optional(),
-  count: z.number().int().min(1).max(5), // 5 MCQs fit the 1100-token reply cap in client.ts
+  count: z.number().int().min(1).max(20),
+  /** What the teacher wants: kind of question, difficulty, content. */
+  request: z.string().trim().max(500).default(""),
   types: z.array(z.enum(QUESTION_TYPES)).min(1).max(3).optional(),
 }).strict().refine((d) => d.material_ids || d.topic, { path: ["topic"] });
 
@@ -41,7 +45,7 @@ export function POST(req: Request) {
     if (!sources.length) throw new HttpError(422, vi.tests.draft.noSource, "NO_SOURCE");
     const deadlineAt = Date.now() + DRAFT_BUDGET_MS;
     return withLlm(group, null,
-      (llm) => draftTest({ ...llm, deadlineAt }, sources, { language: group.language, count: data.count, types: data.types ?? QUESTION_TYPES, topic: data.topic }),
+      (llm) => draftTest({ ...llm, deadlineAt, budget: { maxCalls: DRAFT_MAX_CALLS, used: 0 } }, sources, { language: group.language, count: data.count, types: data.types ?? QUESTION_TYPES, topic: data.topic, propose: { request: data.request } }),
       () => { throw new HttpError(422, vi.tests.draft.noAi, "NO_AI"); });
   });
 }

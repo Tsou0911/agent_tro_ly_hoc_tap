@@ -54,6 +54,15 @@ begin
     public.bump_student_llm_usage(g2, s, 2)];
   if r <> array[true, true, false, true] then raise exception 'FAIL student cap %', r; end if;
   raise notice 'ok   owner budget across groups and per-student cap';
+  perform public.refund_student_llm_usage(g1, s);
+  r := array[public.bump_student_llm_usage(g1, s, 2), public.bump_student_llm_usage(g1, s, 2)];
+  if r <> array[true, false] then raise exception 'FAIL student refund %', r; end if;
+  perform public.bump_self_learn_llm_usage(s, 1, 1000000);
+  perform public.refund_self_learn_llm_usage(s);
+  perform public.refund_self_learn_llm_usage(s);
+  r := array[public.bump_self_learn_llm_usage(s, 1, 1000000), public.bump_self_learn_llm_usage(s, 1, 1000000)];
+  if r <> array[true, false] then raise exception 'FAIL self-learning refund %', r; end if;
+  raise notice 'ok   a refund gives back exactly one call, never below zero';
 end $$;
 reset role;
 

@@ -82,6 +82,21 @@ begin
 end $$;
 reset role;
 
+-- Numbered as in the exam (exam_questions): questions outside a section first.
+insert into public.test_sections (id, test_id, order_index, title) values
+  ('00000000-0000-4000-8000-0000000004d1', '00000000-0000-4000-8000-0000000004b1', 1, 'Part 1');
+update public.test_questions set section_id = '00000000-0000-4000-8000-0000000004d1' where id = '00000000-0000-4000-8000-0000000004c1';
+set local role authenticated;
+do $$
+declare seen text := (select string_agg(right(r.question_id::text, 2), ',' order by r.n) from
+  public.my_test_review((select id from rv_ids where title = 'Quiz' and student_id = '00000000-0000-4000-8000-0000000004ab'))
+  with ordinality r(question_id, order_index, question_type, prompt, options, my_answer, is_correct, n));
+begin
+  if seen <> 'c2,c3,c1' then raise exception 'FAIL review order %', seen; end if;
+  raise notice 'ok   review follows the exam order';
+end $$;
+reset role;
+
 update public.tests set due_date = null where id = '00000000-0000-4000-8000-0000000004b1';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000004ab","role":"authenticated"}';

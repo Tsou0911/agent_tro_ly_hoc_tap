@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { checkDb, HttpError, respond, session, type Session } from "@/lib/api";
+import { dbMessage } from "@/lib/i18n/db-errors";
 import { vi } from "@/lib/i18n/vi";
 import { sttModel, transcribe } from "@/lib/llm/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -65,22 +66,27 @@ export function POST(req: Request) {
     const admin = createAdminClient();
     const args = { p_session_id: input.session_id, p_question_id: input.question_id, p_ext: ext, p_student_id: user.id };
     const target = await admin.rpc("save_exam_recording", args);
-    if (target.error?.code === "PT429") throw new HttpError(429, target.error.message, "RECORDING_LIMIT");
+    if (target.error?.code === "PT429") throw new HttpError(429, dbMessage(target.error.message), "RECORDING_LIMIT");
     checkDb(target.error);
     if (!target.data) throw new HttpError(404, vi.api.notFound);
     const stored = await admin.storage.from("exam-recordings")
       .upload(target.data, file, { contentType: type, upsert: true });
-    if (stored.error) throw new HttpError(502, e.storeFailed);
+    if (stored.error) {
+      await admin.rpc("refund_exam_recording", { p_session_id: input.session_id });
+      throw new HttpError(502, e.storeFailed);
+    }
 
+    const groupId = target.data.split("/")[0];
     // Rule 9: without a transcript the recording stays for the teacher and the student types the answer.
-    if (!sttModel()) throw new HttpError(422, e.sttOff, "STT_OFF");
-    const result = await transcribe(file, `answer.${ext}`);
+    // The sample of the recording this one replaced goes with it.
+    if (!sttModel()) { await keepSpeechSample(ctx, admin, input, groupId, null); throw new HttpError(422, e.sttOff, "STT_OFF"); }
+    const result = await transcribe(file, `answer.${ext}`, { groupId }).catch(async (err) => { await keepSpeechSample(ctx, admin, input, groupId, null); throw err; });
     const transcript = result?.segments.map((s) => s.text).join(" ").trim().slice(0, 10000);
-    if (!transcript) throw new HttpError(502, e.sttFailed, "STT_FAILED");
+    if (!transcript) { await keepSpeechSample(ctx, admin, input, groupId, null); throw new HttpError(502, e.sttFailed, "STT_FAILED"); }
     const saved = await admin.rpc("save_exam_recording", { ...args, p_transcript: transcript });
     checkDb(saved.error);
     // The object path starts with the group id (save_exam_recording).
-    await keepSpeechSample(ctx, admin, input, target.data.split("/")[0], speechFeatures(result!.segments));
+    await keepSpeechSample(ctx, admin, input, groupId, speechFeatures(result!.segments));
     return { transcript };
   });
 }

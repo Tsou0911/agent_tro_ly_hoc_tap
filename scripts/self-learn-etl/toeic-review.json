@@ -1,0 +1,1272 @@
+{
+  "note": "S2-12: kết quả Claude rà tay ngày 2026-12-24. drop: câu bị loại, edits: câu và bài lý thuyết được sửa. rewrites: hội thoại và bài nói được viết lại (audio đọc theo bản này). build-toeic.mjs áp dụng cả ba.",
+  "drop": {
+    "toeic650-p5-l6-c0-q0": "chép ý đề ETS trong sách (chỉ đổi tên)",
+    "toeic650-p5-l6-c0-q1": "chép ý đề ETS trong sách (chỉ đổi tên)",
+    "toeic650-p5-l6-c1-q0": "hai lựa chọn cùng đúng",
+    "toeic650-p5-l16-c3-q0": "hai lựa chọn cùng đúng",
+    "toeic650-p5-l16-c3-q1": "hai lựa chọn cùng đúng",
+    "toeic650-p5-l16-c3-q2": "hai lựa chọn cùng đúng",
+    "toeic650-p5-l10-c1-q2": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c2-q2": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c3-q0": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c3-q1": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c3-q2": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c3-q3": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l10-c3-q4": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p5-l16-c0-q2": "câu sai ngữ pháp hoặc không có lựa chọn đúng",
+    "toeic650-p2-l9-c1-q0": "hai câu trả lời cùng hợp lý",
+    "toeic650-p2-l9-c1-q2": "hai câu trả lời cùng hợp lý",
+    "toeic650-p2-l9-c1-q3": "hai câu trả lời cùng hợp lý",
+    "toeic650-p2-l9-c1-q1": "câu hỏi không tự nhiên",
+    "toeic650-p2-l7-c1-q3": "trùng câu khác trong bộ",
+    "toeic650-p2-l7-c2-q4": "trùng câu khác trong bộ",
+    "toeic650-p6-l16-c1-q3": "lựa chọn trộn câu và từ",
+    "toeic650-p6-l20-c1-q0": "hai lựa chọn cùng đúng (will / is going to)",
+    "toeic650-p7-l8-c2-q2": "hai lựa chọn gần nghĩa ngang nhau",
+    "toeic650-p7-l22-c0-q2": "không có lựa chọn đúng",
+    "toeic650-p7-l22-c2-q0": "câu hỏi nhầm người gửi email",
+    "toeic650-p3-l11-c1-q0": "hội thoại rời rạc, câu hỏi không khớp lời thoại",
+    "toeic650-p3-l11-c1-q1": "hội thoại rời rạc, câu hỏi không khớp lời thoại",
+    "toeic650-p3-l11-c1-q2": "hội thoại rời rạc, câu hỏi không khớp lời thoại",
+    "toeic650-p3-l11-c2-q0": "câu hỏi và lựa chọn viết cụt, sai ngữ pháp",
+    "toeic650-p3-l11-c2-q1": "câu hỏi và lựa chọn viết cụt, sai ngữ pháp",
+    "toeic650-p3-l11-c2-q2": "câu hỏi và lựa chọn viết cụt, sai ngữ pháp",
+    "toeic650-p3-l11-c3-q0": "câu hỏi gọi người nói là M/W",
+    "toeic650-p3-l11-c3-q1": "câu hỏi gọi người nói là M/W",
+    "toeic650-p3-l11-c3-q2": "câu hỏi gọi người nói là M/W",
+    "toeic650-p3-l15-c1-q1": "câu hỏi nhầm người nói",
+    "toeic650-p3-l15-c3-q0": "câu hỏi gọi M/W; câu 30 sai ý lời thoại",
+    "toeic650-p3-l15-c3-q1": "câu hỏi gọi M/W; câu 30 sai ý lời thoại",
+    "toeic650-p3-l15-c3-q2": "câu hỏi gọi M/W; câu 30 sai ý lời thoại",
+    "toeic650-p4-l17-c0-q0": "bài nói nhắc tên trung tâm của sách",
+    "toeic650-p4-l17-c0-q1": "bài nói nhắc tên trung tâm của sách",
+    "toeic650-p4-l17-c0-q2": "bài nói nhắc tên trung tâm của sách",
+    "toeic650-p4-l17-c1-q0": "bài nói rời rạc, sai thực tế",
+    "toeic650-p4-l17-c1-q1": "bài nói rời rạc, sai thực tế",
+    "toeic650-p4-l17-c1-q2": "bài nói rời rạc, sai thực tế",
+    "toeic650-p4-l17-c6-q0": "bài nói tự mâu thuẫn về ngày đóng phòng",
+    "toeic650-p4-l17-c6-q1": "bài nói tự mâu thuẫn về ngày đóng phòng",
+    "toeic650-p4-l17-c6-q2": "bài nói tự mâu thuẫn về ngày đóng phòng",
+    "toeic650-p4-l19-c3-q0": "trùng gần như nguyên bài p4-l17-c3",
+    "toeic650-p4-l19-c3-q1": "trùng gần như nguyên bài p4-l17-c3",
+    "toeic650-p4-l19-c3-q2": "trùng gần như nguyên bài p4-l17-c3",
+    "toeic650-p4-l19-c5-q1": "hai lựa chọn có thể cùng đúng (Monday, July 1 / next Monday)",
+    "toeic650-p4-l19-c6-q0": "câu hỏi nói \"the man\" nhưng audio Part 4 là giọng nữ",
+    "toeic650-p4-l19-c6-q1": "câu hỏi nói \"the man\" nhưng audio Part 4 là giọng nữ",
+    "toeic650-p4-l19-c6-q2": "câu hỏi nói \"the man\" nhưng audio Part 4 là giọng nữ",
+    "toeic650-p4-l21-c3-q0": "bài nói mâu thuẫn; câu 3 sai đáp án",
+    "toeic650-p4-l21-c3-q1": "bài nói mâu thuẫn; câu 3 sai đáp án",
+    "toeic650-p4-l21-c3-q2": "bài nói mâu thuẫn; câu 3 sai đáp án",
+    "toeic650-p4-l21-c5-q1": "hai lựa chọn cùng đúng (by Friday / by the end of the week)",
+    "toeic650-p2-l7-c1-q0": "trùng câu khác trong bộ",
+    "toeic650-p2-l7-c1-q1": "trùng câu khác trong bộ",
+    "toeic650-p2-l7-c1-q2": "trùng câu khác trong bộ",
+    "toeic650-p2-l9-c2-q4": "trùng câu khác trong bộ",
+    "toeic650-p2-l9-c0-q0": "câu hỏi đã nói tầng hai, câu trả lời sai vẫn có thể hiểu là hợp lý",
+    "toeic650-p5-l20-c3-q2": "trùng câu khác trong bộ"
+  },
+  "edits": [
+    {
+      "slug": "toeic650-p3-l15-c1-q2",
+      "answer": "Contact the facilities team directly.",
+      "explanation": "Người nam nói: 'Can you ask the facilities team to confirm the repair timeline?', tức là nhờ người nữ liên hệ bộ phận cơ sở vật chất. In tài liệu là việc người nữ tự đề xuất.",
+      "replace": [
+        [
+          "ask the woman to do next?",
+          "ask the woman to do?"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l20-c1-q3",
+      "options": {
+        "at": "until"
+      }
+    },
+    {
+      "slug": "toeic650-p4-l17-c2-q2",
+      "options": {
+        "Free coffee samples": "Free delivery"
+      }
+    },
+    {
+      "slug": "toeic650-p6-l10-c1-q1",
+      "options": {
+        "This rule applies to all departments without exception.": "The elevators were repaired last weekend."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l16-c0-q3",
+      "explanation": "'Last year' là dấu hiệu của thì quá khứ đơn nên cần động từ 'increased'; các đáp án còn lại sai về thì hoặc dạng từ."
+    },
+    {
+      "slug": "toeic650-p2-l7-c0-q3",
+      "replace": [
+        [
+          "đưa ra nguyên nhân chuyến bay bị trễ",
+          "đưa ra nguyên nhân buổi hội thảo bị hoãn: diễn giả chính lỡ chuyến bay"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l4-c0-q1",
+      "replace": [
+        [
+          "What is Ms. Raman asked to do?",
+          "What does Ms. Raman offer to do?"
+        ],
+        [
+          "trên bàn làm việc của bà Raman",
+          "trên bàn làm việc của chính bà (on my desk)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c2-q0",
+      "replace": [
+        [
+          ", nên đáp án 0",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c2-q1",
+      "replace": [
+        [
+          " (chỉ số 0)",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c2-q2",
+      "replace": [
+        [
+          " (chỉ số 0)",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c1-q0",
+      "explanation": "Người nói dùng buổi demo để giới thiệu công cụ quản lý dự án mới FlowSmart, nên mục đích của buổi demo là giới thiệu sản phẩm mới."
+    },
+    {
+      "slug": "toeic650-p4-l21-c1-q1",
+      "explanation": "Bài nói yêu cầu người nghe tải bản dùng thử từ cổng nội bộ trước cuộc họp ('download the trial version from our internal portal before the meeting')."
+    },
+    {
+      "slug": "toeic650-p4-l21-c1-q2",
+      "explanation": "Người nói hướng dẫn: nếu gặp khó khăn khi đăng nhập thì liên hệ bộ phận hỗ trợ IT ('contact IT support')."
+    },
+    {
+      "slug": "toeic650-p4-l21-c5-q0",
+      "explanation": "Người nói thông báo một sự kiện đặc biệt và mời toàn bộ nhân viên kinh doanh và tiếp thị đến tham quan và nghe thuyết trình, nên mục đích là mời họ tham dự."
+    },
+    {
+      "slug": "toeic650-p4-l21-c5-q2",
+      "explanation": "Người nói cho biết sau phần thuyết trình sẽ thu phiếu góp ý ('After the presentation, we'll collect your feedback forms')."
+    },
+    {
+      "slug": "toeic650-p6-l16-c1",
+      "replace": [
+        [
+          "as we ____ (4) to this",
+          "as we move to this"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l20-c1",
+      "replace": [
+        [
+          "the plumbing team _____ (1) update",
+          "the plumbing team will update"
+        ],
+        [
+          "(2)",
+          "(1)"
+        ],
+        [
+          "(3)",
+          "(2)"
+        ],
+        [
+          "(4)",
+          "(3)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c0-q0",
+      "replace": [
+        [
+          "________ about the new",
+          "________ with the new"
+        ],
+        [
+          "không thể đứng trước danh từ 'feel'",
+          "không mô tả cảm xúc của chủ ngữ sau động từ 'feel'"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c3-q3",
+      "notes": {
+        "upon": "'upon' không đi với 'committed'.",
+        "for": "'committed' không đi với 'for' khi nói về cam kết với một mục tiêu.",
+        "with": "'with' không đi với 'committed' theo nghĩa cam kết làm việc gì."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l10-c2-q0",
+      "notes": {
+        "deducing": "'deducing' là dạng V-ing của 'deduce' (suy luận), sai nghĩa trong câu này."
+      }
+    },
+    {
+      "slug": "toeic650-p2-l7-c2-q1",
+      "replace": [
+        [
+          "'Vào cuối tuần này'",
+          "'Trước khi hết tuần này'"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c2",
+      "replace": [
+        [
+          "**postponed**",
+          "postponed"
+        ],
+        [
+          "Mon, 3 Nov 2024",
+          "Mon, 4 Nov 2024"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l18-c1",
+      "replace": [
+        [
+          "Monday, May 1, 2025",
+          "Thursday, May 1, 2025"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l2-tip",
+      "replace": [
+        [
+          "Sau trợ động từ hoặc sau chủ ngữ là động từ đã chia thì;",
+          "Sau chủ ngữ là động từ đã chia thì; sau will/can/must là động từ nguyên mẫu; sau have/has là V3; sau be là V-ing hoặc V3;"
+        ],
+        [
+          "help + tân ngữ (her, không dùng herself/hers)",
+          "help + tân ngữ (her khi giúp người khác; herself khi tự giúp chính mình; không dùng hers)"
+        ],
+        [
+          "không dùng “herself” hay “hers”",
+          "không dùng “herself” (nhóm kế toán giúp bà ấy, không phải bà ấy tự giúp mình) hay “hers”"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l6-tip",
+      "replace": [
+        [
+          "danh từ đứng sau giới từ phải ở dạng V-ing (the opening of, after finishing)",
+          "động từ đứng sau giới từ phải ở dạng V-ing (after finishing, before signing)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l10-tip",
+      "replace": [
+        [
+          "“each of/difference…” với danh từ số nhiều nhưng động từ số ít",
+          "“each of” + danh từ số nhiều nhưng động từ chia số ít"
+        ],
+        [
+          "**",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l16-tip",
+      "replace": [
+        [
+          "giữa tính từ và danh từ → trạng từ (quickly altered)",
+          "trước tính từ hoặc quá khứ phân từ → trạng từ (quickly altered)"
+        ],
+        [
+          "(khoảng 1 phút/câu)",
+          "(khoảng 20 giây/câu)"
+        ],
+        [
+          "mỗi đoạn 3–4 chỗ trống",
+          "mỗi đoạn 4 chỗ trống"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l19-tip",
+      "replace": [
+        [
+          "khoảng 10–13 đoạn độc thoại",
+          "10 đoạn độc thoại"
+        ],
+        [
+          "Nhiều đoạn có 1 câu hỏi gắn với hình",
+          "Một vài đoạn có 1 câu hỏi gắn với hình"
+        ],
+        [
+          "Không sa màn hình vào",
+          "Đừng mắc kẹt ở"
+        ],
+        [
+          "các căn thức hay gặp",
+          "các chủ đề hay gặp"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l21-tip",
+      "replace": [
+        [
+          "Part 4 gồm 3 bài nói ngắn",
+          "Part 4 gồm 10 bài nói ngắn"
+        ],
+        [
+          "TOEIC Part 4 gồm 10 câu cho 3 bài nói ngắn",
+          "TOEIC Part 4 gồm 10 bài nói ngắn, mỗi bài 3 câu hỏi, tổng cộng 30 câu (71–100)"
+        ],
+        [
+          "thông tin không bao giờ nói thẳng",
+          "thông tin thường không nói thẳng"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l22-tip",
+      "replace": [
+        [
+          "thử thay bằng tháp",
+          "thử thay từng phương án vào câu"
+        ],
+        [
+          "renewed/renewed up",
+          "renovated"
+        ],
+        [
+          "Procedure for the new accounting system",
+          "The procedure for the new accounting system"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l11-c6-q0",
+      "replace": [
+        [
+          "Đoạn hội thảo",
+          "Đoạn hội thoại"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l13-c3-q0",
+      "explanation": "Người nữ nói đã đặt năm mươi ghế nhưng chỉ nhận được ba mươi, và người nam giải thích nhà cung cấp hết hàng. Chủ đề chính là đơn hàng giao chưa đủ.",
+      "replace": [
+        [
+          "A missing item from an order",
+          "An incomplete order"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l17-c3-q2",
+      "explanation": "Bài nói dặn: 'If you have a scheduling conflict and cannot attend, let your supervisor know as soon as possible', tức là báo cho quản lý trực tiếp. Gửi email là cách xác nhận có tham dự.",
+      "replace": [
+        [
+          "Email their direct supervisor",
+          "Tell their direct supervisor"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l19-c0-q1",
+      "explanation": "Bài nói cho biết máy bơm tiết kiệm năng lượng giữ nước ở nhiệt độ dễ chịu suốt cả ngày ('at a comfortable temperature all day'), không nêu số độ hay điều khiển từ xa."
+    },
+    {
+      "slug": "toeic650-p4-l21-c2-q1",
+      "options": {
+        "The library": "The IT team",
+        "Conference Room B": "Their team leader",
+        "The orientation session": "The course teacher"
+      },
+      "replace": [
+        [
+          "Where should staff contact to confirm enrollment if they have already signed up?",
+          "Who should staff contact to confirm their enrollment?"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l10-c1-q1",
+      "explanation": "Sau 'their' cần một cụm danh từ; 'budget' đứng trước bổ nghĩa cho danh từ chính: budget proposal (bản đề xuất ngân sách). Nhiều trưởng phòng nộp nhiều bản nên danh từ ở số nhiều.",
+      "replace": [
+        [
+          "proposal",
+          "proposals"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l10-c1-q3",
+      "options": {
+        "while": "unless"
+      },
+      "notes": {
+        "unless": "'unless' (trừ khi) là liên từ chỉ điều kiện, không hợp nghĩa ở đây."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l10-c2-q0",
+      "explanation": "Sau sở hữu cách 'team's' cần một danh từ. 'Dedication to + V-ing' nghĩa là sự tận tâm với việc gì. 'Deduction' cũng là danh từ nhưng nghĩa là sự khấu trừ hoặc suy luận.",
+      "replace": [
+        [
+          "______ in meeting deadlines",
+          "_____ to meeting deadlines"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l20-c0-q0",
+      "notes": {
+        "great": "'great' là tính từ, không bổ nghĩa được cho động từ 'reduces'."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l20-c3-q4",
+      "explanation": "Sau chỗ trống là mệnh đề 'they are working remotely' nên cần liên từ: 'even when' (ngay cả khi). Ba lựa chọn còn lại là giới từ, phải đi với danh từ hoặc V-ing.",
+      "replace": [
+        [
+          "even though",
+          "even when"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l20-c1",
+      "replace": [
+        [
+          "From: Facilities Department",
+          "From: Daniel Reed, Facilities Department"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l4-c2",
+      "replace": [
+        [
+          "keep everyone in Oak and ask catering",
+          "keep everyone in Oak, finish at 2 P.M., and ask catering"
+        ],
+        [
+          "rearrange the afternoon speakers",
+          "shorten the afternoon talks"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c2-q0",
+      "replace": [
+        [
+          "buổi khai mạc",
+          "bài phát biểu chính"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c2-q1",
+      "replace": [
+        [
+          "buổi khai mạc",
+          "bài phát biểu chính"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l12-c1-q2",
+      "options": {
+        "Formal business meeting.": "Holding formal meetings.",
+        "Workshop for employees.": "Training new employees.",
+        "Company training session.": "Repairing computers."
+      },
+      "explanation": "Bài viết giải thích ngay sau đó: 'where members meet local entrepreneurs' (thành viên gặp gỡ các doanh nhân địa phương), nên 'networking' là gặp gỡ, tạo quan hệ trong kinh doanh.",
+      "replace": [
+        [
+          "Social event for business contacts.",
+          "Making business contacts."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l22-c0-q1",
+      "options": {
+        "Three years.": "Three years"
+      },
+      "replace": [
+        [
+          "employees must have completed at least how many years of service to participate?",
+          "how long must employees have worked at the company to join the program?"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l22-c2-q2",
+      "options": {
+        "Excessive willingness to cooperate.": "Careful checking of details."
+      },
+      "explanation": "Người viết cảm ơn vì người nhận chấp nhận lịch mới, nên 'flexibility' là sự linh hoạt, sẵn sàng thích ứng với thay đổi.",
+      "replace": [
+        [
+          "Ability to adapt or change circumstances.",
+          "Willingness to adapt to changes."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l15-c1-q2",
+      "options": {
+        "Email the manager about the repair timeline.": "Book a different training room."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l10-c2-q1",
+      "options": {
+        "with": "of",
+        "for": "into",
+        "through": "during"
+      },
+      "notes": {
+        "of": "'of' không dùng để chỉ người thực hiện hành động trong câu bị động này.",
+        "into": "'into' chỉ sự di chuyển hoặc thay đổi vào trong, không chỉ người thực hiện hành động.",
+        "during": "'during' đi với danh từ chỉ thời gian hoặc sự kiện, không đi với một phòng ban."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l16-c1-q0",
+      "replace": [
+        [
+          "phân từ hiện đại",
+          "phân từ hiện tại"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l2-c1-q3",
+      "options": {
+        "Beyond": "While"
+      },
+      "notes": {
+        "While": "'While' là liên từ, theo sau phải là mệnh đề hoặc V-ing, không đi với cụm danh từ 'the next six weeks'."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l20-c3-q0",
+      "explanation": "Giới từ 'by' dùng để chỉ hạn chót (deadline): nộp trước hoặc đúng 5 giờ chiều thứ Sáu.",
+      "notes": {
+        "during": "\"During\" đi với một khoảng thời gian hoặc sự kiện, không đi với giờ cụ thể."
+      },
+      "replace": [
+        [
+          "_____ Friday afternoon.",
+          "_____ 5 P.M. on Friday."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l2-c3-q2",
+      "replace": [
+        [
+          "the two companies' legal advisers.",
+          "the two companies."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c0-q0",
+      "explanation": "Sau 'feel' cần tính từ. 'Satisfied' (hài lòng) tả cảm xúc của người và đi với 'with': feel satisfied with something.",
+      "notes": {
+        "satisfying": "'satisfying' là tính từ tả điều làm người ta hài lòng, không tả cảm xúc của nhân viên."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l6-c0-q2",
+      "replace": [
+        [
+          "làm tân từ sau tính từ",
+          "làm tân ngữ sau tính từ"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c0-q3",
+      "notes": {
+        "raising": "'raising' là dạng V-ing, không thể làm động từ chính khi thiếu trợ động từ 'be'."
+      }
+    },
+    {
+      "slug": "toeic650-p5-l10-c1-q4",
+      "replace": [
+        [
+          "_____ the end of the quarter.",
+          "_____ the end of the quarter at the latest."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l2-c3-q3",
+      "replace": [
+        [
+          "move its main depot outside the city.",
+          "move its main depot to a cheaper site outside the city."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c1-q3",
+      "options": {
+        "from": "during"
+      },
+      "notes": {
+        "during": "'During' đi với thời gian hoặc sự kiện, không đi với một khu vực."
+      }
+    },
+    {
+      "slug": "toeic650-p7-l12-c1",
+      "replace": [
+        [
+          "has opened a new coworking hub",
+          "will open a new coworking hub"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l16-c1",
+      "replace": [
+        [
+          "moving to a new office building next month",
+          "moving to a new office building this weekend"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l16-c1-q2",
+      "options": {
+        "boosted": "boosts"
+      }
+    },
+    {
+      "slug": "toeic650-p6-l2-c0-q2",
+      "options": {
+        "However": "Otherwise"
+      },
+      "replace": [
+        [
+          "vì đã lắp hệ thống",
+          "vì sắp lắp hệ thống"
+        ],
+        [
+          "'However' và 'In contrast' diễn tả sự tương phản",
+          "'Otherwise' nghĩa là 'nếu không thì', 'In contrast' diễn tả sự tương phản"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l2-c0-q1",
+      "replace": [
+        [
+          "trái nghĩa với 'by nearly half' trong ngữ cảnh máy móc giúp làm việc nhanh hơn",
+          "trái với mục đích lắp máy để công việc dễ dàng hơn"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c0-q1",
+      "replace": [
+        [
+          "temporary relocate",
+          "temporarily relocate"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l4-c1-q0",
+      "replace": [
+        [
+          "Các phương án còn lại không xuất hiện trong bài (không có phí đỗ xe, không bán xe, không cảnh báo giao thông)",
+          "Các phương án còn lại không phải mục đích của thông báo (không nói về phí đỗ xe; bán xe chỉ là khả năng khi quá ít người đăng ký; không cảnh báo giao thông)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l4-c2-q0",
+      "replace": [
+        [
+          "chỉ đổi phòng)",
+          "chỉ đổi phòng và kết thúc sớm hơn)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l18-c1-q1",
+      "replace": [
+        [
+          "nhà công ty sẽ mở cửa sảnh vào 6:45 sáng",
+          "lối vào chính sẽ mở cửa lúc 6:45 sáng"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l22-c2",
+      "replace": [
+        [
+          "emailed to you after the revised date",
+          "emailed to you before the revised date"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l22-c1",
+      "replace": [
+        [
+          "Please note that any changes to your personal information after June 30 will be recorded in the system, so any errors must be corrected before that date.",
+          "Please note that your current personal information will be copied into the new system on June 30, so any errors must be corrected before that date."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c1",
+      "replace": [
+        [
+          "using the link below",
+          "on the company intranet"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l10-c1",
+      "replace": [
+        [
+          "_____(2).",
+          "_____(2)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l20-c1",
+      "replace": [
+        [
+          "_____ (1).",
+          "_____ (1)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l15-c7-q2",
+      "explanation": "Ở câu cuối, người nam yêu cầu: 'Please send me the purchase request form so I can approve it today.' Vì vậy việc tiếp theo của người nữ là gửi mẫu đơn yêu cầu mua hàng cho anh ấy."
+    },
+    {
+      "slug": "toeic650-p4-l21-c4-q0",
+      "replace": [
+        [
+          "bao bì bền mới",
+          "bao bì bền vững (thân thiện với môi trường)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l17-c2-q1",
+      "explanation": "Bài nói: 'we will offer a free tasting of our signature cold brew to first-time customers who mention this announcement.' Mua mười lần thì được tặng một ly nước: đó là chương trình khách hàng thân thiết.",
+      "options": {
+        "To fill the seats": "Customers who have bought ten drinks",
+        "To test the new drink": "People who work at the café",
+        "To promote a loyalty program": "Everyone who uses the free Wi-Fi"
+      },
+      "replace": [
+        [
+          "Why does the speaker mention a free tasting?",
+          "Who can get a free tasting of the cold brew?"
+        ],
+        [
+          "To thank the community for their support",
+          "First-time customers who mention the announcement"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p2-l5-c2-q2",
+      "replace": [
+        [
+          "“He is an important client.” lặp từ 'client'.",
+          "“He is an important client.” lặp từ 'client'. “No, it is raining heavily outside.” không hợp: trời mưa to là lý do để nhận lời đi nhờ xe, không phải để từ chối."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p2-l7-c1-q4",
+      "replace": [
+        [
+          "“It costs twenty dollars.” và “It is a heavy package.” lạc đề hoặc lặp lại từ 'package'.",
+          "“It is a heavy package.” chỉ nói về gói hàng và “It costs twenty dollars.” chỉ nói về giá; cả hai không cho biết có nhận lời đề nghị hay không."
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p2-l5-c2-q1",
+      "replace": [
+        [
+          "lặp từ 'met' từ 'meeting'",
+          "dùng 'met' có âm gần giống 'meeting'"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l13-c7-q0",
+      "replace": [
+        [
+          "máy in lầu 2",
+          "máy in ở tầng 2"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l19-c4-q2",
+      "replace": [
+        [
+          "trực tuyến trước thứ Sáu",
+          "trực tuyến chậm nhất là thứ Sáu"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l19-c4-q1",
+      "replace": [
+        [
+          "những người có sở thích ăn uống",
+          "những người có chế độ ăn riêng (ví dụ ăn chay)"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c0-q1",
+      "replace": [
+        [
+          "bảo tàng sông",
+          "bảo tàng ven sông"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-l19-tip",
+      "replace": [
+        [
+          "What does the speaker say, '...'?",
+          "Why does the speaker say, '...'?"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l2-c0-q0",
+      "replace": [
+        [
+          "Although none of the interns",
+          "Because none of the interns"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p6-l2-c0",
+      "replace": [
+        [
+          "The new machines (2) ______",
+          "The new machines will (2) ______"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p3-l15-c1-q0",
+      "replace": [
+        [
+          "mà các người đang",
+          "mà hai người đang"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l20-c0-q0",
+      "explanation": "Cần trạng từ \"greatly\" (đáng kể) để chỉ mức độ của động từ 'reduces'; tính từ không bổ nghĩa cho động từ.",
+      "notes": {
+        "greater": "\"greater\" là tính từ so sánh hơn, không bổ nghĩa được cho động từ 'reduces'."
+      }
+    },
+    {
+      "slug": "toeic650-p3-l15-c7-q1",
+      "replace": [
+        [
+          "Phụ nữ nói",
+          "Người phụ nữ nói"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l19-c2-q1",
+      "replace": [
+        [
+          "trong đoạn talk là Elena",
+          "trong bài nói là Elena"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p5-l16-c0-q3",
+      "notes": {
+        "raise": "'raise' là dạng nguyên mẫu, cần 'raised' cho quá khứ."
+      }
+    },
+    {
+      "slug": "toeic650-p2-l5-c0-q1",
+      "replace": [
+        [
+          "Đây là một STATEMENT (câu trần thuật)",
+          "Đây là một câu trần thuật"
+        ],
+        [
+          "Với statement, hãy",
+          "Với câu trần thuật, hãy"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l21-c2-q1",
+      "replace": [
+        [
+          "do đó đáp án “The HR office”",
+          "do đó đáp án là “The HR office”"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p4-l17-c4-q0",
+      "replace": [
+        [
+          "Mục đích chính của thông báo là thông báo cho nhân viên về",
+          "Bài nói nhằm báo cho nhân viên biết về"
+        ]
+      ]
+    },
+    {
+      "slug": "toeic650-p7-l8-c0-q2",
+      "replace": [
+        [
+          "vì vậy đây là điều không có.",
+          "nên đây là dịch vụ không còn dùng được."
+        ]
+      ]
+    }
+  ],
+  "grammar": {
+    "verbs": [
+      "toeic650-p5-l2-c1-q0",
+      "toeic650-p5-l2-c1-q4",
+      "toeic650-p5-l2-c3-q4",
+      "toeic650-p5-l6-c3-q4",
+      "toeic650-p5-l10-c1-q0",
+      "toeic650-p5-l16-c0-q3",
+      "toeic650-p5-l16-c1-q0",
+      "toeic650-p5-l20-c3-q1",
+      "toeic650-p5-l2-c0-q0",
+      "toeic650-p5-l2-c0-q3",
+      "toeic650-p5-l2-c2-q3",
+      "toeic650-p5-l2-c3-q1",
+      "toeic650-p5-l10-c0-q0"
+    ],
+    "connectors": [
+      "toeic650-p5-l2-c0-q4",
+      "toeic650-p5-l2-c1-q3",
+      "toeic650-p5-l2-c2-q2",
+      "toeic650-p5-l2-c3-q2",
+      "toeic650-p5-l2-c3-q3",
+      "toeic650-p5-l6-c0-q4",
+      "toeic650-p5-l6-c3-q0",
+      "toeic650-p5-l10-c0-q2",
+      "toeic650-p5-l10-c0-q3",
+      "toeic650-p5-l10-c1-q3",
+      "toeic650-p5-l10-c1-q4",
+      "toeic650-p5-l10-c2-q1",
+      "toeic650-p5-l16-c1-q2",
+      "toeic650-p5-l16-c1-q3",
+      "toeic650-p5-l16-c3-q3",
+      "toeic650-p5-l20-c0-q3",
+      "toeic650-p5-l20-c3-q0",
+      "toeic650-p5-l20-c3-q4"
+    ]
+  },
+  "titles": {
+    "toeic650-l2-tip": "Điền từ (1): xác định loại từ rồi xét ngữ cảnh",
+    "toeic650-l4-tip": "Đọc tin nhắn, email, trang web và bài báo ngắn",
+    "toeic650-l5-tip": "Đáp lại câu trần thuật",
+    "toeic650-l6-tip": "Quy trình làm câu điền từ và các điểm ngữ pháp trọng tâm",
+    "toeic650-l7-tip": "Trả lời trực tiếp câu hỏi Wh- và How",
+    "toeic650-l8-tip": "Đọc biểu mẫu, quảng cáo, email và chuỗi tin nhắn",
+    "toeic650-l9-tip": "Câu trả lời gián tiếp: nghe ý, không chờ câu trả lời thẳng",
+    "toeic650-l10-tip": "Điền từ (2): chiến lược với câu và đoạn văn",
+    "toeic650-l11-tip": "Hội thoại ngắn: cách nghe và chọn đáp án",
+    "toeic650-l12-tip": "Đọc thông báo, hướng dẫn sản phẩm và tờ rơi",
+    "toeic650-l13-tip": "Hội thoại: thời gian, sự cố và lý do",
+    "toeic650-l15-tip": "Hội thoại: yêu cầu, đề nghị và chi tiết",
+    "toeic650-l16-tip": "Điền từ (3): dạng từ, thì và liên từ",
+    "toeic650-l17-tip": "Bài nói ngắn: nghe ý, đừng chỉ nghe từ khóa",
+    "toeic650-l18-tip": "Đọc quảng cáo, thông báo và trao đổi công việc",
+    "toeic650-l19-tip": "Bài nói ngắn: luyện đề",
+    "toeic650-l20-tip": "Điền từ (4): ôn tập chọn từ và hoàn thành đoạn văn",
+    "toeic650-l21-tip": "Bài nói ngắn: ý chính, chi tiết và suy luận",
+    "toeic650-l22-tip": "Chiến lược đọc hiểu hiệu quả"
+  },
+  "rewrites": {
+    "toeic650-p3-l11-c0": {
+      "conversation": [
+        {
+          "speaker": "M",
+          "text": "Hi, Lin. This is Omar from the logistics team. I'm calling about the shipment for our client in Da Nang."
+        },
+        {
+          "speaker": "W",
+          "text": "Hi, Omar. The goods are packed, but we can't send them yet. The final invoice isn't ready."
+        },
+        {
+          "speaker": "M",
+          "text": "When can I have it? The truck leaves tomorrow morning."
+        },
+        {
+          "speaker": "W",
+          "text": "I'm finishing it now. I'll email it to you this afternoon."
+        },
+        {
+          "speaker": "M",
+          "text": "Great. Could you also check that the lobby is ready for Friday's conference?"
+        },
+        {
+          "speaker": "W",
+          "text": "I already have. The tables and signs are in place."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are the speakers mainly discussing?",
+          "options": [
+            "A shipment to a client",
+            "A business trip to Da Nang",
+            "A new product launch",
+            "A staff training course"
+          ],
+          "answer": 0,
+          "explanation_vi": "Người nam gọi để hỏi về lô hàng cho khách ở Đà Nẵng: 'I'm calling about the shipment for our client in Da Nang.' Da Nang là nơi khách hàng ở, không phải chuyến công tác."
+        },
+        {
+          "question": "Why can't the goods be sent yet?",
+          "options": [
+            "The truck has broken down.",
+            "The invoice is not ready.",
+            "The client changed the address.",
+            "The goods are damaged."
+          ],
+          "answer": 1,
+          "explanation_vi": "Người nữ nói: 'we can't send them yet. The final invoice isn't ready.' Hàng đã đóng gói xong, xe thì sáng mai mới đi."
+        },
+        {
+          "question": "What will the woman do this afternoon?",
+          "options": [
+            "Prepare the lobby",
+            "Drive to Da Nang",
+            "Email an invoice",
+            "Call the client"
+          ],
+          "answer": 2,
+          "explanation_vi": "Người nữ nói: 'I'll email it to you this afternoon', it là hóa đơn. Sảnh thì cô ấy đã kiểm tra rồi ('I already have')."
+        }
+      ]
+    },
+    "toeic650-p3-l13-c0": {
+      "conversation": [
+        {
+          "speaker": "M",
+          "text": "Hi, Lan. Do you have a minute to talk about next week's sales conference?"
+        },
+        {
+          "speaker": "W",
+          "text": "Sure. It starts on Tuesday, doesn't it?"
+        },
+        {
+          "speaker": "M",
+          "text": "Yes. I have a client meeting on Monday, so I'd like to travel that evening. We still need to book our train tickets."
+        },
+        {
+          "speaker": "W",
+          "text": "The railway website has a discount until tomorrow. Let's buy them today."
+        },
+        {
+          "speaker": "M",
+          "text": "Good idea. Can you find out how many people from the sales department are going?"
+        },
+        {
+          "speaker": "W",
+          "text": "I'll call their manager right now."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are the speakers mainly discussing?",
+          "options": [
+            "Planning a family vacation",
+            "Traveling to a conference",
+            "Hiring a sales manager",
+            "Meeting a new client"
+          ],
+          "answer": 1,
+          "explanation_vi": "Hai người bàn về hội nghị tuần sau: ngày bắt đầu, lúc khởi hành và việc đặt vé tàu."
+        },
+        {
+          "question": "When does the conference start?",
+          "options": [
+            "On Tuesday",
+            "On Monday",
+            "On Thursday",
+            "On Wednesday"
+          ],
+          "answer": 0,
+          "explanation_vi": "Người nữ hỏi 'It starts on Tuesday, doesn't it?' và người nam xác nhận 'Yes'. Thứ Hai là ngày anh ấy gặp khách hàng."
+        },
+        {
+          "question": "What will the woman do next?",
+          "options": [
+            "Cancel a meeting",
+            "Print the tickets",
+            "Design a website",
+            "Call the sales manager"
+          ],
+          "answer": 3,
+          "explanation_vi": "Ở câu cuối, người nữ nói sẽ gọi ngay cho quản lý phòng kinh doanh: 'I'll call their manager right now.'"
+        }
+      ]
+    },
+    "toeic650-p3-l13-c1": {
+      "conversation": [
+        {
+          "speaker": "M",
+          "text": "Maria, the launch of our new headphones has been moved from Wednesday to Friday."
+        },
+        {
+          "speaker": "W",
+          "text": "Why? Is there a problem with the product?"
+        },
+        {
+          "speaker": "M",
+          "text": "No, the product is fine. The hotel gave our room to another company by mistake. I'm disappointed, because the invitations have already gone out."
+        },
+        {
+          "speaker": "W",
+          "text": "Then we should write to the guests today. And where will we have dinner with the clients?"
+        },
+        {
+          "speaker": "M",
+          "text": "The Milton Restaurant has a private room on Friday. I'll visit it tomorrow morning."
+        },
+        {
+          "speaker": "W",
+          "text": "OK. Please tell the team about the new date when you get back."
+        }
+      ],
+      "questions": [
+        {
+          "question": "What are the speakers mainly discussing?",
+          "options": [
+            "A change to a product launch",
+            "A restaurant's new menu",
+            "A problem with some headphones",
+            "A trip with clients"
+          ],
+          "answer": 0,
+          "explanation_vi": "Câu đầu nêu chủ đề: buổi ra mắt tai nghe được dời từ thứ Tư sang thứ Sáu. Sản phẩm không có lỗi ('the product is fine')."
+        },
+        {
+          "question": "Why was the date changed?",
+          "options": [
+            "The product was not ready.",
+            "The clients were too busy.",
+            "A room was not available.",
+            "The invitations were late."
+          ],
+          "answer": 2,
+          "explanation_vi": "Khách sạn giao nhầm phòng cho công ty khác: 'The hotel gave our room to another company by mistake.' Thiệp mời thì đã gửi đi rồi."
+        },
+        {
+          "question": "What will the man do tomorrow morning?",
+          "options": [
+            "Write to the guests",
+            "Visit a restaurant",
+            "Return some headphones",
+            "Stay at a hotel"
+          ],
+          "answer": 1,
+          "explanation_vi": "Người nam nói về nhà hàng Milton: 'I'll visit it tomorrow morning.' Viết cho khách mời là việc cần làm trong hôm nay."
+        }
+      ]
+    },
+    "toeic650-p4-l19-c0": {
+      "talk": "Hello, this is Dana Kim, facility coordinator at Sunrise Resort. I'm calling to share news about our pool renovation. The new pool has energy-efficient pumps that keep the water at a comfortable temperature all day. To keep the water clean, we have installed an automatic filter with sensors. The lights now change with the time of day, and we have added non-slip floors and wheelchair-accessible steps. If you have questions or would like to join the opening event on Saturday, please call the front desk at extension 3456. We look forward to seeing you."
+    },
+    "toeic650-p4-l19-c2": {
+      "replace": [
+        [
+          "fill out the attached registration form",
+          "fill out the registration form we emailed you"
+        ]
+      ]
+    },
+    "toeic650-p4-l19-c4": {
+      "replace": [
+        [
+          "writing to let you know",
+          "calling to let you know"
+        ]
+      ]
+    },
+    "toeic650-p4-l21-c0": {
+      "replace": [
+        [
+          "thank you for calling Sunshine Travel Agency",
+          "this is Mai from Sunshine Travel Agency"
+        ],
+        [
+          "call back at 4 p.m. today",
+          "call us back before 4 p.m. today"
+        ]
+      ]
+    },
+    "toeic650-p4-l21-c4": {
+      "replace": [
+        [
+          "the attached briefing document",
+          "the briefing document"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,1573 @@
+{
+  "version": 1,
+  "language": "zh-CN",
+  "level_system": "HSK",
+  "generated_at": "2026-12-24T06:26:20.944Z",
+  "knowledge_items": [
+    {
+      "slug": "zh-hsk1-grammar-shi",
+      "display_level": "HSK1",
+      "topic": "Ngữ pháp",
+      "title_vi": "Câu khẳng định và phủ định với 是 (shì)",
+      "title_target": "A 是 B / A 不是 B",
+      "summary_vi": "Dùng 是 (shì — là) để nối hai danh từ. Phủ định dùng 不是 (bú shì).",
+      "body_vi": "Cấu trúc: Chủ ngữ + 是 + Danh từ. Lưu ý không dùng 是 trực tiếp trước tính từ đơn thuần (ví dụ nói 我很好 chứ không nói 我是好).",
+      "examples": [
+        {
+          "target": "我是学生。",
+          "pinyin": "Wǒ shì xuéshēng.",
+          "vi": "Tôi là học sinh."
+        },
+        {
+          "target": "他不是老师。",
+          "pinyin": "Tā bú shì lǎoshī.",
+          "vi": "Anh ấy không phải giáo viên."
+        }
+      ],
+      "search_keywords": "是 不是 shi bu shi la cau khang dinh phu dinh hsk1",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-grammar-ma",
+      "display_level": "HSK1",
+      "topic": "Ngữ pháp",
+      "title_vi": "Câu hỏi Có/Không với trợ từ 吗 (ma)",
+      "title_target": "Trần thuật + 吗？",
+      "summary_vi": "Thêm trợ từ nghi vấn 吗 (ma) vào cuối câu trần thuật để tạo thành câu hỏi Có/Không.",
+      "body_vi": "Không cần đảo trật tự từ như tiếng Anh: chỉ cần đặt 吗 ở cuối câu. Lưu ý không dùng 吗 chung với đại từ nghi vấn như 什么, 谁, 哪儿.",
+      "examples": [
+        {
+          "target": "你是越南人吗？",
+          "pinyin": "Nǐ shì Yuènánrén ma?",
+          "vi": "Bạn là người Việt Nam phải không?"
+        },
+        {
+          "target": "你喝茶吗？",
+          "pinyin": "Nǐ hē chá ma?",
+          "vi": "Bạn có uống trà không?"
+        }
+      ],
+      "search_keywords": "吗 ma cau hoi co khong nghi van hsk1",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-grammar-zhengzai",
+      "display_level": "HSK2",
+      "topic": "Ngữ pháp",
+      "title_vi": "Diễn tả hành động đang diễn ra với 正在 / 在",
+      "title_target": "S + 正在 + V (+ 呢)",
+      "summary_vi": "Dùng 在 hoặc 正在 trước động từ (có thể thêm 呢 ở cuối câu) để diễn tả hành động đang diễn ra.",
+      "body_vi": "Cấu trúc: S + 正在/在 + V + O (+ 呢). Phủ định dùng 没在 + V (không dùng 不在 + V cho hành động đang diễn ra).",
+      "examples": [
+        {
+          "target": "我正在看书呢。",
+          "pinyin": "Wǒ zhèngzài kànshū ne.",
+          "vi": "Tôi đang đọc sách."
+        },
+        {
+          "target": "他在听音乐。",
+          "pinyin": "Tā zài tīng yīnyuè.",
+          "vi": "Cậu ấy đang nghe nhạc."
+        }
+      ],
+      "search_keywords": "正在 在 呢 zhengzai zai ne dang lam gi hien tai tiep dien hsk2",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-grammar-bi",
+      "display_level": "HSK2",
+      "topic": "Ngữ pháp",
+      "title_vi": "Câu so sánh hơn với 比 (bǐ)",
+      "title_target": "A 比 B + Tính từ",
+      "summary_vi": "So sánh A hơn B về một đặc điểm: đặt tính từ ở cuối, không thêm 很 (hěn) trước tính từ.",
+      "body_vi": "Cấu trúc: A + 比 + B + Adj (+ 一点儿 / 得多). Ví dụ: 今天比昨天冷 (Hôm nay lạnh hơn hôm qua).",
+      "examples": [
+        {
+          "target": "今天比昨天热。",
+          "pinyin": "Jīntiān bǐ zuótiān rè.",
+          "vi": "Hôm nay nóng hơn hôm qua."
+        },
+        {
+          "target": "哥哥比我高。",
+          "pinyin": "Gēge bǐ wǒ gāo.",
+          "vi": "Anh trai cao hơn tôi."
+        }
+      ],
+      "search_keywords": "比 bi so sanh hon jintian zuotian hsk2",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-grammar-ba",
+      "display_level": "HSK3",
+      "topic": "Ngữ pháp",
+      "title_vi": "Câu chữ 把 (bǎ) nhấn mạnh tác động lên tân ngữ",
+      "title_target": "S + 把 + O + V + Thành phần khác",
+      "summary_vi": "Đưa tân ngữ xác định lên trước động từ bằng 把 để nhấn mạnh kết quả hoặc vị trí sau khi tác động.",
+      "body_vi": "Cấu trúc: S + 把 + O + V + bổ ngữ/了/着. Động từ trong câu chữ 把 không đứng trơ một mình mà cần thành phần chỉ kết quả (ví dụ: 完, 好, 在桌子上).",
+      "examples": [
+        {
+          "target": "请把书放在桌子上。",
+          "pinyin": "Qǐng bǎ shū fàng zài zhuōzi shàng.",
+          "vi": "Xin hãy đặt quyển sách lên bàn."
+        },
+        {
+          "target": "我把作业写完了。",
+          "pinyin": "Wǒ bǎ zuòyè xiě wán le.",
+          "vi": "Tôi đã làm xong bài tập rồi."
+        }
+      ],
+      "search_keywords": "把 ba cau chu ba tan ngu ket qua hsk3",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-grammar-yinwei-suoyi",
+      "display_level": "HSK3",
+      "topic": "Ngữ pháp",
+      "title_vi": "Cấu trúc nguyên nhân – kết quả 因为…所以…",
+      "title_target": "因为 + Nguyên nhân，所以 + Kết quả",
+      "summary_vi": "Diễn tả quan hệ 'vì ... nên ...' trong tiếng Trung giản thể.",
+      "body_vi": "Khác với tiếng Anh (không dùng both because và so), tiếng Trung thường dùng trọn cặp 因为 (yīnwèi) ... 所以 (suǒyǐ) ... trong cùng một câu.",
+      "examples": [
+        {
+          "target": "因为下雨了，所以我没去公园。",
+          "pinyin": "Yīnwèi xiàyǔ le, suǒyǐ wǒ méi qù gōngyuán.",
+          "vi": "Vì trời mưa nên tôi đã không đi công viên."
+        }
+      ],
+      "search_keywords": "因为 所以 yinwei suoyi vi nen nguyen nhan ket qua hsk3",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "kind": "grammar",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ai-1",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爱 (ài) — yêu; thích",
+      "title_target": "爱",
+      "summary_vi": "Từ vựng HSK1: 爱 [ài] — nghĩa: yêu; thích.",
+      "body_vi": "Chữ giản thể: 爱\nPhiên âm (Pinyin): ài (không dấu: ai)\nNghĩa cơ bản: yêu; thích.",
+      "examples": [
+        {
+          "target": "我爱我的家人。",
+          "pinyin": "Wǒ ài wǒ de jiārén.",
+          "vi": "Tôi yêu gia đình tôi."
+        }
+      ],
+      "search_keywords": "爱 ài ai yêu; thích hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ai-hao-2",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爱好 (ài hào) — sở thích; ham thích",
+      "title_target": "爱好",
+      "summary_vi": "Từ vựng HSK1: 爱好 [ài hào] — nghĩa: sở thích; ham thích.",
+      "body_vi": "Chữ giản thể: 爱好\nPhiên âm (Pinyin): ài hào (không dấu: ai hao)\nNghĩa cơ bản: sở thích; ham thích.",
+      "examples": [
+        {
+          "target": "我的爱好是看书。",
+          "pinyin": "Wǒ de àihào shì kàn shū.",
+          "vi": "Sở thích của tôi là đọc sách."
+        }
+      ],
+      "search_keywords": "爱好 ài hào ai hao sở thích; ham thích hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ba-3",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "八 (bā) — tám, số 8",
+      "title_target": "八",
+      "summary_vi": "Từ vựng HSK1: 八 [bā] — nghĩa: tám, số 8.",
+      "body_vi": "Chữ giản thể: 八\nPhiên âm (Pinyin): bā (không dấu: ba)\nNghĩa cơ bản: tám, số 8.",
+      "examples": [
+        {
+          "target": "我早上八点上课。",
+          "pinyin": "Wǒ zǎoshang bā diǎn shàngkè.",
+          "vi": "Tám giờ sáng tôi vào học."
+        }
+      ],
+      "search_keywords": "八 bā ba tám, số 8 hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ba-4",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爸 (bà) — bố, ba (cách gọi thân mật)",
+      "title_target": "爸",
+      "summary_vi": "Từ vựng HSK1: 爸 [bà] — nghĩa: bố, ba (cách gọi thân mật).",
+      "body_vi": "Chữ giản thể: 爸\nPhiên âm (Pinyin): bà (không dấu: ba)\nNghĩa cơ bản: bố, ba (cách gọi thân mật).",
+      "examples": [
+        {
+          "target": "爸，我回来了！",
+          "pinyin": "Bà, wǒ huílái le!",
+          "vi": "Bố ơi, con về rồi!"
+        }
+      ],
+      "search_keywords": "爸 bà ba bố, ba (cách gọi thân mật) hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ba-ba-5",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爸爸 (bà ba) — bố, ba",
+      "title_target": "爸爸",
+      "summary_vi": "Từ vựng HSK1: 爸爸 [bà ba] — nghĩa: bố, ba.",
+      "body_vi": "Chữ giản thể: 爸爸\nPhiên âm (Pinyin): bà ba (không dấu: ba ba)\nNghĩa cơ bản: bố, ba.",
+      "examples": [
+        {
+          "target": "我爸爸是医生。",
+          "pinyin": "Wǒ bàba shì yīshēng.",
+          "vi": "Bố tôi là bác sĩ."
+        }
+      ],
+      "search_keywords": "爸爸 bà ba ba ba bố, ba hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ba-6",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "吧 (ba) — trợ từ cuối câu, dùng để gợi ý, rủ rê hoặc phỏng đoán (nhé, đi, chứ)",
+      "title_target": "吧",
+      "summary_vi": "Từ vựng HSK1: 吧 [ba] — nghĩa: trợ từ cuối câu, dùng để gợi ý, rủ rê hoặc phỏng đoán (nhé, đi, chứ).",
+      "body_vi": "Chữ giản thể: 吧\nPhiên âm (Pinyin): ba (không dấu: ba)\nNghĩa cơ bản: trợ từ cuối câu, dùng để gợi ý, rủ rê hoặc phỏng đoán (nhé, đi, chứ).",
+      "examples": [
+        {
+          "target": "我们走吧。",
+          "pinyin": "Wǒmen zǒu ba.",
+          "vi": "Chúng ta đi thôi."
+        }
+      ],
+      "search_keywords": "吧 ba ba trợ từ cuối câu, dùng để gợi ý, rủ rê hoặc phỏng đoán (nhé, đi, chứ) hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-bai-7",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "白 (bái) — trắng, màu trắng",
+      "title_target": "白",
+      "summary_vi": "Từ vựng HSK1: 白 [bái] — nghĩa: trắng, màu trắng.",
+      "body_vi": "Chữ giản thể: 白\nPhiên âm (Pinyin): bái (không dấu: bai)\nNghĩa cơ bản: trắng, màu trắng.",
+      "examples": [
+        {
+          "target": "她喜欢白衣服。",
+          "pinyin": "Tā xǐhuan bái yīfu.",
+          "vi": "Cô ấy thích quần áo màu trắng."
+        }
+      ],
+      "search_keywords": "白 bái bai trắng, màu trắng hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-bai-tian-8",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "白天 (bái tiān) — ban ngày",
+      "title_target": "白天",
+      "summary_vi": "Từ vựng HSK1: 白天 [bái tiān] — nghĩa: ban ngày.",
+      "body_vi": "Chữ giản thể: 白天\nPhiên âm (Pinyin): bái tiān (không dấu: bai tian)\nNghĩa cơ bản: ban ngày.",
+      "examples": [
+        {
+          "target": "他白天工作，晚上学习。",
+          "pinyin": "Tā báitiān gōngzuò, wǎnshang xuéxí.",
+          "vi": "Ban ngày anh ấy làm việc, buổi tối học bài."
+        }
+      ],
+      "search_keywords": "白天 bái tiān bai tian ban ngày hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-bai-9",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "百 (bǎi) — trăm, một trăm",
+      "title_target": "百",
+      "summary_vi": "Từ vựng HSK1: 百 [bǎi] — nghĩa: trăm, một trăm.",
+      "body_vi": "Chữ giản thể: 百\nPhiên âm (Pinyin): bǎi (không dấu: bai)\nNghĩa cơ bản: trăm, một trăm.",
+      "examples": [
+        {
+          "target": "这本书一百块钱。",
+          "pinyin": "Zhè běn shū yìbǎi kuài qián.",
+          "vi": "Quyển sách này giá một trăm tệ."
+        }
+      ],
+      "search_keywords": "百 bǎi bai trăm, một trăm hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ban-10",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "班 (bān) — lớp học; ca làm việc",
+      "title_target": "班",
+      "summary_vi": "Từ vựng HSK1: 班 [bān] — nghĩa: lớp học; ca làm việc.",
+      "body_vi": "Chữ giản thể: 班\nPhiên âm (Pinyin): bān (không dấu: ban)\nNghĩa cơ bản: lớp học; ca làm việc.",
+      "examples": [
+        {
+          "target": "我们班有二十个学生。",
+          "pinyin": "Wǒmen bān yǒu èrshí ge xuéshēng.",
+          "vi": "Lớp chúng tôi có hai mươi học sinh."
+        }
+      ],
+      "search_keywords": "班 bān ban lớp học; ca làm việc hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ban-11",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "半 (bàn) — một nửa; rưỡi (khi nói giờ)",
+      "title_target": "半",
+      "summary_vi": "Từ vựng HSK1: 半 [bàn] — nghĩa: một nửa; rưỡi (khi nói giờ).",
+      "body_vi": "Chữ giản thể: 半\nPhiên âm (Pinyin): bàn (không dấu: ban)\nNghĩa cơ bản: một nửa; rưỡi (khi nói giờ).",
+      "examples": [
+        {
+          "target": "现在八点半。",
+          "pinyin": "Xiànzài bā diǎn bàn.",
+          "vi": "Bây giờ là tám rưỡi."
+        }
+      ],
+      "search_keywords": "半 bàn ban một nửa; rưỡi (khi nói giờ) hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ban-nian-12",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "半年 (bàn nián) — nửa năm, sáu tháng",
+      "title_target": "半年",
+      "summary_vi": "Từ vựng HSK1: 半年 [bàn nián] — nghĩa: nửa năm, sáu tháng.",
+      "body_vi": "Chữ giản thể: 半年\nPhiên âm (Pinyin): bàn nián (không dấu: ban nian)\nNghĩa cơ bản: nửa năm, sáu tháng.",
+      "examples": [
+        {
+          "target": "我学汉语半年了。",
+          "pinyin": "Wǒ xué Hànyǔ bàn nián le.",
+          "vi": "Tôi học tiếng Trung được nửa năm rồi."
+        }
+      ],
+      "search_keywords": "半年 bàn nián ban nian nửa năm, sáu tháng hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-ban-tian-13",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "半天 (bàn tiān) — nửa ngày; một lúc lâu",
+      "title_target": "半天",
+      "summary_vi": "Từ vựng HSK1: 半天 [bàn tiān] — nghĩa: nửa ngày; một lúc lâu.",
+      "body_vi": "Chữ giản thể: 半天\nPhiên âm (Pinyin): bàn tiān (không dấu: ban tian)\nNghĩa cơ bản: nửa ngày; một lúc lâu.",
+      "examples": [
+        {
+          "target": "我等了你半天。",
+          "pinyin": "Wǒ děng le nǐ bàntiān.",
+          "vi": "Tôi đợi bạn lâu lắm rồi."
+        }
+      ],
+      "search_keywords": "半天 bàn tiān ban tian nửa ngày; một lúc lâu hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-bang-14",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "帮 (bāng) — giúp, giúp đỡ",
+      "title_target": "帮",
+      "summary_vi": "Từ vựng HSK1: 帮 [bāng] — nghĩa: giúp, giúp đỡ.",
+      "body_vi": "Chữ giản thể: 帮\nPhiên âm (Pinyin): bāng (không dấu: bang)\nNghĩa cơ bản: giúp, giúp đỡ.",
+      "examples": [
+        {
+          "target": "你能帮我吗？",
+          "pinyin": "Nǐ néng bāng wǒ ma?",
+          "vi": "Bạn có thể giúp tôi không?"
+        }
+      ],
+      "search_keywords": "帮 bāng bang giúp, giúp đỡ hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk1-vocab-bang-mang-15",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "帮忙 (bāng máng) — giúp đỡ, giúp một tay (không có tân ngữ đứng sau)",
+      "title_target": "帮忙",
+      "summary_vi": "Từ vựng HSK1: 帮忙 [bāng máng] — nghĩa: giúp đỡ, giúp một tay (không có tân ngữ đứng sau).",
+      "body_vi": "Chữ giản thể: 帮忙\nPhiên âm (Pinyin): bāng máng (không dấu: bang mang)\nNghĩa cơ bản: giúp đỡ, giúp một tay (không có tân ngữ đứng sau).",
+      "examples": [
+        {
+          "target": "谢谢你来帮忙。",
+          "pinyin": "Xièxie nǐ lái bāngmáng.",
+          "vi": "Cảm ơn bạn đã đến giúp."
+        }
+      ],
+      "search_keywords": "帮忙 bāng máng bang mang giúp đỡ, giúp một tay (không có tân ngữ đứng sau) hsk1 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-a-1",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "啊 (ā) — thán từ tỏ ý ngạc nhiên hoặc khen ngợi (a, ồ); trợ từ cuối câu đọc nhẹ là a",
+      "title_target": "啊",
+      "summary_vi": "Từ vựng HSK2: 啊 [ā] — nghĩa: thán từ tỏ ý ngạc nhiên hoặc khen ngợi (a, ồ); trợ từ cuối câu đọc nhẹ là a.",
+      "body_vi": "Chữ giản thể: 啊\nPhiên âm (Pinyin): ā (không dấu: a)\nNghĩa cơ bản: thán từ tỏ ý ngạc nhiên hoặc khen ngợi (a, ồ); trợ từ cuối câu đọc nhẹ là a.",
+      "examples": [
+        {
+          "target": "啊，下雪了！",
+          "pinyin": "Ā, xià xuě le!",
+          "vi": "A, tuyết rơi rồi!"
+        }
+      ],
+      "search_keywords": "啊 ā a thán từ tỏ ý ngạc nhiên hoặc khen ngợi (a, ồ); trợ từ cuối câu đọc nhẹ là a hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ai-qing-2",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爱情 (ài qíng) — tình yêu (nam nữ)",
+      "title_target": "爱情",
+      "summary_vi": "Từ vựng HSK2: 爱情 [ài qíng] — nghĩa: tình yêu (nam nữ).",
+      "body_vi": "Chữ giản thể: 爱情\nPhiên âm (Pinyin): ài qíng (không dấu: ai qing)\nNghĩa cơ bản: tình yêu (nam nữ).",
+      "examples": [
+        {
+          "target": "这是一个爱情故事。",
+          "pinyin": "Zhè shì yí gè àiqíng gùshi.",
+          "vi": "Đây là một câu chuyện tình yêu."
+        }
+      ],
+      "search_keywords": "爱情 ài qíng ai qing tình yêu (nam nữ) hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ai-ren-3",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爱人 (ài ren) — vợ hoặc chồng; người yêu",
+      "title_target": "爱人",
+      "summary_vi": "Từ vựng HSK2: 爱人 [ài ren] — nghĩa: vợ hoặc chồng; người yêu.",
+      "body_vi": "Chữ giản thể: 爱人\nPhiên âm (Pinyin): ài ren (không dấu: ai ren)\nNghĩa cơ bản: vợ hoặc chồng; người yêu.",
+      "examples": [
+        {
+          "target": "他爱人是老师。",
+          "pinyin": "Tā àiren shì lǎoshī.",
+          "vi": "Vợ anh ấy là giáo viên."
+        }
+      ],
+      "search_keywords": "爱人 ài ren ai ren vợ hoặc chồng; người yêu hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-an-jing-4",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "安静 (ān jìng) — yên tĩnh, yên lặng",
+      "title_target": "安静",
+      "summary_vi": "Từ vựng HSK2: 安静 [ān jìng] — nghĩa: yên tĩnh, yên lặng.",
+      "body_vi": "Chữ giản thể: 安静\nPhiên âm (Pinyin): ān jìng (không dấu: an jing)\nNghĩa cơ bản: yên tĩnh, yên lặng.",
+      "examples": [
+        {
+          "target": "图书馆里很安静。",
+          "pinyin": "Túshūguǎn lǐ hěn ānjìng.",
+          "vi": "Trong thư viện rất yên tĩnh."
+        }
+      ],
+      "search_keywords": "安静 ān jìng an jing yên tĩnh, yên lặng hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-an-quan-5",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "安全 (ān quán) — an toàn; sự an toàn",
+      "title_target": "安全",
+      "summary_vi": "Từ vựng HSK2: 安全 [ān quán] — nghĩa: an toàn; sự an toàn.",
+      "body_vi": "Chữ giản thể: 安全\nPhiên âm (Pinyin): ān quán (không dấu: an quan)\nNghĩa cơ bản: an toàn; sự an toàn.",
+      "examples": [
+        {
+          "target": "晚上一个人走不安全。",
+          "pinyin": "Wǎnshang yí gè rén zǒu bù ānquán.",
+          "vi": "Buổi tối đi một mình không an toàn."
+        }
+      ],
+      "search_keywords": "安全 ān quán an quan an toàn; sự an toàn hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-bai-se-6",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "白色 (bái sè) — màu trắng",
+      "title_target": "白色",
+      "summary_vi": "Từ vựng HSK2: 白色 [bái sè] — nghĩa: màu trắng.",
+      "body_vi": "Chữ giản thể: 白色\nPhiên âm (Pinyin): bái sè (không dấu: bai se)\nNghĩa cơ bản: màu trắng.",
+      "examples": [
+        {
+          "target": "我想买白色的手机。",
+          "pinyin": "Wǒ xiǎng mǎi báisè de shǒujī.",
+          "vi": "Tôi muốn mua điện thoại màu trắng."
+        }
+      ],
+      "search_keywords": "白色 bái sè bai se màu trắng hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ban-zhang-7",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "班长 (bān zhǎng) — lớp trưởng; tiểu đội trưởng",
+      "title_target": "班长",
+      "summary_vi": "Từ vựng HSK2: 班长 [bān zhǎng] — nghĩa: lớp trưởng; tiểu đội trưởng.",
+      "body_vi": "Chữ giản thể: 班长\nPhiên âm (Pinyin): bān zhǎng (không dấu: ban zhang)\nNghĩa cơ bản: lớp trưởng; tiểu đội trưởng.",
+      "examples": [
+        {
+          "target": "她是我们班的班长。",
+          "pinyin": "Tā shì wǒmen bān de bānzhǎng.",
+          "vi": "Cô ấy là lớp trưởng lớp chúng tôi."
+        }
+      ],
+      "search_keywords": "班长 bān zhǎng ban zhang lớp trưởng; tiểu đội trưởng hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ban-8",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "办 (bàn) — làm, xử lý, lo liệu",
+      "title_target": "办",
+      "summary_vi": "Từ vựng HSK2: 办 [bàn] — nghĩa: làm, xử lý, lo liệu.",
+      "body_vi": "Chữ giản thể: 办\nPhiên âm (Pinyin): bàn (không dấu: ban)\nNghĩa cơ bản: làm, xử lý, lo liệu.",
+      "examples": [
+        {
+          "target": "这件事怎么办？",
+          "pinyin": "Zhè jiàn shì zěnme bàn?",
+          "vi": "Việc này làm thế nào đây?"
+        }
+      ],
+      "search_keywords": "办 bàn ban làm, xử lý, lo liệu hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ban-fa-9",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "办法 (bàn fǎ) — cách, biện pháp",
+      "title_target": "办法",
+      "summary_vi": "Từ vựng HSK2: 办法 [bàn fǎ] — nghĩa: cách, biện pháp.",
+      "body_vi": "Chữ giản thể: 办法\nPhiên âm (Pinyin): bàn fǎ (không dấu: ban fa)\nNghĩa cơ bản: cách, biện pháp.",
+      "examples": [
+        {
+          "target": "我有一个好办法。",
+          "pinyin": "Wǒ yǒu yí gè hǎo bànfǎ.",
+          "vi": "Tôi có một cách hay."
+        }
+      ],
+      "search_keywords": "办法 bàn fǎ ban fa cách, biện pháp hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ban-gong-shi-10",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "办公室 (bàn gōng shì) — văn phòng",
+      "title_target": "办公室",
+      "summary_vi": "Từ vựng HSK2: 办公室 [bàn gōng shì] — nghĩa: văn phòng.",
+      "body_vi": "Chữ giản thể: 办公室\nPhiên âm (Pinyin): bàn gōng shì (không dấu: ban gong shi)\nNghĩa cơ bản: văn phòng.",
+      "examples": [
+        {
+          "target": "经理在办公室等你。",
+          "pinyin": "Jīnglǐ zài bàngōngshì děng nǐ.",
+          "vi": "Giám đốc đang đợi bạn ở văn phòng."
+        }
+      ],
+      "search_keywords": "办公室 bàn gōng shì ban gong shi văn phòng hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-ban-ye-11",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "半夜 (bàn yè) — nửa đêm",
+      "title_target": "半夜",
+      "summary_vi": "Từ vựng HSK2: 半夜 [bàn yè] — nghĩa: nửa đêm.",
+      "body_vi": "Chữ giản thể: 半夜\nPhiên âm (Pinyin): bàn yè (không dấu: ban ye)\nNghĩa cơ bản: nửa đêm.",
+      "examples": [
+        {
+          "target": "他半夜才回家。",
+          "pinyin": "Tā bànyè cái huí jiā.",
+          "vi": "Mãi nửa đêm anh ấy mới về nhà."
+        }
+      ],
+      "search_keywords": "半夜 bàn yè ban ye nửa đêm hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-bang-zhu-12",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "帮助 (bāng zhù) — giúp đỡ; sự giúp đỡ",
+      "title_target": "帮助",
+      "summary_vi": "Từ vựng HSK2: 帮助 [bāng zhù] — nghĩa: giúp đỡ; sự giúp đỡ.",
+      "body_vi": "Chữ giản thể: 帮助\nPhiên âm (Pinyin): bāng zhù (không dấu: bang zhu)\nNghĩa cơ bản: giúp đỡ; sự giúp đỡ.",
+      "examples": [
+        {
+          "target": "谢谢你的帮助。",
+          "pinyin": "Xièxie nǐ de bāngzhù.",
+          "vi": "Cảm ơn sự giúp đỡ của bạn."
+        }
+      ],
+      "search_keywords": "帮助 bāng zhù bang zhu giúp đỡ; sự giúp đỡ hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-bao-13",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "饱 (bǎo) — no (sau khi ăn)",
+      "title_target": "饱",
+      "summary_vi": "Từ vựng HSK2: 饱 [bǎo] — nghĩa: no (sau khi ăn).",
+      "body_vi": "Chữ giản thể: 饱\nPhiên âm (Pinyin): bǎo (không dấu: bao)\nNghĩa cơ bản: no (sau khi ăn).",
+      "examples": [
+        {
+          "target": "我吃饱了。",
+          "pinyin": "Wǒ chī bǎo le.",
+          "vi": "Tôi ăn no rồi."
+        }
+      ],
+      "search_keywords": "饱 bǎo bao no (sau khi ăn) hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-bao-ming-14",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "报名 (bào míng) — đăng ký, ghi danh",
+      "title_target": "报名",
+      "summary_vi": "Từ vựng HSK2: 报名 [bào míng] — nghĩa: đăng ký, ghi danh.",
+      "body_vi": "Chữ giản thể: 报名\nPhiên âm (Pinyin): bào míng (không dấu: bao ming)\nNghĩa cơ bản: đăng ký, ghi danh.",
+      "examples": [
+        {
+          "target": "我想报名参加汉语班。",
+          "pinyin": "Wǒ xiǎng bàomíng cānjiā Hànyǔ bān.",
+          "vi": "Tôi muốn đăng ký tham gia lớp tiếng Trung."
+        }
+      ],
+      "search_keywords": "报名 bào míng bao ming đăng ký, ghi danh hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-vocab-bao-zhi-15",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "报纸 (bào zhǐ) — báo, tờ báo",
+      "title_target": "报纸",
+      "summary_vi": "Từ vựng HSK2: 报纸 [bào zhǐ] — nghĩa: báo, tờ báo.",
+      "body_vi": "Chữ giản thể: 报纸\nPhiên âm (Pinyin): bào zhǐ (không dấu: bao zhi)\nNghĩa cơ bản: báo, tờ báo.",
+      "examples": [
+        {
+          "target": "爷爷每天看报纸。",
+          "pinyin": "Yéye měi tiān kàn bàozhǐ.",
+          "vi": "Ông nội đọc báo mỗi ngày."
+        }
+      ],
+      "search_keywords": "报纸 bào zhǐ bao zhi báo, tờ báo hsk2 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-a-yi-1",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "阿姨 (ā yí) — dì (em gái hoặc chị của mẹ); cô, bác (gọi phụ nữ cùng thế hệ với mẹ); cô giúp việc",
+      "title_target": "阿姨",
+      "summary_vi": "Từ vựng HSK3: 阿姨 [ā yí] — nghĩa: dì (em gái hoặc chị của mẹ); cô, bác (gọi phụ nữ cùng thế hệ với mẹ); cô giúp việc.",
+      "body_vi": "Chữ giản thể: 阿姨\nPhiên âm (Pinyin): ā yí (không dấu: a yi)\nNghĩa cơ bản: dì (em gái hoặc chị của mẹ); cô, bác (gọi phụ nữ cùng thế hệ với mẹ); cô giúp việc.",
+      "examples": [
+        {
+          "target": "阿姨，请问洗手间在哪儿？",
+          "pinyin": "Āyí, qǐngwèn xǐshǒujiān zài nǎr?",
+          "vi": "Cô ơi, cho cháu hỏi nhà vệ sinh ở đâu ạ?"
+        }
+      ],
+      "search_keywords": "阿姨 ā yí a yi dì (em gái hoặc chị của mẹ); cô, bác (gọi phụ nữ cùng thế hệ với mẹ); cô giúp việc hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ai-2",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "矮 (ǎi) — thấp, lùn",
+      "title_target": "矮",
+      "summary_vi": "Từ vựng HSK3: 矮 [ǎi] — nghĩa: thấp, lùn.",
+      "body_vi": "Chữ giản thể: 矮\nPhiên âm (Pinyin): ǎi (không dấu: ai)\nNghĩa cơ bản: thấp, lùn.",
+      "examples": [
+        {
+          "target": "弟弟比我矮。",
+          "pinyin": "Dìdi bǐ wǒ ǎi.",
+          "vi": "Em trai thấp hơn tôi."
+        }
+      ],
+      "search_keywords": "矮 ǎi ai thấp, lùn hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ai-xin-3",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "爱心 (ài xīn) — lòng yêu thương, lòng nhân ái",
+      "title_target": "爱心",
+      "summary_vi": "Từ vựng HSK3: 爱心 [ài xīn] — nghĩa: lòng yêu thương, lòng nhân ái.",
+      "body_vi": "Chữ giản thể: 爱心\nPhiên âm (Pinyin): ài xīn (không dấu: ai xin)\nNghĩa cơ bản: lòng yêu thương, lòng nhân ái.",
+      "examples": [
+        {
+          "target": "她是一个有爱心的老师。",
+          "pinyin": "Tā shì yí gè yǒu àixīn de lǎoshī.",
+          "vi": "Cô ấy là một giáo viên giàu lòng yêu thương."
+        }
+      ],
+      "search_keywords": "爱心 ài xīn ai xin lòng yêu thương, lòng nhân ái hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-an-pai-4",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "安排 (ān pái) — sắp xếp, bố trí; sự sắp xếp",
+      "title_target": "安排",
+      "summary_vi": "Từ vựng HSK3: 安排 [ān pái] — nghĩa: sắp xếp, bố trí; sự sắp xếp.",
+      "body_vi": "Chữ giản thể: 安排\nPhiên âm (Pinyin): ān pái (không dấu: an pai)\nNghĩa cơ bản: sắp xếp, bố trí; sự sắp xếp.",
+      "examples": [
+        {
+          "target": "经理安排我去北京工作。",
+          "pinyin": "Jīnglǐ ānpái wǒ qù Běijīng gōngzuò.",
+          "vi": "Giám đốc sắp xếp cho tôi đi Bắc Kinh làm việc."
+        }
+      ],
+      "search_keywords": "安排 ān pái an pai sắp xếp, bố trí; sự sắp xếp hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-an-zhuang-5",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "安装 (ān zhuāng) — lắp đặt; cài đặt",
+      "title_target": "安装",
+      "summary_vi": "Từ vựng HSK3: 安装 [ān zhuāng] — nghĩa: lắp đặt; cài đặt.",
+      "body_vi": "Chữ giản thể: 安装\nPhiên âm (Pinyin): ān zhuāng (không dấu: an zhuang)\nNghĩa cơ bản: lắp đặt; cài đặt.",
+      "examples": [
+        {
+          "target": "他在安装空调。",
+          "pinyin": "Tā zài ānzhuāng kōngtiáo.",
+          "vi": "Anh ấy đang lắp điều hòa."
+        }
+      ],
+      "search_keywords": "安装 ān zhuāng an zhuang lắp đặt; cài đặt hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-an-6",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "按 (àn) — ấn, bấm; theo, dựa theo",
+      "title_target": "按",
+      "summary_vi": "Từ vựng HSK3: 按 [àn] — nghĩa: ấn, bấm; theo, dựa theo.",
+      "body_vi": "Chữ giản thể: 按\nPhiên âm (Pinyin): àn (không dấu: an)\nNghĩa cơ bản: ấn, bấm; theo, dựa theo.",
+      "examples": [
+        {
+          "target": "请按一下这个按钮。",
+          "pinyin": "Qǐng àn yíxià zhège ànniǔ.",
+          "vi": "Xin hãy bấm vào nút này."
+        }
+      ],
+      "search_keywords": "按 àn an ấn, bấm; theo, dựa theo hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-an-zhao-7",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "按照 (àn zhào) — theo, dựa theo",
+      "title_target": "按照",
+      "summary_vi": "Từ vựng HSK3: 按照 [àn zhào] — nghĩa: theo, dựa theo.",
+      "body_vi": "Chữ giản thể: 按照\nPhiên âm (Pinyin): àn zhào (không dấu: an zhao)\nNghĩa cơ bản: theo, dựa theo.",
+      "examples": [
+        {
+          "target": "请按照老师的要求做。",
+          "pinyin": "Qǐng ànzhào lǎoshī de yāoqiú zuò.",
+          "vi": "Hãy làm theo yêu cầu của giáo viên."
+        }
+      ],
+      "search_keywords": "按照 àn zhào an zhao theo, dựa theo hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ba-8",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "把 (bǎ) — giới từ đưa tân ngữ lên trước động từ (câu chữ 把); lượng từ cho vật có cán hoặc tay cầm (ghế, ô, dao)",
+      "title_target": "把",
+      "summary_vi": "Từ vựng HSK3: 把 [bǎ] — nghĩa: giới từ đưa tân ngữ lên trước động từ (câu chữ 把); lượng từ cho vật có cán hoặc tay cầm (ghế, ô, dao).",
+      "body_vi": "Chữ giản thể: 把\nPhiên âm (Pinyin): bǎ (không dấu: ba)\nNghĩa cơ bản: giới từ đưa tân ngữ lên trước động từ (câu chữ 把); lượng từ cho vật có cán hoặc tay cầm (ghế, ô, dao).",
+      "examples": [
+        {
+          "target": "请把门关上。",
+          "pinyin": "Qǐng bǎ mén guān shàng.",
+          "vi": "Xin hãy đóng cửa lại."
+        }
+      ],
+      "search_keywords": "把 bǎ ba giới từ đưa tân ngữ lên trước động từ (câu chữ 把); lượng từ cho vật có cán hoặc tay cầm (ghế, ô, dao) hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ba-wo-9",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "把握 (bǎ wò) — nắm bắt; sự chắc chắn",
+      "title_target": "把握",
+      "summary_vi": "Từ vựng HSK3: 把握 [bǎ wò] — nghĩa: nắm bắt; sự chắc chắn.",
+      "body_vi": "Chữ giản thể: 把握\nPhiên âm (Pinyin): bǎ wò (không dấu: ba wo)\nNghĩa cơ bản: nắm bắt; sự chắc chắn.",
+      "examples": [
+        {
+          "target": "你要把握这个机会。",
+          "pinyin": "Nǐ yào bǎwò zhège jīhuì.",
+          "vi": "Bạn phải nắm bắt cơ hội này."
+        }
+      ],
+      "search_keywords": "把握 bǎ wò ba wo nắm bắt; sự chắc chắn hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-bai-cai-10",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "白菜 (bái cài) — cải thảo",
+      "title_target": "白菜",
+      "summary_vi": "Từ vựng HSK3: 白菜 [bái cài] — nghĩa: cải thảo.",
+      "body_vi": "Chữ giản thể: 白菜\nPhiên âm (Pinyin): bái cài (không dấu: bai cai)\nNghĩa cơ bản: cải thảo.",
+      "examples": [
+        {
+          "target": "妈妈买了两棵白菜。",
+          "pinyin": "Māma mǎi le liǎng kē báicài.",
+          "vi": "Mẹ mua hai cây cải thảo."
+        }
+      ],
+      "search_keywords": "白菜 bái cài bai cai cải thảo hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ban-ji-11",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "班级 (bān jí) — lớp, lớp học (tập thể học sinh)",
+      "title_target": "班级",
+      "summary_vi": "Từ vựng HSK3: 班级 [bān jí] — nghĩa: lớp, lớp học (tập thể học sinh).",
+      "body_vi": "Chữ giản thể: 班级\nPhiên âm (Pinyin): bān jí (không dấu: ban ji)\nNghĩa cơ bản: lớp, lớp học (tập thể học sinh).",
+      "examples": [
+        {
+          "target": "我们班级有三十个学生。",
+          "pinyin": "Wǒmen bānjí yǒu sānshí gè xuéshēng.",
+          "vi": "Lớp chúng tôi có ba mươi học sinh."
+        }
+      ],
+      "search_keywords": "班级 bān jí ban ji lớp, lớp học (tập thể học sinh) hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ban-12",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "搬 (bān) — chuyển, khiêng; dọn (nhà)",
+      "title_target": "搬",
+      "summary_vi": "Từ vựng HSK3: 搬 [bān] — nghĩa: chuyển, khiêng; dọn (nhà).",
+      "body_vi": "Chữ giản thể: 搬\nPhiên âm (Pinyin): bān (không dấu: ban)\nNghĩa cơ bản: chuyển, khiêng; dọn (nhà).",
+      "examples": [
+        {
+          "target": "请帮我搬一下桌子。",
+          "pinyin": "Qǐng bāng wǒ bān yíxià zhuōzi.",
+          "vi": "Giúp tôi khiêng cái bàn một chút."
+        }
+      ],
+      "search_keywords": "搬 bān ban chuyển, khiêng; dọn (nhà) hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ban-jia-13",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "搬家 (bān jiā) — chuyển nhà",
+      "title_target": "搬家",
+      "summary_vi": "Từ vựng HSK3: 搬家 [bān jiā] — nghĩa: chuyển nhà.",
+      "body_vi": "Chữ giản thể: 搬家\nPhiên âm (Pinyin): bān jiā (không dấu: ban jia)\nNghĩa cơ bản: chuyển nhà.",
+      "examples": [
+        {
+          "target": "他们下个月搬家。",
+          "pinyin": "Tāmen xià gè yuè bānjiā.",
+          "vi": "Tháng sau họ chuyển nhà."
+        }
+      ],
+      "search_keywords": "搬家 bān jiā ban jia chuyển nhà hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ban-14",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "板 (bǎn) — tấm ván, tấm bảng",
+      "title_target": "板",
+      "summary_vi": "Từ vựng HSK3: 板 [bǎn] — nghĩa: tấm ván, tấm bảng.",
+      "body_vi": "Chữ giản thể: 板\nPhiên âm (Pinyin): bǎn (không dấu: ban)\nNghĩa cơ bản: tấm ván, tấm bảng.",
+      "examples": [
+        {
+          "target": "这块木板太长了。",
+          "pinyin": "Zhè kuài mùbǎn tài cháng le.",
+          "vi": "Tấm ván gỗ này dài quá."
+        }
+      ],
+      "search_keywords": "板 bǎn ban tấm ván, tấm bảng hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-vocab-ban-li-15",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "kind": "vocab",
+      "topic": "Từ vựng",
+      "title_vi": "办理 (bàn lǐ) — làm (thủ tục), giải quyết",
+      "title_target": "办理",
+      "summary_vi": "Từ vựng HSK3: 办理 [bàn lǐ] — nghĩa: làm (thủ tục), giải quyết.",
+      "body_vi": "Chữ giản thể: 办理\nPhiên âm (Pinyin): bàn lǐ (không dấu: ban li)\nNghĩa cơ bản: làm (thủ tục), giải quyết.",
+      "examples": [
+        {
+          "target": "我去银行办理业务。",
+          "pinyin": "Wǒ qù yínháng bànlǐ yèwù.",
+          "vi": "Tôi đến ngân hàng làm thủ tục."
+        }
+      ],
+      "search_keywords": "办理 bàn lǐ ban li làm (thủ tục), giải quyết hsk3 tu vung",
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    }
+  ],
+  "exercise_sets": [
+    {
+      "slug": "zh-hsk1-practice-core",
+      "display_level": "HSK1",
+      "skill": "mixed",
+      "mode": "practice",
+      "title_vi": "Luyện tập HSK 1 — Chào hỏi, câu chữ 是 & 吗",
+      "description_vi": "Trắc nghiệm, điền từ giản thể, sắp xếp cụm từ tiếng Trung và đọc hiểu ngắn HSK 1.",
+      "estimated_minutes": 6,
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk2-practice-core",
+      "display_level": "HSK2",
+      "skill": "mixed",
+      "mode": "practice",
+      "title_vi": "Luyện tập HSK 2 — Đang diễn ra (正在) & So sánh (比)",
+      "description_vi": "Ôn cấu trúc 正在, câu so sánh 比, sắp xếp câu và đọc hiểu HSK 2.",
+      "estimated_minutes": 7,
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    },
+    {
+      "slug": "zh-hsk3-mock-core",
+      "display_level": "HSK3",
+      "skill": "mixed",
+      "mode": "practice",
+      "title_vi": "Đề luyện nhanh HSK 3 — Câu chữ 把 & 因为…所以…",
+      "description_vi": "Kiểm tra nhanh câu chữ 把, liên từ 因为…所以…, sắp xếp câu và đọc hiểu HSK 3.",
+      "estimated_minutes": 8,
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "cefr_level": null,
+      "source_attribution": "Complete HSK Vocabulary (drkameleon/complete-hsk-vocabulary, MIT) & HSK Sentences (no7z/hsk-sentences-audio, CC-BY-SA 4.0)"
+    }
+  ],
+  "questions": [
+    {
+      "slug": "zh-hsk1-q1-mcq",
+      "exercise_set_slug": "zh-hsk1-practice-core",
+      "knowledge_item_slug": "zh-hsk1-grammar-shi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn từ thích hợp điền vào chỗ trống ('Tôi là học sinh'):",
+      "prompt_target": "我 ___ 学生。",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "是",
+        "吗",
+        "很",
+        "不"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "是"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Dùng 是 (shì — là) để nối hai danh từ '我' (tôi) và '学生' (học sinh).",
+        "distractor_notes_vi": {
+          "吗": "吗 là trợ từ nghi vấn đặt cuối câu.",
+          "很": "很 dùng trước tính từ (ví dụ: 很好), không nối danh từ.",
+          "不": "不 là phó từ phủ định, cần đi kèm động từ (ví dụ: 不是)."
+        }
+      }
+    },
+    {
+      "slug": "zh-hsk1-q2-fib",
+      "exercise_set_slug": "zh-hsk1-practice-core",
+      "knowledge_item_slug": "zh-hsk1-grammar-ma",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền trợ từ nghi vấn vào cuối câu hỏi ('Bạn có uống trà không?'):",
+      "prompt_target": "你喝茶___？",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "吗"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Đặt 吗 (ma) ở cuối câu trần thuật để tạo thành câu hỏi Có/Không.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk1-q3-order",
+      "exercise_set_slug": "zh-hsk1-practice-core",
+      "knowledge_item_slug": "zh-hsk1-grammar-shi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp các cụm từ thành câu đúng ('Tôi là người Việt Nam'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "人",
+        "我",
+        "是",
+        "越南"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "我",
+          "是",
+          "越南",
+          "人"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Trật tự chuẩn: 我 (tôi) + 是 (là) + 越南人 (người Việt Nam).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk1-q4-reading",
+      "exercise_set_slug": "zh-hsk1-practice-core",
+      "knowledge_item_slug": "zh-hsk1-grammar-shi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK1",
+      "cefr_level": null,
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn ngắn và chọn đáp án đúng: Tiểu Minh làm nghề gì?",
+      "prompt_target": "小明是做什么的？",
+      "passage": "大家好，我叫小明。我是中国人，现在在大学学习汉语。我不是老师，我是学生。",
+      "audio_url": null,
+      "options": [
+        "学生",
+        "老师",
+        "医生",
+        "司机"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "学生"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Đoạn văn viết rõ: '我不是老师，我是学生。' (Tôi không phải giáo viên, tôi là sinh viên).",
+        "distractor_notes_vi": {
+          "老师": "Đoạn văn phủ định: 我不是老师."
+        }
+      }
+    },
+    {
+      "slug": "zh-hsk2-q1-mcq",
+      "exercise_set_slug": "zh-hsk2-practice-core",
+      "knowledge_item_slug": "zh-hsk2-grammar-bi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn từ đúng để hoàn thành câu so sánh ('Hôm nay nóng hơn hôm qua'):",
+      "prompt_target": "今天 ___ 昨天热。",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "比",
+        "把",
+        "被",
+        "从"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "比"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Cấu trúc so sánh hơn: A + 比 + B + Tính từ (今天比昨天热).",
+        "distractor_notes_vi": {
+          "把": "把 dùng trong câu xử lý tân ngữ, không dùng so sánh.",
+          "被": "被 dùng trong câu bị động."
+        }
+      }
+    },
+    {
+      "slug": "zh-hsk2-q2-fib",
+      "exercise_set_slug": "zh-hsk2-practice-core",
+      "knowledge_item_slug": "zh-hsk2-grammar-zhengzai",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền từ chỉ hành động đang diễn ra ('Tôi đang đọc sách'):",
+      "prompt_target": "我___看书呢。",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "正在",
+          "在",
+          "正"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Dùng 正在 (hoặc 在, 正) trước động từ 看书 để diễn tả hành động đang diễn ra.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk2-q3-order",
+      "exercise_set_slug": "zh-hsk2-practice-core",
+      "knowledge_item_slug": "zh-hsk2-grammar-bi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp các cụm từ thành câu đúng ('Anh trai cao hơn tôi'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "高",
+        "哥哥",
+        "比",
+        "我"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "哥哥",
+          "比",
+          "我",
+          "高"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Trật tự câu so sánh chữ 比: 哥哥 (anh trai) + 比 (hơn) + 我 (tôi) + 高 (cao).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk2-q4-reading",
+      "exercise_set_slug": "zh-hsk2-practice-core",
+      "knowledge_item_slug": "zh-hsk2-grammar-zhengzai",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK2",
+      "cefr_level": null,
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn ngắn: Em gái bây giờ đang làm gì?",
+      "prompt_target": "妹妹现在正在做什么？",
+      "passage": "现在是晚上八点。爸爸正在看报纸，妈妈在做饭，妹妹正在房间里听音乐。",
+      "audio_url": null,
+      "options": [
+        "听音乐",
+        "看报纸",
+        "做饭",
+        "睡觉"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "听音乐"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Đoạn văn nêu: '妹妹正在房间里听音乐' (Em gái đang nghe nhạc trong phòng).",
+        "distractor_notes_vi": {
+          "看报纸": "Bố (爸爸) đang đọc báo.",
+          "做饭": "Mẹ (妈妈) đang nấu cơm."
+        }
+      }
+    },
+    {
+      "slug": "zh-hsk3-q1-mcq",
+      "exercise_set_slug": "zh-hsk3-mock-core",
+      "knowledge_item_slug": "zh-hsk3-grammar-yinwei-suoyi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "question_type": "mcq",
+      "order_index": 0,
+      "prompt_vi": "Chọn liên từ đi cặp với 因为:",
+      "prompt_target": "因为今天下雨了，___ 我们没去公园。",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "所以",
+        "但是",
+        "虽然",
+        "或者"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "所以"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Cặp liên từ nguyên nhân – kết quả chuẩn trong tiếng Trung là 因为…所以… (vì… nên…).",
+        "distractor_notes_vi": {
+          "但是": "但是 (nhưng) đi với 虽然 (tuy, mặc dù).",
+          "虽然": "虽然 đứng ở vế đầu để diễn tả nhượng bộ."
+        }
+      }
+    },
+    {
+      "slug": "zh-hsk3-q2-fib",
+      "exercise_set_slug": "zh-hsk3-mock-core",
+      "knowledge_item_slug": "zh-hsk3-grammar-ba",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "question_type": "fill_in_blank",
+      "order_index": 1,
+      "prompt_vi": "Điền giới từ đưa tân ngữ lên trước động từ ('Tôi đã làm xong bài tập rồi'):",
+      "prompt_target": "我___作业写完了。",
+      "passage": null,
+      "audio_url": null,
+      "options": [],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "把",
+          "将"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Cấu trúc câu chữ 把: S + 把 + Tân ngữ (作业) + Động từ (写) + Bổ ngữ kết quả (完) + 了.",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk3-q3-order",
+      "exercise_set_slug": "zh-hsk3-mock-core",
+      "knowledge_item_slug": "zh-hsk3-grammar-ba",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "question_type": "sentence_ordering",
+      "order_index": 2,
+      "prompt_vi": "Sắp xếp thành câu chữ 把 đúng ('Xin hãy đặt sách lên bàn'):",
+      "prompt_target": "",
+      "passage": null,
+      "audio_url": null,
+      "options": [
+        "放在",
+        "桌子上",
+        "请",
+        "把",
+        "书"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "请",
+          "把",
+          "书",
+          "放在",
+          "桌子上"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Trật tự câu chữ 把: 请 + 把 + 书 (tân ngữ) + 放在 (đặt ở) + 桌子上 (trên bàn).",
+        "distractor_notes_vi": {}
+      }
+    },
+    {
+      "slug": "zh-hsk3-q4-reading",
+      "exercise_set_slug": "zh-hsk3-mock-core",
+      "knowledge_item_slug": "zh-hsk3-grammar-yinwei-suoyi",
+      "language": "zh-CN",
+      "level_system": "HSK",
+      "display_level": "HSK3",
+      "cefr_level": null,
+      "question_type": "reading",
+      "order_index": 3,
+      "prompt_vi": "Đọc đoạn ngắn: Vì sao tuần này Tiểu Hoa đi học bằng tàu điện ngầm?",
+      "prompt_target": "小华这周为什么坐地铁去学校？",
+      "passage": "小华平时骑自行车去学校。但是因为这周每天都下雨，所以他决定坐地铁去学校，既方便又快。",
+      "audio_url": null,
+      "options": [
+        "因为每天都下雨",
+        "因为自行车坏了",
+        "因为学校很远",
+        "因为起晚了"
+      ],
+      "points": 1,
+      "answer": {
+        "accepted_answers": [
+          "因为每天都下雨",
+          "每天都下雨"
+        ],
+        "normalizer_profile": "zh-CN",
+        "static_explanation_vi": "Đoạn văn nêu rõ: '因为这周每天都下雨，所以他决定坐地铁去学校'.",
+        "distractor_notes_vi": {}
+      }
+    }
+  ]
+}

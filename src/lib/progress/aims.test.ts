@@ -289,14 +289,14 @@ describe('recurring aims (C-20, mirrors C-19 SQL)', () => {
     const days = ['2026-12-10', '2026-12-11', '2026-12-12'].map(d => listen(`${d}T09:00:00+07:00`))
 
     const met = computeAimProgress(aim, { practiceSessions: days }, '2026-12-12T20:00:00+07:00')
-    expect(met.periods).toMatchObject({ periods_done: 3, periods_elapsed: 3, periods_total: 11, streak: 3 })
+    expect(met.periods).toMatchObject({ periods_done: 3, periods_elapsed: 3, periods_total: 11, streak: 3, missed: 0 })
 
     const running = computeAimProgress(aim, { practiceSessions: days }, '2026-12-13T08:00:00+07:00')
     expect(running.periods).toMatchObject({ periods_done: 3, periods_elapsed: 4, streak: 3 })
     expect(running.status).not.toBe('late')
 
     const broken = computeAimProgress(aim, { practiceSessions: days }, '2026-12-14T08:00:00+07:00')
-    expect(broken.periods).toMatchObject({ periods_done: 3, periods_elapsed: 5, streak: 0 })
+    expect(broken.periods).toMatchObject({ periods_done: 3, periods_elapsed: 5, streak: 0, missed: 1 })
 
     const after = computeAimProgress(aim, { practiceSessions: [...days, listen('2026-12-20T09:00:00+07:00')] }, '2026-12-25T08:00:00+07:00')
     expect(after.periods).toMatchObject({ periods_done: 4, periods_elapsed: 11, streak: 1 })

@@ -68,12 +68,12 @@ function roundScore(value: number): number {
 }
 
 /**
- * Normalizes a short-answer string to match `lower(learning_private.trim_outer(...))`
+ * Normalizes a short-answer string to match `learning_private.fold_answer(...)`
  * in `supabase/schema.sql`.
  */
 export function normalizeShortAnswer(text: string): string {
   if (typeof text !== 'string') return ''
-  return text.trim().toLowerCase()
+  return text.replace(/[’‘`´ʼ′]/g, "'").normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
 }
 
 /**
@@ -226,6 +226,11 @@ export function getStudentTestStatus(
     }
   }
   return 'open'
+}
+
+/** The student left an exam and its time is over: the server still accepts a submit, which grades the autosaved answers. */
+export function timeRanOut(session: { status: string; deadline: string | null } | null | undefined, now: TimeInput = new Date()): boolean {
+  return session?.status === 'active' && session.deadline !== null && Date.parse(session.deadline) <= toEpochMs(now)
 }
 
 /** M7-08: when a student may see their mistakes; the same rule as SQL `my_test_review`, which enforces it. */

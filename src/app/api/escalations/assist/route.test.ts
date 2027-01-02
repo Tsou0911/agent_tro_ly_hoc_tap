@@ -31,13 +31,20 @@ const ESCALATION = "55555555-5555-4555-8555-555555555555";
 function setup({ role = "teacher", groupTeacher = TEACHER, open = [] as { id: string; question: string }[] } = {}) {
   const chain = (result: unknown) => {
     const q: Record<string, unknown> = {};
-    for (const m of ["eq", "order"]) q[m] = () => q;
+    for (const m of ["eq", "order", "in"]) q[m] = () => q;
+    q.then = (resolve: (v: unknown) => void) => resolve(result);
     q.limit = async () => result;
     q.single = async () => result;
     q.maybeSingle = async () => result;
     return q;
   };
   const rows: Record<string, unknown> = {
+    materials: { data: [
+      { id: "m-open", release_at: null, prerequisite_id: null },
+      { id: "m-later", release_at: "2999-01-01T00:00:00Z", prerequisite_id: null },
+      { id: "m-after", release_at: null, prerequisite_id: "m-open" },
+    ], error: null },
+    material_completions: { data: [], error: null },
     profiles: { data: { role }, error: null },
     groups: { data: { id: GROUP, teacher_id: groupTeacher, language: "English" }, error: null },
   };
@@ -83,14 +90,15 @@ describe("POST /api/escalations/assist", () => {
 
   it("drafts with teacher-run AI (no student quota) from chunks of the escalation's group", async () => {
     setup();
-    retrieveMock.mockResolvedValue([{ id: "c1" }]);
+    // Rule 14: what the student cannot open yet must not reach the reply they get.
+    retrieveMock.mockResolvedValue([{ id: "c1", material_id: "m-open" }, { id: "c2", material_id: "m-later" }, { id: "c3", material_id: "m-after" }]);
     draftReplyMock.mockResolvedValue({ mode: "ai", draft: "Nháp", citations: [] });
     const res = await post({ action: "draft", escalation_id: ESCALATION });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ mode: "ai", draft: "Nháp", citations: [] });
     expect(withLlmMock.mock.calls[0]!.slice(0, 2)).toEqual([{ id: GROUP, teacher_id: TEACHER, language: "English" }, null]);
     expect(retrieveMock.mock.calls[0]!.slice(1)).toEqual([GROUP, "Mời lịch sự nói sao?"]);
-    expect(draftReplyMock.mock.calls[0]!.slice(2)).toEqual([GROUP, "Mời lịch sự nói sao?", [{ id: "c1" }]]);
+    expect(draftReplyMock.mock.calls[0]!.slice(2)).toEqual([GROUP, "Mời lịch sự nói sao?", [{ id: "c1", material_id: "m-open" }]]);
   });
 
   it("skips the LLM when fewer than two questions are open, and groups otherwise", async () => {

@@ -235,6 +235,15 @@ begin
   end if;
   raise notice 'ok   parallel_session when a stored seq comes again as another event';
 
+  perform public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"4800"}}]', null, null);
+  r := public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"30000"}},{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"300000"}}]', null, null);
+  perform public.record_exam_events(b, sid, '[{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"100"}},{"seq":6,"type":"blur","client_at":"2026-12-17T09:00:00Z","meta":{"away_ms":"x"}}]', null, null);
+  if r <> '{"violations":5,"max":3,"action":"none"}'::jsonb
+    or (select e.meta ->> 'away_ms' from public.exam_events e where e.session_id = sid and e.seq = 6) <> '300000' then
+    raise exception 'FAIL time away not raised to the longest, or counted as another violation: %', r;
+  end if;
+  raise notice 'ok   a repeated event raises the time away and is no second violation';
+
   begin
     perform public.record_exam_events(b, sid, '[{"seq":9,"type":"ip_change"}]', null, null);
     raise exception 'FAIL a client sent a server-only event type';
@@ -248,6 +257,34 @@ begin
     if sqlerrm like 'FAIL%' then raise; end if;
     raise notice 'ok   batch capped at 50 events';
   end;
+
+  -- Flood: the session started just now, so 100 heartbeats + 4 for the first minute (1 to 2 minutes if the run is slow).
+  for i in 1..5 loop
+    r := public.record_exam_events(b, sid, (select jsonb_agg(jsonb_build_object('seq', 1000 + 50 * i + n, 'type', 'heartbeat', 'meta', '{"x":"y"}'::jsonb)) from generate_series(1, 50) n), null, 'UA-1');
+  end loop;
+  if r ->> 'action' <> 'none'
+    or (select count(*) from public.exam_events e where e.session_id = sid and e.type = 'heartbeat') not between 104 and 108
+    or exists (select 1 from public.exam_events e where e.session_id = sid and e.type = 'heartbeat' and (e.meta <> '{}' or e.user_agent is not null)) then
+    raise exception 'FAIL heartbeat flood stored';
+  end if;
+  r := public.record_exam_events(b, sid, '[{"seq":5000,"type":"heartbeat"},{"seq":5001,"type":"copy"}]', null, null);
+  if (r ->> 'violations')::integer <> 6 then
+    raise exception 'FAIL a heartbeat flood hid a violation: %', r;
+  end if;
+  update public.exam_sessions s set started_at = s.started_at - interval '10 minutes' where s.id = sid;
+  perform public.record_exam_events(b, sid, '[{"seq":5002,"type":"heartbeat"}]', null, null);
+  if not exists (select 1 from public.exam_events e where e.session_id = sid and e.seq = 5002) then
+    raise exception 'FAIL no room for heartbeats later in the exam';
+  end if;
+  raise notice 'ok   heartbeats capped by exam time, violations still counted';
+  for i in 1..41 loop
+    r := public.record_exam_events(b, sid, (select jsonb_agg(jsonb_build_object('seq', 10000 + 50 * i + n, 'type', 'blur')) from generate_series(1, 50) n), null, null);
+  end loop;
+  if (r ->> 'violations')::integer <> 2000
+    or (select count(*) from public.exam_events e where e.session_id = sid and e.seq > 0 and e.type <> 'heartbeat') <> 2000 then
+    raise exception 'FAIL violations past 2000 stored: %', r;
+  end if;
+  raise notice 'ok   2000 violations a session';
 end $$;
 
 -- A locked session neither resumes nor autosaves nor submits; the teacher unlocks it (M8-10).

@@ -51,4 +51,33 @@ begin
 end $$;
 reset role;
 
+-- A session locked by the violation policy keeps the lock after its deadline (it may be resumed), and hides teacher replies.
+delete from learning_private.test_starts where student_id = '00000000-0000-4000-8000-0000000006ac';
+insert into public.escalations (group_id, student_id, question) values
+  ('00000000-0000-4000-8000-0000000006a1', '00000000-0000-4000-8000-0000000006ac', 'Why went?');
+set local role authenticated;
+do $$
+begin
+  if not exists (select 1 from public.escalations) then raise exception 'FAIL own question hidden without an exam'; end if;
+  perform public.start_exam('00000000-0000-4000-8000-0000000006b1', 'web');
+  if exists (select 1 from public.escalations) then raise exception 'FAIL teacher thread readable during the exam'; end if;
+end $$;
+reset role;
+update public.exam_sessions set status = 'locked', started_at = now() - interval '2 hours', deadline = now() - interval '1 hour'
+where student_id = '00000000-0000-4000-8000-0000000006ac';
+set local role authenticated;
+do $$
+begin
+  if not public.active_test_lock() then raise exception 'FAIL locked session stops locking at its deadline'; end if;
+end $$;
+reset role;
+update public.exam_sessions set started_at = now() - interval '25 hours' where student_id = '00000000-0000-4000-8000-0000000006ac';
+set local role authenticated;
+do $$
+begin
+  if public.active_test_lock() then raise exception 'FAIL forgotten locked session locks after a day'; end if;
+  raise notice 'ok   locked session keeps the lock past its deadline, for one day';
+end $$;
+reset role;
+
 rollback;

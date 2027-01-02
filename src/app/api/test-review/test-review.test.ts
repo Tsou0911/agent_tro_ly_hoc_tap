@@ -8,7 +8,7 @@ const ATTEMPT = "33333333-3333-4333-8333-333333333333";
 const row = (n: number, is_correct: boolean | null, extra = {}) => ({
   question_id: `q${n}`, order_index: n, question_type: "mcq", prompt: `Question ${n}`, options: ["goes", "went"], my_answer: "goes", is_correct, ...extra,
 });
-const item = (number: number, extra = {}) => ({ number, explanation: "Câu kể việc đã qua.", topic: "Thì quá khứ đơn", source_ids: ["c1"], ...extra });
+const item = (number: number, extra = {}) => ({ number, explanation: "The action is finished.", explanation_vi: "Câu kể việc đã qua.", topic: "Thì quá khứ đơn", source_ids: ["c1"], ...extra });
 
 const state = { role: "student", locked: false, ai: true, reviewError: null as { code: string; message: string } | null, rows: [] as unknown[], chunks: true, charged: 0 };
 const llm = vi.fn();
@@ -58,9 +58,12 @@ describe("POST /api/test-review (M7-08)", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({ total_wrong: 1, no_ai: false, mistakes: [{ number: 2, topic: "Thì quá khứ đơn", citations: [{ title: "Unit 1", chunkIndex: 0 }] }] });
-    expect(body.mistakes[0].explanation).toContain("Câu kể việc đã qua.");
+    expect(body.mistakes[0].explanation).toBe("The action is finished. [Nguồn: Unit 1 - Đoạn 0]");
+    expect(body.mistakes[0].explanation_vi).toBe("Câu kể việc đã qua. [Nguồn: Unit 1 - Đoạn 0]");
     const sent = JSON.parse(llm.mock.calls[0]![2][1].content);
     expect(sent.mistakes.map((m: { number: number }) => m.number)).toEqual([2]);
+    expect(sent.mistakes[0].avoid).not.toContain("goes");
+    expect(sent.mistakes[0].avoid).toContain("went");
   });
 
   it("stays closed until the test is over and graded, with no LLM call", async () => {
@@ -80,10 +83,28 @@ describe("POST /api/test-review (M7-08)", () => {
   });
 
   it("drops an explanation that gives the answer away or cites a source the question did not have", async () => {
-    for (const bad of [{ explanation: "Phải dùng went." }, { topic: "Dạng went" }, { explanation: "Đáp án đúng là B." }, { source_ids: ["other"] }]) {
-      llm.mockResolvedValueOnce({ items: [item(2, bad)] });
+    for (const bad of [{ explanation: "Use went here." }, { explanation_vi: "Phải dùng went." }, { explanation_vi: "Xem [Nguồn: x]." }, { topic: "Dạng went" }, { explanation_vi: "The action is finished." }, { explanation: "Đáp án đúng là B." }, { source_ids: ["other"] }]) {
+      resetRateLimits();
+      llm.mockResolvedValue({ items: [item(2, bad)] }); // also on the second try
       expect((await (await post()).json()).mistakes, JSON.stringify(bad)).toMatchObject([{ number: 2, explanation: null }]);
     }
+  });
+
+  it("tries a dropped explanation once more, and keeps the good ones when that try fails", async () => {
+    llm.mockResolvedValueOnce({ items: [item(2, { explanation_vi: "The action is finished." })] }).mockResolvedValueOnce({ items: [item(2)] });
+    expect((await (await post()).json()).mistakes[0].explanation_vi).toContain("Câu kể việc đã qua.");
+    expect(llm).toHaveBeenCalledTimes(2);
+    state.rows = [row(1, false), row(2, false)];
+    llm.mockResolvedValueOnce({ items: [item(1)] }).mockRejectedValueOnce(new Error("busy"));
+    expect((await (await post()).json()).mistakes).toMatchObject([{ number: 1, topic: "Thì quá khứ đơn" }, { number: 2, explanation: null }]);
+  });
+
+  it("drops a leak in a language without spaces, even when the answer is one character", async () => {
+    state.rows = [row(2, false, { options: ["了", "过"], my_answer: "过" })];
+    llm.mockResolvedValueOnce({ items: [item(1, { explanation: "这里要用“了”。" })] });
+    expect((await (await post()).json()).mistakes).toMatchObject([{ explanation: null }]);
+    llm.mockResolvedValueOnce({ items: [item(1, { explanation: "动作已经完成了。" })] });
+    expect((await (await post()).json()).mistakes[0].explanation).toContain("动作已经完成了。");
   });
 
   it("still lists the mistakes without AI, and makes no call when no material matches", async () => {
@@ -96,13 +117,20 @@ describe("POST /api/test-review (M7-08)", () => {
     expect(llm).not.toHaveBeenCalled();
   });
 
-  it("explains at most 10 mistakes, 5 per call, and reports the full count", async () => {
+  it("counts graded questions and the best streak, skipping ungraded ones (M9-02a)", async () => {
+    state.rows = [true, true, null, true, false, true, null].map((ok, i) => row(i + 1, ok));
+    expect(await (await post()).json()).toMatchObject({ total_wrong: 1, total_graded: 5, best_streak: 3, mistakes: [{ question_id: "q5", number: 5 }] });
+    state.rows = [row(1, null)];
+    expect(await (await post()).json()).toMatchObject({ total_wrong: 0, total_graded: 0, best_streak: 0 });
+  });
+
+  it("explains at most 10 mistakes, 3 per call, and reports the full count", async () => {
     state.rows = Array.from({ length: 12 }, (_, i) => row(i + 1, false));
-    llm.mockResolvedValue({ items: [] });
+    llm.mockImplementation(async (_llm, _tier, messages) => ({ items: JSON.parse(messages[1].content).mistakes.map((m: { number: number }) => item(m.number)) }));
     const body = await (await post()).json();
     expect(body.total_wrong).toBe(12);
     expect(body.mistakes).toHaveLength(10);
-    expect(llm).toHaveBeenCalledTimes(2);
+    expect(llm).toHaveBeenCalledTimes(4);
   });
 });
 

@@ -27,6 +27,9 @@ insert into public.test_questions (id, test_id, section_id, order_index, questio
 do $$
 begin
   if learning_private.answer_share('gap_fill', '[]', '["went","gone"]', '[" Went ","x"]') <> 0.5
+    or learning_private.answer_share('gap_fill', '[]', '["color | colour","gone"]', '[" Colour ","color"]') <> 0.5
+    or learning_private.answer_share('short_answer', '[]', E'fall | autumn\nthe fall', ' Autumn ') <> 1
+    or learning_private.answer_share('short_answer', '[]', 'fall | ', ' ') <> 0
     or learning_private.answer_share('gap_fill', '[]', '["went"]', 'not json') <> 0
     or learning_private.answer_share('gap_fill', '[]', '["5"]', '[5]') <> 0
     or learning_private.answer_share('reading', '[]', 'Hue', ' hue ') <> 1
@@ -49,6 +52,17 @@ begin
     raise exception 'FAIL draft not saved under the lowercase question id';
   end if;
   raise notice 'ok   save_exam_answers stores drafts';
+  perform public.save_exam_answers(sid, '{"00000000-0000-4000-8000-0000000008c2":"Ben"}', null, '00000000-0000-4000-8000-0000000008e1', 2);
+  perform public.save_exam_answers(sid, '{"00000000-0000-4000-8000-0000000008c2":"Anna","00000000-0000-4000-8000-0000000008c4":"late"}', null, '00000000-0000-4000-8000-0000000008e1', 1);
+  if (select s.draft_answers ->> '00000000-0000-4000-8000-0000000008c2' from public.exam_sessions s where s.id = sid) <> 'Ben'
+    or (select s.draft_answers ->> '00000000-0000-4000-8000-0000000008c4' from public.exam_sessions s where s.id = sid) is distinct from 'late' then
+    raise exception 'FAIL a late autosave replaced a newer answer or was dropped';
+  end if;
+  perform public.save_exam_answers(sid, '{"00000000-0000-4000-8000-0000000008c2":"Anna"}', null, '00000000-0000-4000-8000-0000000008e2', 1);
+  if (select s.draft_answers ->> '00000000-0000-4000-8000-0000000008c2' from public.exam_sessions s where s.id = sid) <> 'Anna' then
+    raise exception 'FAIL a new page could not save';
+  end if;
+  raise notice 'ok   a late autosave only fills missing answers';
   begin
     perform public.save_exam_answers(sid, '{"00000000-0000-4000-8000-0000000008c5":"Hue"}');
     raise exception 'FAIL saved an answer to another test''s question';

@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { BookOpen, Layers3 } from "lucide-react"
+import { Layers3 } from "lucide-react"
 import type { ReactNode } from "react"
+import { getActiveLocale, LOCALE_META } from "@/lib/i18n"
 import { vi } from "@/lib/i18n/vi"
 import "./learning.css"
 
@@ -13,13 +14,13 @@ export function PageIntro({ title, children }: { title: string; children?: React
 export function GroupTabs({ groups, active, href }: { groups: GroupOption[]; active?: string; href: string }) {
   if (!groups.length) return <Empty title={vi.commonUi.emptyGroups}>{vi.commonUi.emptyGroupsDescription}</Empty>
   return <nav aria-label={vi.commonUi.selectClass} className="class-tabs">{groups.map(g =>
-    <Link key={g.id} aria-current={g.id === active ? "page" : undefined} href={href + "?group=" + g.id}><BookOpen size={16}/>{g.name}</Link>)}</nav>
+    <Link key={g.id} aria-current={g.id === active ? "page" : undefined} href={href + "?group=" + g.id}>{g.name}</Link>)}</nav>
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="learn-empty"><Layers3 size={24} aria-hidden="true"/><div><strong>{title}</strong>{children && <p>{children}</p>}</div></div>
+  return <div className="learn-empty"><Layers3 size={20} aria-hidden="true"/><div><strong>{title}</strong>{children && <p>{children}</p>}</div></div>
 }
 
 export function dateLabel(date: string, time = false) {
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", ...(time ? { timeStyle: "short" as const } : {}), timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(date))
+  return new Intl.DateTimeFormat(LOCALE_META[getActiveLocale()].langCode, { dateStyle: "medium", ...(time ? { timeStyle: "short" as const } : {}), timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(date))
 }

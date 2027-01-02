@@ -1,6 +1,6 @@
-# LinguaCompanion
+# Trợ Lý Học Tập
 
-LinguaCompanion là ứng dụng học ngoại ngữ theo chu trình **Plan → Do → Reflect**. Giáo viên lập lớp, giao mục tiêu và tài liệu. Sinh viên tham gia qua mã hoặc QR, lập kế hoạch tuần, luyện kỹ năng, hỏi gia sư theo tài liệu và xem tiến độ tính từ hoạt động thực tế.
+Trợ Lý Học Tập là ứng dụng học ngoại ngữ theo chu trình **Plan → Do → Reflect**. Giáo viên lập lớp, giao mục tiêu và tài liệu. Sinh viên tham gia qua mã hoặc QR, lập kế hoạch tuần, luyện kỹ năng, hỏi gia sư theo tài liệu và xem tiến độ tính từ hoạt động thực tế.
 
 **Tài liệu:** [Hướng dẫn sử dụng](docs/USER_GUIDE.md) cho giáo viên và sinh viên · [Quy trình và luồng hoạt động](docs/WORKFLOW.md) · [Triển khai](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md) · [Thiết kế nền tảng (M6–M8)](docs/PLATFORM_DESIGN.md) · [Schema và ca kiểm thử RPC](docs/SCHEMA_V2_NOTES.md)
 
@@ -14,7 +14,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Mở [trang chủ](http://localhost:3000). Bạn có thể lật thẻ hội thoại và nghe phát âm trước khi cấu hình dịch vụ. Để dùng tài khoản và lớp học, hoàn tất phần Supabase bên dưới. Khởi động lại Next.js sau khi sửa `.env.local`.
+Mở [trang chủ](http://localhost:3000). Để dùng tài khoản và lớp học, hoàn tất phần Supabase bên dưới. Khởi động lại Next.js sau khi sửa `.env.local`.
 
 ## 2. Tạo dự án Supabase
 

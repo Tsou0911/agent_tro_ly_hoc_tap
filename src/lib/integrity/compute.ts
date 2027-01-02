@@ -13,7 +13,7 @@ type ExamSession = Awaited<ReturnType<typeof readSessions>>[number];
 const CHUNK = 50;
 
 const readSessions = (db: Db, testId: string) => readAll((a, b) => db.from("exam_sessions")
-  .select("id,student_id,status,started_at,deadline,last_seq,draft_answers,recordings,violations,unlocked_at").eq("test_id", testId).order("id").range(a, b));
+  .select("id,student_id,status,started_at,deadline,last_seq,draft_answers,recordings,violations,unlocked_at,unlocks").eq("test_id", testId).order("id").range(a, b));
 
 /** Ended or locked, and not reported since it ended: a session reopened after its report has new events. */
 const needsReport = (s: ExamSession, report?: IntegrityReportRow) =>
@@ -64,7 +64,7 @@ async function computeReports(db: Db, exam: Exam, essayIds: string[], sessions: 
       window: {
         start: s.started_at,
         end: attempt?.submitted_at ?? (s.status === "locked" ? lastEvent : s.deadline) ?? lastEvent ?? s.started_at,
-        resumedAt: s.unlocked_at,
+        resumedAt: s.unlocks,
       },
       style: sample && styleShift(baselines
         .filter((b) => b.student_id === s.student_id && b.created_at < s.started_at)

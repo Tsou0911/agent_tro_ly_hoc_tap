@@ -86,7 +86,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart LR
-  R["Request"] --> M["middleware.ts<br/>làm mới phiên"] --> S["session(role)<br/>đọc profiles.role"]
+  R["Request"] --> M["proxy.ts<br/>làm mới phiên"] --> S["session(role)<br/>đọc profiles.role"]
   S --> L{"Route gọi AI?"}
   L -- có --> RL["enforceRateLimit<br/>20 lượt / 60 giây / người"]
   L -- không --> Z
@@ -95,7 +95,7 @@ flowchart LR
   X --> J["respond() → JSON có kiểu<br/>lỗi → thông báo tiếng Việt"]
 ```
 
-- `src/middleware.ts` chặn `/teacher/**`, `/student/**`, `/join/**` và mọi `/api/**` trừ `/api/health`. Chưa đăng nhập → `/login?next=…`. Sai vai trò → về trang của vai trò đó.
+- `src/proxy.ts` chặn `/teacher/**`, `/student/**`, `/join/**` và mọi `/api/**` trừ `/api/health`. Chưa đăng nhập → `/login?next=…`. Sai vai trò → về trang của vai trò đó.
 - Hàm `session`, `requireGroup`, `respond` nằm trong `src/lib/api.ts`. RLS trong `supabase/schema.sql` là lớp bảo vệ thứ hai.
 - Mọi lời gọi AI đi qua `src/lib/llm/client.ts`, gồm ba tầng model:
 

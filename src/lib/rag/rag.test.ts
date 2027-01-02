@@ -103,6 +103,10 @@ describe("chunkText & parseDocument", () => {
     expect(parsedTxt.ext).toBe("txt");
     expect(parsedTxt.chunks).toHaveLength(1);
 
+    const notepad = await parseDocument(new File([Buffer.from("\uFEFFBài 1: Thì hiện tại", "utf16le")], "u16.txt"));
+    expect(notepad.chunks[0]).toContain("Bài 1: Thì hiện tại");
+    await expect(parseDocument(new File([Buffer.from([0x93, 0xfa, 0x96, 0x7b])], "sjis.txt"))).rejects.toMatchObject({ status: 422 });
+
     const exeFile = new File([Buffer.from("nope")], "script.exe");
     await expect(parseDocument(exeFile)).rejects.toMatchObject({ status: 415 });
   });
@@ -231,37 +235,18 @@ describe("scoreAndRankChunks", () => {
     expect(ranked.map((r) => r.id)).toEqual(["a-id", "z-id", "b-id", "c-id"]);
   });
 
-  it("retrieve falls back to group chunks when FTS returns fewer than 2 candidates", async () => {
-    const ftsLimit = vi.fn().mockResolvedValue({ data: [], error: null });
-    const fallbackLimit = vi.fn().mockResolvedValue({
-      data: [
-        {
-          id: "chunk-vn",
-          material_id: "mat-1",
-          chunk_index: 1,
-          content: "Cách sử dụng mệnh đề quan hệ xác định trong văn viết học thuật.",
-        },
-      ],
-      error: null,
-    });
+  it("searches again without accents when fewer than 2 passages match", async () => {
+    const row = { id: "chunk-vn", material_id: "mat-1", chunk_index: 1, content: "Cách sử dụng mệnh đề quan hệ xác định trong văn viết học thuật." };
+    const rpc = vi.fn().mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [row], error: null });
+    const ctx = { db: { rpc } } as unknown as Parameters<typeof retrieve>[0];
+    const results = await retrieve(ctx, "g", "mệnh quan hẹ");
+    expect(rpc.mock.calls.map(([name, args]) => [name, args.p_folded])).toEqual([["search_chunks", []], ["search_chunks", ["menh", "quan", "he"]]]);
+    expect(results.map((r) => r.id)).toEqual(["chunk-vn"]);
+  });
 
-    const mockDb = {
-      from: vi.fn(() => ({
-        select: () => ({
-          eq: () => ({
-            textSearch: () => ({ limit: ftsLimit }),
-            order: () => ({ limit: fallbackLimit }),
-          }),
-        }),
-      })),
-    };
-
-    const ctx = { db: mockDb } as unknown as Parameters<typeof retrieve>[0];
-    const results = await retrieve(ctx, "00000000-0000-0000-0000-000000000001", "menh de quan he xac dinh");
-    expect(ftsLimit).toHaveBeenCalledWith(40);
-    expect(fallbackLimit).toHaveBeenCalledWith(60);
-    expect(results).toHaveLength(1);
-    expect(results[0]?.id).toBe("chunk-vn");
+  it("keeps the English words a class asks about", () => {
+    expect(extractSearchTokens("cách dùng should have và would")).toEqual(["cách", "dùng", "should", "have", "would"]);
+    expect(extractSearchTokens("what is this")).toEqual(["is", "this"]);
   });
 
   it("P1-01: fuses vector neighbours with BM25 when embeddings are on", async () => {
@@ -269,15 +254,12 @@ describe("scoreAndRankChunks", () => {
     embedMock.mockResolvedValue([[0.1, 0.2]]);
     const lexicalRow = { id: "lex", material_id: "m", chunk_index: 1, content: "present perfect has visited London" };
     const both = { id: "both", material_id: "m", chunk_index: 2, content: "present perfect with since and for" };
-    const rpc = vi.fn().mockResolvedValue({ data: [
+    const rpc = vi.fn(async (name: string) => name === "search_chunks" ? { data: [lexicalRow, both], error: null } : { data: [
       { ...both, similarity: 0.6 },
       { id: "vec", material_id: "m", chunk_index: 3, content: "Thì hiện tại hoàn thành", similarity: 0.5 },
       { id: "far", material_id: "m", chunk_index: 4, content: "unrelated", similarity: 0.1 },
     ], error: null });
-    const mockDb = {
-      rpc,
-      from: () => ({ select: () => ({ eq: () => ({ textSearch: () => ({ limit: async () => ({ data: [lexicalRow, both], error: null }) }) }) }) }),
-    };
+    const mockDb = { rpc };
     const ctx = { db: mockDb } as unknown as Parameters<typeof retrieve>[0];
     const results = await retrieve(ctx, "g", "present perfect");
     expect(rpc).toHaveBeenCalledWith("match_chunks", { p_group_id: "g", p_embedding: "[0.1,0.2]", p_model: "emb", p_limit: 8 });
@@ -296,23 +278,37 @@ describe("M6-05: retriever and drip-released materials", () => {
     ];
     // Mirrors material_chunks_read and match_chunks: material_visible is false for the unreleased material.
     const visible = chunks.filter((c) => c.material_id !== "unreleased");
-    const query: Record<string, unknown> = {};
-    for (const name of ["select", "eq", "textSearch", "order"]) query[name] = () => query;
-    query.limit = vi.fn(async () => ({ data: visible, error: null }));
-    const db = {
-      from: vi.fn(() => query),
-      rpc: vi.fn(async () => ({ data: visible.map((c) => ({ ...c, similarity: 0.9 })), error: null })),
-    };
+    const db = { rpc: vi.fn(async () => ({ data: visible.map((c) => ({ ...c, similarity: 0.9 })), error: null })) };
     const results = await retrieve({ db } as unknown as Parameters<typeof retrieve>[0], "g", "present perfect");
     expect(results.map((r) => r.id)).toEqual(["open"]);
     expect(results[0]?.page).toBe(3);
-    expect(query.limit).toHaveBeenCalledWith(40);
-    expect(query.limit).toHaveBeenCalledWith(60);
     expect(db.rpc).toHaveBeenCalledWith("match_chunks", expect.objectContaining({ p_group_id: "g" }));
-    expect(db.from).toHaveBeenCalledTimes(2);
-    expect(db.from).toHaveBeenNthCalledWith(1, "material_chunks");
-    expect(db.from).toHaveBeenNthCalledWith(2, "material_chunks");
+    expect(db.rpc).toHaveBeenCalledWith("search_chunks", expect.objectContaining({ p_group_id: "g" }));
     expect(adminMock).not.toHaveBeenCalled();
     embedModelMock.mockReturnValue(null);
+  });
+});
+
+describe("search in other scripts", () => {
+  it("keeps words with combining marks whole and splits Thai into dictionary words", () => {
+    expect(extractSearchTokens("हिन्दी व्याकरण")).toEqual(["हिन्दी", "व्याकरण"]);
+    expect(extractSearchTokens("اللُّغة العربية؟")).toEqual(["اللُّغة", "العربية"]);
+    expect(extractSearchTokens("ภาษาไทยง่ายมาก")).toEqual(expect.arrayContaining(["ภาษา", "ไทย"]));
+    expect(extractSearchTokens("コーヒーを飲む")).toContain("コー");
+  });
+
+  it("ranks the matching passage first in Thai, Hindi and Japanese", () => {
+    const row = (id: string, content: string) => ({ id, material_id: "m", chunk_index: 1, content });
+    const best = (query: string, rows: ReturnType<typeof row>[]) => scoreAndRankChunks(rows, query, extractSearchTokens(query))[0]?.id;
+    expect(best("คำว่ากินข้าว", [row("a", "วันนี้อากาศดีมาก"), row("b", "ฉันกินข้าวทุกวัน")])).toBe("b");
+    expect(best("भूतकाल क्या है", [row("a", "मेरा घर बड़ा है"), row("b", "भूतकाल बीते समय को बताता है")])).toBe("b");
+    expect(best("過去形の作り方", [row("a", "名詞の説明です"), row("b", "動詞の過去形はたを使います")])).toBe("b");
+  });
+
+  it("looks unspaced scripts up by substring, so long materials are searched past the first passages", async () => {
+    const rpc = vi.fn(async () => ({ data: [{ id: "far", material_id: "m", chunk_index: 300, content: "動詞の過去形はたを使います" }], error: null }));
+    const ctx = { db: { rpc } } as unknown as Parameters<typeof retrieve>[0];
+    expect((await retrieve(ctx, "g", "過去形とは past")).map((r) => r.id)).toEqual(["far"]);
+    expect(rpc).toHaveBeenCalledWith("search_chunks", expect.objectContaining({ p_words: ["past"], p_parts: expect.arrayContaining(["過去"]) }));
   });
 });

@@ -13,9 +13,10 @@ export async function request<T = unknown>(endpoint: string, body: unknown, meth
   const response = await fetch("/api/" + endpoint, {
     method, headers: multipart ? undefined : { "Content-Type": "application/json" },
     body: multipart ? body : JSON.stringify(body)
-  })
+  }).catch(() => { throw new RequestError(vi.common.requestFailed) }) // offline: the browser's own message is English
   const result = await response.json().catch(() => ({}))
-  if (!response.ok) throw new RequestError(result.error || vi.common.requestFailed, result.code)
+  // Vercel itself refuses a body over 4.5 MB, without JSON.
+  if (!response.ok) throw new RequestError(result.error || (response.status === 413 ? vi.serverErrors.uploadTooLarge : vi.common.requestFailed), result.code)
   return result
 }
 export function useAction() {
