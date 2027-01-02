@@ -395,6 +395,36 @@ describe("transcribe (M6-04)", () => {
     expect(await transcribe(audio, "a.mp3")).toBeNull();
   });
 
+  it("sends the audio in a chat message when the provider has no /audio/transcriptions", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok('```json\n{"segments":[{"start":0,"end":2.5,"text":"Hello."}]}\n```'));
+    expect(await transcribe(audio, "a.MP3")).toEqual({ segments: [{ start_ms: 0, end_ms: 2500, text: "Hello." }], durationSeconds: null });
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    const body = JSON.parse(init.body as string);
+    expect(url).toBe("http://llm.test/v1/chat/completions");
+    expect(body.model).toBe("gemini-x");
+    expect(body.messages[1].content).toEqual([{ type: "input_audio", input_audio: { data: "AQI=", format: "mp3" } }]);
+  });
+
+  it("refuses a chat transcript that runs past the end of the file", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    const wav = Buffer.alloc(44 + 10 * 32000); // 10 s
+    wav.write("RIFF", 0, "latin1"); wav.write("WAVEfmt ", 8, "latin1"); wav.writeUInt32LE(16, 16); wav.writeUInt32LE(32000, 28);
+    wav.write("data", 36, "latin1"); wav.writeUInt32LE(10 * 32000, 40);
+    const upTo = (end: number) => {
+      fetchMock.mockResolvedValueOnce(status(404)).mockResolvedValueOnce(ok(JSON.stringify({ segments: [{ start: 0, end, text: "Hello." }] })));
+      return transcribe(new Blob([wav]), "a.wav");
+    };
+    expect(await upTo(12)).not.toBeNull();
+    expect(await upTo(13)).toBeNull();
+  });
+
+  it("returns null when the chat way fails too", async () => {
+    process.env.LLM_MODEL_STT = "gemini-x";
+    fetchMock.mockImplementation(async (url: string) => (url.endsWith("/transcriptions") ? status(404) : status(429)));
+    expect(await transcribe(audio, "a.mp3")).toBeNull();
+  });
+
   it("meters stt_calls and stt_seconds via add_stt_usage RPC when groupId is provided", async () => {
     adminRpcMock.mockClear();
     process.env.LLM_MODEL_STT = "whisper-1";
