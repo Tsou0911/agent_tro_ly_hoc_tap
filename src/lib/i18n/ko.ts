@@ -42,6 +42,7 @@ export const koDict: Dict = {
     invalidDetails: "이메일, 표시 이름, 비밀번호를 다시 확인해 주세요.",
     emailNotConfirmed: "로그인하기 전에 이메일 인증을 완료해 주세요.",
     registerFailed: "계정을 만들지 못했습니다. 입력 정보를 확인하거나 잠시 후 다시 시도해 주세요.",
+    emailTaken: "이 이메일로 만든 계정이 이미 있습니다. 이메일 하나는 한 가지 역할(선생님 또는 학생)로만 사용할 수 있습니다. 로그인하거나 다른 이메일로 가입하세요.",
     loginFailed: "로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.",
     confirmEmail: "계속하려면 메일함을 확인하고 인증 링크를 열어 주세요.",
     profileUnavailable: "프로필을 불러오지 못했습니다. Supabase 스키마를 확인해 주세요.",

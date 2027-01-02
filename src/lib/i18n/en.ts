@@ -42,6 +42,7 @@ export const enDict: Dict = {
     invalidDetails: "Check your email, display name, and password.",
     emailNotConfirmed: "Please confirm your email before logging in.",
     registerFailed: "Could not create account. Check your details or try again later.",
+    emailTaken: "This email already has an account. Each email works for one role only (teacher or student). Sign in, or register with another email.",
     loginFailed: "Log in failed. Please check your email and password.",
     confirmEmail: "Check your inbox and open the confirmation link to continue.",
     profileUnavailable: "Could not read your profile. Please check the Supabase schema.",

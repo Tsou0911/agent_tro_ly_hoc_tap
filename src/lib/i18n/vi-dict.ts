@@ -40,6 +40,7 @@
     invalidDetails: "Kiểm tra lại email, tên hiển thị và mật khẩu.",
     emailNotConfirmed: "Hãy xác nhận email trước khi đăng nhập.",
     registerFailed: "Chưa thể tạo tài khoản. Kiểm tra thông tin hoặc thử lại sau.",
+    emailTaken: "Email này đã có tài khoản. Mỗi email chỉ dùng cho một vai trò (giáo viên hoặc học viên). Hãy đăng nhập, hoặc dùng email khác để đăng ký.",
     loginFailed: "Đăng nhập chưa thành công. Hãy kiểm tra email và mật khẩu.",
     confirmEmail: "Kiểm tra hộp thư và mở liên kết xác nhận để tiếp tục.",
     profileUnavailable: "Chưa đọc được hồ sơ. Hãy kiểm tra schema Supabase.",

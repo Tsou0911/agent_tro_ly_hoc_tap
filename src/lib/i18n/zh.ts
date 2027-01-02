@@ -42,6 +42,7 @@ export const zhDict: Dict = {
     invalidDetails: "请检查邮箱、显示名称和密码是否正确。",
     emailNotConfirmed: "请先验证邮箱后再登录。",
     registerFailed: "暂时无法创建账号，请检查填写信息或稍后重试。",
+    emailTaken: "该邮箱已有账号。每个邮箱只能用于一种身份（教师或学生）。请登录，或使用其他邮箱注册。",
     loginFailed: "登录失败，请检查邮箱和密码。",
     confirmEmail: "请查收邮箱并点击验证链接以继续。",
     profileUnavailable: "无法读取个人资料，请检查 Supabase 数据库结构。",

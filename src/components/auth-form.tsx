@@ -44,9 +44,12 @@ export function AuthForm({register=false,next,initialRole,confirm=false}: {regis
         : await db.auth.signInWithPassword({email,password});
       if (error) {
         setMessage(error.code==="email_not_confirmed" ? vi.auth.emailNotConfirmed :
+          error.code==="user_already_exists" ? vi.auth.emailTaken :
           register ? vi.auth.registerFailed : vi.auth.loginFailed);
         return;
       }
+      // Supabase reports a registered email only as a user without identities, and sends no mail.
+      if (register && data.user?.identities?.length===0) {setMessage(vi.auth.emailTaken);return;}
       if (!data.session || !data.user) {setMessage(vi.auth.confirmEmail);return;}
       const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",data.user.id).single();
       if (profileError || !profile) {setMessage(vi.auth.profileUnavailable);return;}

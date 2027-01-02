@@ -42,6 +42,7 @@ export const deDict: Dict = {
     invalidDetails: "Bitte überprüfe E-Mail-Adresse, Anzeigenamen und Passwort.",
     emailNotConfirmed: "Bitte bestätige zuerst deine E-Mail-Adresse, bevor du dich anmeldest.",
     registerFailed: "Konto konnte nicht erstellt werden. Bitte überprüfe deine Angaben oder versuche es später erneut.",
+    emailTaken: "Für diese E-Mail gibt es bereits ein Konto. Jede E-Mail gilt nur für eine Rolle (Lehrkraft oder Studierende). Melde dich an oder registriere dich mit einer anderen E-Mail.",
     loginFailed: "Anmeldung fehlgeschlagen. Bitte überprüfe E-Mail-Adresse und Passwort.",
     confirmEmail: "Prüfe dein Postfach und öffne den Bestätigungslink, um fortzufahren.",
     profileUnavailable: "Profil konnte nicht geladen werden. Bitte überprüfe das Supabase-Schema.",
