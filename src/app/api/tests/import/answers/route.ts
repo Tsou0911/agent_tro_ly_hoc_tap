@@ -5,7 +5,7 @@ import { vi } from "@/lib/i18n/vi";
 import { withLlm } from "@/lib/llm/resolve";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
-// One SMART call plus one JSON retry, cut at BUDGET_MS.
+// Up to three parallel SMART calls with one JSON retry each, cut at BUDGET_MS.
 export const maxDuration = 60;
 const BUDGET_MS = 50_000;
 

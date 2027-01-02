@@ -257,11 +257,11 @@ async function completeWith(config: LlmConfig, tier: Tier, messages: ChatMessage
 }
 
 /** JSON-mode completion validated with zod; retries the call once on parse/validation failure. */
-export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>): Promise<T> {
+export async function completeJson<T>(config: LlmConfig, tier: Tier, messages: ChatMessage[], schema: ZodType<T>, maxTokens?: number): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0 && config.budget && config.budget.used >= config.budget.maxCalls) break;
     // A model that thinks without REASONING_MODEL_RE knowing it runs into the normal cap: the same cap would cut the retry off too.
-    const raw = await complete(config, tier, messages, true, attempt > 0 ? MAX_REASONING_REPLY_TOKENS : undefined).catch((error) => {
+    const raw = await complete(config, tier, messages, true, attempt > 0 ? MAX_REASONING_REPLY_TOKENS : maxTokens).catch((error) => {
       if (error instanceof HttpError && error.status === 502) return ""; // an empty reply is a bad reply: asked once more
       throw error;
     });

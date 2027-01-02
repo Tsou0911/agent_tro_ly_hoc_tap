@@ -12,6 +12,7 @@ vi.mock("@/lib/llm/client", () => ({
   completeJson: (...args: unknown[]) => completeJsonMock(...args),
   transcribe: (...args: unknown[]) => transcribeMock(...args),
   sttModel: () => "whisper",
+  MAX_REASONING_REPLY_TOKENS: 3000,
 }));
 vi.mock("@/lib/llm/stt-budget", () => ({ requireSttBudget: async () => {} }));
 vi.mock("@/lib/llm/resolve", () => ({
@@ -99,6 +100,17 @@ describe("/api/tests/import/answers", () => {
     completeJsonMock.mockResolvedValue({ answers: [{ id: 3, answers: ["B"] }, { id: 4, answers: ["only one"] }, { id: 9, answers: ["x"] }] });
     const res = await ask({ group_id: GROUP, contexts: {}, questions: [QUESTION, gap] });
     expect(await res.json()).toEqual({ answers: [{ id: 3, answers: ["goes"] }] });
+  });
+  it("asks in batches and keeps the answers of the batches that worked", async () => {
+    const many = Array.from({ length: 45 }, (_, id) => ({ ...QUESTION, id }));
+    completeJsonMock.mockImplementation(async (_llm, _tier, messages: { content: string }[]) => {
+      const { questions } = JSON.parse(messages[1].content) as { questions: { id: number }[] };
+      if (questions[0].id === 20) throw new Error("unreadable reply");
+      return { answers: questions.map((q) => ({ id: q.id, answers: ["goes"] })) };
+    });
+    const body = await (await ask({ group_id: GROUP, contexts: {}, questions: many })).json();
+    expect(completeJsonMock).toHaveBeenCalledTimes(3);
+    expect(body.answers.map((a: { id: number }) => a.id)).toEqual(many.map((q) => q.id).filter((id) => id < 20 || id >= 40));
   });
   it("says so when no AI is available", async () => {
     state.ai = false;

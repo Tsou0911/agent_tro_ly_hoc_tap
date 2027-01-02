@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { completeJson, type LlmConfig } from "../llm/client";
+import { completeJson, MAX_REASONING_REPLY_TOKENS, type LlmConfig } from "../llm/client";
 import { resolveOption } from "../tests/import";
 
 export type UnansweredQuestion = { id: number; context: string; prompt: string; options: string[]; blanks: number };
@@ -31,11 +31,19 @@ export function validateSuggestions(raw: readonly SuggestedAnswer[], questions: 
   });
 }
 
-/** One SMART call (retried once on bad JSON). Runs only after the teacher agreed in the import panel. */
+/** Questions per call: a whole exercise in one reply was cut off by the token cap and could not be read. */
+const BATCH = 20;
+
+/** Parallel SMART calls (each retried once on bad JSON); a failed batch loses only its own questions. Runs only after the teacher agreed. */
 export async function suggestAnswers(llm: LlmConfig, language: string, contexts: Record<string, string>, questions: UnansweredQuestion[]) {
-  const raw = await completeJson(llm, "SMART", [
+  const batches = Array.from({ length: Math.ceil(questions.length / BATCH) }, (_, i) => questions.slice(i * BATCH, (i + 1) * BATCH));
+  const results = await Promise.allSettled(batches.map((batch) => completeJson(llm, "SMART", [
     { role: "system", content: answerSuggestPrompt },
-    { role: "user", content: JSON.stringify({ language, contexts, questions }) },
-  ], answerSuggestSchema);
-  return validateSuggestions(raw.answers, questions);
+    // Only the passages this batch reads, so a call is not paid for the others.
+    { role: "user", content: JSON.stringify({ language, contexts: Object.fromEntries(Object.entries(contexts).filter(([name]) => batch.some((q) => q.context === name))), questions: batch }) },
+  ], answerSuggestSchema, MAX_REASONING_REPLY_TOKENS)));
+  const done = results.flatMap((result) => (result.status === "fulfilled" ? result.value.answers : []));
+  // Nothing at all: the error goes to withLlm, which may try the next tier.
+  if (results.every((result) => result.status === "rejected")) throw (results[0] as PromiseRejectedResult).reason;
+  return validateSuggestions(done, questions);
 }
